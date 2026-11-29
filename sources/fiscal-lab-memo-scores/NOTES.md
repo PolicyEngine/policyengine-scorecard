@@ -16,24 +16,35 @@ There are 1,348 claims on `primary_deficit_change` in USD, in two shapes.
   total: period 2036, period_start 2027 and `window_kind` total.
 - **Single fiscal years: 1,100 claims.** These are each bill's central case
   for each of FY2027 to FY2036, as the page's CSV prints its FY columns.
-  - **Shape:** period is the fiscal year, there is no window, and the
-    conditions are the central total's without `window_kind`. This follows
-    how PWBM, JCT and NZ Treasury stage their years beside their totals.
+  - **Shape:** period is the fiscal year, with no period_start or
+    period_end, and the conditions are the central total's without
+    `window_kind`. This follows how PWBM, JCT and NZ Treasury stage their
+    years beside their totals.
   - **Sums:** a bill's ten years add exactly to its total at the CSV's three
     decimals. The adapter (QC 10) and the ingest both check this.
   - **Zeros:** the 42 bills Fiscal Lab scores at zero get ten zero years,
     because the page prints them as zeros rather than leaving them blank.
   - **No range by year:** the page gives no low or high case by year, so
     the ranges stay ten-year only.
+  - **Effect label:** Fiscal Lab's effect label ("adds to deficits" and so
+    on) describes the ten-year total, so a year carries it as
+    `ten_year_effect`, not as its own `effect`. A $0 year can sit on a bill
+    that adds to deficits.
+  - **Ties to the CSV:** QC 10 reads the rebuilt CSV back and checks each
+    bill's years against its own FY cells, in order, so a reordered or
+    swapped path fails even where the sum still holds.
 
 Every claim is held out, sits on the null current-law baseline, and has
 `publication.publish_without_result`, so the app shows it before any
 PolicyEngine run. The 248 totals keep the claim ids they had before the
 years were added.
 
-The figure covers direct spending and revenues. Fiscal Lab shows interest
-and spending subject to appropriation separately, and neither is part of the
-figure. A PolicyEngine counterpart has to leave both out as well.
+The figure covers direct spending and revenues. Every bill's page shows
+interest separately, in its glance table, and the figure leaves interest
+out. The figure also leaves out spending subject to appropriation: the
+page's data carries a separate total of it for 12 bills, and the table
+notes of 11 of them say so. A PolicyEngine counterpart has to leave both out
+as well.
 
 ## What is committed and what is not
 
@@ -116,12 +127,14 @@ released on the 24th, only H.R. 4849's score changed: Fiscal Lab added
 sections it had left out, as its changelog records. The extract stages the
 current build. H.R. 4849's rows carry the released values under `superseded`.
 `adapter.py build --release <November 21 page>` checks those values against
-the pinned November 21 page and against the changelog's before-and-after
-sentence.
+the pinned November 21 page and against the changelog entry's structured
+before-and-after figures.
 
 The superseded values are totals only.
 - H.R. 4849's single-year claims carry the November 25 path. Each has a
-  `path_note` saying the released path is not recorded here.
+  `path_note` saying the released path is not recorded here. The feed does
+  not export `path_note`, so the claim's window ("FY2027 (revised build)")
+  and source column, which the app shows, say it too.
 - The November 21 page has that path, but it is not committed, and `check`
   could not rebuild it without that page.
 

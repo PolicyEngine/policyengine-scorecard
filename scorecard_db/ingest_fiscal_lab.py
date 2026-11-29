@@ -298,7 +298,7 @@ def validate_extract(payload: dict, source: dict) -> None:
         values = [row["central"]] + (
             [] if row["low"] is None else [row["low"], row["high"]]
         )
-        if not all(isinstance(v, str) and _VALUE.match(v) for v in values):
+        if not all(isinstance(v, str) and _VALUE.fullmatch(v) for v in values):
             raise ValueError(f"{slug}: values must print as the CSV's 3 decimals")
         if row["low"] is not None:
             ranges += 1
@@ -313,7 +313,7 @@ def validate_extract(payload: dict, source: dict) -> None:
             raise ValueError(
                 f"{slug}: the annual path must be FY{PERIOD_START}-{PERIOD_END}"
             )
-        if not all(isinstance(v, str) and _VALUE.match(v) for v in annual.values()):
+        if not all(isinstance(v, str) and _VALUE.fullmatch(v) for v in annual.values()):
             raise ValueError(
                 f"{slug}: annual values must print as the CSV's 3 decimals"
             )
@@ -336,7 +336,7 @@ def validate_extract(payload: dict, source: dict) -> None:
             old = [sup["central"]] + (
                 [] if sup["low"] is None else [sup["low"], sup["high"]]
             )
-            if not all(isinstance(v, str) and _VALUE.match(v) for v in old):
+            if not all(isinstance(v, str) and _VALUE.fullmatch(v) for v in old):
                 raise ValueError(f"{slug}: superseded values must print as 3 decimals")
             if sup["low"] is not None and not (
                 Decimal(sup["low"]) <= Decimal(sup["central"]) <= Decimal(sup["high"])
@@ -437,17 +437,22 @@ def _usd(text: str) -> float:
     return float(Decimal(text) * 1_000_000_000)
 
 
-_TOTAL_SCOPE = (
-    "Ten-year total of direct spending and revenues; interest and "
-    "spending subject to appropriation are shown separately and are "
-    "not part of the figure."
+# Interest is on every bill's page, apart from the figure. Spending subject
+# to appropriation is in the page's data for 12 bills, but only 11 of their
+# notes show it, so the notes say only that the figure leaves it out.
+_EXCLUDED = (
+    "Interest, which the page shows separately, is not part of the figure, "
+    "and neither is spending subject to appropriation."
 )
+_TOTAL_SCOPE = "Ten-year total of direct spending and revenues. " + _EXCLUDED
 _YEAR_SCOPE = (
     f"One fiscal year of the central case's {WINDOW} path, as the page's CSV "
-    "prints it: direct spending and revenues. Interest and spending subject "
-    "to appropriation are shown separately and are not part of the figure. "
-    "Fiscal Lab gives no low or high case by year."
+    "prints it: direct spending and revenues. "
+    + _EXCLUDED
+    + " Fiscal Lab gives no low or high case by year."
 )
+# H.R. 4849's years are the revised build's; the app shows `window`.
+REVISED_WINDOW = "FY{year} (revised build)"
 
 
 def _publication(
@@ -459,9 +464,14 @@ def _publication(
     year: int | None = None,
 ) -> dict:
     """A total's publication, or with ``year`` that fiscal year's on the
-    central case's path. A year carries no range note, since Fiscal Lab
-    gives no range by year, and no superseded values: H.R. 4849's released
-    path is not recorded, and its years' path_note says so."""
+    central case's path.
+
+    A year carries no range note, since Fiscal Lab gives no range by year,
+    and no superseded values: H.R. 4849's released path is not recorded,
+    and its years' path_note and window say so. Nor does a year carry
+    Fiscal Lab's effect label, which describes the ten-year total (a year
+    of $0 can sit on a bill that adds to deficits): it carries that label
+    as ten_year_effect."""
     if year is not None and scenario != "central":
         raise ValueError("Fiscal Lab gives a path by year for the central case only")
     name = row["title"] if row["bill"] is None else f"{row['bill']}: {row['title']}"
@@ -493,7 +503,9 @@ def _publication(
     if "counterpart" in entry:
         publication["pe_counterpart"] = entry["counterpart"]
     if year is not None:
+        publication["ten_year_effect"] = publication.pop("effect")
         if "superseded" in row:
+            publication["window"] = REVISED_WINDOW.format(year=year)
             publication["path_note"] = (
                 f"The {payload['build']} build's path. Fiscal Lab revised this "
                 "bill after the release; the released path is not recorded "
@@ -573,14 +585,19 @@ def stage_scores(
             )
         # One single-year claim per fiscal year, beside the total, as PWBM,
         # JCT and NZ Treasury stage theirs: the total's conditions without
-        # window_kind, and no window.
+        # window_kind, and no period_start or period_end.
+        vintage = (
+            f"; {payload['build']} build, revised after the release"
+            if "superseded" in row
+            else ""
+        )
         for year in YEARS:
             value = row["annual"][f"FY{year}"]
             scores.append(
                 ExternalScore(
                     source=SOURCE,
                     source_model="Fiscal Lab: " + "; ".join(row["models"]),
-                    source_column=f"FY{year}, central case: {value} ($bn)",
+                    source_column=f"FY{year}, central case: {value} ($bn{vintage})",
                     publication=_publication(
                         row, "central", entry, payload, source, year=year
                     ),
@@ -732,6 +749,15 @@ def _check_run_id() -> None:
         )
 
 
+# Rows per IN list: under SQLite's oldest default bound of 999 variables,
+# with room for the other parameters of the statement.
+_CHUNK = 500
+
+
+def _chunks(ids: list[str]) -> list[list[str]]:
+    return [ids[i : i + _CHUNK] for i in range(0, len(ids), _CHUNK)]
+
+
 def ingest(db_path: Path) -> dict:
     """Validate, replace this registry, then mirror the lane.
 
@@ -767,15 +793,13 @@ def ingest(db_path: Path) -> dict:
                     (REGISTRY_MARK,),
                 )
             }
-            stale = sorted(old - new_ids)
-            if stale:
+            for stale in _chunks(sorted(old - new_ids)):
                 marks = ",".join("?" for _ in stale)
                 for table in ("diagnoses", "pe_results", "external_scores"):
                     db.conn.execute(
                         f"DELETE FROM {table} WHERE claim_id IN ({marks})", stale
                     )
-            kept = sorted(old & new_ids)
-            if kept:
+            for kept in _chunks(sorted(old & new_ids)):
                 marks = ",".join("?" for _ in kept)
                 db.conn.execute(
                     "DELETE FROM pe_results WHERE run_id GLOB ? AND status = ? "

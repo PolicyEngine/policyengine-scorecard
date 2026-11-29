@@ -87,11 +87,15 @@ export function filterRows(rows: PopulationRow[], f: RowFilters): PopulationRow[
   });
 }
 
-/** Conditions as a comparable key, leaving one key out. */
-function conditionsKey(conditions: Record<string, string>, omit: string): string {
+// Condition keys that only label a period: a total's window_kind, and the
+// fy label NZ Treasury's years carry.
+const PERIOD_LABELS = new Set(["window_kind", "fy"]);
+
+/** Conditions as a comparable key, without the keys that only label a period. */
+function conditionsKey(conditions: Record<string, string>): string {
   return JSON.stringify(
     Object.keys(conditions)
-      .filter((k) => k !== omit)
+      .filter((k) => !PERIOD_LABELS.has(k))
       .sort()
       .map((k) => [k, conditions[k]]),
   );
@@ -100,9 +104,9 @@ function conditionsKey(conditions: Record<string, string>, omit: string): string
 /**
  * A window total's own single years, in order: rows of the same source,
  * reform, metric, unit and time basis that have no window, fall inside the
- * total's, and carry the total's conditions less window_kind. A year's own
- * fy label is set aside, as NZ Treasury's years carry one and their totals
- * do not. Empty for a row that is not a window total.
+ * total's, and carry the total's conditions, period labels (window_kind,
+ * fy) aside on both sides. Empty for a row that is not a window total, and
+ * empty when two rows claim the same year: the path would be a guess.
  */
 export function yearPath(
   total: PopulationRow,
@@ -111,8 +115,8 @@ export function yearPath(
   const { period_start: start, period_end: end } = total;
   if (start === null || end === null || total.conditions.window_kind !== "total")
     return [];
-  const want = conditionsKey(total.conditions, "window_kind");
-  return rows
+  const want = conditionsKey(total.conditions);
+  const path = rows
     .filter(
       (r) =>
         r.period_start === null &&
@@ -124,9 +128,11 @@ export function yearPath(
         r.time_basis === total.time_basis &&
         r.period >= start &&
         r.period <= end &&
-        conditionsKey(r.conditions, "fy") === want,
+        conditionsKey(r.conditions) === want,
     )
     .sort((a, b) => a.period - b.period);
+  const periods = new Set(path.map((r) => r.period));
+  return periods.size === path.length ? path : [];
 }
 
 export function ReformValidationView({
@@ -534,6 +540,7 @@ function RowDetail({
   path: PopulationRow[];
   peLabel: string;
 }) {
+  const scale = pathScale(path);
   return (
     <tr className="border-b border-border bg-muted/40">
       <td colSpan={9} className="px-4 py-3">
@@ -664,10 +671,10 @@ function RowDetail({
                           {year.window || windowFromPeriod(year)}
                         </td>
                         <td className="fig py-1 pr-3 text-right">
-                          {fmtV(year.external_value, year.value_kind)}
+                          {fmtYear(year.external_value, year.value_kind, scale)}
                         </td>
                         <td className="fig py-1 text-right">
-                          {fmtV(year.latest.value, year.value_kind)}
+                          {fmtYear(year.latest.value, year.value_kind, scale)}
                         </td>
                       </tr>
                     ))}
@@ -714,14 +721,10 @@ function windowFromPeriod(r: PopulationRow): string {
   return `${basis}${r.period}`;
 }
 
-function fmtV(v: number | null, kind: string): string {
-  if (v === null || v === undefined) return "—";
-  if (kind === "share") return `${(v * 100).toFixed(1)}%`;
-  if (kind === "percent") return `${v.toFixed(1)}%`;
-  if (kind === "index") return v.toFixed(3);
-  // Currency follows value_kind, never a $ default: GBP and NZD rows use
-  // their own symbols, while count rows carry no symbol at all.
-  const cur = kind.startsWith("gbp")
+// Currency follows value_kind, never a $ default: GBP and NZD rows use
+// their own symbols, while count rows carry no symbol at all.
+function currencyOf(kind: string): string {
+  return kind.startsWith("gbp")
     ? "£"
     : kind.startsWith("eur")
       ? "€"
@@ -732,6 +735,40 @@ function fmtV(v: number | null, kind: string): string {
           : kind === "count"
             ? ""
             : "$";
+}
+
+const NOT_MONEY = new Set(["share", "percent", "index"]);
+
+/** One scale for a whole path, set by its largest external year, so the
+ * column reads in one unit. */
+export function pathScale(path: PopulationRow[]): [number, string] {
+  const top = Math.max(0, ...path.map((r) => Math.abs(r.external_value ?? 0)));
+  if (top >= 1e9) return [1e9, "B"];
+  if (top >= 1e6) return [1e6, "M"];
+  if (top >= 1e3) return [1e3, "k"];
+  return [1, ""];
+}
+
+/** A year in a path at up to three decimals of the path's scale, so a
+ * figure the source prints as $70.736 billion reads as $70.736B, not
+ * $70.74B. */
+export function fmtYear(
+  v: number | null,
+  kind: string,
+  [div, suffix]: [number, string],
+): string {
+  if (v === null || v === undefined) return "—";
+  if (NOT_MONEY.has(kind)) return fmtV(v, kind);
+  const sign = v < 0 ? "−" : "";
+  return `${sign}${currencyOf(kind)}${Number((Math.abs(v) / div).toFixed(3))}${suffix}`;
+}
+
+function fmtV(v: number | null, kind: string): string {
+  if (v === null || v === undefined) return "—";
+  if (kind === "share") return `${(v * 100).toFixed(1)}%`;
+  if (kind === "percent") return `${v.toFixed(1)}%`;
+  if (kind === "index") return v.toFixed(3);
+  const cur = currencyOf(kind);
   const a = Math.abs(v);
   const sign = v < 0 ? "−" : "";
   if (a >= 1e9) return `${sign}${cur}${(a / 1e9).toFixed(2)}B`;

@@ -4,6 +4,8 @@ import {
   BE_REFORM_DESCRIPTION,
   conditionValues,
   filterRows,
+  fmtYear,
+  pathScale,
   yearPath,
 } from "./ReformValidationView";
 import type { PopulationRow } from "../types";
@@ -198,6 +200,77 @@ describe("a window total's year path", () => {
   test("a year's fy label is set aside, as NZ Treasury's years carry one", () => {
     const nz = [total, year("fy", 2028, { conditions: { ...conditions, fy: "2027-28" } })];
     expect(yearPath(total, nz).map((r) => r.claim_id)).toEqual(["fy"]);
+  });
+
+  test("an fy label on the total is set aside too", () => {
+    const labelled = {
+      ...total,
+      conditions: { ...total.conditions, fy: "2026-27 to 2028-29" },
+    };
+    expect(yearPath(labelled, rows).map((r) => r.claim_id)).toEqual([
+      "y2027",
+      "y2028",
+      "y2029",
+    ]);
+  });
+
+  test("two rows claiming one year leave no path, rather than a guess", () => {
+    const twice = [...rows, year("y2028-again", 2028)];
+    expect(yearPath(total, twice)).toEqual([]);
+  });
+
+  test("NZ Treasury's Budget 2025 path, as the feed stages it", () => {
+    // Working for Families abatement changes: the feed's conditions, less
+    // the fiscal_event-to-subgroup keys that every row here shares.
+    const shared = {
+      accounting_scope: "official_vote_operating_impact",
+      fiscal_event: "budget_2025",
+      geography: "NZ",
+      measure: "Working for Families – Abatement Changes",
+      source_scale: "nzd_millions",
+      subgroup: "total",
+    };
+    const nzRow = (claim_id: string, period: number, extra: Partial<PopulationRow>) =>
+      row({
+        claim_id,
+        source: "nz_treasury",
+        country: "NZ",
+        metric: "operating_cost_change",
+        unit_concept: "nzd",
+        value_kind: "nzd",
+        reform_key: "012d508d622f765c",
+        period,
+        ...extra,
+      });
+    const nzTotal = nzRow("nz-total", 2029, {
+      period_start: 2025,
+      period_end: 2029,
+      external_value: 205e6,
+      conditions: { ...shared, window_kind: "total" },
+    });
+    const printed = [0, 15, 63, 64, 63];
+    const nzYears = printed.map((m, i) =>
+      nzRow(`nz-${2025 + i}`, 2025 + i, {
+        external_value: m * 1e6,
+        conditions: { ...shared, fy: `${2024 + i}-${String(25 + i).slice(-2)}` },
+      }),
+    );
+    const path = yearPath(nzTotal, [nzTotal, ...nzYears.reverse()]);
+    expect(path.map((r) => r.period)).toEqual([2025, 2026, 2027, 2028, 2029]);
+    expect(path.reduce((s, r) => s + (r.external_value ?? 0), 0)).toBe(205e6);
+    expect(path.map((r) => fmtYear(r.external_value, r.value_kind, pathScale(path)))).toEqual(
+      ["NZ$0M", "NZ$15M", "NZ$63M", "NZ$64M", "NZ$63M"],
+    );
+  });
+
+  test("a year shows the three decimals its source prints", () => {
+    const scale = pathScale([row({ claim_id: "y", external_value: 70.736e9 })]);
+    expect(scale).toEqual([1e9, "B"]);
+    expect(fmtYear(70.736e9, "usd", scale)).toBe("$70.736B");
+    expect(fmtYear(-0.063e9, "usd", scale)).toBe("−$0.063B");
+    expect(fmtYear(0, "usd", scale)).toBe("$0B");
+    expect(fmtYear(null, "usd", scale)).toBe("—");
+    expect(fmtYear(0.25, "share", scale)).toBe("25.0%");
   });
 
   test("a row that is not a window total has no path", () => {
