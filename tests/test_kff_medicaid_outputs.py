@@ -7,6 +7,8 @@ import sqlite3
 import pytest
 
 from pipeline.build_kff_medicaid_outputs import REFORM_REF, RUN_ID, aggregate
+from scorecard_db import ScorecardDB
+from scorecard_db.baselines import register_baselines
 from scorecard_db.ingest_campaign import ingest
 from scorecard_db.models import ReformRef
 
@@ -169,6 +171,9 @@ def test_builder_emits_and_ingests_complete_reform_shape(tmp_path):
         assert all(row["sample"] == "True" for row in diagnostic_rows)
 
     db_path = tmp_path / "scorecard.db"
+    db = ScorecardDB(db_path)
+    register_baselines(db)
+    db.close()
     first = ingest(db_path, staged_dir=staged.parent)
     second = ingest(db_path, staged_dir=staged.parent)
     assert (

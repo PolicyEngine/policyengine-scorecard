@@ -1,6 +1,6 @@
 # PolicyEngine scorecard
 
-A template for comparing PolicyEngine/Populace estimates against every
+A template for comparing PolicyEngine/Microcosm estimates against every
 external score or analysis the model can plausibly run — as a filterable,
 honest scorecard. Every external number appears alongside its PolicyEngine
 counterpart with the delta and any concept-mismatch annotation; the misses
@@ -22,7 +22,7 @@ sources/<source-id>/
   annotations.json  concept-mismatch annotations; every one traces to
                     docs/, engine metadata, or a measured diagnostic
 pipeline/
-  compute_counterparts.py  PE metrics on the certified Populace artifact
+  compute_counterparts.py  PE metrics on the certified Microcosm artifact
                            (policyengine.py managed_microsimulation, Build P)
   build_comparison.py      join + derive rates/deltas → data/comparison.json
 app/                       the scorecard UI (bun + vite + react + ui-kit)
@@ -87,11 +87,36 @@ simlock -- .venv-pe/bin/python pipeline/compute_counterparts.py
 python pipeline/build_comparison.py
 ```
 
+UK side (#40; adapters are stdlib-only except ukmod-stats, which needs
+pypdf; the compute stage needs the managed policyengine-uk environment
+and the certified Microcosm UK 2023 bundle):
+
+```bash
+python sources/dwp-takeup/adapter.py          # + hbai-poverty, hmrc-personal-tax,
+python sources/obr-welfare/adapter.py         #   ukmod-stats
+simlock -- .venv-pe/bin/python pipeline/compute_uk_counterparts.py 2025
+```
+
+The single positional argument is the policy year (default 2025); both the
+baseline and fullpart runs always execute, and the script aborts rather than
+writing output if any take-up-validated benefit fails to move under the
+fullpart overrides — the movement check is per benefit, so one benefit
+responding never blesses another's unchanged caseload.
+
 App:
 
 ```bash
 cd app && bun install && bun dev
 ```
+
+## Deployment
+
+The application is connected to the `policyengine-scorecard` Vercel project
+through Vercel's native GitHub integration. Vercel builds from `app/` while
+including the repository-level data used by the application's `prebuild`
+script. Pull request branches receive preview deployments, and commits on
+`main` create production deployments. The deployed application is served at
+`/scorecard/`.
 
 ## Architecture for N sources
 

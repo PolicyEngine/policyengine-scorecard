@@ -1,9 +1,9 @@
-"""Ingest the populace reform-validation registry (per-release artifacts).
+"""Ingest the Microcosm reform-validation registry (per-release artifacts).
 
 Third population: the external-checks registry that previously rendered as
 calibration-diagnostics' "External checks" tab, now consolidated into the
 scorecard. Each ``sources/populace-reform-validation/raw/<release_id>.json``
-is one certified populace-us release's ``reform_validation.json``, produced
+is one certified Microcosm US release's ``reform_validation.json``, produced
 at the release's exact engine pins — so ingesting all of them yields a
 per-release **regression history** in ``pe_results`` (same claim, one result
 per release), which the interchange and platform grids don't have.
@@ -45,7 +45,7 @@ Engine pins are per release from each release_manifest.json, with per-row
 overrides where an artifact documents them: the l0-refit backfill note
 covers 33 rows scored offline at policyengine-us 1.729.0 (8 State-reform
 rows, the 18-row federal-EITC-by-state suite, and 7 program levels from
-the populace#345 expansion) while the release was built at 1.752.2. OBBBA
+the microcosm#345 expansion) while the release was built at 1.752.2. OBBBA
 scoring mode also differs by release (f0af251 chained a stack of its own;
 l0-refit scored provisions in isolation against pre-OBBBA law; buildi
 onward stack per JCX) and is recorded in the pe_construction so
@@ -59,12 +59,29 @@ expenditures, state agency actuals, and IRS EITC Central (TY2024 — a
 different vintage/product than the TY2022 SOI targets) -> held_out.
 
 Reform identity: rows don't carry executable reform dicts yet (the param
-dicts live in populace's state_reforms.json), so scored rows key off
+dicts live in Microcosm's state_reforms.json), so scored rows key off
 ``policy_ref`` descriptors ``{"policy": <row id>}`` — stable across
-releases. Upgrading these to framework="policyengine_us" awaits the populace
+releases. Upgrading these to framework="policyengine_us" awaits the Microcosm
 payload extension (see the integration issue). The CBO rate-option claim is
 scored against a pre-OBBBA baseline and says so in ReformRef.baseline +
 conditions["baseline_policy"].
+
+Country dimension (#62): the ingest is parameterised by country, not
+forked. Per-country config (raw dir, run-id prefix, registry mark, lane
+name, engine-pin map, claim currency) lives in the ``COUNTRIES`` map;
+``ingest(..., country="US")`` is the default and produces exactly the rows
+it always has, plus ``publication["country"]`` (claim ids are unchanged —
+publication is not part of the claim-id hash). The UK entry declares the
+structure with an EMPTY release map: the first ``reform_validation.json``
+from a managed Microcosm UK run adds its release_manifest.json pin there,
+and nothing UK is invented before that. The country-generalised artifact
+contract: same JSON shape (``release_id`` + ``reforms`` rows); non-US
+artifacts use the country-neutral categories ``Reform`` (a scored reform
+delta) and ``Program actual`` (a benefit-cost level), each carrying an
+explicit ``jct.publisher`` (the US category->publisher inference is US
+vocabulary and never runs for them); values are in the country's currency
+unit concept. Replacement scope is per country — prefixes are chosen so
+one country's wholesale replace can never delete another's rows.
 
 Rows whose benchmark is null (score_type "none": unscoreable expenditures)
 are skipped and tallied. Re-ingest is idempotent: every claim this module
@@ -92,28 +109,193 @@ from .models import (
     ReformRef,
     TimeBasis,
     UnitConcept,
+    baseline_key,
 )
 
 REPO = Path(__file__).resolve().parent.parent
 RAW = REPO / "sources" / "populace-reform-validation" / "raw"
+# JCX-35-25's Effective column, verbatim (pdftotext -layout, re-grepped):
+# the harvest staging carries it per provision row.
+JCX_35_25_STAGED = (
+    REPO / "sources" / "harvest-2026-08-02" / "jct" / "claims_staged.jsonl"
+)
 RUN_PREFIX = "populace-rv-"
 REGISTRY_MARK = "populace_reform_validation"
 
-# Exact engine pins per release (from each release_manifest.json on HF;
-# the artifact's PE values were computed at these versions).
-ENGINE_VERSIONS = {
-    "populace-us-2024-f0af251-703bd81a565c-20260620T201958Z": "1.729.0",
-    "populace-us-2024-sparse-l0-refit-57k-71a0887-national-only-20260701": "1.752.2",
-    "populace-us-2024-buildi-sparse-rmloss100-6e8e929-20260709T034135Z": "1.764.6",
-    "populace-us-2024-buildj-sparse-rmloss100-75d5add-20260710T094201Z": "1.764.6",
-    "populace-us-2024-buildo-sparse-rmloss100-22bd902-20260722T232627Z": "1.764.6",
+# Executed-baseline provenance (issue #13). Level / reform_delta /
+# repeal_delta rows run against current law. OBBBA rows differ by the
+# release's scoring mode: isolated runs executed pre-OBBBA expiry law as
+# their baseline (the l0 backfill note's shared 2,735.78B world); stacked
+# runs (f0af251's own chain and the buildi+ JCX producer) executed the
+# stack below each provision's position — one registered world per
+# (chain, provision), with the raw chain ordinal in the construction
+# string.
+_CURRENT_LAW_KEY = BASELINE.baseline_key()
+_ISOLATED_KEY = baseline_key({"policy": "pre_obbba_expiry_2026"})
+
+# Stacked runs execute a DISTINCT world per (chain, provision): current
+# law plus the provisions above this one in that chain. Two chains exist
+# — f0af251's own (through the pre-scope-fix exemption row and a separate
+# UNSCORED senior-deduction link, which still feeds later baselines) and
+# the buildi+ JCX producer's. Each provision keys its own registered
+# world; stacked constructions carry the RAW chain ordinal (chain_posNN
+# counts unscored links too), and isolated runs carry no position — their
+# baseline is the shared expiry world.
+_STACK_CHAIN = {"stacked_chained": "f0af251", "jcx_stacked": "jcx_producer"}
+
+
+def stack_baseline_descriptor(mode: str, provision_id: str) -> dict:
+    return {
+        "policy": "obbba_stack_below",
+        "chain": _STACK_CHAIN[mode],
+        "provision": provision_id,
+    }
+
+
+def _obbba_baseline_key(mode: str, provision_id: str) -> str:
+    if mode == "isolated":
+        return _ISOLATED_KEY
+    return baseline_key(stack_baseline_descriptor(mode, provision_id))
+
+
+# Per-country ingest configuration (#62). run_prefix values must never be
+# prefixes of each other: the wholesale replace deletes LIKE '<prefix>%',
+# so an overlapping prefix would let one country's ingest delete
+# another's results. engine_versions holds the exact pins per release
+# (from each release_manifest.json on HF; the artifact's PE values were
+# computed at these versions). The UK map is deliberately EMPTY — it is
+# populated by the first reform_validation.json a managed Microcosm UK run
+# produces, never invented here; until then a UK ingest fails loudly at
+# "no artifacts".
+# This lane's own transition date, and the UK family's SHARED top-level
+# feed literal — every UK ingest must pass the same one or the committed
+# data/lanes.json drifts with ingest order (sync_lane_feed's contract).
+LANE_UPDATED = "2026-08-17"
+FEED_UPDATED = "2026-08-19"
+LANE_FEED_META = {
+    "source": "Microcosm releases",
+    "area": "reform-validation registry (per-release)",
+    "mode": 2,
+    "country": "UK",
 }
+
+COUNTRIES = {
+    "US": {
+        "raw_dir": RAW,
+        "run_prefix": RUN_PREFIX,
+        "registry_mark": REGISTRY_MARK,
+        "lane": "populace-reform-validation",
+        "currency": "usd",
+        "engine_versions": {
+            "populace-us-2024-f0af251-703bd81a565c-20260620T201958Z": "1.729.0",
+            "populace-us-2024-sparse-l0-refit-57k-71a0887-national-only-20260701": "1.752.2",
+            "populace-us-2024-buildi-sparse-rmloss100-6e8e929-20260709T034135Z": "1.764.6",
+            "populace-us-2024-buildj-sparse-rmloss100-75d5add-20260710T094201Z": "1.764.6",
+            "populace-us-2024-buildo-sparse-rmloss100-22bd902-20260722T232627Z": "1.764.6",
+            # Certified with policyengine.py 6.2.1 (bundle us-6.2.1); produced
+            # locally by microcosm's post-export probe — see the raw file's
+            # provenance note.
+            "populace-us-2024-spm-20260915": "2.2.1",
+        },
+    },
+    "UK": {
+        "raw_dir": REPO / "sources" / "populace-reform-validation" / "raw_uk",
+        "run_prefix": "populace-uk-rv-",
+        "registry_mark": "populace_uk_reform_validation",
+        "lane": "populace-uk-reform-validation",
+        "currency": "gbp",
+        "engine_versions": {},
+    },
+}
+
+# UK artifact publisher -> the CANONICAL source slug the merged UK
+# ingests already use. Closed: an unregistered publisher raises rather
+# than minting claims under a parallel identity beside the ingested
+# 15,858. "hmrc"/"dwp" are the artifact's own shorthand and are NOT the
+# claim identities — uk_hmrc and dwp_takeup are.
+UK_PUBLISHERS = {
+    "hmrc": "uk_hmrc",
+    "dwp": "dwp_takeup",
+    "obr": "obr",
+    "hmt": "hm_treasury",
+    "dwp_expenditure": "obr",
+}
+
+# Executed-baseline worlds a UK artifact may declare. The US path derives
+# real worlds per scoring mode; the UK path used to hard-code current law
+# for every row, so a stacked or non-current-law run would have been
+# silently mis-stamped. A UK artifact must SAY which world it executed,
+# and the value must be a world baselines.py describes.
+UK_EXECUTED_BASELINES = {
+    "current_law": {"policy": "current_law"},
+    "pre_ab2025": {"policy": "pre_ab2025"},
+    "pre_frr_uc_deductions": {"policy": "pre_frr_uc_deductions"},
+    "hmrc_indexed_baseline_spring_2025": {
+        "policy": "hmrc_indexed_baseline_spring_2025"
+    },
+}
+
+
+def _uk_executed_baseline(artifact: dict, release_id: str) -> str:
+    declared = artifact.get("executed_baseline")
+    if declared is None:
+        raise ValueError(
+            f"{release_id}: a UK reform-validation artifact must declare "
+            "`executed_baseline` — the executed world is result provenance "
+            "and cannot be assumed to be current law "
+            f"(known: {sorted(UK_EXECUTED_BASELINES)})"
+        )
+    if declared not in UK_EXECUTED_BASELINES:
+        raise ValueError(
+            f"{release_id}: unregistered executed_baseline {declared!r} — "
+            "register the world in scorecard_db/baselines.py and add it "
+            "here deliberately"
+        )
+    return baseline_key(UK_EXECUTED_BASELINES[declared])
+
+
+def _resolve_existing_claim(db, claim) -> str | None:
+    """The claim_id of the ONE ingested claim this row is about, or None.
+
+    A neutral UK row that mints a fresh claim creates a parallel identity
+    beside the canonical UK catalog rather than attaching a PE result to
+    it. Resolution is exactly-one-match or nothing: two matches are an
+    ambiguity a human must resolve, never a silent pick.
+    """
+    cond = claim.conditions
+    rows = db.conn.execute(
+        "SELECT claim_id FROM external_scores"
+        " WHERE source = ? AND metric = ? AND period = ?"
+        "   AND unit_concept = ?"
+        "   AND IFNULL(json_extract(conditions, '$.program'), '') = ?"
+        "   AND IFNULL(json_extract(conditions, '$.geography'), '') = ?"
+        "   AND IFNULL(json_extract(conditions, '$.country'), 'US') = 'UK'",
+        (
+            claim.source,
+            claim.metric.value,
+            claim.period,
+            claim.unit_concept.value,
+            cond.get("program", ""),
+            cond.get("geography", ""),
+        ),
+    ).fetchall()
+    if len(rows) > 1:
+        raise ValueError(
+            f"{claim.source}/{cond.get('program')}/{claim.period}: "
+            f"{len(rows)} ingested claims match this row — resolve the "
+            "ambiguity deliberately (claim_id-direct), never pick one"
+        )
+    return rows[0][0] if rows else None
+
+
+# US alias kept for the module's own US-specific tables below.
+ENGINE_VERSIONS = COUNTRIES["US"]["engine_versions"]
 
 # Pin overrides an artifact documents about itself, keyed per category and
 # per row id. The l0-refit backfill note names three offline batches scored
 # at 1.729.0 on the released H5 (the release itself was built at 1.752.2):
 # "State reform rows appended offline … at policyengine-us 1.729.0", the
-# populace#345 expansion's "7 new program levels (VA/OH/MO/SC EITC-family,
+# microcosm#345 expansion's "7 new program levels (VA/OH/MO/SC EITC-family,
 # CO FAC, ID/UT CTC) + 18-row federal EITC by state suite … scored locally
 # at pe-us 1.729 on the release H5".
 _L0 = "populace-us-2024-sparse-l0-refit-57k-71a0887-national-only-20260701"
@@ -154,6 +336,7 @@ OBBBA_SCORING_MODE = {
     "populace-us-2024-buildi-sparse-rmloss100-6e8e929-20260709T034135Z": "jcx_stacked",
     "populace-us-2024-buildj-sparse-rmloss100-75d5add-20260710T094201Z": "jcx_stacked",
     "populace-us-2024-buildo-sparse-rmloss100-22bd902-20260722T232627Z": "jcx_stacked",
+    "populace-us-2024-spm-20260915": "jcx_stacked",
 }
 
 # Registry OBBBA row id -> the JCX-35-25 provision label the harvest keyed
@@ -276,10 +459,19 @@ _SOI_TAXES = {
 }
 
 
+def _pe_block(row: dict) -> dict:
+    """The row's PE block. The producer keyed it "populace" until the repo
+    became microcosm; releases from then on key it "microcosm"."""
+    block = row.get("populace", row.get("microcosm"))
+    if block is None:
+        raise KeyError(f"{row['id']}: no populace/microcosm PE block")
+    return block
+
+
 def _state_of(row: dict) -> str | None:
     """State code from the row's measure or id prefix, else None."""
     for token in (
-        (row["populace"].get("measure") or "").split("_")[0],
+        (_pe_block(row).get("measure") or "").split("_")[0],
         row["id"]
         .removeprefix("state_repeal_")
         .removeprefix("state_")
@@ -292,9 +484,30 @@ def _state_of(row: dict) -> str | None:
     return None
 
 
-def _publisher(row: dict) -> str:
+def _publisher(row: dict, country: str = "US") -> str:
     src = row["jct"].get("source") or ""
     cat = row["category"]
+    # Country-neutral categories carry their publisher explicitly — the
+    # inference below is US vocabulary and never runs for them.
+    if cat in ("Reform", "Program actual"):
+        publisher = row["jct"].get("publisher")
+        if not publisher:
+            raise ValueError(
+                f"{row['id']}: neutral category {cat!r} needs jct.publisher"
+            )
+        if country == "UK":
+            # Map to the CANONICAL source slug the merged UK ingests use,
+            # so results attach to the existing catalog instead of
+            # standing up "hmrc" beside "uk_hmrc".
+            if publisher not in UK_PUBLISHERS:
+                raise ValueError(
+                    f"{row['id']}: unregistered UK publisher {publisher!r} "
+                    f"(known: {sorted(UK_PUBLISHERS)}) — a new publisher is "
+                    "mapped to a canonical source slug deliberately, never "
+                    "passed through as a parallel identity"
+                )
+            return UK_PUBLISHERS[publisher]
+        return publisher
     if cat in ("IRS SOI actual",):
         return "irs_soi"
     if cat == "Federal EITC by state":
@@ -331,6 +544,10 @@ _BIENNIUM = re.compile(r"\((\d{4})-(\d{2}) biennium")
 _FY_SPAN = re.compile(r"\bFY(\d{4})-(\d{2})\b")
 _FY = re.compile(r"\bFY(\d{4})\b")
 _TY_CY = re.compile(r"\b(?:TY|CY)(\d{4})\b")
+# UK financial-year label as every merged UK ingest writes it: "2026-27",
+# with or without an FY prefix. Period is the END year — the convention of
+# every LIVE claim in the DB (models.py, `fy`).
+_UK_FY = re.compile(r"^(?:FY)?(\d{4})-(\d{2})$")
 
 
 def _parse_window(
@@ -366,29 +583,84 @@ def _parse_window(
     raise ValueError(f"cannot parse claim period from window {window!r}")
 
 
-def _map_row(row: dict) -> tuple[ExternalScore, str] | None:
+def _uk_period(window, fallback: int) -> tuple[int, TimeBasis, str]:
+    """(period, time_basis, fy_label) for a UK row.
+
+    UK claims are financial-year claims and must SAY so. A bare "2026"
+    used to fall through to the generic annual branch and mint an
+    annual-2026 claim with status=comparable — a fail-open identity, and
+    an off-by-one against every merged UK ingest, which keys the FY END
+    year. The label is required, and the period is that end year.
+    """
+    w = str(window or fallback).strip()
+    m = _UK_FY.match(w)
+    if not m:
+        raise ValueError(
+            f"UK rows are financial-year claims and need an explicit FY "
+            f"label ('2026-27'), got window {window!r} — a bare year mints "
+            "an annual claim that no UK ingest can join to"
+        )
+    start = int(m.group(1))
+    if (start + 1) % 100 != int(m.group(2)):
+        raise ValueError(f"UK FY label {w!r}: suffix is not start year + 1")
+    return start + 1, TimeBasis.FISCAL_YEAR, f"{start}-{m.group(2)}"
+
+
+def _map_row(
+    row: dict,
+    currency: UnitConcept = UnitConcept.USD,
+    default_geo: str = "US",
+    registry_mark: str = REGISTRY_MARK,
+    country: str = "US",
+) -> tuple[ExternalScore, str] | None:
     """(claim, pe_construction) for one artifact row; None -> skip.
 
     OBBBA and matching-benchmark "State program" repeal rows never reach
     here — ingest() routes them (harvest attachment / drop) first.
+    currency/default_geo come from the country config; the US categories
+    keep their historical USD/US literals untouched.
     """
     value = row["jct"].get("score")
     if value is None:
         return None
     cat = row["category"]
-    measure = row["populace"].get("measure") or ""
+    measure = _pe_block(row).get("measure") or ""
     window = row["jct"].get("window")
-    period, time_basis, period_start, period_end, window_kind = _parse_window(
-        window, int(row["period"])
-    )
-    conditions: dict[str, str] = {}
+    period_start = period_end = window_kind = None
+    if country == "US":
+        period, time_basis, period_start, period_end, window_kind = _parse_window(
+            window, int(row["period"])
+        )
+        conditions: dict[str, str] = {}
+    else:
+        period, time_basis, fy_label = _uk_period(window, int(row["period"]))
+        # country in CONDITIONS, not only in publication: the exporter and
+        # the app's country view read conditions["country"] (its absence
+        # IS "US"), so a publication-only stamp filed UK rows under US.
+        # US claims stay country-less, so their claim ids are unchanged.
+        conditions: dict[str, str] = {"country": country, "fy": fy_label}
     if window_kind:
         conditions["window_kind"] = window_kind
     state = _state_of(row)
     reform: ReformRef = BASELINE
     construction = f"level:{measure}"
 
-    if cat in ("Federal reform", "State reform", "Mechanical check"):
+    if cat == "Reform":
+        # Country-neutral scored reform delta (the non-US artifact
+        # contract; see module docstring).
+        metric, uc, kind = Metric.REVENUE_CHANGE, currency, currency.value
+        reform = ReformRef(
+            framework="policy_ref",
+            reform={"policy": row["id"], "registry": registry_mark},
+        )
+        conditions["geography"] = default_geo
+        construction = f"reform_delta:{measure}"
+    elif cat == "Program actual":
+        # Country-neutral benefit-cost level.
+        metric, uc, kind = Metric.BENEFIT_COST, currency, currency.value
+        conditions["geography"] = default_geo
+        conditions["program"] = measure or row["id"]
+    elif cat in ("Federal reform", "State reform", "Mechanical check"):
         metric, uc, kind = Metric.REVENUE_CHANGE, UnitConcept.USD, "usd"
         if cat == "Mechanical check":
             metric = Metric.BENEFIT_COST
@@ -401,7 +673,7 @@ def _map_row(row: dict) -> tuple[ExternalScore, str] | None:
             conditions["baseline_policy"] = "pre_obbba_current_law"
         reform = ReformRef(
             framework="policy_ref",
-            reform={"policy": row["id"], "registry": REGISTRY_MARK},
+            reform={"policy": row["id"], "registry": registry_mark},
             baseline=baseline,
         )
         conditions["geography"] = state or "US"
@@ -454,12 +726,15 @@ def _map_row(row: dict) -> tuple[ExternalScore, str] | None:
 
     conditions.update(ROW_CONDITIONS.get(row["id"], {}))
     relationship = "held_out"
-    if cat in ("JCT tax expenditure", "IRS SOI actual"):
+    if (
+        cat in ("JCT tax expenditure", "IRS SOI actual")
+        and row["id"] not in SOI_HELD_OUT
+    ) or cat in IN_SAMPLE_CATEGORIES:
         relationship = "consumed_as_target"
 
     return (
         ExternalScore(
-            source=_publisher(row),
+            source=_publisher(row, country),
             metric=metric,
             unit_concept=uc,
             period=period,
@@ -477,7 +752,7 @@ def _map_row(row: dict) -> tuple[ExternalScore, str] | None:
                 "score_type": row["jct"].get("score_type") or "",
                 "window": window or "",
                 "name": row.get("name") or "",
-                "registry": REGISTRY_MARK,
+                "registry": registry_mark,
             },
             value_kind=kind,
         ),
@@ -492,7 +767,7 @@ def _pe_value(row: dict, construction: str) -> float:
     before) which wrote the level into budget_effect; deltas always live in
     budget_effect. A mapped row without a value is a producer bug — fail.
     """
-    pop = row["populace"]
+    pop = _pe_block(row)
     if construction.startswith("level:"):
         value = pop.get("baseline_total")
         if value is None:
@@ -514,7 +789,7 @@ def _status(row: dict, claim: ExternalScore, construction: str) -> ComparisonSta
     """
     if row["id"] in STATUS_OVERRIDES:
         return STATUS_OVERRIDES[row["id"]]
-    sim_period = row["populace"].get("period") or row["period"]
+    sim_period = _pe_block(row).get("period") or row["period"]
     if (
         row["jct"].get("score_type") in ("approximation", "tax_expenditure")
         # MI HB4170's window is "annual (approximate)" with a fiscal_note
@@ -562,16 +837,27 @@ def _obbba_results(
     claims: dict[str, ExternalScore],
     tallies: dict,
     validate: bool,
+    position: int,
+    country: str = "US",
+    run_prefix: str = RUN_PREFIX,
+    registry_mark: str = REGISTRY_MARK,
 ) -> list[PEResult]:
     """Attach the registry's OBBBA computation to the canonical harvest
     claims — the FY2026 provision claim, and the FY2027 one when the
     registry carries that benchmark. Same PE value both times (calendar-2026
     liability), so both are constructed comparisons; the construction names
     the release's scoring mode and the CY-for-FY approximation."""
+    # OBBBA is a JCT scoring exercise: US-only by construction. A
+    # non-US artifact must never reach this path — its rows would take
+    # the US run prefix/registry mark and become deletable by the US
+    # wholesale-delete, the exact cross-country deletion the disjoint
+    # prefixes exist to prevent.
+    if country != "US":
+        raise ValueError(f"OBBBA rows are US-only; got country {country!r}")
     provision = OBBBA_PROVISIONS.get(row["id"])
     if provision is None:
         raise ValueError(f"OBBBA row {row['id']} missing from OBBBA_PROVISIONS")
-    measure = row["populace"].get("measure") or ""
+    measure = _pe_block(row).get("measure") or ""
     mode = OBBBA_SCORING_MODE[release_id]
     pe_value = _pe_value(row, f"reform_delta:{measure}")
     results = []
@@ -607,7 +893,7 @@ def _obbba_results(
                 conditions={"geography": "US", "scoring": "conventional"},
                 reform=ReformRef(
                     framework="policy_ref",
-                    reform={"policy": row["id"], "registry": REGISTRY_MARK},
+                    reform={"policy": row["id"], "registry": registry_mark},
                 ),
                 calibration_relationship="held_out",
                 source_column=row["id"],
@@ -617,7 +903,7 @@ def _obbba_results(
                     "score_type": row["jct"].get("score_type") or "",
                     "window": f"FY{fy}",
                     "name": row.get("name") or "",
-                    "registry": REGISTRY_MARK,
+                    "registry": registry_mark,
                 },
                 value_kind="usd",
             )
@@ -629,23 +915,169 @@ def _obbba_results(
             # FY2027 3,398M pre-audit vs 3,110M). The value isn't part of
             # claim_id, so overwriting keeps the id stable.
             claims[cid] = claim
+        status, note = ComparisonStatus.CONSTRUCTED, None
+        if fy == 2026:
+            status, note = _fy2026_timing(
+                provision, row["jct"].get("score"), row["jct"].get("score_fy2027")
+            )
         results.append(
             PEResult(
                 claim_id=cid,
                 computed_value=pe_value,
-                status=ComparisonStatus.CONSTRUCTED,
+                status=status,
+                annotations=[note] if note else [],
                 engine_version=engine,
                 data_bundle=release_id,
-                pe_construction=(f"reform_delta:{measure}:{mode}:cy2026_for_fy{fy}"),
-                run_id=f"{RUN_PREFIX}{release_id}",
+                pe_construction=(
+                    f"reform_delta:{measure}:{mode}"
+                    + (f":chain_pos{position:02d}" if mode != "isolated" else "")
+                    + f":cy2026_for_fy{fy}"
+                ),
+                run_id=f"{run_prefix}{release_id}",
                 computed_at=computed_at,
+                baseline_key=_obbba_baseline_key(mode, row["id"]),
             )
         )
     return results
 
 
-def ingest(db_path: Path, raw_dir: Path | None = None) -> dict:
-    raw_dir = raw_dir or RAW
+# IRS SOI rows whose quantity no calibration target consumes (diagnosis
+# batch 2, B7, extended 2026-10-06). None of the spm-20260915 release's
+# 5,659 targets names AMT, education credits, NIIT, self-employment tax or
+# the saver's credit in any field, and there is no self-employment-income
+# target either; their inputs are disciplined only indirectly through
+# income margins, which the doctrine (relationships.py) labels held_out.
+# Nonrefundable CTC stays consumed: non_refundable_ctc = ctc -
+# refundable_ctc, and both ctc_amount and actc_amount are targets; so do
+# refundable CTC and net income tax.
+SOI_HELD_OUT = {
+    "soi_amt",
+    "soi_education_credits",
+    "soi_niit",
+    "soi_savers_credit",
+    "soi_se_tax",
+}
+
+# Registry categories whose quantity the release calibrates although the
+# registry exports the rows with in_sample=false. "Federal EITC by state"
+# (18 rows, IRS EITC Central TY2024 State totals): the spm-20260915
+# release targets SOI Historic Table 2 TY2022 State EITC claims and
+# amounts, by number of children, for all 51 jurisdictions (510 targets;
+# fed_eitc_ny's PE value $3,870,160,244 is the calibrated
+# ...state_eitc.ny.ny.eitc_amount estimate). The row measures vintage
+# drift, not out-of-sample geography (lane nta-eitc, 2026-10-06).
+IN_SAMPLE_CATEGORIES = {"Federal EITC by state"}
+
+_EFFECTIVE: dict[str, str] | None = None
+
+
+def _jcx_effective(provision: str) -> str:
+    """JCX-35-25's verbatim Effective entry for a provision ("" if absent)."""
+    global _EFFECTIVE
+    if _EFFECTIVE is None:
+        _EFFECTIVE = {}
+        if JCX_35_25_STAGED.exists():
+            for line in JCX_35_25_STAGED.read_text().splitlines():
+                r = json.loads(line)
+                c = r.get("conditions") or {}
+                if (
+                    c.get("bill_version") == "JCX-35-25"
+                    and r.get("row_kind") == "provision"
+                ):
+                    _EFFECTIVE[c["provision"]] = r.get("effective_verbatim") or ""
+    return _EFFECTIVE.get(provision, "")
+
+
+def _fy2026_timing(provision: str, score_fy2026, score_fy2027):
+    """(status, annotation) for a calendar-2026 liability set against
+    JCT's FY2026 receipts (diagnosis batch 2, item A1).
+
+    A provision first applying to taxable years beginning after 12/31/2025
+    (or decedents/gifts after it) reaches FY2026 (Oct 2025-Sep 2026) only
+    through the TY2026 withholding year, so JCT's FY2026 value is a partial
+    ramp and the full-year CY2026 liability is not the same quantity: a
+    concept mismatch, compared on FY2027 instead. A provision effective
+    from TY2025 mixes the TY2025 settlement with TY2026 withholding in
+    FY2026: still constructed, annotated."""
+    effective = _jcx_effective(provision)
+    share = ""
+    if score_fy2026 and score_fy2027:
+        share = f" JCT's own FY2026 value is {score_fy2026 / score_fy2027:.0%} of its FY2027 value."
+    if effective.endswith("12/31/25"):
+        return ComparisonStatus.CONCEPT_MISMATCH, (
+            f"JCX-35-25 reports fiscal-year receipts. This provision is effective "
+            f"'{effective}', so FY2026 (Oct 2025-Sep 2026) holds only the "
+            f"withholding-year part of the TY2026 effect.{share} PolicyEngine "
+            "reports one full calendar-2026 liability change: compare with the "
+            "FY2027 claim."
+        )
+    if effective:
+        return ComparisonStatus.CONSTRUCTED, (
+            f"JCX-35-25 reports fiscal-year receipts. This provision is effective "
+            f"'{effective}', so FY2026 mixes the TY2025 settlement with TY2026 "
+            "withholding; PolicyEngine reports the calendar-2026 liability change."
+        )
+    return ComparisonStatus.CONSTRUCTED, None
+
+
+def ingest_uk(db_path: Path, raw_dir: Path | None = None) -> dict:
+    """The UK step for deterministic builds (build_db).
+
+    The UK artifact does not exist yet — issue #79's run produces the
+    first one. Until then the lane must still be WRITTEN, as an explicit
+    "awaiting artifact" row: a build that simply never invoked the UK
+    ingest left the DB indistinguishable from one where the artifact
+    existed and was silently ignored, which is the failure this step
+    removes. Once the artifact lands, this same call ingests it with no
+    further wiring.
+    """
+    cfg = COUNTRIES["UK"]
+    raw_dir = raw_dir or cfg["raw_dir"]
+    artifacts = sorted(raw_dir.glob("*.json")) if raw_dir.exists() else []
+    if artifacts:
+        return ingest(db_path, raw_dir=raw_dir, country="UK")
+    from .ingest_harvest import sync_lane_feed
+
+    db = ScorecardDB(db_path)
+    with db.conn:
+        db.conn.execute(
+            LANE_SQL,
+            (
+                cfg["lane"],
+                "registered",
+                "0 claims — no Microcosm UK reform_validation.json exists "
+                "yet (issue #79 produces the first one); the lane is "
+                "declared empty rather than absent",
+                LANE_UPDATED,
+            ),
+        )
+    # ...and the lane reaches mission control, filed under UK. Writing it
+    # to SQLite alone left it invisible in the app. FEED_UPDATED is the
+    # UK family's shared literal (sync_lane_feed's contract).
+    sync_lane_feed(
+        db,
+        REPO / "data" / "lanes.json",
+        FEED_UPDATED,
+        lanes={cfg["lane"]: LANE_FEED_META},
+    )
+    db.close()
+    return {
+        "releases": 0,
+        "claims_upserted": 0,
+        "results": 0,
+        "awaiting_artifact": True,
+    }
+
+
+def ingest(db_path: Path, raw_dir: Path | None = None, country: str = "US") -> dict:
+    if country not in COUNTRIES:
+        raise ValueError(f"unknown country {country!r}; known: {sorted(COUNTRIES)}")
+    cfg = COUNTRIES[country]
+    raw_dir = raw_dir or cfg["raw_dir"]
+    engine_versions = cfg["engine_versions"]
+    run_prefix = cfg["run_prefix"]
+    registry_mark = cfg["registry_mark"]
+    currency = UnitConcept(cfg["currency"])
     db = ScorecardDB(db_path)
     claims: dict[str, ExternalScore] = {}
     results: list[PEResult] = []
@@ -654,6 +1086,8 @@ def ingest(db_path: Path, raw_dir: Path | None = None) -> dict:
         "superseded_repeal_constructions": 0,
         "obbba_attached_results": 0,
         "obbba_fallback_claims": 0,
+        "uk_attached_results": 0,
+        "uk_minted_claims": 0,
     }
     releases = sorted(raw_dir.glob("*.json"), key=lambda p: _release_timestamp(p.stem))
     if not releases:
@@ -661,11 +1095,16 @@ def ingest(db_path: Path, raw_dir: Path | None = None) -> dict:
     for path in releases:
         artifact = json.loads(path.read_text())
         release_id = artifact["release_id"]
-        base_engine = ENGINE_VERSIONS.get(release_id)
+        executed_key = (
+            _CURRENT_LAW_KEY
+            if country == "US"
+            else _uk_executed_baseline(artifact, release_id)
+        )
+        base_engine = engine_versions.get(release_id)
         if base_engine is None:
             raise SystemExit(
-                f"{release_id} missing from ENGINE_VERSIONS — add its "
-                "release_manifest.json pin"
+                f"{release_id} missing from the {country} engine_versions "
+                "map in COUNTRIES — add its release_manifest.json pin"
             )
         overrides = ENGINE_OVERRIDES.get(release_id, {})
         computed_at = _release_timestamp(release_id)
@@ -674,7 +1113,10 @@ def ingest(db_path: Path, raw_dir: Path | None = None) -> dict:
             for r in artifact["reforms"]
             if r["category"] == "State program actual"
         }
+        obbba_position = 0  # raw chain ordinal: counts unscored links too
         for row in artifact["reforms"]:
+            if row["category"] == "OBBBA":
+                obbba_position += 1
             if row["jct"].get("score") is None:
                 skipped.append(f"{release_id[:20]}…:{row['id']}")
                 continue
@@ -694,6 +1136,10 @@ def ingest(db_path: Path, raw_dir: Path | None = None) -> dict:
                         claims,
                         tallies,
                         validate=path == releases[-1],
+                        position=obbba_position,
+                        country=country,
+                        run_prefix=run_prefix,
+                        registry_mark=registry_mark,
                     )
                 )
                 continue
@@ -712,13 +1158,42 @@ def ingest(db_path: Path, raw_dir: Path | None = None) -> dict:
                         )
                     tallies["superseded_repeal_constructions"] += 1
                     continue
-            mapped = _map_row(row)
+            mapped = _map_row(row, currency, country, registry_mark, country)
             if mapped is None:
                 skipped.append(f"{release_id[:20]}…:{row['id']}")
                 continue
             claim, construction = mapped
-            cid = claim.claim_id()
-            claims.setdefault(cid, claim)
+            annotations: list[str] = []
+            if country == "US":
+                cid = claim.claim_id()
+                claims.setdefault(cid, claim)
+            else:
+                # Attach to the canonical UK claim when exactly one exists;
+                # only mint when the catalog genuinely has nothing.
+                existing = _resolve_existing_claim(db, claim)
+                if existing is not None:
+                    cid = existing
+                    tallies["uk_attached_results"] += 1
+                    annotations.append(
+                        f"attached to ingested claim {cid} "
+                        f"({claim.source}/{claim.conditions.get('program')}/"
+                        f"{claim.conditions['fy']})"
+                    )
+                else:
+                    cid = claim.claim_id()
+                    claims.setdefault(cid, claim)
+                    tallies["uk_minted_claims"] += 1
+                # PE-UK's engine time_period is the FY START year while the
+                # claim keys the END year. Record the offset as RESULT
+                # provenance and assert it, so the one-year gap is a stated
+                # fact rather than a silent convention.
+                engine_period = claim.period - 1
+                if claim.period - engine_period != 1:  # pragma: no cover
+                    raise ValueError("UK engine-period offset must be exactly one year")
+                annotations.append(
+                    f"engine_time_period={engine_period} (PE-UK keys the FY "
+                    f"START year; the claim keys the END year {claim.period})"
+                )
             results.append(
                 PEResult(
                     claim_id=cid,
@@ -727,8 +1202,10 @@ def ingest(db_path: Path, raw_dir: Path | None = None) -> dict:
                     engine_version=engine,
                     data_bundle=release_id,
                     pe_construction=construction,
-                    run_id=f"{RUN_PREFIX}{release_id}",
+                    run_id=f"{run_prefix}{release_id}",
                     computed_at=computed_at,
+                    baseline_key=executed_key,
+                    annotations=annotations,
                 )
             )
 
@@ -753,24 +1230,28 @@ def ingest(db_path: Path, raw_dir: Path | None = None) -> dict:
     # module's own results, then every claim it minted last time (marked
     # in publication — never the harvest claims it only attaches results
     # to).
+    # Country rides in publication (not conditions), so claim ids are
+    # exactly what they were before the country dimension existed.
+    for c in claims.values():
+        c.publication["country"] = country
     score_rows = [ScorecardDB.score_row(c) for c in claims.values()]
     result_rows = [ScorecardDB.result_row(r) for r in results]
     n_claims, n_results = len(score_rows), len(result_rows)
     with db.conn:
         db.conn.execute(
-            "DELETE FROM pe_results WHERE run_id LIKE ?", (f"{RUN_PREFIX}%",)
+            "DELETE FROM pe_results WHERE run_id LIKE ?", (f"{run_prefix}%",)
         )
         db.conn.execute(
             "DELETE FROM external_scores"
             " WHERE json_extract(publication, '$.registry') = ?",
-            (REGISTRY_MARK,),
+            (registry_mark,),
         )
         db.conn.executemany(SCORES_SQL, score_rows)
         db.conn.executemany(RESULTS_SQL, result_rows)
         db.conn.execute(
             LANE_SQL,
             (
-                "populace-reform-validation",
+                cfg["lane"],
                 "ingested",
                 f"{n_claims} claims, {n_results} per-release results "
                 f"({len(releases)} releases,"

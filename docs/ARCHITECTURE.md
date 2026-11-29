@@ -34,8 +34,8 @@ document is the contract that makes instance N cheap.
 
 ## The tidy row schema (adapter contract)
 
-Every adapter emits rows of exactly this shape; nothing downstream knows
-anything source-specific except the counterpart mapping:
+Every adapter emits rows with at least these fields; nothing downstream
+knows anything source-specific except the counterpart mapping:
 
 ```json
 {
@@ -56,7 +56,11 @@ anything source-specific except the counterpart mapping:
 Conventions: counts in raw units (adapter undoes source scaling), rates as
 fractions, `subgroup` slugs shared across sources where concepts genuinely
 match (age bands, race, disability), `variant` for source-side methodological
-forks (e.g. TANF with/without solely-state-funded programs).
+forks (e.g. TANF with/without solely-state-funded programs, a costing's
+behavioural scenario). An adapter may carry its source's own facets beside
+these fields (a table and column, a fiscal-year label, the value as printed);
+the lane's ingester must name every field it accepts and reject any other
+(`harvest.require_fields`).
 
 ## The PE side
 
@@ -89,7 +93,7 @@ Two standing rulings (Max, 2026-08-02), enforced in
    margins; admin preferred for the same cell — CD income binds from SOI);
    survey tax-benefit quantities (total SNAP from the CPS) and their
    derivatives (SPM/OPM poverty above all; other models' survey-based
-   estimates) = never. Populace replaces the survey's tax-benefit
+   estimates) = never. Microcosm replaces the survey's tax-benefit
    measurement — fitting the survey-derived version launders its error
    back in and destroys the validation signal. Release gates may fail a
    certification on a held-out regression (doctrine point 3); fitting the
@@ -153,12 +157,147 @@ Operating rules for the agent stage:
    work beyond labels.
 4. Run the diagnosis stage on the new divergence queue.
 
+### Built after Urban
+
+- **FNS state SNAP participation rates** (`sources/fns-snap-rates/`, lane
+  `fns-snap-rates`, issue #2): a PDF table adapter with an
+  independent-recompute QC (every published rate is rebuilt from its
+  published parts), claims through `scorecard_db/ingest_fns_snap_rates.py`,
+  and PE counterparts from `pipeline/campaign_us/fns_snap_rates.py`. FNS
+  counts only federal-rules eligibility, so the counterpart runs in a
+  BBCE-off world (`is_tanf_non_cash_eligible` forced False) and averages
+  the twelve months. The rate's numerator class is a calibration target;
+  the eligible count is the held-out signal.
+- **IRS/Census EITC participation** (`sources/irs-eitc-participation/`,
+  lane `nta-eitc`, issue #2): the ACS-based State table (TY2014-2022) and
+  the CPS-based national series (CES-WP-24-75). The QC checks the current
+  table against its May 2024 edition cell for cell and recomputes the
+  Census paper's non-claimants and unclaimed dollars from its rates.
+  Counterparts come from `pipeline/campaign_us/irs_eitc_participation.py`
+  (eligibility = take-up and filing forced on). The relationship is
+  source-keyed in `relationships.us_source_relationship`: us-6.2.1 targets
+  SOI State EITC claims by number of children, so the rate's numerator is
+  consumed; eligibility is held out.
+
+- **Census STC State income tax collections** (`sources/census-stc/`, lane
+  `census-stc`, issue #176): item T40 for 44 jurisdictions, FY2023-FY2025.
+  The QC checks the US column against the 50 States on all 25 items. The
+  counterpart is each State's own `<st>_income_tax` (the State government's
+  tax, as Census counts it), from `pipeline/campaign_us/census_stc.py`;
+  `program` carries that name, so App v3 links a State's reform only to
+  that State. FY2023 is a us-6.2.1 calibration target (`consumed_as_target`).
+  Collections are administrative outturns, staged as claims by decision on
+  #176, a departure from the boundary rule below.
+- **California fiscal notes** (`sources/ca-fiscal-notes/`, lane
+  `ca-fiscal-notes`, issue #4): FTB's revenue estimates for the young child
+  tax credit bills AB 397 and AB 1690, as restated in the Assembly Revenue
+  and Taxation analyses (ftb.ca.gov refuses scripted fetches). The adapter
+  parses each bill's age schedule, and a test checks the PE reform
+  (`ineligible_age` year by year, `pipeline/campaign_us/ca_fiscal_notes.py`)
+  encodes it. A fiscal year compares with the tax year filed in it. Claims
+  use the registry's `ca_fiscal_note` source; the lane owns only its own
+  rows (source model `ftb_revenue_estimate`).
+- **ASPE Welfare Indicators, Indicator 4** (`sources/aspe-welfare-indicators/`,
+  lane `aspe-welfare-indicators`): TANF families and SSI adult units
+  (TRIM3) and SNAP households (FNS series), participation among the
+  eligible. The QC recomputes every rate from its counts and checks the
+  24th and 25th editions cell for cell. SNAP participating households are
+  program-operations counts and are dropped (boundary rule). TANF take-up
+  is seeded from this table, so the TANF rate is `seed_source`; PE's TANF
+  counts are any-time-in-year (State programs mix periods) and are marked
+  `concept_mismatch`.
+- **CBO publication 61367, P.L. 119-21** (`sources/cbo-pl119-21/`, lane
+  `cbo-cost-estimates`): period-window claims vs CBO's January 2025
+  baseline (registered as `cbo_january_2025_baseline`, because CBO
+  published after enactment). The distributional letter's figure data
+  gives 100 decile cells (four channels and the net effect, dollars and
+  percent of income, 2026-2034 annual averages). The SNAP supplement
+  gives 15 statements on sections 10102-10105, each read from its
+  verbatim sentence. The QC adds the channels to the net effect, checks
+  the letter's quoted deciles against the workbook, and adds section
+  10102's groups to its total. Claims flow through
+  `scorecard_db/ingest_cbo.py`; no PE counterparts yet.
+- **UK benefit uprating** (`sources/uk-benefit-uprating/`, lane
+  `uk-benefit-uprating`): the CPI rate for September 2026, which sets the
+  April 2027 uprating of most working-age benefits. Two claims: the ONS
+  outturn (D7G7) and OBR's March 2026 forecast for 2026 Q3 (Table 1.7,
+  from a Wayback copy, as obr.uk refuses scripted fetches). The ONS rate is
+  an official outturn, staged as a claim by decision (2026-10-22), a
+  departure from the boundary rule below. The counterpart is a parameter-tree
+  read-back with no simulation (`pipeline/compute_uk_uprating_readback.py`):
+  the April rise of each rate PolicyEngine-UK holds. The lane also attaches
+  read-backs to the HM Treasury and Resolution Foundation uprating claims of
+  other lanes, by claim_id, without editing them. Both CPI claims are
+  `consumed_as_target`: PolicyEngine-UK takes ONS September rates and OBR
+  determinants as inputs, so a match checks the input, not model skill.
+
+- **The £100,000 childcare limit (UK)** (`sources/centax-childcare-100k/`,
+  `sources/cbp-rates-and-wrongs/`, lane `uk-childcare-100k`): CenTax's
+  Table 4.2 (static cost, two behavioural margins and net cost; three
+  scenarios; 2027-28 and 2029-30) and the Centre for British Progress
+  appendix (net of behaviour, 2026-27 to 2031-32). PDF adapters read a
+  vendored page extract that a test re-extracts from the PDF. Counterparts
+  come from `pipeline/compute_uk_childcare_100k.py` on the certified
+  Microcosm UK 2023 pair: static, the three free-hours entitlements (plus
+  Tax-Free Childcare for CBP) summed for people in English households.
+  Each certified variant's or certified pair's
+  (`data/uk/certified_pairs.json`) artifact keeps its run in the history, and a
+  claim's latest result is the newest run that computed its year. Ingest
+  takes an artifact only for a pair with a `verified_pairs` entry, and an
+  engine or run note attaches only to the pairs its `variants` names.
+  Static against static is `comparable`; net costs are `concept_mismatch`.
+  PolicyEngine's published dashboard figure (on policyengine.org from 12 to
+  21 October 2026) stays as an older history row, so the published miss
+  stays on the page, and the central static rows carry a `pe_gap` diagnosis
+  linked to microcosm#1126 (the hours-usage draw).
+
+- **Two-child limit child poverty** (`sources/dwp-two-child-limit-poverty/`,
+  `sources/rf-no-half-measures/`, lane `uk-two-child-limit-poverty`): the
+  comparison policyengine-uk's docs page used to hard-code. The source rows
+  are DWP's Budget 2025 note (Tables 1-4: relative and absolute low income,
+  BHC and AHC, FYE 2027-2031) and Resolution Foundation's *No half
+  measures*. The Resolution Foundation figures and HM Treasury's costings
+  were already Autumn Budget 2025 claims, so this lane attaches results to
+  them rather than minting copies. The counterparts run on policyengine.py
+  6.11.0's certified Microcosm pair (`data/uk/certified_pairs.json`) through
+  the managed route and that registry's preflight
+  (`pipeline/compute_uk_two_child_limit_poverty.py`, on Modal or locally),
+  for every concept the sources use. The relative line comes in two forms:
+  each world's own median, and the median held at the with-limit world's.
+  The absolute line also comes in two: the FYE 2025 line the engine serves,
+  and a constructed FYE 2011 one. When a source leaves its convention
+  unstated, a result is `comparable` only if the two readings differ by no
+  more than half the source's rounding unit.
+  `pipeline/decompose_uk_two_child_limit_poverty.py` runs an engine x data
+  grid to measure how the September 2026 estimate became October's, and
+  splits the engine step by policyengine-uk release.
+
+### Staged for Chronicle, not claims
+
+Administrative outturn tables (caseloads, units, spending) are calibration
+material under the 2026-08-02 boundary ruling (issue #6). They are parsed
+and QC'd like any source, then written to `data/ledger/*_admin_outturns.jsonl`
+with deterministic fact ids and the consuming pin (if any), never to
+`external_scores`.
+
+- **HUD Picture of Subsidized Households** (`sources/hud-psh/`, lane
+  `hud-psh`, stage `cataloged`): 10,398 State and U.S. facts for 31 Dec 2024
+  and 2025 in `data/ledger/us_admin_outturns.jsonl`, written by
+  `scorecard_db/ingest_us_admin_outturns.py`. us-6.2.1 has no housing
+  targets, so `consumed_by` is null.
+- **SNAP QC household characteristics, FY 2023** (`sources/snap-qc-characteristics/`,
+  lane `snap-qc`, stage `cataloged`): Tables B.1-B.2 by State — households,
+  participants, benefits, and the caseload's average size, income,
+  deductions and certification period (540 facts). The QC rebuilds B.2's
+  household size and benefit from B.1's counts. us-6.2.1 targets FY 2024
+  households and benefits but no person counts — the gap behind the FNS
+  lane's 2.7 people per participating SPM unit (QC: 1.9).
+
 ### Designed-for future sources (not yet built)
 
 | source | comparison unit | adapter shape | notes |
 |---|---|---|---|
 | TAXSIM (NBER) | record-level tax liability | run policyengine-taxsim on shared records; rows = aggregate match rates + named mismatch clusters | open source → upstream PRs possible; policyengine-taxsim already exists |
-| FNS official SNAP state participation rates | state × year rates | direct table adapter | the natural held-out validation for SNAP (FNS state rates are not consumed by calibration) |
 | SNAP QC | caseload composition | distributional rows (shares by hh type/income band) | needs a composition metric family |
 | ASPE welfare indicators | TANF/SSI recipiency rates | direct table adapter | TRIM3-based — same family as Urban's TANF seed source |
 | Census SPM reports | poverty rates by state/group | direct table adapter | anchors the poverty side independently of Urban |
@@ -173,5 +312,8 @@ and a `composition` metric family for QC-style shares. Nothing else changes.
 - Private-first; flip public only deliberately.
 - `data/` artifacts are committed — the scorecard is a provenance artifact,
   and CI can re-derive them.
-- App: bun + vite + react + `@policyengine/ui-kit` tokens; sentence case;
+- App: bun + vite + react on the `@policyengine/ui-kit` shell (shared
+  PolicyEngine header/footer, tokens, primitives). Views: Overview (landing),
+  Comparison (`?view=scorecard`), Divergences, Reform validation, Gaps,
+  Method; one country selector scopes every view. Sentence case;
   counts/rates formatted centrally.
