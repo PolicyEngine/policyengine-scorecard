@@ -3,16 +3,18 @@
 Fiscal Lab on Capitol Hill scored 110 bills and proposals from the
 Cost-of-Living Healthcare Working Group memo: each one's effect on federal
 deficits over FY2027-2036, against current law (CBO's February 2026
-baseline), with a low and a high case on 69 of them. Every figure is staged:
-110 central claims and 138 range claims, 248 in all, including the bills
-PolicyEngine can run little or none of.
+baseline), with a low and a high case on 69 of them, and each bill's central
+case by fiscal year. Every figure is staged, including the bills PolicyEngine
+can run little or none of: 110 central totals and 138 range totals, plus
+1,100 single-year claims, one per bill and fiscal year, 1,348 in all.
 
 Nothing from Fiscal Lab is committed raw. Its Terms of Use allow links and
 short excerpts with attribution, so sources/fiscal-lab-memo-scores/adapter.py
 reads the fetched page (hash-checked against source.json, git-ignored) and
 writes only per-bill identifiers and titles, model and effect labels, the
-CSV's printed values (plus H.R. 4849's superseded values from the November 21
-build), a link to the bill's dashboard page and its congress.gov link, to
+CSV's printed values (the ten fiscal years, the total and the range, plus
+H.R. 4849's superseded totals from the November 21 build), a link to the
+bill's dashboard page and its congress.gov link, to
 data/externals/fiscal-lab-memo-scores.json. This module reads that extract,
 never the page.
 
@@ -57,7 +59,7 @@ SOURCE_PATH = SOURCE_DIR / "source.json"
 PE_STATUS_PATH = SOURCE_DIR / "pe_status.json"
 EXTRACT_PATH = REPO / "data" / "externals" / "fiscal-lab-memo-scores.json"
 
-EXTRACT_SHA256 = "3a68893d09c82ceb26c1edf7b7c96088588d3c6b337f124f23955d1185b75d7b"
+EXTRACT_SHA256 = "4773e7d0d02d80eccc4db3006f9eb9994cb2fdded306e2fb93cbf106ad66ade0"
 PE_STATUS_SHA256 = "2299e34b107a00cda385676498634f828b4baf5185788cb99bfbd70d131f9ec3"
 
 SOURCE = "fiscal_lab"
@@ -85,7 +87,12 @@ NO_RUN_BUNDLE = "no run"
 
 N_BILLS = 110
 N_RANGES = 69
-N_CLAIMS = N_BILLS + 2 * N_RANGES
+# The CSV's FY columns: each bill's central case by fiscal year, labelled by
+# the year the fiscal year ends in, as every live claim's period is.
+YEARS = tuple(range(PERIOD_START, PERIOD_END + 1))
+N_YEARS = len(YEARS)
+N_TOTALS = N_BILLS + 2 * N_RANGES
+N_CLAIMS = N_TOTALS + N_BILLS * N_YEARS
 
 # The two bills PolicyEngine/fiscal-lab-comparison is replicating: whatever
 # pe_status.json says of the rest, these stay not_computed until its results
@@ -118,10 +125,12 @@ _ROW_FIELDS = (
     "central",
     "low",
     "high",
+    "annual",
     "effect",
     "url",
     "bill_url",
 )
+_ANNUAL_KEYS = [f"FY{year}" for year in YEARS]
 _SUPERSEDED_FIELDS = {"build", "central", "low", "high", "changelog_id"}
 # The one bill Fiscal Lab revised after the release; its released values
 # ride along as `superseded`.
@@ -299,6 +308,17 @@ def validate_extract(payload: dict, source: dict) -> None:
                 <= Decimal(row["high"])
             ):
                 raise ValueError(f"{slug}: the range does not bracket the central case")
+        annual = row["annual"]
+        if not isinstance(annual, dict) or list(annual) != _ANNUAL_KEYS:
+            raise ValueError(
+                f"{slug}: the annual path must be FY{PERIOD_START}-{PERIOD_END}"
+            )
+        if not all(isinstance(v, str) and _VALUE.match(v) for v in annual.values()):
+            raise ValueError(
+                f"{slug}: annual values must print as the CSV's 3 decimals"
+            )
+        if sum(Decimal(v) for v in annual.values()) != Decimal(row["central"]):
+            raise ValueError(f"{slug}: the annual path does not add to the total")
         if row["effect"] != _EFFECTS[_sign(row["central"])]:
             raise ValueError(f"{slug}: effect {row['effect']!r} disagrees with sign")
         if "range_rounded" in row and (
@@ -417,10 +437,35 @@ def _usd(text: str) -> float:
     return float(Decimal(text) * 1_000_000_000)
 
 
+_TOTAL_SCOPE = (
+    "Ten-year total of direct spending and revenues; interest and "
+    "spending subject to appropriation are shown separately and are "
+    "not part of the figure."
+)
+_YEAR_SCOPE = (
+    f"One fiscal year of the central case's {WINDOW} path, as the page's CSV "
+    "prints it: direct spending and revenues. Interest and spending subject "
+    "to appropriation are shown separately and are not part of the figure. "
+    "Fiscal Lab gives no low or high case by year."
+)
+
+
 def _publication(
-    row: dict, scenario: str, entry: dict, payload: dict, source: dict
+    row: dict,
+    scenario: str,
+    entry: dict,
+    payload: dict,
+    source: dict,
+    year: int | None = None,
 ) -> dict:
+    """A total's publication, or with ``year`` that fiscal year's on the
+    central case's path. A year carries no range note, since Fiscal Lab
+    gives no range by year, and no superseded values: H.R. 4849's released
+    path is not recorded, and its years' path_note says so."""
+    if year is not None and scenario != "central":
+        raise ValueError("Fiscal Lab gives a path by year for the central case only")
     name = row["title"] if row["bill"] is None else f"{row['bill']}: {row['title']}"
+    value = row[scenario] if year is None else row["annual"][f"FY{year}"]
     publication = {
         "registry": REGISTRY_MARK,
         "publish_without_result": True,
@@ -432,16 +477,12 @@ def _publication(
         "build": payload["build"],
         "url": row["url"],
         "bill_url": row["bill_url"],
-        "window": WINDOW,
+        "window": WINDOW if year is None else f"FY{year}",
         "scenario": scenario,
-        "value_verbatim": f"{row[scenario]} ($ billions)",
+        "value_verbatim": f"{value} ($ billions)",
         "effect": row["effect"],
         "models": list(row["models"]),
-        "scope_note": (
-            "Ten-year total of direct spending and revenues; interest and "
-            "spending subject to appropriation are shown separately and are "
-            "not part of the figure."
-        ),
+        "scope_note": _TOTAL_SCOPE if year is None else _YEAR_SCOPE,
         "source_pin": SOURCE_PIN,
         "source_sha256": {r["id"]: r for r in source["raw"]}[SOURCE_PIN]["sha256"],
         "pe_status": entry["status"],
@@ -451,6 +492,14 @@ def _publication(
         publication["pe_missing"] = entry["reason"]
     if "counterpart" in entry:
         publication["pe_counterpart"] = entry["counterpart"]
+    if year is not None:
+        if "superseded" in row:
+            publication["path_note"] = (
+                f"The {payload['build']} build's path. Fiscal Lab revised this "
+                "bill after the release; the released path is not recorded "
+                "here, and the bill's total claims carry the released totals."
+            )
+        return publication
     if scenario != "central" and row.get("range_rounded"):
         publication["range_rounded"] = True
         publication["range_note"] = (
@@ -483,6 +532,13 @@ def stage_scores(
     scores = []
     for row in payload["bills"]:
         entry = status["bills"][row["slug"]]
+        conditions = {
+            "geography": "US",
+            "benchmark_class": BenchmarkClass.DIFFERENT_MODEL.value,
+            "sign_convention": SIGN_CONVENTION,
+            "fiscal_measure": FISCAL_MEASURE,
+            "data_vintage": "cbo_baseline_2026_02",
+        }
         scenarios = ["central"] + ([] if row["low"] is None else ["low", "high"])
         for scenario in scenarios:
             scores.append(
@@ -505,18 +561,38 @@ def stage_scores(
                     value=_usd(row[scenario]),
                     value_kind="usd",
                     conditions={
-                        "geography": "US",
+                        **conditions,
                         "window_kind": "total",
                         "scenario": scenario,
-                        "benchmark_class": BenchmarkClass.DIFFERENT_MODEL.value,
-                        "sign_convention": SIGN_CONVENTION,
-                        "fiscal_measure": FISCAL_MEASURE,
-                        "data_vintage": "cbo_baseline_2026_02",
                     },
                     reform=_reform(row),
                     calibration_relationship=CalibrationRelationship.HELD_OUT,
                     period_start=PERIOD_START,
                     period_end=PERIOD_END,
+                )
+            )
+        # One single-year claim per fiscal year, beside the total, as PWBM,
+        # JCT and NZ Treasury stage theirs: the total's conditions without
+        # window_kind, and no window.
+        for year in YEARS:
+            value = row["annual"][f"FY{year}"]
+            scores.append(
+                ExternalScore(
+                    source=SOURCE,
+                    source_model="Fiscal Lab: " + "; ".join(row["models"]),
+                    source_column=f"FY{year}, central case: {value} ($bn)",
+                    publication=_publication(
+                        row, "central", entry, payload, source, year=year
+                    ),
+                    metric=Metric.PRIMARY_DEFICIT_CHANGE,
+                    unit_concept=UnitConcept.USD,
+                    period=year,
+                    time_basis=TimeBasis.FISCAL_YEAR,
+                    value=_usd(value),
+                    value_kind="usd",
+                    conditions={**conditions, "scenario": "central"},
+                    reform=_reform(row),
+                    calibration_relationship=CalibrationRelationship.HELD_OUT,
                 )
             )
     if len(scores) != N_CLAIMS:
@@ -616,8 +692,9 @@ def _write_lane(db: ScorecardDB, status: dict, n_claims: int) -> tuple[str, int]
     computed = state["n"]
     gaps = sum(1 for e in status["bills"].values() if e["status"] == "pe_gap")
     base = (
-        f"{n_claims} claims on {N_BILLS} bills (FY2027-2036 totals, "
-        f"{N_RANGES} with low-high ranges)"
+        f"{n_claims} claims on {N_BILLS} bills ({WINDOW} totals, "
+        f"{N_RANGES} with low-high ranges, and each bill's central case by "
+        "fiscal year)"
     )
     outside = f"{gaps} mostly or wholly outside the household model (pe_gap)"
     current = db.conn.execute(

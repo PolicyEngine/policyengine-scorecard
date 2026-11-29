@@ -23,6 +23,18 @@
    "central": "2159.918",
    "low": "1533.900",
    "high": "2648.625",
+   "annual": {
+    "FY2027": "70.736",
+    "FY2028": "114.298",
+    "FY2029": "147.868",
+    "FY2030": "179.568",
+    "FY2031": "221.864",
+    "FY2032": "250.940",
+    "FY2033": "267.663",
+    "FY2034": "287.126",
+    "FY2035": "304.751",
+    "FY2036": "315.104"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_4849",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/4849",
@@ -48,6 +60,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_12",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/12"
@@ -66,6 +90,18 @@
    "central": "1.220",
    "low": "0.532",
    "high": "2.521",
+   "annual": {
+    "FY2027": "0.070",
+    "FY2028": "0.100",
+    "FY2029": "0.110",
+    "FY2030": "0.110",
+    "FY2031": "0.120",
+    "FY2032": "0.130",
+    "FY2033": "0.130",
+    "FY2034": "0.140",
+    "FY2035": "0.150",
+    "FY2036": "0.160"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_4611",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/4611"
@@ -84,6 +120,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_4827",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/4827"
@@ -102,6 +150,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_3701",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/3701"
@@ -120,6 +180,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_4007",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/4007"
@@ -138,6 +210,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_7173",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/7173"
@@ -156,6 +240,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_2855",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/2855"
@@ -174,6 +270,18 @@
    "central": "1.799",
    "low": "0.372",
    "high": "8.030",
+   "annual": {
+    "FY2027": "0.426",
+    "FY2028": "0.597",
+    "FY2029": "0.617",
+    "FY2030": "0.159",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_5448",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/5448"
@@ -192,6 +300,18 @@
    "central": "0.600",
    "low": "0.190",
    "high": "1.526",
+   "annual": {
+    "FY2027": "0.030",
+    "FY2028": "0.050",
+    "FY2029": "0.060",
+    "FY2030": "0.060",
+    "FY2031": "0.060",
+    "FY2032": "0.060",
+    "FY2033": "0.070",
+    "FY2034": "0.070",
+    "FY2035": "0.070",
+    "FY2036": "0.070"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_7917",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/7917"
@@ -210,6 +330,18 @@
    "central": "0.000",
    "low": "-0.500",
    "high": "0.500",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_J_Res_189",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-joint-resolution/189",
@@ -229,6 +361,18 @@
    "central": "0.011",
    "low": "0.000",
    "high": "0.100",
+   "annual": {
+    "FY2027": "0.001",
+    "FY2028": "0.002",
+    "FY2029": "0.001",
+    "FY2030": "0.001",
+    "FY2031": "0.001",
+    "FY2032": "0.001",
+    "FY2033": "0.001",
+    "FY2034": "0.001",
+    "FY2035": "0.001",
+    "FY2036": "0.001"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_7961",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/7961",
@@ -248,6 +392,18 @@
    "central": "13.865",
    "low": "3.300",
    "high": "31.400",
+   "annual": {
+    "FY2027": "0.097",
+    "FY2028": "0.369",
+    "FY2029": "0.701",
+    "FY2030": "0.923",
+    "FY2031": "1.032",
+    "FY2032": "1.226",
+    "FY2033": "1.675",
+    "FY2034": "2.246",
+    "FY2035": "2.671",
+    "FY2036": "2.925"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_1589",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/1589"
@@ -266,6 +422,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#Concept_Prevent_the_340B_Rebate_Model",
    "bill_url": null
@@ -284,6 +452,18 @@
    "central": "3.304",
    "low": "0.600",
    "high": "10.800",
+   "annual": {
+    "FY2027": "0.290",
+    "FY2028": "0.399",
+    "FY2029": "0.415",
+    "FY2030": "0.432",
+    "FY2031": "0.448",
+    "FY2032": "0.289",
+    "FY2033": "0.243",
+    "FY2034": "0.253",
+    "FY2035": "0.262",
+    "FY2036": "0.273"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_5940",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/5940"
@@ -302,6 +482,18 @@
    "central": "15.163",
    "low": "7.700",
    "high": "29.700",
+   "annual": {
+    "FY2027": "2.250",
+    "FY2028": "2.700",
+    "FY2029": "2.300",
+    "FY2030": "1.300",
+    "FY2031": "1.022",
+    "FY2032": "1.053",
+    "FY2033": "1.085",
+    "FY2034": "1.117",
+    "FY2035": "1.151",
+    "FY2036": "1.185"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#Concept_Affordable_Premiums_for_Seniors_Act",
    "bill_url": null
@@ -320,6 +512,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_1061",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/1061"
@@ -338,6 +542,18 @@
    "central": "104.580",
    "low": "9.500",
    "high": "287.700",
+   "annual": {
+    "FY2027": "4.600",
+    "FY2028": "9.500",
+    "FY2029": "9.850",
+    "FY2030": "10.230",
+    "FY2031": "10.620",
+    "FY2032": "11.040",
+    "FY2033": "11.480",
+    "FY2034": "11.930",
+    "FY2035": "12.410",
+    "FY2036": "12.920"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_10045",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/10045"
@@ -356,6 +572,18 @@
    "central": "877.719",
    "low": "403.900",
    "high": "1160.300",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "49.919",
+    "FY2029": "75.862",
+    "FY2030": "86.777",
+    "FY2031": "93.898",
+    "FY2032": "99.973",
+    "FY2033": "106.711",
+    "FY2034": "113.987",
+    "FY2035": "121.223",
+    "FY2036": "129.369"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#S_4886",
    "bill_url": "https://www.congress.gov/bill/119th-congress/senate-bill/4886"
@@ -374,6 +602,18 @@
    "central": "589.962",
    "low": "365.700",
    "high": "884.800",
+   "annual": {
+    "FY2027": "21.961",
+    "FY2028": "37.658",
+    "FY2029": "49.613",
+    "FY2030": "55.319",
+    "FY2031": "59.103",
+    "FY2032": "63.311",
+    "FY2033": "68.171",
+    "FY2034": "73.228",
+    "FY2035": "78.162",
+    "FY2036": "83.436"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_2045",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/2045"
@@ -392,6 +632,18 @@
    "central": "-226.925",
    "low": "-365.700",
    "high": "-78.800",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "-12.838",
+    "FY2029": "-19.221",
+    "FY2030": "-21.346",
+    "FY2031": "-23.257",
+    "FY2032": "-25.213",
+    "FY2033": "-27.477",
+    "FY2034": "-30.027",
+    "FY2035": "-32.411",
+    "FY2036": "-35.135"
+   },
    "effect": "reduces deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#S_1105",
    "bill_url": "https://www.congress.gov/bill/119th-congress/senate-bill/1105"
@@ -410,6 +662,18 @@
    "central": "-39.491",
    "low": "-87.200",
    "high": "-1.400",
+   "annual": {
+    "FY2027": "-0.733",
+    "FY2028": "-5.873",
+    "FY2029": "-7.501",
+    "FY2030": "-6.423",
+    "FY2031": "-3.796",
+    "FY2032": "-3.033",
+    "FY2033": "-3.033",
+    "FY2034": "-3.033",
+    "FY2035": "-3.033",
+    "FY2036": "-3.033"
+   },
    "effect": "reduces deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#Concept_Risk_Adjustment_Data_Validation",
    "bill_url": null
@@ -428,6 +692,18 @@
    "central": "3.328",
    "low": "0.000",
    "high": "16.600",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.225",
+    "FY2029": "0.314",
+    "FY2030": "0.332",
+    "FY2031": "0.352",
+    "FY2032": "0.373",
+    "FY2033": "0.396",
+    "FY2034": "0.420",
+    "FY2035": "0.445",
+    "FY2036": "0.471"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_8375",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/8375"
@@ -446,6 +722,18 @@
    "central": "23.096",
    "low": "13.600",
    "high": "37.600",
+   "annual": {
+    "FY2027": "0.145",
+    "FY2028": "1.598",
+    "FY2029": "2.158",
+    "FY2030": "2.286",
+    "FY2031": "2.424",
+    "FY2032": "2.570",
+    "FY2033": "2.724",
+    "FY2034": "2.886",
+    "FY2035": "3.061",
+    "FY2036": "3.244"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_4206",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/4206"
@@ -464,6 +752,18 @@
    "central": "-967.268",
    "low": "-1297.400",
    "high": "-613.000",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "-27.821",
+    "FY2029": "-79.766",
+    "FY2030": "-98.776",
+    "FY2031": "-103.768",
+    "FY2032": "-111.194",
+    "FY2033": "-120.858",
+    "FY2034": "-131.178",
+    "FY2035": "-141.144",
+    "FY2036": "-152.763"
+   },
    "effect": "reduces deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_9544",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/9544"
@@ -482,6 +782,18 @@
    "central": "1769.900",
    "low": "1071.550",
    "high": "2721.775",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "119.025",
+    "FY2029": "169.200",
+    "FY2030": "181.775",
+    "FY2031": "196.500",
+    "FY2032": "206.625",
+    "FY2033": "214.250",
+    "FY2034": "222.250",
+    "FY2035": "228.275",
+    "FY2036": "232.000"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#Concept_Medicare_for_Kids",
    "bill_url": null
@@ -500,6 +812,18 @@
    "central": "21.525",
    "low": "11.600",
    "high": "36.325",
+   "annual": {
+    "FY2027": "1.125",
+    "FY2028": "1.725",
+    "FY2029": "1.950",
+    "FY2030": "2.000",
+    "FY2031": "2.000",
+    "FY2032": "2.075",
+    "FY2033": "2.325",
+    "FY2034": "2.550",
+    "FY2035": "2.750",
+    "FY2036": "3.025"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_4641",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/4641"
@@ -518,6 +842,18 @@
    "central": "519.811",
    "low": "219.100",
    "high": "1122.600",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "17.472",
+    "FY2030": "37.000",
+    "FY2031": "54.574",
+    "FY2032": "60.914",
+    "FY2033": "74.133",
+    "FY2034": "80.980",
+    "FY2035": "93.786",
+    "FY2036": "100.952"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_10020",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/10020"
@@ -537,6 +873,18 @@
    "central": "-101.991",
    "low": "-149.575",
    "high": "-60.975",
+   "annual": {
+    "FY2027": "-1.039",
+    "FY2028": "-1.742",
+    "FY2029": "-4.928",
+    "FY2030": "-9.536",
+    "FY2031": "-12.467",
+    "FY2032": "-13.418",
+    "FY2033": "-14.275",
+    "FY2034": "-14.862",
+    "FY2035": "-14.994",
+    "FY2036": "-14.730"
+   },
    "effect": "reduces deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_6166",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/6166"
@@ -555,6 +903,18 @@
    "central": "316.015",
    "low": "175.400",
    "high": "477.000",
+   "annual": {
+    "FY2027": "22.477",
+    "FY2028": "30.481",
+    "FY2029": "31.338",
+    "FY2030": "30.974",
+    "FY2031": "31.422",
+    "FY2032": "31.819",
+    "FY2033": "32.646",
+    "FY2034": "33.774",
+    "FY2035": "34.900",
+    "FY2036": "36.184"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_6609",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/6609"
@@ -573,6 +933,18 @@
    "central": "52.125",
    "low": "23.154",
    "high": "109.284",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "4.275",
+    "FY2030": "5.850",
+    "FY2031": "6.200",
+    "FY2032": "6.525",
+    "FY2033": "6.825",
+    "FY2034": "7.200",
+    "FY2035": "7.450",
+    "FY2036": "7.800"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_9257",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/9257"
@@ -591,6 +963,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#Concept_Break_Up_Big_Medicine_Act",
    "bill_url": null
@@ -609,6 +993,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_8779",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/8779"
@@ -627,6 +1023,18 @@
    "central": "0.000",
    "low": "-4.700",
    "high": "4.700",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_7920",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/7920",
@@ -646,6 +1054,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#Concept_Stop_Corporate_Takeovers_of_Physicians_Act",
    "bill_url": null
@@ -665,6 +1085,18 @@
    "central": "44.305",
    "low": "42.100",
    "high": "45.000",
+   "annual": {
+    "FY2027": "11.621",
+    "FY2028": "14.765",
+    "FY2029": "14.319",
+    "FY2030": "3.600",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_3257",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/3257"
@@ -683,6 +1115,18 @@
    "central": "78.307",
    "low": "51.000",
    "high": "137.200",
+   "annual": {
+    "FY2027": "0.987",
+    "FY2028": "2.220",
+    "FY2029": "3.511",
+    "FY2030": "4.937",
+    "FY2031": "6.487",
+    "FY2032": "8.144",
+    "FY2033": "9.936",
+    "FY2034": "11.894",
+    "FY2035": "13.960",
+    "FY2036": "16.231"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_9693",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/9693"
@@ -701,6 +1145,18 @@
    "central": "-1.925",
    "low": "-7.150",
    "high": "-0.825",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "-0.150",
+    "FY2029": "-0.200",
+    "FY2030": "-0.200",
+    "FY2031": "-0.200",
+    "FY2032": "-0.200",
+    "FY2033": "-0.200",
+    "FY2034": "-0.200",
+    "FY2035": "-0.275",
+    "FY2036": "-0.300"
+   },
    "effect": "reduces deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_711",
    "bill_url": null
@@ -719,6 +1175,18 @@
    "central": "3.776",
    "low": "1.600",
    "high": "9.200",
+   "annual": {
+    "FY2027": "0.186",
+    "FY2028": "0.259",
+    "FY2029": "0.321",
+    "FY2030": "0.362",
+    "FY2031": "0.383",
+    "FY2032": "0.413",
+    "FY2033": "0.424",
+    "FY2034": "0.445",
+    "FY2035": "0.476",
+    "FY2036": "0.507"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_8261",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/8261"
@@ -737,6 +1205,18 @@
    "central": "6.103",
    "low": "3.000",
    "high": "9.500",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.052",
+    "FY2029": "0.279",
+    "FY2030": "0.573",
+    "FY2031": "0.773",
+    "FY2032": "0.834",
+    "FY2033": "0.858",
+    "FY2034": "0.885",
+    "FY2035": "0.911",
+    "FY2036": "0.938"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_5269",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/5269"
@@ -755,6 +1235,18 @@
    "central": "2.647",
    "low": "0.600",
    "high": "8.500",
+   "annual": {
+    "FY2027": "0.152",
+    "FY2028": "0.214",
+    "FY2029": "0.228",
+    "FY2030": "0.242",
+    "FY2031": "0.256",
+    "FY2032": "0.273",
+    "FY2033": "0.290",
+    "FY2034": "0.310",
+    "FY2035": "0.330",
+    "FY2036": "0.352"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_4752",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/4752"
@@ -773,6 +1265,18 @@
    "central": "116.775",
    "low": "58.675",
    "high": "200.125",
+   "annual": {
+    "FY2027": "1.725",
+    "FY2028": "7.850",
+    "FY2029": "9.925",
+    "FY2030": "10.375",
+    "FY2031": "11.025",
+    "FY2032": "12.025",
+    "FY2033": "13.425",
+    "FY2034": "14.925",
+    "FY2035": "16.725",
+    "FY2036": "18.775"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_3947",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/3947"
@@ -793,6 +1297,18 @@
    "central": "1187.772",
    "low": "684.625",
    "high": "1913.425",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "121.648",
+    "FY2031": "172.617",
+    "FY2032": "180.414",
+    "FY2033": "180.187",
+    "FY2034": "179.109",
+    "FY2035": "178.086",
+    "FY2036": "175.711"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_1428",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/1428"
@@ -811,6 +1327,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_5557",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/5557"
@@ -829,6 +1357,18 @@
    "central": "0.500",
    "low": "0.080",
    "high": "1.859",
+   "annual": {
+    "FY2027": "0.020",
+    "FY2028": "0.040",
+    "FY2029": "0.050",
+    "FY2030": "0.050",
+    "FY2031": "0.050",
+    "FY2032": "0.050",
+    "FY2033": "0.060",
+    "FY2034": "0.060",
+    "FY2035": "0.060",
+    "FY2036": "0.060"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_9847",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/9847"
@@ -847,6 +1387,18 @@
    "central": "2.030",
    "low": "0.750",
    "high": "6.306",
+   "annual": {
+    "FY2027": "0.110",
+    "FY2028": "0.160",
+    "FY2029": "0.170",
+    "FY2030": "0.180",
+    "FY2031": "0.200",
+    "FY2032": "0.210",
+    "FY2033": "0.220",
+    "FY2034": "0.240",
+    "FY2035": "0.260",
+    "FY2036": "0.280"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_7118",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/7118"
@@ -865,6 +1417,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_8867",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/8867"
@@ -886,6 +1450,18 @@
    "central": "216.944",
    "low": "188.500",
    "high": "246.700",
+   "annual": {
+    "FY2027": "7.350",
+    "FY2028": "16.076",
+    "FY2029": "20.522",
+    "FY2030": "21.969",
+    "FY2031": "22.906",
+    "FY2032": "23.760",
+    "FY2033": "24.615",
+    "FY2034": "25.739",
+    "FY2035": "26.503",
+    "FY2036": "27.504"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_9432",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/9432"
@@ -904,6 +1480,18 @@
    "central": "49.959",
    "low": "23.100",
    "high": "65.800",
+   "annual": {
+    "FY2027": "2.870",
+    "FY2028": "4.004",
+    "FY2029": "4.245",
+    "FY2030": "4.537",
+    "FY2031": "4.829",
+    "FY2032": "5.142",
+    "FY2033": "5.497",
+    "FY2034": "5.903",
+    "FY2035": "6.268",
+    "FY2036": "6.664"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_1096",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/1096"
@@ -922,6 +1510,18 @@
    "central": "1.450",
    "low": "0.223",
    "high": "5.689",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.075",
+    "FY2029": "0.100",
+    "FY2030": "0.100",
+    "FY2031": "0.175",
+    "FY2032": "0.200",
+    "FY2033": "0.200",
+    "FY2034": "0.200",
+    "FY2035": "0.200",
+    "FY2036": "0.200"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_5509",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/5509"
@@ -940,6 +1540,18 @@
    "central": "4.800",
    "low": "1.600",
    "high": "12.600",
+   "annual": {
+    "FY2027": "0.150",
+    "FY2028": "0.275",
+    "FY2029": "0.375",
+    "FY2030": "0.475",
+    "FY2031": "0.500",
+    "FY2032": "0.500",
+    "FY2033": "0.575",
+    "FY2034": "0.600",
+    "FY2035": "0.600",
+    "FY2036": "0.750"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_3907",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/3907"
@@ -958,6 +1570,18 @@
    "central": "28.736",
    "low": "14.521",
    "high": "51.735",
+   "annual": {
+    "FY2027": "3.486",
+    "FY2028": "2.625",
+    "FY2029": "2.675",
+    "FY2030": "2.775",
+    "FY2031": "2.800",
+    "FY2032": "2.800",
+    "FY2033": "2.800",
+    "FY2034": "2.875",
+    "FY2035": "2.975",
+    "FY2036": "2.925"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_6455",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/6455"
@@ -976,6 +1600,18 @@
    "central": "26.866",
    "low": "16.100",
    "high": "43.000",
+   "annual": {
+    "FY2027": "1.522",
+    "FY2028": "2.745",
+    "FY2029": "3.449",
+    "FY2030": "2.379",
+    "FY2031": "2.468",
+    "FY2032": "2.575",
+    "FY2033": "2.718",
+    "FY2034": "2.860",
+    "FY2035": "3.001",
+    "FY2036": "3.149"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_9831",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/9831"
@@ -994,6 +1630,18 @@
    "central": "1.030",
    "low": "0.283",
    "high": "3.500",
+   "annual": {
+    "FY2027": "0.020",
+    "FY2028": "0.070",
+    "FY2029": "0.100",
+    "FY2030": "0.100",
+    "FY2031": "0.110",
+    "FY2032": "0.110",
+    "FY2033": "0.120",
+    "FY2034": "0.130",
+    "FY2035": "0.130",
+    "FY2036": "0.140"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_9833",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/9833"
@@ -1012,6 +1660,18 @@
    "central": "3.500",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.105",
+    "FY2028": "0.455",
+    "FY2029": "0.630",
+    "FY2030": "0.700",
+    "FY2031": "0.700",
+    "FY2032": "0.595",
+    "FY2033": "0.245",
+    "FY2034": "0.070",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_8201",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/8201"
@@ -1031,6 +1691,18 @@
    "central": "85.664",
    "low": "66.600",
    "high": "180.900",
+   "annual": {
+    "FY2027": "0.027",
+    "FY2028": "0.038",
+    "FY2029": "0.241",
+    "FY2030": "1.100",
+    "FY2031": "2.859",
+    "FY2032": "5.725",
+    "FY2033": "9.809",
+    "FY2034": "15.228",
+    "FY2035": "22.126",
+    "FY2036": "28.511"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_2082",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/2082"
@@ -1049,6 +1721,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_999",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/999"
@@ -1067,6 +1751,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_7973",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/7973"
@@ -1086,6 +1782,18 @@
    "central": "-83.485",
    "low": "-117.072",
    "high": "-51.962",
+   "annual": {
+    "FY2027": "-5.838",
+    "FY2028": "-9.104",
+    "FY2029": "-8.800",
+    "FY2030": "-8.663",
+    "FY2031": "-8.574",
+    "FY2032": "-8.502",
+    "FY2033": "-8.463",
+    "FY2034": "-8.464",
+    "FY2035": "-8.506",
+    "FY2036": "-8.571"
+   },
    "effect": "reduces deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_6303",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/6303"
@@ -1104,6 +1812,18 @@
    "central": "29.650",
    "low": "20.166",
    "high": "40.006",
+   "annual": {
+    "FY2027": "1.875",
+    "FY2028": "2.575",
+    "FY2029": "2.675",
+    "FY2030": "2.775",
+    "FY2031": "2.950",
+    "FY2032": "3.075",
+    "FY2033": "3.175",
+    "FY2034": "3.275",
+    "FY2035": "3.525",
+    "FY2036": "3.750"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_3762",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/3762"
@@ -1122,6 +1842,18 @@
    "central": "0.823",
    "low": "0.310",
    "high": "1.955",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.079",
+    "FY2030": "0.106",
+    "FY2031": "0.106",
+    "FY2032": "0.106",
+    "FY2033": "0.106",
+    "FY2034": "0.106",
+    "FY2035": "0.107",
+    "FY2036": "0.107"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_7227",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/7227"
@@ -1140,6 +1872,18 @@
    "central": "27.640",
    "low": "7.449",
    "high": "62.426",
+   "annual": {
+    "FY2027": "1.540",
+    "FY2028": "2.420",
+    "FY2029": "2.520",
+    "FY2030": "2.640",
+    "FY2031": "2.760",
+    "FY2032": "2.880",
+    "FY2033": "3.010",
+    "FY2034": "3.150",
+    "FY2035": "3.290",
+    "FY2036": "3.430"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_3942",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/3942"
@@ -1158,6 +1902,18 @@
    "central": "5.507",
    "low": "4.900",
    "high": "5.600",
+   "annual": {
+    "FY2027": "0.450",
+    "FY2028": "0.674",
+    "FY2029": "0.674",
+    "FY2030": "0.562",
+    "FY2031": "0.562",
+    "FY2032": "0.562",
+    "FY2033": "0.562",
+    "FY2034": "0.562",
+    "FY2035": "0.562",
+    "FY2036": "0.337"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_2762",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/2762"
@@ -1176,6 +1932,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_7417",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/7417"
@@ -1194,6 +1962,18 @@
    "central": "0.240",
    "low": "0.112",
    "high": "0.588",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.020",
+    "FY2029": "0.020",
+    "FY2030": "0.020",
+    "FY2031": "0.030",
+    "FY2032": "0.030",
+    "FY2033": "0.030",
+    "FY2034": "0.030",
+    "FY2035": "0.030",
+    "FY2036": "0.030"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_8729",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/8729"
@@ -1212,6 +1992,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_9090",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/9090"
@@ -1231,6 +2023,18 @@
    "central": "23.939",
    "low": "11.723",
    "high": "50.706",
+   "annual": {
+    "FY2027": "0.085",
+    "FY2028": "1.515",
+    "FY2029": "2.302",
+    "FY2030": "2.493",
+    "FY2031": "2.584",
+    "FY2032": "2.703",
+    "FY2033": "2.848",
+    "FY2034": "2.921",
+    "FY2035": "3.119",
+    "FY2036": "3.369"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_9941",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/9941"
@@ -1249,6 +2053,18 @@
    "central": "15.807",
    "low": "11.000",
    "high": "19.200",
+   "annual": {
+    "FY2027": "0.078",
+    "FY2028": "0.490",
+    "FY2029": "0.866",
+    "FY2030": "1.199",
+    "FY2031": "1.548",
+    "FY2032": "1.919",
+    "FY2033": "2.265",
+    "FY2034": "2.408",
+    "FY2035": "2.480",
+    "FY2036": "2.554"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_4731",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/4731"
@@ -1268,6 +2084,18 @@
    "central": "183.646",
    "low": "99.078",
    "high": "313.669",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "7.709",
+    "FY2030": "18.946",
+    "FY2031": "22.791",
+    "FY2032": "23.967",
+    "FY2033": "25.313",
+    "FY2034": "26.800",
+    "FY2035": "28.266",
+    "FY2036": "29.854"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_3415",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/3415"
@@ -1286,6 +2114,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_3885",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/3885"
@@ -1304,6 +2144,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_6137",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/6137"
@@ -1322,6 +2174,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_8109",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/8109"
@@ -1341,6 +2205,18 @@
    "central": "1471.010",
    "low": "1082.700",
    "high": "2156.100",
+   "annual": {
+    "FY2027": "30.273",
+    "FY2028": "71.561",
+    "FY2029": "94.632",
+    "FY2030": "104.811",
+    "FY2031": "110.559",
+    "FY2032": "166.349",
+    "FY2033": "193.314",
+    "FY2034": "217.479",
+    "FY2035": "232.209",
+    "FY2036": "249.823"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_8540",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/8540"
@@ -1359,6 +2235,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#Concept_Workforce_Mobility_Act_of_2026",
    "bill_url": null
@@ -1377,6 +2265,18 @@
    "central": "42.155",
    "low": "26.100",
    "high": "71.400",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "2.236",
+    "FY2030": "4.620",
+    "FY2031": "5.322",
+    "FY2032": "5.534",
+    "FY2033": "5.756",
+    "FY2034": "5.986",
+    "FY2035": "6.226",
+    "FY2036": "6.475"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_8100",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/8100"
@@ -1395,6 +2295,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_9140",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/9140"
@@ -1413,6 +2325,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_6672",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/6672"
@@ -1431,6 +2355,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_5052",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/5052"
@@ -1449,6 +2385,18 @@
    "central": "193.038",
    "low": "135.100",
    "high": "251.000",
+   "annual": {
+    "FY2027": "8.621",
+    "FY2028": "17.124",
+    "FY2029": "20.288",
+    "FY2030": "21.183",
+    "FY2031": "22.377",
+    "FY2032": "23.670",
+    "FY2033": "25.068",
+    "FY2034": "26.567",
+    "FY2035": "28.140",
+    "FY2036": "0.000"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_8541",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/8541"
@@ -1467,6 +2415,18 @@
    "central": "2.742",
    "low": "1.100",
    "high": "6.100",
+   "annual": {
+    "FY2027": "0.167",
+    "FY2028": "0.201",
+    "FY2029": "0.235",
+    "FY2030": "0.270",
+    "FY2031": "0.281",
+    "FY2032": "0.292",
+    "FY2033": "0.305",
+    "FY2034": "0.317",
+    "FY2035": "0.330",
+    "FY2036": "0.344"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_8629",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/8629"
@@ -1485,6 +2445,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_7601",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/7601"
@@ -1503,6 +2475,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_7867",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/7867"
@@ -1521,6 +2505,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_8429",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/8429"
@@ -1539,6 +2535,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_4958",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/4958"
@@ -1557,6 +2565,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_7906",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/7906"
@@ -1575,6 +2595,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_8390",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/8390"
@@ -1593,6 +2625,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_5439",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/5439"
@@ -1611,6 +2655,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_7267",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/7267"
@@ -1629,6 +2685,18 @@
    "central": "1.770",
    "low": "1.700",
    "high": "2.000",
+   "annual": {
+    "FY2027": "0.030",
+    "FY2028": "0.140",
+    "FY2029": "0.200",
+    "FY2030": "0.200",
+    "FY2031": "0.200",
+    "FY2032": "0.200",
+    "FY2033": "0.200",
+    "FY2034": "0.200",
+    "FY2035": "0.200",
+    "FY2036": "0.200"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_9474",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/9474"
@@ -1647,6 +2715,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_8928",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/8928"
@@ -1665,6 +2745,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_8370",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/8370"
@@ -1683,6 +2775,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_2339",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/2339"
@@ -1701,6 +2805,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_5085",
    "bill_url": null
@@ -1719,6 +2835,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_9231",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/9231"
@@ -1737,6 +2865,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_6294",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/6294"
@@ -1755,6 +2895,18 @@
    "central": "0.677",
    "low": "0.200",
    "high": "4.500",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.067",
+    "FY2029": "0.069",
+    "FY2030": "0.071",
+    "FY2031": "0.073",
+    "FY2032": "0.075",
+    "FY2033": "0.077",
+    "FY2034": "0.079",
+    "FY2035": "0.082",
+    "FY2036": "0.084"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_3521",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/3521",
@@ -1774,6 +2926,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_1750",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/1750"
@@ -1792,6 +2956,18 @@
    "central": "0.000",
    "low": null,
    "high": null,
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "0.000",
+    "FY2031": "0.000",
+    "FY2032": "0.000",
+    "FY2033": "0.000",
+    "FY2034": "0.000",
+    "FY2035": "0.000",
+    "FY2036": "0.000"
+   },
    "effect": "no significant effect",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#S_2665",
    "bill_url": "https://www.congress.gov/bill/119th-congress/senate-bill/2665"
@@ -1810,6 +2986,18 @@
    "central": "2.649",
    "low": "1.600",
    "high": "4.000",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.118",
+    "FY2029": "0.178",
+    "FY2030": "0.226",
+    "FY2031": "0.269",
+    "FY2032": "0.303",
+    "FY2033": "0.361",
+    "FY2034": "0.375",
+    "FY2035": "0.379",
+    "FY2036": "0.440"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_3164",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/3164"
@@ -1828,6 +3016,18 @@
    "central": "19.775",
    "low": "7.888",
    "high": "42.684",
+   "annual": {
+    "FY2027": "0.975",
+    "FY2028": "1.525",
+    "FY2029": "1.600",
+    "FY2030": "1.750",
+    "FY2031": "1.875",
+    "FY2032": "1.975",
+    "FY2033": "2.225",
+    "FY2034": "2.375",
+    "FY2035": "2.625",
+    "FY2036": "2.850"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_6423",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/6423"
@@ -1846,6 +3046,18 @@
    "central": "14.220",
    "low": "7.100",
    "high": "31.100",
+   "annual": {
+    "FY2027": "0.764",
+    "FY2028": "1.077",
+    "FY2029": "1.156",
+    "FY2030": "1.248",
+    "FY2031": "1.346",
+    "FY2032": "1.455",
+    "FY2033": "1.576",
+    "FY2034": "1.710",
+    "FY2035": "1.861",
+    "FY2036": "2.027"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_6214",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/6214"
@@ -1864,6 +3076,18 @@
    "central": "-0.033",
    "low": "-0.800",
    "high": "0.000",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "-0.001",
+    "FY2029": "-0.001",
+    "FY2030": "-0.001",
+    "FY2031": "-0.003",
+    "FY2032": "-0.005",
+    "FY2033": "-0.005",
+    "FY2034": "-0.005",
+    "FY2035": "-0.005",
+    "FY2036": "-0.007"
+   },
    "effect": "reduces deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_8908",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/8908"
@@ -1882,6 +3106,18 @@
    "central": "-1.586",
    "low": "-6.800",
    "high": "-0.100",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "-0.049",
+    "FY2031": "-0.095",
+    "FY2032": "-0.204",
+    "FY2033": "-0.292",
+    "FY2034": "-0.345",
+    "FY2035": "-0.322",
+    "FY2036": "-0.279"
+   },
    "effect": "reduces deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_3269",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/3269"
@@ -1900,6 +3136,18 @@
    "central": "-0.732",
    "low": "-14.800",
    "high": "0.000",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "0.000",
+    "FY2030": "-0.001",
+    "FY2031": "-0.017",
+    "FY2032": "-0.055",
+    "FY2033": "-0.104",
+    "FY2034": "-0.143",
+    "FY2035": "-0.175",
+    "FY2036": "-0.237"
+   },
    "effect": "reduces deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#S_1096",
    "bill_url": "https://www.congress.gov/bill/119th-congress/senate-bill/1096",
@@ -1919,6 +3167,18 @@
    "central": "-0.412",
    "low": "-5.800",
    "high": "0.000",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "0.000",
+    "FY2029": "-0.001",
+    "FY2030": "-0.006",
+    "FY2031": "-0.008",
+    "FY2032": "-0.022",
+    "FY2033": "-0.055",
+    "FY2034": "-0.084",
+    "FY2035": "-0.104",
+    "FY2036": "-0.132"
+   },
    "effect": "reduces deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#S_1040",
    "bill_url": "https://www.congress.gov/bill/119th-congress/senate-bill/1040"
@@ -1937,6 +3197,18 @@
    "central": "0.906",
    "low": "0.500",
    "high": "1.400",
+   "annual": {
+    "FY2027": "0.005",
+    "FY2028": "0.008",
+    "FY2029": "0.042",
+    "FY2030": "0.083",
+    "FY2031": "0.106",
+    "FY2032": "0.116",
+    "FY2033": "0.123",
+    "FY2034": "0.135",
+    "FY2035": "0.141",
+    "FY2036": "0.147"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_5343",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/5343",
@@ -1956,6 +3228,18 @@
    "central": "28034.666",
    "low": "20689.900",
    "high": "38234.700",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "1033.724",
+    "FY2029": "2537.028",
+    "FY2030": "3038.101",
+    "FY2031": "3197.820",
+    "FY2032": "3354.278",
+    "FY2033": "3514.603",
+    "FY2034": "3625.591",
+    "FY2035": "3775.502",
+    "FY2036": "3958.019"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_3069",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/3069"
@@ -1974,6 +3258,18 @@
    "central": "-130.225",
    "low": "-263.200",
    "high": "-64.675",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "-8.850",
+    "FY2029": "-12.400",
+    "FY2030": "-13.425",
+    "FY2031": "-14.300",
+    "FY2032": "-15.100",
+    "FY2033": "-15.600",
+    "FY2034": "-16.150",
+    "FY2035": "-16.750",
+    "FY2036": "-17.650"
+   },
    "effect": "reduces deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_7023",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/7023"
@@ -1993,6 +3289,18 @@
    "central": "140.375",
    "low": "8.925",
    "high": "254.500",
+   "annual": {
+    "FY2027": "20.050",
+    "FY2028": "22.100",
+    "FY2029": "15.500",
+    "FY2030": "9.200",
+    "FY2031": "8.925",
+    "FY2032": "10.050",
+    "FY2033": "10.825",
+    "FY2034": "12.650",
+    "FY2035": "14.850",
+    "FY2036": "16.225"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_9702",
    "bill_url": "https://www.congress.gov/bill/119th-congress/house-bill/9702"
@@ -2011,6 +3319,18 @@
    "central": "239.250",
    "low": "186.850",
    "high": "275.500",
+   "annual": {
+    "FY2027": "0.000",
+    "FY2028": "15.150",
+    "FY2029": "21.100",
+    "FY2030": "23.200",
+    "FY2031": "25.225",
+    "FY2032": "26.525",
+    "FY2033": "27.850",
+    "FY2034": "30.450",
+    "FY2035": "33.900",
+    "FY2036": "35.850"
+   },
    "effect": "adds to deficits",
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_2881",
    "bill_url": "https://www.congress.gov/117/bills/hr2881/BILLS-117hr2881ih.htm"

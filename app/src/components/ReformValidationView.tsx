@@ -87,6 +87,48 @@ export function filterRows(rows: PopulationRow[], f: RowFilters): PopulationRow[
   });
 }
 
+/** Conditions as a comparable key, leaving one key out. */
+function conditionsKey(conditions: Record<string, string>, omit: string): string {
+  return JSON.stringify(
+    Object.keys(conditions)
+      .filter((k) => k !== omit)
+      .sort()
+      .map((k) => [k, conditions[k]]),
+  );
+}
+
+/**
+ * A window total's own single years, in order: rows of the same source,
+ * reform, metric, unit and time basis that have no window, fall inside the
+ * total's, and carry the total's conditions less window_kind. A year's own
+ * fy label is set aside, as NZ Treasury's years carry one and their totals
+ * do not. Empty for a row that is not a window total.
+ */
+export function yearPath(
+  total: PopulationRow,
+  rows: PopulationRow[],
+): PopulationRow[] {
+  const { period_start: start, period_end: end } = total;
+  if (start === null || end === null || total.conditions.window_kind !== "total")
+    return [];
+  const want = conditionsKey(total.conditions, "window_kind");
+  return rows
+    .filter(
+      (r) =>
+        r.period_start === null &&
+        r.period_end === null &&
+        r.source === total.source &&
+        r.reform_key === total.reform_key &&
+        r.metric === total.metric &&
+        r.unit_concept === total.unit_concept &&
+        r.time_basis === total.time_basis &&
+        r.period >= start &&
+        r.period <= end &&
+        conditionsKey(r.conditions, "fy") === want,
+    )
+    .sort((a, b) => a.period - b.period);
+}
+
 export function ReformValidationView({
   feed,
   country,
@@ -470,7 +512,9 @@ export function ReformValidationView({
                     {r.results.length}
                   </td>
                 </tr>
-                {claim === r.claim_id && <RowDetail row={r} />}
+                {claim === r.claim_id && (
+                  <RowDetail row={r} path={yearPath(r, inCountry)} peLabel={peLabel} />
+                )}
               </Fragment>
             ))}
           </tbody>
@@ -480,7 +524,16 @@ export function ReformValidationView({
   );
 }
 
-function RowDetail({ row }: { row: PopulationRow }) {
+function RowDetail({
+  row,
+  path,
+  peLabel,
+}: {
+  row: PopulationRow;
+  /** The total's own single-year claims, from yearPath. */
+  path: PopulationRow[];
+  peLabel: string;
+}) {
   return (
     <tr className="border-b border-border bg-muted/40">
       <td colSpan={9} className="px-4 py-3">
@@ -592,6 +645,39 @@ function RowDetail({ row }: { row: PopulationRow }) {
                   .map(([k, v]) => `${k}: ${v}`)
                   .join(" · ")}
               </p>
+            )}
+            {path.length > 0 && (
+              <div className="mt-3">
+                <p className="mb-1 font-semibold">Year by year</p>
+                <table className="w-full max-w-sm border-collapse">
+                  <thead>
+                    <tr className="text-left text-muted-foreground">
+                      <th className="py-1 pr-3 font-medium">Year</th>
+                      <th className="py-1 pr-3 text-right font-medium">External</th>
+                      <th className="py-1 text-right font-medium">{peLabel}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {path.map((year) => (
+                      <tr key={year.claim_id} className="border-t border-border">
+                        <td className="fig py-1 pr-3">
+                          {year.window || windowFromPeriod(year)}
+                        </td>
+                        <td className="fig py-1 pr-3 text-right">
+                          {fmtV(year.external_value, year.value_kind)}
+                        </td>
+                        <td className="fig py-1 text-right">
+                          {fmtV(year.latest.value, year.value_kind)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="mt-1 text-muted-foreground">
+                  Each year is a claim of its own, with this total&apos;s
+                  conditions.
+                </p>
+              </div>
             )}
             {row.diagnosis && (
               <p className="mt-2">

@@ -9,15 +9,27 @@ Lab's models are not public; its score documents are available on request.
 
 ## What this source stages
 
-There are 248 claims on `primary_deficit_change` in USD:
+There are 1,348 claims on `primary_deficit_change` in USD, in two shapes.
 
-- 110 central cases.
-- 69 low cases and 69 high cases, under `conditions.scenario`.
+- **Ten-year totals: 248 claims.** These are 110 central cases plus 69 low
+  cases and 69 high cases, under `conditions.scenario`. Each is a FY2027-2036
+  total: period 2036, period_start 2027 and `window_kind` total.
+- **Single fiscal years: 1,100 claims.** These are each bill's central case
+  for each of FY2027 to FY2036, as the page's CSV prints its FY columns.
+  - **Shape:** period is the fiscal year, there is no window, and the
+    conditions are the central total's without `window_kind`. This follows
+    how PWBM, JCT and NZ Treasury stage their years beside their totals.
+  - **Sums:** a bill's ten years add exactly to its total at the CSV's three
+    decimals. The adapter (QC 10) and the ingest both check this.
+  - **Zeros:** the 42 bills Fiscal Lab scores at zero get ten zero years,
+    because the page prints them as zeros rather than leaving them blank.
+  - **No range by year:** the page gives no low or high case by year, so
+    the ranges stay ten-year only.
 
-Every claim is a FY2027-2036 total (period 2036, `window_kind` total). Every
-claim is held out, sits on the null current-law baseline, and has
+Every claim is held out, sits on the null current-law baseline, and has
 `publication.publish_without_result`, so the app shows it before any
-PolicyEngine run.
+PolicyEngine run. The 248 totals keep the claim ids they had before the
+years were added.
 
 The figure covers direct spending and revenues. Fiscal Lab shows interest
 and spending subject to appropriation separately, and neither is part of the
@@ -64,18 +76,25 @@ That extract carries the following for each bill:
 - identifiers: slug, bill number, Congress, version and the bill's title;
 - Fiscal Lab's model labels and effect label;
 - the CSV's printed total, plus the low and high cases where the bill has them;
+- the CSV's ten FY columns, the central case by fiscal year, under `annual`;
 - a link to the bill's own page on the dashboard, and the congress.gov link
   the page gives for it.
 
-H.R. 4849 also carries its 3 superseded values (see Vintage), so the extract
-holds 251 figures: 248 current and 3 superseded.
+H.R. 4849 also carries its 3 superseded totals (see Vintage). So the extract
+holds 1,351 figures:
+- 1,348 current: 248 totals and 1,100 single years;
+- 3 superseded.
 
-The extract carries no annual paths, components, coverage tables, State
-tables or CBO comparison runs.
+The extract carries no components, coverage tables, State tables, interest,
+debt or CBO comparison runs.
 
-Publishing even these 251 figures is a judgment call against the terms.
-Max made it on 2026-11-26 (decision d3450): publish them in this public
-repository.
+Publishing these figures is a judgment call against the terms, and Max made
+it in two steps:
+- On 2026-11-26 (decision d3450) he chose to publish the 251 totals in this
+  public repository.
+- On 2026-11-29 he asked for the scorecard to carry more detail than the
+  totals, "at a minimum the year by year". The 1,100 single-year values
+  follow from that.
 
 ## Rounded ranges
 
@@ -99,6 +118,12 @@ current build. H.R. 4849's rows carry the released values under `superseded`.
 `adapter.py build --release <November 21 page>` checks those values against
 the pinned November 21 page and against the changelog's before-and-after
 sentence.
+
+The superseded values are totals only.
+- H.R. 4849's single-year claims carry the November 25 path. Each has a
+  `path_note` saying the released path is not recorded here.
+- The November 21 page has that path, but it is not committed, and `check`
+  could not rebuild it without that page.
 
 ## PolicyEngine statuses
 

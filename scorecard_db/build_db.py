@@ -43,8 +43,8 @@ Chain order is dependency order and is part of the contract:
                 read-backs (also on the HMT and RF uprating claims)
     uk_childcare_100k  CenTax + CBP costings of removing the £100,000
                   childcare limit, certified-pair counterparts
-    fiscal_lab  Fiscal Lab Memo Bill Scores (110 health bills, FY2027-2036;
-                pe_gap verdicts, no PolicyEngine values)
+    fiscal_lab  Fiscal Lab Memo Bill Scores (110 health bills, FY2027-2036
+                totals and each year; pe_gap verdicts, no PolicyEngine values)
     nz_budget_scores New Zealand Treasury Budget score tables (official-only)
     be_pit_reform Belgian PIT-reform claims + Axiom result attachments
     be_jrc      JRC EUROMOD-BE model claims + honest demo attachments;

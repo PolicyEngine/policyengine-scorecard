@@ -416,11 +416,12 @@ def test_integration_committed_db(tmp_path):
     # CBP abolition cells), all opted into display; + 123 from
     # uk-two-child-limit-poverty: DWP's Budget 2025 two-child limit note
     # (Tables 1-4, the FYE 2026 figure, children in gaining households).
-    # + 248 US rows from fiscal-lab-memo-scores: Fiscal Lab's 110 FY2027-2036
-    # health-bill totals and 69 low-high ranges, opted into display before
-    # any PolicyEngine result.
+    # + 1,348 US rows from fiscal-lab-memo-scores: Fiscal Lab's 110 FY2027-2036
+    # health-bill totals and 69 low-high ranges, plus each bill's central case
+    # for each of the ten fiscal years (1,100), opted into display before any
+    # PolicyEngine result.
     assert dist == {
-        "US": 540 + 248,
+        "US": 540 + 1348,
         "UK": 5163 + 23_752 + 246 + 13 + 36 + 123,
         "BE": 9,
         "NZ": 12,
@@ -460,8 +461,9 @@ def test_integration_committed_db(tmp_path):
     assert committed["event_archives"] == payload["event_archives"]
     # Every event is reachable in the deployed copy, with bounded requests.
     # + 123 DWP two-child limit claims (uk-two-child-limit-poverty)
-    # + 248 Fiscal Lab Memo Bill Scores claims (fiscal-lab-memo-scores)
-    assert len(payload["rows"]) == 5737 + 36 + 123 + 248
+    # + 1,348 Fiscal Lab Memo Bill Scores claims (fiscal-lab-memo-scores):
+    # 248 totals and 1,100 single years
+    assert len(payload["rows"]) == 5737 + 36 + 123 + 1348
     for archive in payload["event_archives"]:
         relative = archive["path"].removeprefix("data/")
         freshly_exported = (tmp_path / relative).read_bytes()

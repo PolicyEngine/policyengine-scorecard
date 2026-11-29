@@ -4,6 +4,7 @@ import {
   BE_REFORM_DESCRIPTION,
   conditionValues,
   filterRows,
+  yearPath,
 } from "./ReformValidationView";
 import type { PopulationRow } from "../types";
 
@@ -143,5 +144,65 @@ describe("retrieval by event and benchmark class (#136)", () => {
         (r) => r.claim_id,
       ),
     ).toEqual(["a"]);
+  });
+});
+
+describe("a window total's year path", () => {
+  const conditions = { geography: "US", scenario: "central" };
+  const total = row({
+    claim_id: "total",
+    source: "fiscal_lab",
+    country: "US",
+    metric: "primary_deficit_change",
+    unit_concept: "usd",
+    period: 2029,
+    period_start: 2027,
+    period_end: 2029,
+    conditions: { ...conditions, window_kind: "total" },
+  });
+  const year = (claim_id: string, period: number, extra: Partial<PopulationRow> = {}) =>
+    row({
+      claim_id,
+      source: "fiscal_lab",
+      country: "US",
+      metric: "primary_deficit_change",
+      unit_concept: "usd",
+      period,
+      conditions,
+      ...extra,
+    });
+  const rows = [
+    total,
+    year("y2029", 2029),
+    year("y2027", 2027),
+    year("y2028", 2028),
+    year("before", 2026),
+    year("after", 2030),
+    year("low", 2028, { conditions: { ...conditions, scenario: "low" } }),
+    year("other-bill", 2028, { reform_key: "other" }),
+    year("other-source", 2028, { source: "cbo" }),
+    year("other-metric", 2028, { metric: "revenue_change" }),
+    year("other-unit", 2028, { unit_concept: "usd_millions" }),
+    year("calendar", 2028, { time_basis: "annual" }),
+    year("window", 2028, { period_start: 2027, period_end: 2028 }),
+  ];
+
+  test("lists the total's own years in order and nothing else", () => {
+    expect(yearPath(total, rows).map((r) => r.claim_id)).toEqual([
+      "y2027",
+      "y2028",
+      "y2029",
+    ]);
+  });
+
+  test("a year's fy label is set aside, as NZ Treasury's years carry one", () => {
+    const nz = [total, year("fy", 2028, { conditions: { ...conditions, fy: "2027-28" } })];
+    expect(yearPath(total, nz).map((r) => r.claim_id)).toEqual(["fy"]);
+  });
+
+  test("a row that is not a window total has no path", () => {
+    expect(yearPath(rows[1], rows)).toEqual([]);
+    const average = { ...total, conditions: { ...conditions, window_kind: "annual_average" } };
+    expect(yearPath(average, rows)).toEqual([]);
   });
 });
