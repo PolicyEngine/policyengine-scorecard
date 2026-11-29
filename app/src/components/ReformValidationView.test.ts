@@ -307,6 +307,21 @@ describe("a window total's year path", () => {
     expect(fmtYear(5.3e6, "usd", millions)).toBe("$5M");
   });
 
+  test("small-dollar years keep their decimals and never read as $0 (round 3)", () => {
+    const scale = (values: number[]) =>
+      pathScale(values.map((v, i) => row({ claim_id: `y${i}`, external_value: v })));
+    // $7.0000005 is not exact at any decimals up to three: the column keeps three
+    const near = scale([7.0000005, 5]);
+    expect(near).toEqual([1, "", 3]);
+    expect(fmtYear(0.51, "usd", near)).toBe("$0.510");
+    // under a dollar beside millions: its own unit, then significant figures
+    const millions = scale([7e6, 5e6]);
+    expect(fmtYear(0.4, "usd", millions)).toBe("$0.4");
+    expect(fmtYear(-0.0001, "usd", millions)).toBe("−$0.00010");
+    for (const v of [0.25, 0.04, 0.0006, 1e-7])
+      expect(fmtYear(v, "usd", millions)).not.toMatch(/^\$0(\.0*)?M?$/);
+  });
+
   test("a row that is not a window total has no path", () => {
     expect(yearPath(rows[1], rows)).toEqual([]);
     const average = { ...total, conditions: { ...conditions, window_kind: "annual_average" } };

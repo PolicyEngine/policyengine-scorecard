@@ -754,11 +754,13 @@ function unitIndex(a: number): number {
 }
 
 /** Whether v prints exactly at d decimals of the unit div: the printed
- * figure times the unit is v, to a millionth of a unit of currency. */
+ * figure times the unit is v, up to float error (a billionth of a unit of
+ * currency, or a trillionth of v). A looser bound would call $7.0000005
+ * exact at no decimals (round 3). */
 function exactAt(v: number, div: number, d: number): boolean {
   const a = Math.abs(v);
   const printed = Number((a / div).toFixed(d)) * div;
-  return Math.abs(a - printed) <= Math.max(1e-6, 1e-12 * a);
+  return Math.abs(a - printed) <= Math.max(1e-9, 1e-12 * a);
 }
 
 function money(v: number, kind: string, div: number, suffix: string, d: number): string {
@@ -787,7 +789,8 @@ export function pathScale(path: PopulationRow[]): PathScale {
 
 /** A year in a path, in the path's unit and decimals. A value the column's
  * decimals would print as zero, such as a small PolicyEngine counterpart,
- * gets up to three decimals, then its own unit, so it never reads as $0. */
+ * gets up to three decimals, then its own unit with up to three, then two
+ * significant figures, so it never reads as $0. */
 export function fmtYear(
   v: number | null,
   kind: string,
@@ -796,9 +799,11 @@ export function fmtYear(
   if (v === null || v === undefined) return "—";
   if (NOT_MONEY.has(kind)) return fmtV(v, kind);
   if (v === 0) return money(0, kind, div, suffix, digits);
-  for (let d = digits; d <= 3; d++)
-    if (Number((Math.abs(v) / div).toFixed(d)) !== 0) return money(v, kind, div, suffix, d);
-  return fmtV(v, kind);
+  const shows = (u: number, d: number) => Number((Math.abs(v) / u).toFixed(d)) !== 0;
+  for (let d = digits; d <= 3; d++) if (shows(div, d)) return money(v, kind, div, suffix, d);
+  const [own, ownSuffix] = UNITS[unitIndex(Math.abs(v))];
+  for (let d = 0; d <= 3; d++) if (shows(own, d)) return money(v, kind, own, ownSuffix, d);
+  return `${v < 0 ? "−" : ""}${currencyOf(kind)}${Math.abs(v).toPrecision(2)}`;
 }
 
 
