@@ -631,7 +631,7 @@
    "stage": "ingested",
    "running": false,
    "updated": "2026-11-26",
-   "note": "248 claims on 110 bills (FY2027-2036 totals, 69 with low-high ranges); none computed: 9 bills not computed, 101 mostly or wholly outside the household model (pe_gap)"
+   "note": "1348 claims on 110 bills (FY2027-2036 totals, 69 with low-high ranges, and each bill's central case by fiscal year); none computed: 9 bills not computed, 101 mostly or wholly outside the household model (pe_gap)"
   }
  ]
 }

@@ -87,6 +87,54 @@ export function filterRows(rows: PopulationRow[], f: RowFilters): PopulationRow[
   });
 }
 
+// Condition keys that only label a period: a total's window_kind, and the
+// fy label NZ Treasury's years carry.
+const PERIOD_LABELS = new Set(["window_kind", "fy"]);
+
+/** Conditions as a comparable key, without the keys that only label a period. */
+function conditionsKey(conditions: Record<string, string>): string {
+  return JSON.stringify(
+    Object.keys(conditions)
+      .filter((k) => !PERIOD_LABELS.has(k))
+      .sort()
+      .map((k) => [k, conditions[k]]),
+  );
+}
+
+/**
+ * A window total's own single years, in order: rows of the same source,
+ * reform, metric, unit and time basis that have no window, fall inside the
+ * total's, and carry the total's conditions, period labels (window_kind,
+ * fy) aside on both sides. Empty for a row that is not a window total, and
+ * empty when two rows claim the same year: the path would be a guess.
+ */
+export function yearPath(
+  total: PopulationRow,
+  rows: PopulationRow[],
+): PopulationRow[] {
+  const { period_start: start, period_end: end } = total;
+  if (start === null || end === null || total.conditions.window_kind !== "total")
+    return [];
+  const want = conditionsKey(total.conditions);
+  const path = rows
+    .filter(
+      (r) =>
+        r.period_start === null &&
+        r.period_end === null &&
+        r.source === total.source &&
+        r.reform_key === total.reform_key &&
+        r.metric === total.metric &&
+        r.unit_concept === total.unit_concept &&
+        r.time_basis === total.time_basis &&
+        r.period >= start &&
+        r.period <= end &&
+        conditionsKey(r.conditions) === want,
+    )
+    .sort((a, b) => a.period - b.period);
+  const periods = new Set(path.map((r) => r.period));
+  return periods.size === path.length ? path : [];
+}
+
 export function ReformValidationView({
   feed,
   country,
@@ -470,7 +518,9 @@ export function ReformValidationView({
                     {r.results.length}
                   </td>
                 </tr>
-                {claim === r.claim_id && <RowDetail row={r} />}
+                {claim === r.claim_id && (
+                  <RowDetail row={r} path={yearPath(r, inCountry)} peLabel={peLabel} />
+                )}
               </Fragment>
             ))}
           </tbody>
@@ -480,7 +530,17 @@ export function ReformValidationView({
   );
 }
 
-function RowDetail({ row }: { row: PopulationRow }) {
+function RowDetail({
+  row,
+  path,
+  peLabel,
+}: {
+  row: PopulationRow;
+  /** The total's own single-year claims, from yearPath. */
+  path: PopulationRow[];
+  peLabel: string;
+}) {
+  const scale = pathScale(path);
   return (
     <tr className="border-b border-border bg-muted/40">
       <td colSpan={9} className="px-4 py-3">
@@ -593,6 +653,39 @@ function RowDetail({ row }: { row: PopulationRow }) {
                   .join(" · ")}
               </p>
             )}
+            {path.length > 0 && (
+              <div className="mt-3">
+                <p className="mb-1 font-semibold">Year by year</p>
+                <table className="w-full max-w-sm border-collapse">
+                  <thead>
+                    <tr className="text-left text-muted-foreground">
+                      <th className="py-1 pr-3 font-medium">Year</th>
+                      <th className="py-1 pr-3 text-right font-medium">External</th>
+                      <th className="py-1 text-right font-medium">{peLabel}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {path.map((year) => (
+                      <tr key={year.claim_id} className="border-t border-border">
+                        <td className="fig py-1 pr-3">
+                          {year.window || windowFromPeriod(year)}
+                        </td>
+                        <td className="fig py-1 pr-3 text-right">
+                          {fmtYear(year.external_value, year.value_kind, scale)}
+                        </td>
+                        <td className="fig py-1 text-right">
+                          {fmtYear(year.latest.value, year.value_kind, scale)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="mt-1 text-muted-foreground">
+                  Each year is a claim of its own, with this total&apos;s
+                  conditions.
+                </p>
+              </div>
+            )}
             {row.diagnosis && (
               <p className="mt-2">
                 <Tag className="mr-1.5">
@@ -628,14 +721,10 @@ function windowFromPeriod(r: PopulationRow): string {
   return `${basis}${r.period}`;
 }
 
-function fmtV(v: number | null, kind: string): string {
-  if (v === null || v === undefined) return "—";
-  if (kind === "share") return `${(v * 100).toFixed(1)}%`;
-  if (kind === "percent") return `${v.toFixed(1)}%`;
-  if (kind === "index") return v.toFixed(3);
-  // Currency follows value_kind, never a $ default: GBP and NZD rows use
-  // their own symbols, while count rows carry no symbol at all.
-  const cur = kind.startsWith("gbp")
+// Currency follows value_kind, never a $ default: GBP and NZD rows use
+// their own symbols, while count rows carry no symbol at all.
+function currencyOf(kind: string): string {
+  return kind.startsWith("gbp")
     ? "£"
     : kind.startsWith("eur")
       ? "€"
@@ -646,6 +735,84 @@ function fmtV(v: number | null, kind: string): string {
           : kind === "count"
             ? ""
             : "$";
+}
+
+const NOT_MONEY = new Set(["share", "percent", "index"]);
+
+// Money units, largest first.
+const UNITS: [div: number, suffix: string][] = [
+  [1e9, "B"],
+  [1e6, "M"],
+  [1e3, "k"],
+  [1, ""],
+];
+
+/** The largest unit not above a; plain units under 1. */
+function unitIndex(a: number): number {
+  const i = UNITS.findIndex(([div]) => a >= div);
+  return i === -1 ? UNITS.length - 1 : i;
+}
+
+/** Whether v prints exactly at d decimals of the unit div: the printed
+ * figure times the unit is v, up to float error (a billionth of a unit of
+ * currency, or a trillionth of v). A looser bound would call $7.0000005
+ * exact at no decimals (round 3). */
+function exactAt(v: number, div: number, d: number): boolean {
+  const a = Math.abs(v);
+  const printed = Number((a / div).toFixed(d)) * div;
+  return Math.abs(a - printed) <= Math.max(1e-9, 1e-12 * a);
+}
+
+function money(v: number, kind: string, div: number, suffix: string, d: number): string {
+  const sign = v < 0 ? "−" : "";
+  return `${sign}${currencyOf(kind)}${(Math.abs(v) / div).toFixed(d)}${suffix}`;
+}
+
+/**
+ * A path's unit and decimals: the largest unit, at or under the largest
+ * external year's, in which the fewest decimals up to three print every
+ * external year exactly. So $70.736B and $250.940B share a column, and a
+ * $1 year beside a $2B one moves the column to a smaller unit rather than
+ * printing $0B.
+ */
+export type PathScale = [div: number, suffix: string, digits: number];
+
+export function pathScale(path: PopulationRow[]): PathScale {
+  const values = path.map((r) => r.external_value ?? 0);
+  const top = Math.max(0, ...values.map(Math.abs));
+  for (const [div, suffix] of UNITS.slice(unitIndex(top))) {
+    const digits = [0, 1, 2, 3].find((d) => values.every((v) => exactAt(v, div, d)));
+    if (digits !== undefined) return [div, suffix, digits];
+  }
+  return [1, "", 3];
+}
+
+/** A year in a path, in the path's unit and decimals. A value the column's
+ * decimals would print as zero, such as a small PolicyEngine counterpart,
+ * gets up to three decimals, then its own unit with up to three, then two
+ * significant figures, so it never reads as $0. */
+export function fmtYear(
+  v: number | null,
+  kind: string,
+  [div, suffix, digits]: PathScale,
+): string {
+  if (v === null || v === undefined) return "—";
+  if (NOT_MONEY.has(kind)) return fmtV(v, kind);
+  if (v === 0) return money(0, kind, div, suffix, digits);
+  const shows = (u: number, d: number) => Number((Math.abs(v) / u).toFixed(d)) !== 0;
+  for (let d = digits; d <= 3; d++) if (shows(div, d)) return money(v, kind, div, suffix, d);
+  const [own, ownSuffix] = UNITS[unitIndex(Math.abs(v))];
+  for (let d = 0; d <= 3; d++) if (shows(own, d)) return money(v, kind, own, ownSuffix, d);
+  return `${v < 0 ? "−" : ""}${currencyOf(kind)}${Math.abs(v).toPrecision(2)}`;
+}
+
+
+function fmtV(v: number | null, kind: string): string {
+  if (v === null || v === undefined) return "—";
+  if (kind === "share") return `${(v * 100).toFixed(1)}%`;
+  if (kind === "percent") return `${v.toFixed(1)}%`;
+  if (kind === "index") return v.toFixed(3);
+  const cur = currencyOf(kind);
   const a = Math.abs(v);
   const sign = v < 0 ? "−" : "";
   if (a >= 1e9) return `${sign}${cur}${(a / 1e9).toFixed(2)}B`;

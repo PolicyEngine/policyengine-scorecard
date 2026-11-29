@@ -19,11 +19,12 @@ pinned in source.json, rebuilds the CSV byte for byte as the page's own
 data/externals/fiscal-lab-memo-scores.json. The CSV's closing source line
 is read from the page's own code at build time, so this file holds none of
 it. Per bill the extract holds the identifiers and title, Fiscal Lab's model
-labels and effect label, the FY2027-2036 total as the CSV prints it, the low
-and high cases where the bill has a range, a link to the bill on the
-dashboard and the congress.gov link the page gives. H.R. 4849 also carries
-its superseded values from the November 21 build. Annual paths, components,
-coverage and State tables, notes and narrative stay out.
+labels and effect label, the FY2027-2036 total and its ten fiscal years as
+the CSV prints them, the low and high cases where the bill has a range, a
+link to the bill on the dashboard and the congress.gov link the page gives.
+H.R. 4849 also carries its superseded totals from the November 21 build.
+Components, coverage and State tables, interest, notes and narrative stay
+out.
 
 QC (any failure raises):
   1. the page's sha256 and DATA.built equal source.json's pins
@@ -41,6 +42,9 @@ QC (any failure raises):
      bill with a range, the headline low and high equal that row's or its
      rounding to $0.1 billion. The bills where Fiscal Lab rounded them are
      pinned in RANGE_ROUNDED and flagged ``range_rounded`` in the extract
+ 10. per bill, the extracted years are the rebuilt CSV's own FY cells, in
+     order; they add exactly to the printed total; and the score table's
+     total line is that same path
 
 Usage (stdlib only):
     python sources/fiscal-lab-memo-scores/adapter.py fetch
@@ -55,8 +59,10 @@ until source.json is updated on purpose.
 from __future__ import annotations
 
 import argparse
+import csv as _csv
 import errno
 import hashlib
+import io
 import json
 import os
 import re
@@ -110,6 +116,7 @@ ROW_FIELDS = (
     "central",
     "low",
     "high",
+    "annual",
     "effect",
     "url",
     "bill_url",
@@ -334,6 +341,37 @@ def qc_bill(b: dict) -> None:
         raise ValueError(f"QC failed: {b['slug']} zero flag")
 
 
+def qc_annual(b: dict, row: dict) -> None:
+    """QC 10. The ten years as the CSV prints them add exactly to the total
+    it prints, and the score table's total line is the same path."""
+    years = row["annual"]
+    if list(years) != [f"FY{year}" for year in YEARS]:
+        raise ValueError(f"QC failed: {b['slug']} annual years {list(years)}")
+    if sum(Decimal(v) for v in years.values()) != Decimal(row["central"]):
+        raise ValueError(f"QC failed: {b['slug']} printed years do not add up")
+    if (b.get("t1") or {}).get("total") != b["glance"]["deficit"]:
+        raise ValueError(f"QC failed: {b['slug']} score table total path")
+
+
+def qc_csv_years(data: dict, csv: bytes, rows: list[dict]) -> None:
+    """QC 10's tie to the pinned CSV: read the rebuilt CSV's bytes back and
+    check that each bill's extracted years are its own FY cells, in order.
+    The CSV lists the bills in the page's memo order."""
+    lines = list(_csv.reader(io.StringIO(csv.decode("utf-8").lstrip("\ufeff"))))
+    years = [f"FY{year}" for year in YEARS]
+    first = lines[0].index(years[0])
+    if lines[0][first : first + len(years)] != years:
+        raise ValueError("QC failed: the CSV's FY columns moved")
+    bills = memo_order(data["bills"])
+    body = lines[1 : 1 + len(bills)]
+    by_slug = {r["slug"]: r for r in rows}
+    for b, cells in zip(bills, body, strict=True):
+        if cells[first : first + len(years)] != list(
+            by_slug[b["slug"]]["annual"].values()
+        ):
+            raise ValueError(f"QC failed: {b['slug']} years are not the CSV's FY cells")
+
+
 def _on_tenth(value: float) -> bool:
     return abs(value * 10 - round(value * 10)) < 1e-6
 
@@ -385,6 +423,11 @@ def _row(b: dict) -> dict:
         "central": to_fixed3(b["figure"]),
         "low": to_fixed3(b["low"]) if b["has_range"] else None,
         "high": to_fixed3(b["high"]) if b["has_range"] else None,
+        # The CSV's FY columns: the central case's path. The page gives no
+        # low or high case by year.
+        "annual": {
+            f"FY{year}": to_fixed3(v) for year, v in zip(YEARS, b["glance"]["deficit"])
+        },
         "effect": EFFECT[effect_of(b)],
         "url": (
             "https://fiscallab.org/score/healthcare-working-group-memo-scores/"
@@ -393,6 +436,7 @@ def _row(b: dict) -> dict:
         "bill_url": b["url"] or None,
     }
     assert tuple(row) == ROW_FIELDS
+    qc_annual(b, row)
     if qc_range_table(b):
         row["range_rounded"] = True
     if b["slug"] in SUPERSEDED:
@@ -471,6 +515,7 @@ def build(dashboard: Path, release: Path | None = None) -> dict:
     for b in bills:
         qc_bill(b)
     rows = [_row(b) for b in bills]
+    qc_csv_years(data, csv, rows)
     rounded = {r["slug"] for r in rows if r.get("range_rounded")}
     if rounded != RANGE_ROUNDED:
         raise ValueError(

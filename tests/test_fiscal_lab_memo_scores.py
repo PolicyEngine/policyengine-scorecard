@@ -48,6 +48,10 @@ RANGE_ROUNDED = {
     "H_R_7961",
     "S_1096",
 }
+# sha256 of the 248 total claims' ids, sorted and joined by newlines, as main
+# staged them before the single-year claims (cfc22f95). Adding the years
+# must leave every total's id where it was.
+TOTAL_IDS_SHA256 = "8cedd4ed8afd7e6514913f68be105aa48fa05ef5a43b17bd5f63a03760454024"
 # The policyengine-us 2.2.2 source the statuses were judged against; set
 # FISCAL_LAB_PE_SOURCE to check pe_paths locally (CI has no copy).
 PE_SOURCE = os.environ.get("FISCAL_LAB_PE_SOURCE")
@@ -147,10 +151,11 @@ def test_extract_carries_only_identifiers_labels_values_and_links(payload):
     figures = sum(
         1
         + 2 * (r["low"] is not None)
+        + len(r["annual"])
         + len(r.get("superseded", {}).keys() & {"central", "low", "high"})
         for r in payload["bills"]
     )
-    assert figures == 251
+    assert figures == 1351
 
 
 def test_extract_is_tied_to_the_page_source_json_pins(payload, scores):
@@ -187,14 +192,25 @@ def test_rebuild_from_the_fetched_page_matches_the_extract():
     assert rebuilt == mod.EXTRACT_PATH.read_text()
 
 
+def _totals(scores):
+    return [s for s in scores if s.period_start is not None]
+
+
+def _years(scores):
+    return [s for s in scores if s.period_start is None]
+
+
 def test_claim_mapping(scores, payload):
-    assert len(scores) == 248
-    assert len({s.claim_id() for s in scores}) == 248
-    assert Counter(s.conditions["scenario"] for s in scores) == {
+    assert len(scores) == mod.N_CLAIMS == 1348
+    assert len({s.claim_id() for s in scores}) == 1348
+    totals, years = _totals(scores), _years(scores)
+    assert len(totals) == mod.N_TOTALS == 248
+    assert Counter(s.conditions["scenario"] for s in totals) == {
         "central": 110,
         "low": 69,
         "high": 69,
     }
+    assert len(years) == 1100
     by_url = {r["url"]: r for r in payload["bills"]}
     for s in scores:
         row = by_url[s.publication["url"]]
@@ -203,14 +219,109 @@ def test_claim_mapping(scores, payload):
         assert s.metric is Metric.PRIMARY_DEFICIT_CHANGE
         assert s.unit_concept is UnitConcept.USD
         assert s.time_basis is TimeBasis.FISCAL_YEAR
-        assert (s.period, s.period_start, s.period_end) == (2036, 2027, 2036)
-        assert s.conditions["window_kind"] == "total"
         assert s.calibration_relationship is CalibrationRelationship.HELD_OUT
         assert s.reform.baseline is None
-        assert s.value == float(Decimal(row[scenario]) * 10**9)
         assert s.publication["publish_without_result"] is True
         assert s.publication["registry"] == mod.REGISTRY_MARK
         assert s.reform.reform["policy"] == mod.policy_slug(row["slug"])
+        if s.period_start is not None:
+            assert (s.period, s.period_start, s.period_end) == (2036, 2027, 2036)
+            assert s.conditions["window_kind"] == "total"
+            assert s.value == float(Decimal(row[scenario]) * 10**9)
+        else:
+            assert 2027 <= s.period <= 2036 and s.period_end is None
+            assert "window_kind" not in s.conditions and scenario == "central"
+            assert s.value == float(Decimal(row["annual"][f"FY{s.period}"]) * 10**9)
+
+
+def test_the_totals_keep_the_ids_main_gave_them(scores):
+    ids = sorted(s.claim_id() for s in _totals(scores))
+    assert hashlib.sha256("\n".join(ids).encode()).hexdigest() == TOTAL_IDS_SHA256
+
+
+def test_each_bill_has_its_central_path_beside_its_total(scores, payload):
+    """Ten single-year claims per bill, FY2027 to FY2036, each sharing the
+    central total's reform and conditions less window_kind, as PWBM, JCT
+    and NZ Treasury stage theirs. The years add exactly to the total."""
+    central = {
+        s.publication["url"]: s
+        for s in _totals(scores)
+        if s.conditions["scenario"] == "central"
+    }
+    path = {}
+    for s in _years(scores):
+        path.setdefault(s.publication["url"], []).append(s)
+    assert set(path) == set(central) == {r["url"] for r in payload["bills"]}
+    for row in payload["bills"]:
+        total, years = central[row["url"]], path[row["url"]]
+        assert [s.period for s in years] == list(range(2027, 2037))
+        assert all(s.reform.key() == total.reform.key() for s in years)
+        bare = {k: v for k, v in total.conditions.items() if k != "window_kind"}
+        assert all(s.conditions == bare for s in years)
+        printed = [Decimal(s.publication["value_verbatim"].split()[0]) for s in years]
+        assert sum(printed) == Decimal(row["central"])
+        assert printed == [Decimal(v) for v in row["annual"].values()]
+
+
+def test_a_year_says_what_it_is_and_carries_no_range_or_release(scores, payload):
+    """A year carries the ten-year label as ten_year_effect, never as its own
+    effect: a $0 year can sit on a bill that adds to deficits. H.R. 4849's
+    years say in the fields the feed exports (window, source_column) that
+    they are the revised build's."""
+    effect = {
+        s.publication["url"]: s.publication["effect"]
+        for s in _totals(scores)
+        if s.conditions["scenario"] == "central"
+    }
+    zero_years_on_a_moving_bill = 0
+    for s in _years(scores):
+        pub = s.publication
+        slug = pub["url"].rsplit("#", 1)[1]
+        revised = slug in mod.SUPERSEDED_SLUGS
+        printed = pub["value_verbatim"].split()[0]
+        assert pub["window"] == (
+            mod.REVISED_WINDOW.format(year=s.period) if revised else f"FY{s.period}"
+        )
+        assert pub["scenario"] == "central"
+        assert pub["scope_note"] == mod._YEAR_SCOPE
+        assert "no low or high case by year" in pub["scope_note"]
+        assert "effect" not in pub
+        assert pub["ten_year_effect"] == effect[pub["url"]]
+        vintage = (
+            f"; {payload['build']} build, revised after the release" if revised else ""
+        )
+        assert s.source_column == (
+            f"FY{s.period}, central case: {printed} ($bn{vintage})"
+        )
+        assert not pub.keys() & {"superseded", "range_rounded", "range_note"}
+        assert ("path_note" in pub) == revised
+        if Decimal(printed) == 0 and pub["ten_year_effect"] != "no significant effect":
+            zero_years_on_a_moving_bill += 1
+    # the case round 1 found: $0 years on bills whose total moves deficits
+    assert zero_years_on_a_moving_bill > 0
+    for s in _totals(scores):
+        assert s.publication["window"] == "FY2027-2036"
+        assert s.publication["scope_note"] == mod._TOTAL_SCOPE
+        assert "ten_year_effect" not in s.publication
+        assert "path_note" not in s.publication
+
+
+def test_the_scope_notes_claim_only_what_every_page_shows():
+    """Every bill's page shows interest in its glance table; spending
+    subject to appropriation is shown on only some, so the notes say only
+    that the figure leaves it out."""
+    for note in (mod._TOTAL_SCOPE, mod._YEAR_SCOPE):
+        assert "Interest, which the page shows separately" in note
+        assert "neither is spending subject to appropriation" in note
+        assert "shown separately" not in note
+
+
+def test_only_the_central_case_has_a_path(payload, status):
+    row = payload["bills"][0]
+    source = mod.load_source()
+    entry = status["bills"][row["slug"]]
+    with pytest.raises(ValueError, match="central case only"):
+        mod._publication(row, "low", entry, payload, source, year=2027)
 
 
 def test_sign_reads_as_policyengine_orientation(scores):
@@ -245,7 +356,7 @@ def test_ingest_writes_claims_gap_rows_and_no_values(tmp_path, monkeypatch, stat
         n = db.conn.execute(
             "SELECT COUNT(*) FROM external_scores WHERE source = 'fiscal_lab'"
         ).fetchone()[0]
-        assert n == summary["claims"] == 248
+        assert n == summary["claims"] == 1348
         results = db.conn.execute(
             "SELECT status, computed_value, run_id, pe_construction FROM pe_results"
         ).fetchall()
@@ -288,8 +399,21 @@ def test_feed_shows_every_claim_before_any_result(tmp_path, monkeypatch):
     mod.ingest(db_path)
     stats = export(db_path, out_path=out, built="2026-11-26")
     feed = json.loads(out.read_text())
-    assert stats["rows"] == 248
-    assert feed["summary"]["by_source"] == {"fiscal_lab": 248}
+    assert stats["rows"] == 1348
+    assert feed["summary"]["by_source"] == {"fiscal_lab": 1348}
+    assert sum(row["window"] == "FY2027-2036" for row in feed["rows"]) == 248
+    # H.R. 4849's years say in the exported window that they are the
+    # revised build's; the feed carries no path_note
+    years = range(2027, 2037)
+    assert Counter(
+        row["window"] for row in feed["rows"] if row["period_start"] is None
+    ) == {
+        **{f"FY{year}": 109 for year in years},
+        **{mod.REVISED_WINDOW.format(year=year): 1 for year in years},
+    }
+    revised = [r for r in feed["rows"] if "(revised build)" in r["window"]]
+    assert {r["url"].rsplit("#", 1)[1] for r in revised} == set(mod.SUPERSEDED_SLUGS)
+    assert all("revised after the release" in r["source_column"] for r in revised)
     assert set(feed["summary"]["by_latest_status"]) <= {"not_computed", "pe_gap"}
     assert all(row["latest"]["value"] is None for row in feed["rows"])
     assert all(row["url"].startswith("https://fiscallab.org/") for row in feed["rows"])
@@ -365,6 +489,11 @@ def test_validation_rejects_drift(payload):
     def rekind(p):
         _row(p, "H_R_4849")["kind"] = "resolution"
 
+    def trail_a_newline(p):
+        # Decimal reads "70.736\n" as 70.736, so only the format check sees it
+        row = _row(p, "H_R_4849")
+        row["central"] += "\n"
+
     for fn in (
         flip_effect,
         unbracket,
@@ -382,8 +511,71 @@ def test_validation_rejects_drift(payload):
         drop_congress,
         round_a_point,
         rekind,
+        trail_a_newline,
     ):
         _mutate(payload, fn)
+
+
+def test_a_trailing_newline_is_refused_as_a_value(payload):
+    bad = copy.deepcopy(payload)
+    _row(bad, "H_R_4849")["central"] += "\n"
+    with pytest.raises(ValueError, match="values must print as the CSV's 3 decimals"):
+        mod.validate_extract(bad, mod.load_source())
+
+
+@pytest.mark.parametrize("case", ["central", "low", "high"])
+def test_a_trailing_newline_is_refused_as_a_released_value(payload, case):
+    """The superseded check has its own fullmatch; the current values'
+    tests cannot see it reverted (round 2)."""
+    bad = copy.deepcopy(payload)
+    _row(bad, "H_R_4849")["superseded"][case] += "\n"
+    with pytest.raises(ValueError, match="superseded values must print as 3 decimals"):
+        mod.validate_extract(bad, mod.load_source())
+
+
+def _drop_a_year(row):
+    row["annual"].pop("FY2036")
+
+
+def _reorder_years(row):
+    row["annual"] = dict(reversed(list(row["annual"].items())))
+
+
+def _path_as_list(row):
+    row["annual"] = list(row["annual"].values())
+
+
+def _pad_a_year(row):
+    # four decimals: the same number, so only the print check can catch it
+    row["annual"]["FY2027"] += "0"
+
+
+def _newline_a_year(row):
+    row["annual"]["FY2027"] += "\n"
+
+
+def _shift_a_year(row):
+    row["annual"]["FY2030"] = (
+        f"{Decimal(row['annual']['FY2030']) + Decimal('0.001'):.3f}"
+    )
+
+
+@pytest.mark.parametrize(
+    "fn, message",
+    [
+        (_drop_a_year, "annual path must be FY2027-2036"),
+        (_reorder_years, "annual path must be FY2027-2036"),
+        (_path_as_list, "annual path must be FY2027-2036"),
+        (_pad_a_year, "annual values must print as the CSV's 3 decimals"),
+        (_newline_a_year, "annual values must print as the CSV's 3 decimals"),
+        (_shift_a_year, "annual path does not add to the total"),
+    ],
+)
+def test_each_annual_check_catches_its_own_drift(payload, fn, message):
+    bad = copy.deepcopy(payload)
+    fn(_row(bad, "H_R_4849"))
+    with pytest.raises(ValueError, match=message):
+        mod.validate_extract(bad, mod.load_source())
 
 
 def test_status_validation_rejects_a_gap_without_a_reason(payload, status):
@@ -509,7 +701,43 @@ def test_refresh_prunes_stale_claims_and_keeps_other_attachments(
             assert _count(db, table, other.claim_id()) == 1
         lane = _lane(db)
         assert lane["stage"] == "computed"
-        assert "1 of 248 claims computed" in lane["detail"]
+        assert "1 of 1348 claims computed" in lane["detail"]
+    finally:
+        db.close()
+
+
+def test_a_rerun_binds_under_sqlites_oldest_variable_limit(
+    tmp_path, monkeypatch, scores
+):
+    """SQLite before 3.32 caps a statement at 999 bound variables. A rerun
+    keeps 1,348 claims and here also prunes 1,000 stale ones, so both
+    deletes must go in chunks."""
+
+    class Capped(ScorecardDB):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            self.conn.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, 999)
+
+    monkeypatch.setattr(mod, "sync_lane_feed", lambda *a, **k: 1)
+    monkeypatch.setattr(mod, "ScorecardDB", Capped)
+    path = tmp_path / "scorecard.db"
+    mod.ingest(path)
+    kept = next(s for s in scores if s.publication["url"].endswith("#H_R_4849"))
+    stale = [
+        replace(kept, conditions={**kept.conditions, "scenario": f"stale_{i}"})
+        for i in range(1000)
+    ]
+    db = Capped(path)
+    db.upsert_scores(stale)
+    db.close()
+    summary = mod.ingest(path)
+    assert summary["claims"] == 1348
+    db = Capped(path)
+    try:
+        n = db.conn.execute(
+            "SELECT COUNT(*) FROM external_scores WHERE source = 'fiscal_lab'"
+        ).fetchone()[0]
+        assert n == 1348
     finally:
         db.close()
 
@@ -732,7 +960,7 @@ def test_lane_keeps_later_stages_and_regresses_when_results_go(
     assert (summary["lane_stage"], summary["computed_claims"]) == ("regressed", 0)
     db = ScorecardDB(path)
     try:
-        assert "0 of 248 claims retain a PolicyEngine value" in _lane(db)["detail"]
+        assert "0 of 1348 claims retain a PolicyEngine value" in _lane(db)["detail"]
         db.conn.execute(
             "UPDATE lanes SET stage = 'published' WHERE lane = ?", (mod.LANE_ID,)
         )
@@ -963,12 +1191,12 @@ def test_lane_mirror_failure_is_recoverable_by_idempotent_retry(tmp_path, monkey
         n = db.conn.execute(
             "SELECT COUNT(*) FROM external_scores WHERE source = 'fiscal_lab'"
         ).fetchone()[0]
-        assert n == 248
+        assert n == 1348
         assert _lane(db)["stage"] == "ingested"
     finally:
         db.close()
     monkeypatch.setattr(mod, "sync_lane_feed", lambda *a, **k: 1)
-    assert mod.ingest(path)["claims"] == 248
+    assert mod.ingest(path)["claims"] == 1348
 
 
 def test_write_failure_rolls_back_the_whole_registry(tmp_path, monkeypatch):
@@ -1138,6 +1366,107 @@ def test_qc_bill_rejects_each_broken_identity():
     for bill in broken:
         with pytest.raises(ValueError):
             adapter.qc_bill(bill)
+
+
+def test_qc_annual_rejects_each_broken_identity():
+    adapter = _adapter()
+    good = _bill(t1={"total": [1.0] * 10})
+    years = {f"FY{y}": "1.000" for y in range(2027, 2037)}
+    adapter.qc_annual(good, {"central": "10.000", "annual": years})
+    short = dict(list(years.items())[:9])
+    off = {**years, "FY2031": "1.001"}
+    for bill, row in (
+        (good, {"central": "10.000", "annual": short}),
+        (good, {"central": "10.000", "annual": dict(reversed(years.items()))}),
+        (good, {"central": "10.000", "annual": off}),
+        (
+            _bill(t1={"total": [1.0] * 9 + [1.5]}),
+            {"central": "10.000", "annual": years},
+        ),
+        (_bill(), {"central": "10.000", "annual": years}),
+    ):
+        with pytest.raises(ValueError, match="QC failed"):
+            adapter.qc_annual(bill, row)
+
+
+def _two_bill_csv():
+    adapter = _adapter()
+    first = _bill(
+        glance={**_bill()["glance"], "deficit": [0.5 + i for i in range(10)]},
+        figure=sum(0.5 + i for i in range(10)),
+        low=None,
+        high=None,
+        has_range=False,
+    )
+    second = _bill(slug="H_R_2", label="H.R. 2")
+    data = {"years": list(range(2027, 2037)), "bills": [first, second]}
+    csv = adapter.summary_csv(data, "Footer")
+    rows = [
+        {
+            "slug": b["slug"],
+            "annual": {
+                f"FY{y}": adapter.to_fixed3(v)
+                for y, v in zip(range(2027, 2037), b["glance"]["deficit"])
+            },
+        }
+        for b in data["bills"]
+    ]
+    return adapter, data, csv, rows
+
+
+def test_qc_csv_years_ties_each_year_to_its_own_csv_cell():
+    """QC 10's CSV leg. With distinct years, a permutation keeps the keys,
+    the order of keys and the sum, so only the cell-by-cell check sees it."""
+    adapter, data, csv, rows = _two_bill_csv()
+    adapter.qc_csv_years(data, csv, rows)
+    values = list(rows[0]["annual"].values())
+    assert len(set(values)) == 10
+    permuted = copy.deepcopy(rows)
+    shuffled = values[1:] + values[:1]
+    permuted[0]["annual"] = dict(zip(rows[0]["annual"], shuffled))
+    assert sum(map(Decimal, shuffled)) == sum(map(Decimal, values))
+    with pytest.raises(ValueError, match="H_R_1 years are not the CSV's FY cells"):
+        adapter.qc_csv_years(data, csv, permuted)
+    swapped = copy.deepcopy(rows)
+    swapped[0]["annual"], swapped[1]["annual"] = rows[1]["annual"], rows[0]["annual"]
+    with pytest.raises(ValueError, match="years are not the CSV's FY cells"):
+        adapter.qc_csv_years(data, csv, swapped)
+
+
+def test_qc_annual_catches_a_permuted_score_table():
+    adapter = _adapter()
+    path = [0.5 + i for i in range(10)]
+    years = {f"FY{2027 + i}": adapter.to_fixed3(v) for i, v in enumerate(path)}
+    central = adapter.to_fixed3(sum(path))
+    bill = _bill(glance={**_bill()["glance"], "deficit": path}, t1={"total": path})
+    adapter.qc_annual(bill, {"central": central, "annual": years})
+    turned = _bill(
+        glance={**_bill()["glance"], "deficit": path},
+        t1={"total": path[1:] + path[:1]},
+    )
+    with pytest.raises(ValueError, match="score table total path"):
+        adapter.qc_annual(turned, {"central": central, "annual": years})
+
+
+def test_the_extract_path_is_the_csvs_fy_columns():
+    """_row prints the path with the same to_fixed3 the CSV rebuild uses, so
+    the pinned CSV hash covers every committed year."""
+    adapter = _adapter()
+    assert adapter.ROW_FIELDS == mod._ROW_FIELDS
+    bill = _bill(
+        glance={**_bill()["glance"], "deficit": [0.0625, -0.0625] + [1.0] * 8},
+        figure=8.0,
+        low=7.0,
+        high=9.0,
+        t2={},
+        has_range=False,
+    )
+    bill["glance"]["notes"] = "H.R. 1, as introduced; more"
+    bill.update(
+        url=None, thing="bill", models=["m"], t1={"total": bill["glance"]["deficit"]}
+    )
+    row = adapter._row(bill)
+    assert list(row["annual"].values()) == ["0.063", "-0.063"] + ["1.000"] * 8
 
 
 def test_qc_range_table_flags_rounding_and_rejects_drift():
