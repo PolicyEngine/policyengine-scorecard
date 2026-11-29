@@ -628,10 +628,10 @@
    "area": "health bill scores (Healthcare Working Group memo)",
    "mode": 2,
    "country": "US",
-   "stage": "ingested",
+   "stage": "computed",
    "running": false,
-   "updated": "2026-11-26",
-   "note": "1348 claims on 110 bills (FY2027-2036 totals, 69 with low-high ranges, and each bill's central case by fiscal year); none computed: 9 bills not computed, 101 mostly or wholly outside the household model (pe_gap)"
+   "updated": "2026-11-27",
+   "note": "15 of 1363 claims computed \u2014 1363 claims on 110 bills (FY2027-2036 totals, 69 with low-high ranges, each bill's central case by fiscal year, and 15 score-table line claims on H.R. 4849 and H.R. 1428); 101 mostly or wholly outside the household model (pe_gap)"
   }
  ]
 }

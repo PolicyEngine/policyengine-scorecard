@@ -23,8 +23,13 @@ labels and effect label, the FY2027-2036 total and its ten fiscal years as
 the CSV prints them, the low and high cases where the bill has a range, a
 link to the bill on the dashboard and the congress.gov link the page gives.
 H.R. 4849 also carries its superseded totals from the November 21 build.
-Components, coverage and State tables, interest, notes and narrative stay
-out.
+On H.R. 4849 and H.R. 1428 alone, the extract also holds one figure per case
+for each of PolicyEngine/fiscal-lab-comparison's lines: the score-table line
+it matches, or the sum, computed here, of the lines it matches (pe_lines.json
+names them), with low and high cases where the page gives them by line.
+Those 15 sums are the only component figures it holds; the lines they add
+up are not written. Coverage and State tables, interest, notes and narrative
+stay out.
 
 QC (any failure raises):
   1. the page's sha256 and DATA.built equal source.json's pins
@@ -45,6 +50,12 @@ QC (any failure raises):
  10. per bill, the extracted years are the rebuilt CSV's own FY cells, in
      order; they add exactly to the printed total; and the score table's
      total line is that same path
+ 11. each line pe_lines.json names is on its bill's score table once, by
+     exact label, with a ten-year central figure equal to the sum of its
+     yearly row; a line sum has a low and a high case only when every line
+     it adds has both; H.R. 4849's lines carry ranges and H.R. 1428's carry
+     none, as the two pages say. With --release, every such line is the
+     same in the November 21 build
 
 Usage (stdlib only):
     python sources/fiscal-lab-memo-scores/adapter.py fetch
@@ -75,6 +86,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 SOURCE_JSON = HERE / "source.json"
+PE_LINES = HERE / "pe_lines.json"
 RAW = HERE / "raw"
 DEFAULT_DASHBOARD = RAW / "dashboard.html"
 OUT = REPO / "data" / "externals" / "fiscal-lab-memo-scores.json"
@@ -444,6 +456,65 @@ def _row(b: dict) -> dict:
     return row
 
 
+# The two bills PolicyEngine/fiscal-lab-comparison runs, and whether the
+# page gives each of its lines a low and a high case (H.R. 1428's score
+# table says its range rests on a different combination of assumptions).
+LINE_RANGES = {"H_R_4849": True, "H_R_1428": False}
+LINE_FIELDS = ("slug", "line", "fiscal_lab_lines", "central", "low", "high")
+
+
+def _table_lines(b: dict) -> dict[str, tuple]:
+    """A bill's score-table lines by exact label: (low, central, high, the
+    ten yearly values). Every line must carry a yearly row."""
+    t2 = [r for r in (b.get("t2") or {}).get("rows") or [] if not r.get("total")]
+    t1 = {r["label"]: r["values"] for r in (b.get("t1") or {}).get("rows") or []}
+    labels = [r["label"] for r in t2]
+    if len(set(labels)) != len(labels) or set(labels) != set(t1):
+        raise ValueError(f"QC failed: {b['slug']} score-table lines are not unique")
+    return {
+        r["label"]: (r.get("low"), r["central"], r.get("high"), t1[r["label"]])
+        for r in t2
+    }
+
+
+def _sum3(values) -> str:
+    return str(sum(Decimal(to_fixed3(v)) for v in values))
+
+
+def extract_lines(data: dict, pe_lines: dict) -> list[dict]:
+    """QC 11, and the one figure per case of each comparison line."""
+    bills = {b["slug"]: b for b in data["bills"]}
+    out = []
+    for spec in pe_lines["lines"]:
+        slug, labels = spec["slug"], spec["fiscal_lab_lines"]
+        if slug not in LINE_RANGES or not labels or len(set(labels)) != len(labels):
+            raise ValueError(f"QC failed: line {spec['line']!r} on {slug}")
+        table = _table_lines(bills[slug])
+        missing = [label for label in labels if label not in table]
+        if missing:
+            raise ValueError(f"QC failed: {slug} has no line {missing[0]!r}")
+        picked = [table[label] for label in labels]
+        for label, (_, central, _, years) in zip(labels, picked):
+            if len(years) != len(YEARS) or _sum3(years) != to_fixed3(central):
+                raise ValueError(f"QC failed: {slug} {label!r} years do not add up")
+        ranged = {lo is not None and hi is not None for lo, _, hi, _ in picked}
+        if ranged != {LINE_RANGES[slug]} or (
+            not LINE_RANGES[slug] and any(lo or hi for lo, _, hi, _ in picked)
+        ):
+            raise ValueError(f"QC failed: {slug} {spec['line']!r} line ranges")
+        row = {
+            "slug": slug,
+            "line": spec["line"],
+            "fiscal_lab_lines": list(labels),
+            "central": _sum3(p[1] for p in picked),
+            "low": _sum3(p[0] for p in picked) if LINE_RANGES[slug] else None,
+            "high": _sum3(p[2] for p in picked) if LINE_RANGES[slug] else None,
+        }
+        assert tuple(row) == LINE_FIELDS
+        out.append(row)
+    return out
+
+
 def _bn_text(text: str) -> float:
     return float(text.replace(",", ""))
 
@@ -474,9 +545,23 @@ def qc_superseded(data: dict, rows: list[dict]) -> None:
                 )
 
 
-def qc_release(release_html: str) -> None:
-    """The superseded values equal the November 21 build's own figures."""
+def qc_release(
+    release_html: str, data: dict | None = None, pe_lines: dict | None = None
+) -> None:
+    """The superseded values equal the November 21 build's own figures. Given
+    the current build's data and pe_lines.json, every line a comparison line
+    adds is also the same in both builds: low, central, high and each year."""
     old = {b["slug"]: b for b in extract_data(release_html)["bills"]}
+    if pe_lines is not None:
+        new = {b["slug"]: b for b in data["bills"]}
+        for spec in pe_lines["lines"]:
+            before = _table_lines(old[spec["slug"]])
+            after = _table_lines(new[spec["slug"]])
+            for label in spec["fiscal_lab_lines"]:
+                if before.get(label) != after[label]:
+                    raise ValueError(
+                        f"QC failed: {spec['slug']} {label!r} differs in the release"
+                    )
     for slug, sup in SUPERSEDED.items():
         b = old[slug]
         got = (to_fixed3(b["figure"]), to_fixed3(b["low"]), to_fixed3(b["high"]))
@@ -523,11 +608,13 @@ def build(dashboard: Path, release: Path | None = None) -> dict:
             f"-{sorted(RANGE_ROUNDED - rounded)}"
         )
     qc_superseded(data, rows)
+    pe_lines = json.loads(PE_LINES.read_text())
+    lines = extract_lines(data, pe_lines)
     if release is not None:
         rel = pin(source, "dashboard_20261121")
         if sha256(release) != rel["sha256"]:
             raise ValueError(f"{release} is not the pinned November 21 build")
-        qc_release(release.read_text(encoding="utf-8"))
+        qc_release(release.read_text(encoding="utf-8"), data, pe_lines)
     return {
         "schema_version": 1,
         "registry": "fiscal_lab_memo_scores",
@@ -536,6 +623,7 @@ def build(dashboard: Path, release: Path | None = None) -> dict:
         "build": data["built"],
         "unit": "billions of dollars, as the page's CSV prints them",
         "bills": rows,
+        "lines": lines,
     }
 
 

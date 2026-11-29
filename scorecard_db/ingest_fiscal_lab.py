@@ -6,7 +6,11 @@ deficits over FY2027-2036, against current law (CBO's February 2026
 baseline), with a low and a high case on 69 of them, and each bill's central
 case by fiscal year. Every figure is staged, including the bills PolicyEngine
 can run little or none of: 110 central totals and 138 range totals, plus
-1,100 single-year claims, one per bill and fiscal year, 1,348 in all.
+1,100 single-year claims, one per bill and fiscal year, 1,348 bill claims.
+Beside them sit 15 line claims on H.R. 4849 and H.R. 1428, for the lines
+PolicyEngine/fiscal-lab-comparison computes: each the score-table line the
+comparison matches, or the sum of the lines it matches, with H.R. 4849's
+low and high cases. That makes 1,363 claims in all.
 
 Nothing from Fiscal Lab is committed raw. Its Terms of Use allow links and
 short excerpts with attribution, so sources/fiscal-lab-memo-scores/adapter.py
@@ -15,16 +19,24 @@ writes only per-bill identifiers and titles, model and effect labels, the
 CSV's printed values (the ten fiscal years, the total and the range, plus
 H.R. 4849's superseded totals from the November 21 build), a link to the
 bill's dashboard page and its congress.gov link, to
-data/externals/fiscal-lab-memo-scores.json. This module reads that extract,
-never the page.
+data/externals/fiscal-lab-memo-scores.json. For the two comparison bills it
+also writes the 15 line figures, labelled with the score-table lines each
+one adds. This module reads that extract, never the page.
 
 pe_status.json states, per bill, what a PolicyEngine counterpart would be:
 ``not_computed`` where policyengine-us could plausibly run most of it (no
 result row; the feed shows the synthetic not_computed), ``pe_gap`` where the
 household model has no lever for the provisions that carry the score, or for
-only a minority of it (a result row with no value). No PolicyEngine number
-is recorded. The pe_gap rows carry no diagnosis: a gated pe_gap diagnosis
-needs a citable known issue (issue #9), and none is filed.
+only a minority of it (a result row with no value). No bill claim carries a
+PolicyEngine number. The pe_gap rows carry no diagnosis: a gated pe_gap
+diagnosis needs a citable known issue (issue #9), and none is filed.
+
+Each line claim carries one PolicyEngine result, read from pe_lines.json:
+the FY2027-2036 sum of the comparison's yearly costs for its line at one
+pinned commit. Its status is ``concept_mismatch`` where the comparison says
+its line does not rest on the same policy input as Fiscal Lab's, and
+``constructed`` where it partly does. The two bills' own claims stay
+not_computed, because PolicyEngine runs only some of their provisions.
 
 Usage:
     PYTHONPATH=. python -m scorecard_db.ingest_fiscal_lab data/scorecard.db
@@ -57,10 +69,12 @@ from .models import (
 SOURCE_DIR = REPO / "sources" / "fiscal-lab-memo-scores"
 SOURCE_PATH = SOURCE_DIR / "source.json"
 PE_STATUS_PATH = SOURCE_DIR / "pe_status.json"
+PE_LINES_PATH = SOURCE_DIR / "pe_lines.json"
 EXTRACT_PATH = REPO / "data" / "externals" / "fiscal-lab-memo-scores.json"
 
-EXTRACT_SHA256 = "4773e7d0d02d80eccc4db3006f9eb9994cb2fdded306e2fb93cbf106ad66ade0"
-PE_STATUS_SHA256 = "2299e34b107a00cda385676498634f828b4baf5185788cb99bfbd70d131f9ec3"
+EXTRACT_SHA256 = "a6f81e764bab9d3a1c92b60bb495cdd929e3cb1ba340e6e18b4bf341a2203538"
+PE_STATUS_SHA256 = "ece15f6b870f649dd2116e6e5e20ee331a0cc3730f9b73ca22d8551dc23751c6"
+PE_LINES_SHA256 = "57d178d4d135202a0b781bf2d13b31faf95781f94ee847deb5bb698b3075db2b"
 
 SOURCE = "fiscal_lab"
 REGISTRY_MARK = "fiscal_lab_memo_scores"
@@ -92,13 +106,42 @@ N_RANGES = 69
 YEARS = tuple(range(PERIOD_START, PERIOD_END + 1))
 N_YEARS = len(YEARS)
 N_TOTALS = N_BILLS + 2 * N_RANGES
-N_CLAIMS = N_TOTALS + N_BILLS * N_YEARS
+N_BILL_CLAIMS = N_TOTALS + N_BILLS * N_YEARS
 
 # The two bills PolicyEngine/fiscal-lab-comparison is replicating: whatever
-# pe_status.json says of the rest, these stay not_computed until its results
-# pass review, and they cover only the named provisions.
+# pe_status.json says of the rest, their bill claims stay not_computed, since
+# it runs only some of their provisions. Its results sit on line claims, one
+# per comparison line and case: H.R. 4849's three lines with low, central and
+# high cases, and H.R. 1428's six with the central case alone.
 COMPARISON_REPO = "https://github.com/PolicyEngine/fiscal-lab-comparison"
 COMPARISON_BILLS = {"H_R_4849", "H_R_1428"}
+LINE_RANGES = {"H_R_4849": True, "H_R_1428": False}
+N_LINES = {"H_R_4849": 3, "H_R_1428": 6}
+N_LINE_CLAIMS = sum(n * (3 if LINE_RANGES[s] else 1) for s, n in N_LINES.items())
+N_CLAIMS = N_BILL_CLAIMS + N_LINE_CLAIMS
+# Each comparison run this module writes is "fiscal-lab-comparison-<the
+# commit's first 12 hex digits>". A rerun deletes rows of that shape on the
+# line claims alone, so results from an earlier pinned commit go with it.
+LINE_RUN_PREFIX = "fiscal-lab-comparison-"
+LINE_RUN_GLOB = LINE_RUN_PREFIX + "[0-9a-f]" * 12
+LINE_STATUS = {
+    "no": ComparisonStatus.CONCEPT_MISMATCH,
+    "partly": ComparisonStatus.CONSTRUCTED,
+}
+_FY_RULES = {
+    "coverage": (
+        "a fiscal year takes a quarter of the calendar year before it and "
+        "three quarters of its own"
+    ),
+    "october": (
+        "the coverage rule, except that the first calendar year's change goes "
+        "wholly to the next fiscal year"
+    ),
+    "school_year": (
+        "a fiscal year takes five sixths of the school year before it and one "
+        "sixth of its own"
+    ),
+}
 
 SIGN_CONVENTION = "positive = cost (adds to federal deficits)"
 FISCAL_MEASURE = "deficit_effect_direct_spending_and_revenues"
@@ -111,8 +154,46 @@ _TOP_FIELDS = {
     "build",
     "unit",
     "bills",
+    "lines",
 }
 _UNIT = "billions of dollars, as the page's CSV prints them"
+_LINE_FIELDS = ("slug", "line", "fiscal_lab_lines", "central", "low", "high")
+_PE_LINES_TOP = {
+    "schema_version",
+    "registry",
+    "repository",
+    "commit",
+    "committed_at",
+    "table",
+    "script",
+    "runs",
+    "sign_convention",
+    "lines",
+}
+_PE_LINE_FIELDS = (
+    "slug",
+    "simulation",
+    "line",
+    "fiscal_lab_lines",
+    "policyengine_variables",
+    "fiscal_year_rule",
+    "same_input",
+    "annotation",
+    "policyengine_cost_bn",
+    "total_bn",
+)
+_PE_RUN_FIELDS = (
+    "commit",
+    "policyengine",
+    "policyengine-us",
+    "policyengine-core",
+    "data_build",
+)
+_PE_VALUE = re.compile(r"^-?\d+\.\d{1,3}$")
+_HEX40 = re.compile(r"^[0-9a-f]{40}$")
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+_STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$")
+_BILLIONS = re.compile(r"\b(?:billion|trillion|bn)\b", re.IGNORECASE)
 _ROW_FIELDS = (
     "slug",
     "bill",
@@ -346,6 +427,44 @@ def validate_extract(payload: dict, source: dict) -> None:
                 raise ValueError(f"{slug}: superseded build or changelog id missing")
     if ranges != N_RANGES:
         raise ValueError(f"Fiscal Lab census: {ranges} ranges, expected {N_RANGES}")
+    validate_lines(payload["lines"], {r["slug"]: r for r in rows})
+
+
+def validate_lines(lines: list, bills: dict) -> None:
+    """The comparison lines: on the two comparison bills only, in census,
+    each with its score-table labels and the CSV's 3 decimals, and a low
+    and a high case exactly on H.R. 4849's."""
+    if not isinstance(lines, list) or not lines:
+        raise ValueError("Fiscal Lab extract: lines must be a non-empty list")
+    seen = []
+    for line in lines:
+        if not isinstance(line, dict) or tuple(line) != _LINE_FIELDS:
+            raise ValueError(f"Fiscal Lab line schema drifted: {line!r:.80}")
+        slug = line["slug"]
+        if slug not in COMPARISON_BILLS or slug not in bills:
+            raise ValueError(f"Fiscal Lab line on {slug!r}, not a comparison bill")
+        if not _nonempty(line["line"]):
+            raise ValueError(f"{slug}: a line needs its comparison name")
+        labels = line["fiscal_lab_lines"]
+        if (
+            not isinstance(labels, list)
+            or not labels
+            or not all(_nonempty(label) for label in labels)
+            or len(set(labels)) != len(labels)
+        ):
+            raise ValueError(f"{slug} {line['line']!r}: score-table labels")
+        ranged = line["low"] is not None
+        if (line["high"] is not None) != ranged or ranged != LINE_RANGES[slug]:
+            raise ValueError(f"{slug} {line['line']!r}: low and high cases")
+        values = [line["central"]] + ([line["low"], line["high"]] if ranged else [])
+        if not all(isinstance(v, str) and _VALUE.fullmatch(v) for v in values):
+            raise ValueError(f"{slug} {line['line']!r}: values must print 3 decimals")
+        seen.append((slug, line["line"]))
+    if len(set(seen)) != len(seen):
+        raise ValueError("Fiscal Lab extract: a comparison line appears twice")
+    counts = {slug: sum(s == slug for s, _ in seen) for slug in COMPARISON_BILLS}
+    if counts != N_LINES:
+        raise ValueError(f"Fiscal Lab line census: {counts}, expected {N_LINES}")
 
 
 def load_extract(
@@ -418,6 +537,90 @@ def load_pe_status(
     return status
 
 
+def validate_pe_lines(doc: dict, lines: list[dict]) -> None:
+    """pe_lines.json: PolicyEngine's side of each comparison line, tied to
+    one commit of COMPARISON_REPO, its yearly costs adding to its total, and
+    the same lines, in the same order and with the same score-table labels,
+    as the extract's."""
+    if set(doc) != _PE_LINES_TOP:
+        raise ValueError(f"Fiscal Lab pe_lines top level drifted: {sorted(doc)}")
+    if doc["schema_version"] != 1 or doc["registry"] != REGISTRY_MARK:
+        raise ValueError("Fiscal Lab pe_lines schema version or registry drifted")
+    if doc["repository"] != COMPARISON_REPO or not _HEX40.match(doc["commit"]):
+        raise ValueError("Fiscal Lab pe_lines must pin a commit of the comparison")
+    # Line claims carry no pe_gap row, so their results need no date after
+    # the classifier's stamp; a reclassification on a later date leaves them.
+    if not _STAMP.match(doc["committed_at"]):
+        raise ValueError(
+            f"Fiscal Lab pe_lines committed_at {doc['committed_at']!r} must be a "
+            "UTC stamp"
+        )
+    for part in ("table", "script"):
+        if set(doc[part]) != {"path", "sha256"} or not _HEX64.match(
+            doc[part]["sha256"]
+        ):
+            raise ValueError(f"Fiscal Lab pe_lines {part} pin drifted")
+    runs = doc["runs"]
+    if tuple(runs) != _PE_RUN_FIELDS or not _HEX40.match(runs["commit"]):
+        raise ValueError("Fiscal Lab pe_lines runs record drifted")
+    if runs["policyengine-us"] != ENGINE_PIN:
+        raise ValueError(f"Fiscal Lab pe_lines ran policyengine-us {runs!r}")
+    if doc["sign_convention"] != SIGN_CONVENTION:
+        raise ValueError("Fiscal Lab pe_lines sign convention drifted")
+    keys = [f"FY{year}" for year in YEARS]
+    for pe in doc["lines"]:
+        where = f"{pe.get('slug')} {pe.get('line')!r}"
+        if tuple(pe) != _PE_LINE_FIELDS:
+            raise ValueError(f"Fiscal Lab pe_lines {where}: fields drifted")
+        if pe["fiscal_year_rule"] not in _FY_RULES or pe["same_input"] not in (
+            LINE_STATUS
+        ):
+            raise ValueError(f"{where}: fiscal-year rule or same-input verdict")
+        if not pe["policyengine_variables"] or not all(
+            isinstance(v, str) and re.fullmatch(r"[a-z][a-z0-9_]*", v)
+            for v in pe["policyengine_variables"]
+        ):
+            raise ValueError(f"{where}: PolicyEngine variables")
+        # PolicyEngine's notes name its own and the regulation's amounts
+        # (a $580-a-month income test); none quotes an estimate in billions,
+        # the unit every Fiscal Lab figure here is in.
+        if not _nonempty(pe["annotation"]) or _BILLIONS.search(pe["annotation"]):
+            raise ValueError(f"{where}: annotation empty or quotes a billions figure")
+        cost = pe["policyengine_cost_bn"]
+        if list(cost) != keys or not all(
+            isinstance(v, str) and _PE_VALUE.fullmatch(v) for v in cost.values()
+        ):
+            raise ValueError(f"{where}: the yearly costs must be FY2027-2036")
+        if not _VALUE.fullmatch(pe["total_bn"]) or sum(
+            Decimal(v) for v in cost.values()
+        ) != Decimal(pe["total_bn"]):
+            raise ValueError(f"{where}: the yearly costs do not add to the total")
+    ours = [(p["slug"], p["line"], p["fiscal_lab_lines"]) for p in doc["lines"]]
+    theirs = [(x["slug"], x["line"], x["fiscal_lab_lines"]) for x in lines]
+    if ours != theirs:
+        raise ValueError("Fiscal Lab pe_lines and the extract name different lines")
+
+
+def load_pe_lines(
+    lines: list[dict], path: Path = PE_LINES_PATH, *, verify_sha: bool = True
+) -> dict:
+    if verify_sha:
+        _require_hash(path, PE_LINES_SHA256, "pe_lines")
+    doc = json.loads(path.read_text())
+    validate_pe_lines(doc, lines)
+    return doc
+
+
+def _conditions() -> dict:
+    return {
+        "geography": "US",
+        "benchmark_class": BenchmarkClass.DIFFERENT_MODEL.value,
+        "sign_convention": SIGN_CONVENTION,
+        "fiscal_measure": FISCAL_MEASURE,
+        "data_vintage": "cbo_baseline_2026_02",
+    }
+
+
 def policy_slug(slug: str) -> str:
     """H_R_4849 -> federal.hr4849; Concept_Medicare_for_Kids ->
     federal.concept.medicare_for_kids (memo proposals have no bill)."""
@@ -453,6 +656,13 @@ _YEAR_SCOPE = (
 )
 # H.R. 4849's years are the revised build's; the app shows `window`.
 REVISED_WINDOW = "FY{year} (revised build)"
+_LINE_SCOPE = (
+    "Ten-year total of the bill's score-table lines that "
+    "PolicyEngine/fiscal-lab-comparison matches to one of its own lines: the "
+    "line's figure, or where the comparison matches several, their sum, added "
+    "here from the page's figures. Fiscal Lab gives a low and a high case by "
+    "line on H.R. 4849 and not on H.R. 1428."
+)
 
 
 def _publication(
@@ -544,13 +754,7 @@ def stage_scores(
     scores = []
     for row in payload["bills"]:
         entry = status["bills"][row["slug"]]
-        conditions = {
-            "geography": "US",
-            "benchmark_class": BenchmarkClass.DIFFERENT_MODEL.value,
-            "sign_convention": SIGN_CONVENTION,
-            "fiscal_measure": FISCAL_MEASURE,
-            "data_vintage": "cbo_baseline_2026_02",
-        }
+        conditions = _conditions()
         scenarios = ["central"] + ([] if row["low"] is None else ["low", "high"])
         for scenario in scenarios:
             scores.append(
@@ -612,9 +816,184 @@ def stage_scores(
                     calibration_relationship=CalibrationRelationship.HELD_OUT,
                 )
             )
-    if len(scores) != N_CLAIMS:
-        raise ValueError(f"Fiscal Lab census: {len(scores)} claims, not {N_CLAIMS}")
+    if len(scores) != N_BILL_CLAIMS:
+        raise ValueError(
+            f"Fiscal Lab census: {len(scores)} bill claims, not {N_BILL_CLAIMS}"
+        )
     return finish(scores, REGISTRY_MARK)
+
+
+def _line_publication(
+    row: dict, line: dict, scenario: str, pe: dict, payload: dict, source: dict
+) -> dict:
+    """A line claim's publication: the bill's page and models, the summed
+    labels, and the comparison commit its PolicyEngine result comes from.
+    It carries no effect label (that describes the bill's total) and no
+    pe_status: the bill's status is the bill's, and the line has a result."""
+    labels = line["fiscal_lab_lines"]
+    value = line[scenario]
+    summed = f", the sum of {len(labels)} score-table lines" if len(labels) > 1 else ""
+    return {
+        "registry": REGISTRY_MARK,
+        "publish_without_result": True,
+        "publisher": source["organization"],
+        "title": "Memo Bill Scores",
+        "name": f"{row['bill']}: {line['line']} line",
+        "kind": row["kind"],
+        "date": RELEASED,
+        "build": payload["build"],
+        "url": row["url"],
+        "bill_url": row["bill_url"],
+        "window": WINDOW,
+        "scenario": scenario,
+        "value_verbatim": f"{value} ($ billions{summed})",
+        "fiscal_lab_lines": list(labels),
+        "models": list(row["models"]),
+        "scope_note": _LINE_SCOPE,
+        "source_pin": SOURCE_PIN,
+        "source_sha256": {r["id"]: r for r in source["raw"]}[SOURCE_PIN]["sha256"],
+        "pe_counterpart": (
+            f"PolicyEngine/fiscal-lab-comparison at {pe['commit'][:8]} "
+            f"({COMPARISON_REPO}/tree/{pe['commit']}): its {line['line']!r} line"
+        ),
+    }
+
+
+def stage_lines(
+    payload: dict | None = None,
+    pe_lines: dict | None = None,
+    source: dict | None = None,
+) -> list[ExternalScore]:
+    """One claim per comparison line and case, beside the bill's totals: the
+    bill's reform and conditions with the comparison's line name as
+    ``provision``. Fiscal Lab's labels ride in source_column, which the app
+    prints and the claim id does not hash."""
+    source = source or load_source()
+    payload = payload if payload is not None else load_extract(source=source)
+    validate_extract(payload, source)
+    pe = pe_lines if pe_lines is not None else load_pe_lines(payload["lines"])
+    validate_pe_lines(pe, payload["lines"])
+    bills = {r["slug"]: r for r in payload["bills"]}
+    scores = []
+    for line in payload["lines"]:
+        row = bills[line["slug"]]
+        labels = line["fiscal_lab_lines"]
+        quoted = "; ".join(f'"{label}"' for label in labels)
+        named = (
+            f"the sum of Fiscal Lab's lines {quoted}"
+            if len(labels) > 1
+            else f"Fiscal Lab's line {quoted}"
+        )
+        scenarios = (
+            ["central", "low", "high"] if LINE_RANGES[line["slug"]] else ["central"]
+        )
+        for scenario in scenarios:
+            scores.append(
+                ExternalScore(
+                    source=SOURCE,
+                    source_model="Fiscal Lab: " + "; ".join(row["models"]),
+                    source_column=(
+                        f"{WINDOW} total, {scenario} case: {line[scenario]} ($bn): "
+                        f"{named}"
+                    ),
+                    publication=_line_publication(
+                        row, line, scenario, pe, payload, source
+                    ),
+                    metric=Metric.PRIMARY_DEFICIT_CHANGE,
+                    unit_concept=UnitConcept.USD,
+                    period=PERIOD_END,
+                    time_basis=TimeBasis.FISCAL_YEAR,
+                    value=_usd(line[scenario]),
+                    value_kind="usd",
+                    conditions={
+                        **_conditions(),
+                        "window_kind": "total",
+                        "scenario": scenario,
+                        "provision": line["line"],
+                    },
+                    reform=_reform(row),
+                    calibration_relationship=CalibrationRelationship.HELD_OUT,
+                    period_start=PERIOD_START,
+                    period_end=PERIOD_END,
+                )
+            )
+    if len(scores) != N_LINE_CLAIMS:
+        raise ValueError(
+            f"Fiscal Lab census: {len(scores)} line claims, not {N_LINE_CLAIMS}"
+        )
+    return finish(scores, REGISTRY_MARK)
+
+
+def line_run_id(pe_lines: dict) -> str:
+    return LINE_RUN_PREFIX + pe_lines["commit"][:12]
+
+
+def line_rows(
+    db: ScorecardDB, scores: list[ExternalScore], pe_lines: dict
+) -> list[tuple]:
+    """One PolicyEngine result per line claim: the comparison's FY2027-2036
+    sum for its line, the same figure on each of H.R. 4849's three cases."""
+    baseline = {
+        r["claim_id"]: r["baseline_key"]
+        for r in db.conn.execute(
+            "SELECT claim_id, baseline_key FROM external_scores "
+            "WHERE json_extract(publication, '$.registry') = ?",
+            (REGISTRY_MARK,),
+        )
+    }
+    by_line = {(p["slug"], p["line"]): p for p in pe_lines["lines"]}
+    runs = pe_lines["runs"]
+    commit = pe_lines["commit"]
+    rows = []
+    for score in scores:
+        slug = score.publication["url"].rsplit("#", 1)[1]
+        pe = by_line[(slug, score.conditions["provision"])]
+        variables = pe["policyengine_variables"]
+        annotations = [
+            pe["annotation"],
+            (
+                f"PolicyEngine/fiscal-lab-comparison at {commit[:8]}, "
+                f"{pe_lines['table']['path']}: the FY2027-2036 sum of its yearly "
+                f"change in {' + '.join(variables)}, reform minus baseline, where "
+                f"{_FY_RULES[pe['fiscal_year_rule']]}. policyengine "
+                f"{runs['policyengine']} with policyengine-us "
+                f"{runs['policyengine-us']} and policyengine-core "
+                f"{runs['policyengine-core']} on {runs['data_build']}; every "
+                f"simulation ran at {runs['commit'][:7]}."
+            ),
+        ]
+        if len(pe["fiscal_lab_lines"]) > 1:
+            annotations.append(
+                f"Fiscal Lab's side adds the {len(pe['fiscal_lab_lines'])} "
+                "score-table lines the comparison matches to this one."
+            )
+        if LINE_RANGES[slug]:
+            annotations.append(
+                "PolicyEngine has one run; it stands beside each of Fiscal "
+                "Lab's low, central and high cases."
+            )
+        rows.append(
+            ScorecardDB.result_row(
+                PEResult(
+                    claim_id=score.claim_id(),
+                    computed_value=float(Decimal(pe["total_bn"]) * 1_000_000_000),
+                    status=LINE_STATUS[pe["same_input"]],
+                    engine_version=runs["policyengine-us"],
+                    data_bundle=runs["data_build"],
+                    pe_construction=(
+                        f"fiscal-lab-comparison:{pe['simulation']}:"
+                        f"{'+'.join(variables)}:reform_minus_baseline:"
+                        f"fy_rule_{pe['fiscal_year_rule']}:{WINDOW}"
+                    ),
+                    run_id=line_run_id(pe_lines),
+                    computed_at=pe_lines["committed_at"],
+                    annotations=annotations,
+                    baseline_key=baseline[score.claim_id()],
+                    policyengine_variables=list(variables),
+                )
+            )
+        )
+    return rows
 
 
 def gap_rows(db: ScorecardDB, scores: list[ExternalScore], status: dict) -> list[tuple]:
@@ -710,8 +1089,9 @@ def _write_lane(db: ScorecardDB, status: dict, n_claims: int) -> tuple[str, int]
     gaps = sum(1 for e in status["bills"].values() if e["status"] == "pe_gap")
     base = (
         f"{n_claims} claims on {N_BILLS} bills ({WINDOW} totals, "
-        f"{N_RANGES} with low-high ranges, and each bill's central case by "
-        "fiscal year)"
+        f"{N_RANGES} with low-high ranges, each bill's central case by "
+        f"fiscal year, and {N_LINE_CLAIMS} score-table line claims on "
+        "H.R. 4849 and H.R. 1428)"
     )
     outside = f"{gaps} mostly or wholly outside the household model (pe_gap)"
     current = db.conn.execute(
@@ -749,6 +1129,16 @@ def _check_run_id() -> None:
         )
 
 
+def _check_line_run_id(pe_lines: dict) -> None:
+    """The rerun delete finds the comparison's rows by LINE_RUN_GLOB, so the
+    run id must take that shape, or a rerun would leave them behind."""
+    if not fnmatch.fnmatchcase(line_run_id(pe_lines), LINE_RUN_GLOB):
+        raise ValueError(
+            f"Fiscal Lab line run id {line_run_id(pe_lines)!r} is not "
+            f"{LINE_RUN_PREFIX}<12 hex digits>"
+        )
+
+
 # Rows per IN list: under SQLite's oldest default bound of 999 variables,
 # with room for the other parameters of the statement.
 _CHUNK = 500
@@ -772,6 +1162,10 @@ def ingest(db_path: Path) -> dict:
     stamp itself would be ordered by insert id alone, which a rerun changes,
     so the ingest refuses it.
 
+    On the line claims that remain, the comparison's own rows (LINE_RUN_GLOB)
+    are replaced by pe_lines.json's, so a later pinned commit leaves none of
+    an earlier one's behind; any other result on a line claim survives.
+
     The write lock is taken before the registry is read, so two overlapping
     ingests run one after the other instead of both reading an empty
     registry and each writing every gap row."""
@@ -779,8 +1173,13 @@ def ingest(db_path: Path) -> dict:
     source = load_source()
     payload = load_extract(source=source)
     status = load_pe_status({r["slug"] for r in payload["bills"]})
-    scores = stage_scores(payload, status, source)
+    pe_lines = load_pe_lines(payload["lines"])
+    _check_line_run_id(pe_lines)
+    bill_scores = stage_scores(payload, status, source)
+    lines = stage_lines(payload, pe_lines, source)
+    scores = finish(bill_scores + lines, REGISTRY_MARK)
     new_ids = {s.claim_id() for s in scores}
+    line_ids = {s.claim_id() for s in lines}
     db = ScorecardDB(db_path)
     try:
         with db.conn:
@@ -812,10 +1211,19 @@ def ingest(db_path: Path) -> dict:
                         *kept,
                     ],
                 )
+            for kept in _chunks(sorted(old & line_ids)):
+                marks = ",".join("?" for _ in kept)
+                db.conn.execute(
+                    "DELETE FROM pe_results WHERE run_id GLOB ? "
+                    f"AND claim_id IN ({marks})",
+                    [LINE_RUN_GLOB, *kept],
+                )
             db.conn.executemany(SCORES_SQL, [ScorecardDB.score_row(s) for s in scores])
             register_baselines_txn(db)
-            results = gap_rows(db, scores, status)
+            results = gap_rows(db, bill_scores, status)
             db.conn.executemany(RESULTS_SQL, results)
+            counterparts = line_rows(db, lines, pe_lines)
+            db.conn.executemany(RESULTS_SQL, counterparts)
             _refuse_ties(db)
             lane_stage, computed_claims = _write_lane(db, status, len(scores))
         lanes_synced = sync_lane_feed(
@@ -837,6 +1245,7 @@ def ingest(db_path: Path) -> dict:
     return {
         "claims": len(scores),
         "pe_gap_results": len(results),
+        "line_results": len(counterparts),
         "computed_claims": computed_claims,
         "lane": LANE_ID,
         "lane_stage": lane_stage,

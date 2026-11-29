@@ -9,7 +9,8 @@ Lab's models are not public; its score documents are available on request.
 
 ## What this source stages
 
-There are 1,348 claims on `primary_deficit_change` in USD, in two shapes.
+There are 1,363 claims on `primary_deficit_change` in USD: 1,348 bill claims
+in two shapes, and 15 line claims on two bills.
 
 - **Ten-year totals: 248 claims.** These are 110 central cases plus 69 low
   cases and 69 high cases, under `conditions.scenario`. Each is a FY2027-2036
@@ -33,11 +34,16 @@ There are 1,348 claims on `primary_deficit_change` in USD, in two shapes.
   - **Ties to the CSV:** QC 10 reads the rebuilt CSV back and checks each
     bill's years against its own FY cells, in order, so a reordered or
     swapped path fails even where the sum still holds.
+- **Line claims: 15.** These sit beside PolicyEngine's results for the
+  score-table lines of H.R. 4849 and H.R. 1428 that
+  PolicyEngine/fiscal-lab-comparison computes (see Line claims below). Each
+  has a total's shape, with the comparison's line name as
+  `conditions.provision`.
 
 Every claim is held out, sits on the null current-law baseline, and has
 `publication.publish_without_result`, so the app shows it before any
 PolicyEngine run. The 248 totals keep the claim ids they had before the
-years were added.
+years and the lines were added.
 
 The figure covers direct spending and revenues. Every bill's page shows
 interest separately, in its glance table, and the figure leaves interest
@@ -91,13 +97,17 @@ That extract carries the following for each bill:
 - a link to the bill's own page on the dashboard, and the congress.gov link
   the page gives for it.
 
-H.R. 4849 also carries its 3 superseded totals (see Vintage). So the extract
-holds 1,351 figures:
+H.R. 4849 also carries its 3 superseded totals (see Vintage). Under `lines`,
+the extract carries one figure per case for each comparison line (see Line
+claims), with the labels of the score-table lines it adds. So the extract
+holds 1,366 figures:
 - 1,348 current: 248 totals and 1,100 single years;
-- 3 superseded.
+- 3 superseded;
+- 15 line figures.
 
-The extract carries no components, coverage tables, State tables, interest,
-debt or CBO comparison runs.
+The extract carries no other component line, and no coverage tables, State
+tables, interest, debt or CBO comparison runs. Where a line figure adds
+several score-table lines, only the sum is written.
 
 Publishing these figures is a judgment call against the terms, and the
 call is Max's:
@@ -105,8 +115,9 @@ call is Max's:
   public repository.
 - On 2026-11-29 he asked for the scorecard to carry more detail than the
   totals, "at a minimum the year by year". The 1,100 single-year values
-  answer that request. Whether to publish them here is a separate decision
-  of his, d3576, on the change that adds them.
+  answer that request, and he chose to publish them (d3576).
+- On 2026-11-29 (decision d3472) he chose to "publish the 15 line figures"
+  beside PolicyEngine's line results, in a change of their own.
 
 ## Rounded ranges
 
@@ -267,10 +278,64 @@ remainder out.
 
 H.R. 4849 and H.R. 1428 stay `not_computed` in every case.
 [PolicyEngine/fiscal-lab-comparison](https://github.com/PolicyEngine/fiscal-lab-comparison)
-is replicating their named provisions:
+runs only their named provisions:
 
 - H.R. 4849's coverage provisions, 2027-2036;
 - H.R. 1428's FPG × 1.97 from 2030 and its SNAP deduction from FY2031.
 
-Their counterparts come from that repository once its results pass review,
-and they cover only those provisions, not the whole bill.
+Its results sit on the two bills' line claims, not on their totals.
+
+## Line claims
+
+The comparison matches each of its lines to one or more of Fiscal Lab's
+score-table lines (`LINES` in `scripts/compare.py`). It leaves out the lines
+PolicyEngine does not model: cost-sharing reductions and the employer
+exclusion on each bill, and the rest of each score table. That gives nine
+lines:
+
+- H.R. 4849: Medicaid and CHIP, premium tax credits and the Basic Health
+  Program, each one Fiscal Lab line with a low, a central and a high case
+  (9 claims);
+- H.R. 1428: the same three, Medicare Savings Programs (3 Fiscal Lab lines,
+  the last netting out people already in Fiscal Lab's Medicaid run), SNAP
+  (2) and school meals (2), central only (6 claims). The page says its
+  line-by-line ranges are not shown for this bill.
+
+`adapter.py` QC 11 finds each named line on the bill's score table by its
+exact label, checks that its ten years add to its total, and writes the
+line's figure, or the sum of the lines, for each case. With `--release`, it
+also checks that every such line is the same in the November 21 build, so
+H.R. 4849's revision left these lines as released. A line claim's source
+column names Fiscal Lab's lines, which the app shows; the claim id does not
+hash them. The claim id hashes the comparison's line name under
+`provision`, so a line claim never shares an id with its bill's total.
+
+`pe_lines.py` writes `pe_lines.json`, PolicyEngine's side, from the
+comparison at commit 3894b8ca (its PR #1, which has not merged). It reads
+`compare.py`'s matching without running it, and
+`tables/policyengine_by_fiscal_year.csv`. Both are pinned by SHA-256. Every
+output file records policyengine 6.20.3, policyengine-us 2.2.2 and
+policyengine-core 3.34.10 on populace-us-2024-spm-20260915, with every
+simulation run at 9f854e6. Per line, `pe_lines.json` carries the variables,
+the fiscal-year rule, the ten fiscal years as the CSV prints them, and their
+sum. A cost is positive, the claims' own sign. The comparison's
+budget-partition table uses the opposite sign and is not read.
+
+Each line claim gets one PolicyEngine result, that sum. The same figure sits
+on each of H.R. 4849's three cases, since PolicyEngine has one run. The
+status comes from the comparison's same-input verdict:
+
+- `concept_mismatch` where it says no: PolicyEngine's run leaves out part
+  of what Fiscal Lab's line covers (H.R. 4849's Medicaid and CHIP and
+  premium tax credits; H.R. 1428's Medicaid and CHIP and Medicare Savings
+  Programs);
+- `constructed` where it says partly: the same provisions on different
+  assumptions (H.R. 4849's Basic Health Program; H.R. 1428's premium tax
+  credits, Basic Health Program, SNAP and school meals).
+
+Each result's annotation is the comparison's same-input note. Where that
+note quotes a Fiscal Lab figure, `pe_lines.py` rewords the phrase (its
+`REWORDED` table): H.R. 4849's credit note and H.R. 1428's Medicare Savings
+Programs note. Some lines differ in direction, and those differences stay.
+On H.R. 1428's premium tax credits, PolicyEngine's line is a cost and Fiscal
+Lab's is a saving.

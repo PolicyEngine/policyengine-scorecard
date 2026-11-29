@@ -421,7 +421,7 @@ def test_integration_committed_db(tmp_path):
     # for each of the ten fiscal years (1,100), opted into display before any
     # PolicyEngine result.
     assert dist == {
-        "US": 540 + 1348,
+        "US": 540 + 1363,
         "UK": 5163 + 23_752 + 246 + 13 + 36 + 123,
         "BE": 9,
         "NZ": 12,
@@ -463,7 +463,7 @@ def test_integration_committed_db(tmp_path):
     # + 123 DWP two-child limit claims (uk-two-child-limit-poverty)
     # + 1,348 Fiscal Lab Memo Bill Scores claims (fiscal-lab-memo-scores):
     # 248 totals and 1,100 single years
-    assert len(payload["rows"]) == 5737 + 36 + 123 + 1348
+    assert len(payload["rows"]) == 5737 + 36 + 123 + 1363
     for archive in payload["event_archives"]:
         relative = archive["path"].removeprefix("data/")
         freshly_exported = (tmp_path / relative).read_bytes()
