@@ -285,6 +285,28 @@ describe("a window total's year path", () => {
     expect(scale([0, 0])).toEqual([1, "", 0]);
   });
 
+  test("no nonzero year prints as zero (round 2)", () => {
+    const scale = (values: number[]) =>
+      pathScale(values.map((v, i) => row({ claim_id: `y${i}`, external_value: v })));
+    // $1 beside $2B: billions cannot print $1, so the column moves down a unit
+    const tiny = scale([2e9, 1]);
+    expect(tiny).toEqual([1e3, "k", 3]);
+    expect(fmtYear(1, "usd", tiny)).toBe("$0.001k");
+    // $250,000 beside $2B needs four decimals of a billion: millions instead
+    const quarter = scale([2e9, 250_000]);
+    expect(quarter).toEqual([1e6, "M", 2]);
+    expect([2e9, 250_000].map((v) => fmtYear(v, "usd", quarter))).toEqual([
+      "$2000.00M",
+      "$0.25M",
+    ]);
+    // a PolicyEngine value the column's decimals would round to zero
+    const millions = scale([7e6, 5e6]);
+    expect(millions).toEqual([1e6, "M", 0]);
+    expect(fmtYear(-400_000, "usd", millions)).toBe("−$0.4M");
+    expect(fmtYear(-100, "usd", millions)).toBe("−$100");
+    expect(fmtYear(5.3e6, "usd", millions)).toBe("$5M");
+  });
+
   test("a row that is not a window total has no path", () => {
     expect(yearPath(rows[1], rows)).toEqual([]);
     const average = { ...total, conditions: { ...conditions, window_kind: "annual_average" } };

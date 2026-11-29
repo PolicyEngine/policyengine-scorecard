@@ -99,13 +99,14 @@ holds 1,351 figures:
 The extract carries no components, coverage tables, State tables, interest,
 debt or CBO comparison runs.
 
-Publishing these figures is a judgment call against the terms, and Max made
-it in two steps:
+Publishing these figures is a judgment call against the terms, and the
+call is Max's:
 - On 2026-11-26 (decision d3450) he chose to publish the 251 totals in this
   public repository.
 - On 2026-11-29 he asked for the scorecard to carry more detail than the
   totals, "at a minimum the year by year". The 1,100 single-year values
-  follow from that.
+  answer that request. Whether to publish them here is a separate decision
+  of his, d3576, on the change that adds them.
 
 ## Rounded ranges
 

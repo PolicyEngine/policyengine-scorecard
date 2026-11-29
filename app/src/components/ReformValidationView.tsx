@@ -739,27 +739,55 @@ function currencyOf(kind: string): string {
 
 const NOT_MONEY = new Set(["share", "percent", "index"]);
 
-/** A path's scale, unit and decimals: the largest external year sets the
- * unit, so the column reads in one; the decimals are the fewest, up to
- * three, that print every external year exactly. */
+// Money units, largest first.
+const UNITS: [div: number, suffix: string][] = [
+  [1e9, "B"],
+  [1e6, "M"],
+  [1e3, "k"],
+  [1, ""],
+];
+
+/** The largest unit not above a; plain units under 1. */
+function unitIndex(a: number): number {
+  const i = UNITS.findIndex(([div]) => a >= div);
+  return i === -1 ? UNITS.length - 1 : i;
+}
+
+/** Whether v prints exactly at d decimals of the unit div: the printed
+ * figure times the unit is v, to a millionth of a unit of currency. */
+function exactAt(v: number, div: number, d: number): boolean {
+  const a = Math.abs(v);
+  const printed = Number((a / div).toFixed(d)) * div;
+  return Math.abs(a - printed) <= Math.max(1e-6, 1e-12 * a);
+}
+
+function money(v: number, kind: string, div: number, suffix: string, d: number): string {
+  const sign = v < 0 ? "−" : "";
+  return `${sign}${currencyOf(kind)}${(Math.abs(v) / div).toFixed(d)}${suffix}`;
+}
+
+/**
+ * A path's unit and decimals: the largest unit, at or under the largest
+ * external year's, in which the fewest decimals up to three print every
+ * external year exactly. So $70.736B and $250.940B share a column, and a
+ * $1 year beside a $2B one moves the column to a smaller unit rather than
+ * printing $0B.
+ */
 export type PathScale = [div: number, suffix: string, digits: number];
 
 export function pathScale(path: PopulationRow[]): PathScale {
-  const values = path.map((r) => Math.abs(r.external_value ?? 0));
-  const top = Math.max(0, ...values);
-  const [div, suffix]: [number, string] =
-    top >= 1e9 ? [1e9, "B"] : top >= 1e6 ? [1e6, "M"] : top >= 1e3 ? [1e3, "k"] : [1, ""];
-  const exact = (d: number) =>
-    values.every((v) => {
-      const x = v / div;
-      return Math.abs(x - Number(x.toFixed(d))) <= 1e-9 * Math.max(1, x);
-    });
-  const digits = [0, 1, 2].find(exact) ?? 3;
-  return [div, suffix, digits];
+  const values = path.map((r) => r.external_value ?? 0);
+  const top = Math.max(0, ...values.map(Math.abs));
+  for (const [div, suffix] of UNITS.slice(unitIndex(top))) {
+    const digits = [0, 1, 2, 3].find((d) => values.every((v) => exactAt(v, div, d)));
+    if (digits !== undefined) return [div, suffix, digits];
+  }
+  return [1, "", 3];
 }
 
-/** A year in a path, in the path's unit and decimals, so a figure the
- * source prints as $70.736 billion reads as $70.736B, not $70.74B. */
+/** A year in a path, in the path's unit and decimals. A value the column's
+ * decimals would print as zero, such as a small PolicyEngine counterpart,
+ * gets up to three decimals, then its own unit, so it never reads as $0. */
 export function fmtYear(
   v: number | null,
   kind: string,
@@ -767,9 +795,12 @@ export function fmtYear(
 ): string {
   if (v === null || v === undefined) return "—";
   if (NOT_MONEY.has(kind)) return fmtV(v, kind);
-  const sign = v < 0 ? "−" : "";
-  return `${sign}${currencyOf(kind)}${(Math.abs(v) / div).toFixed(digits)}${suffix}`;
+  if (v === 0) return money(0, kind, div, suffix, digits);
+  for (let d = digits; d <= 3; d++)
+    if (Number((Math.abs(v) / div).toFixed(d)) !== 0) return money(v, kind, div, suffix, d);
+  return fmtV(v, kind);
 }
+
 
 function fmtV(v: number | null, kind: string): string {
   if (v === null || v === undefined) return "—";

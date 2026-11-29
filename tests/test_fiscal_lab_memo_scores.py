@@ -523,6 +523,16 @@ def test_a_trailing_newline_is_refused_as_a_value(payload):
         mod.validate_extract(bad, mod.load_source())
 
 
+@pytest.mark.parametrize("case", ["central", "low", "high"])
+def test_a_trailing_newline_is_refused_as_a_released_value(payload, case):
+    """The superseded check has its own fullmatch; the current values'
+    tests cannot see it reverted (round 2)."""
+    bad = copy.deepcopy(payload)
+    _row(bad, "H_R_4849")["superseded"][case] += "\n"
+    with pytest.raises(ValueError, match="superseded values must print as 3 decimals"):
+        mod.validate_extract(bad, mod.load_source())
+
+
 def _drop_a_year(row):
     row["annual"].pop("FY2036")
 
