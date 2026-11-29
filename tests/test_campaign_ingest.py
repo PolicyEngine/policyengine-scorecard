@@ -26,6 +26,7 @@ def _staged_run_ids(staged_dir):
             json.loads(line)["run_id"]
             for path in staged_dir.glob("*.jsonl")
             for line in path.read_text().splitlines()
+            if line.strip()
         }
     )
 
@@ -119,16 +120,24 @@ def test_full_attach_on_committed_db(db_copy):
         ("wic", "constructed"): 6,
     }
     assert all(r["urban"] == r["n"] for r in urb)
-    # Provenance verbatim from the staging: real engine + certified bundle.
+    # Provenance verbatim from the staging: real engine + certified
+    # bundle per country (the UK reckoner family rides the committed DB
+    # from the campaign-UK producer; the US ingest must not disturb it).
     rows = conn.execute(
         "SELECT DISTINCT engine_version, data_bundle FROM pe_results"
-        " WHERE run_id LIKE 'campaign-%'"
+        " WHERE run_id LIKE 'campaign-%' ORDER BY engine_version"
     ).fetchall()
     assert [tuple(r) for r in rows] == [
         (
             "1.764.6",
             "populace-us-2024-buildp-sparse-rmloss100-cae8640-20260728T011454Z",
-        )
+        ),
+        # The us-6.2.1 recompute (sources/campaign-20261006/us).
+        ("2.2.1", "populace-us-2024-spm-20260915"),
+        (
+            "2.89.2",
+            "populace-uk-2023-dd68c73-4aa4b14-20260619T023711Z",
+        ),
     ]
     # The CPSP TCJA-world attach lands on the claim whose reform is the
     # scenario (value 13.3% — the brief's number).
@@ -143,13 +152,14 @@ def test_full_attach_on_committed_db(db_copy):
     assert row["value"] == pytest.approx(0.133)
     assert row["computed_value"] == pytest.approx(0.16771, abs=1e-4)
     # The JCT provision-4 claim now stacks the campaign's last-in-stack
-    # construction on top of the five per-release RV results.
+    # construction (August and its us-6.2.1 recompute) on top of the six
+    # per-release RV results.
     n = conn.execute(
         """SELECT COUNT(*) FROM pe_results WHERE claim_id IN
            (SELECT claim_id FROM pe_results
             WHERE run_id = 'campaign-20260802-obbba')"""
     ).fetchone()[0]
-    assert n == 6
+    assert n == 8
     # Sign convention: the claim scores the forward extension (negative);
     # the campaign scored the expiry reversal and negated it (exact for
     # the same static world pair). Ratio 1.87 = the known last-in-stack
@@ -187,6 +197,8 @@ def test_full_attach_on_committed_db(db_copy):
     ex = conn.execute(
         "SELECT reform_key, value, conditions, note FROM pe_exhibits"
         " WHERE exhibit = 'campaign:tpc_t25_0209_t26_0029'"
+        # the August run; its us-6.2.1 recompute carries the same four keys
+        " AND run_id LIKE 'campaign-20260802-%'"
         " ORDER BY reform_key"
     ).fetchall()
     assert [r["reform_key"] for r in ex] == [
@@ -205,14 +217,20 @@ def test_full_attach_on_committed_db(db_copy):
 
 
 def test_reingest_idempotent(db_copy):
+    UK_RUN = "campaign-20260802-reckoner-t2"
     first = ingest(db_copy)
     again = ingest(db_copy)
     assert again == first
     conn = sqlite3.connect(db_copy)
     n, n_ex = _campaign_counts(conn, STAGED_US)
+    # The scoped US re-ingest must leave the UK reckoner family untouched.
+    uk = conn.execute(
+        "SELECT COUNT(*) FROM pe_results WHERE run_id = ?", (UK_RUN,)
+    ).fetchone()[0]
     conn.close()
     assert n == first["attached"]
     assert n_ex == first["exhibits"]
+    assert uk == 14
 
 
 def test_metaless_exhibit_defers(db_copy, tmp_path):
@@ -448,3 +466,30 @@ def test_zero_match_aborts_with_nothing_written(db_copy, tmp_path):
     # The abort happens before the write transaction: any pre-existing
     # campaign rows (the committed DB carries them) survive untouched.
     assert campaign_rows() == before
+
+
+def test_results_carry_executed_baseline(db_copy):
+    # A clean re-ingest must never write NULL executed-baseline
+    # provenance (issue #13; NULL is legacy-only).
+    ingest(db_copy)
+    conn = sqlite3.connect(db_copy)
+    nulls = conn.execute(
+        "SELECT COUNT(*) FROM pe_results WHERE run_id LIKE 'campaign-%'"
+        " AND baseline_key IS NULL"
+    ).fetchone()[0]
+    ex_nulls = conn.execute(
+        "SELECT COUNT(*) FROM pe_exhibits WHERE run_id LIKE 'campaign-%'"
+        " AND baseline_key IS NULL"
+    ).fetchone()[0]
+    conn.close()
+    assert nulls == 0 and ex_nulls == 0
+
+
+def test_missing_interchange_file_fails_loudly(tmp_path, monkeypatch):
+    """A gutted vendored interchange (dir present, comparison.csv absent)
+    must raise, never build an empty comparison (#74 gate)."""
+    import pipeline.build_comparison as bc
+
+    monkeypatch.setattr(bc, "INTERCHANGE", tmp_path)
+    with pytest.raises(FileNotFoundError, match="comparison.csv"):
+        bc.load_2026()

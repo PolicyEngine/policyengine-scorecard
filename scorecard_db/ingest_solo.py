@@ -24,8 +24,14 @@ from pathlib import Path
 
 from .db import ScorecardDB
 from .ingest_urban import solo_reform
+from .models import BASELINE
 
-COMPARISON_DIR = Path.home() / "populace-sotsn-takeup" / "comparison"
+# Vendored from the populace-sotsn-takeup comparison run (2026-08-01/02)
+# so the database is buildable from THIS repo alone (build_db.py); the
+# original clone is machine-local and CI has no access to it.
+COMPARISON_DIR = (
+    Path(__file__).resolve().parent.parent / "sources" / "populace-sotsn-comparison"
+)
 REPO = Path(__file__).resolve().parent.parent
 PROGRAMS = ("snap", "ssi", "tanf", "wic", "housing")
 EXHIBIT = "solo_takeup_poverty"
@@ -44,7 +50,7 @@ NOTE = (
     "Non-additive with the joint counterfactual (overlapping near-poor "
     "households). Housing is likely an underestimate (HAP dollars known "
     "low) on a broader eligible pool (80% AMI). Caveat: Early Head Start "
-    "distortion of baseline resources (populace#593) until fixed."
+    "distortion of baseline resources (microcosm#593) until fixed."
 )
 
 
@@ -109,6 +115,7 @@ def ingest(db_path: Path, comparison_dir: Path = COMPARISON_DIR) -> dict:
                         "run_id": "solo-takeup-2024",
                         "computed_at": "2026-08-01T20:20:00",
                         "note": NOTE,
+                        "baseline_key": BASELINE.baseline_key(),
                     }
                 )
         if len(seen) != 52:

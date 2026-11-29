@@ -1,0 +1,14 @@
+# Vendored primary artifacts are pinned by SHA-256, so their bytes must
+# survive checkout unchanged. Without this, a Windows checkout with
+# autocrlf on rewrites line endings in the text-shaped ones and every
+# SHA gate fails confusingly (reported in review of #92).
+*.csv -text
+*.csv-metadata.json -text
+*.jsonl -text
+# Methodology contracts, receipts and the decision record are bound by SHA-256.
+docs/uk_replay/contracts/** -text
+docs/uk_replay/HISTORICAL_DECISIONS.md -text
+# Page extracts vendored beside a source PDF are SHA-256 pinned too.
+sources/*/raw/*.txt -text
+# GOV.UK content-API captures vendored as raw sources are SHA-256 pinned.
+sources/dwp-two-child-limit-poverty/raw/*.json -text

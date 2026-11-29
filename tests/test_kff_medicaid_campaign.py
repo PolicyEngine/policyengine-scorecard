@@ -5,8 +5,10 @@ import sqlite3
 
 import pytest
 
+from scorecard_db import ScorecardDB
+from scorecard_db.baselines import register_baselines
 from scorecard_db.ingest_campaign import ingest
-from scorecard_db.models import ReformRef
+from scorecard_db.models import BASELINE, ReformRef
 
 
 RUN_ID = "campaign-2026-08-18-kff-medicaid"
@@ -57,6 +59,9 @@ def _stage(tmp_path, row: dict):
 def test_input_reform_exhibit_roundtrip_and_idempotency(tmp_path):
     staged = _stage(tmp_path, _row())
     db_path = tmp_path / "scorecard.db"
+    db = ScorecardDB(db_path)
+    register_baselines(db)
+    db.close()
 
     first = ingest(db_path, staged_dir=staged)
     second = ingest(db_path, staged_dir=staged)
@@ -92,6 +97,7 @@ def test_input_reform_exhibit_roundtrip_and_idempotency(tmp_path):
     )
     assert result["reform_key"] == reform.key()
     assert result["reform_json"] == reform.to_json()
+    assert result["baseline_key"] == BASELINE.baseline_key()
     assert result["exhibit"] == "campaign:kff_medicaid"
     assert result["metric"] == "enrollment"
     assert result["unit_concept"] == "persons"
