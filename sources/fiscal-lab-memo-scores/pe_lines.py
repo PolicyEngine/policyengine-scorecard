@@ -81,8 +81,11 @@ _CONSTANTS = {
 }
 # Phrases of compare.py's same-input notes that quote a Fiscal Lab figure,
 # as patterns whose figure is a number pattern, and what replaces each.
-# Everything else is copied as it is.
+# Everything else is copied as it is. "Well above" stands for a gap of at
+# least WELL_ABOVE percent; a note with a smaller one fails the build, so a
+# later pin cannot overstate the gap.
 _NUMBER = r"\d+(?:\.\d+)?"
+WELL_ABOVE = 20
 REWORDED = {
     ("hr4849_coverage", "Premium tax credits"): [
         (
@@ -92,7 +95,8 @@ REWORDED = {
         (
             (
                 r"If that sum is inside this line, PolicyEngine is about "
-                rf"{_NUMBER} percent above Fiscal Lab on the rest \(inferred\)"
+                rf"(?P<above>{_NUMBER}) percent above Fiscal Lab on the rest "
+                r"\(inferred\)"
             ),
             (
                 "If that part is inside this line, PolicyEngine is well above "
@@ -115,7 +119,9 @@ REWORDED = {
 }
 # What no annotation may say once reworded: a figure in billions, a
 # percentage above or below Fiscal Lab, or an average multiple of Fiscal
-# Lab's other than the bill's own 1.97.
+# Lab's. The 1.97 the notes keep is Fiscal Lab's estimate of the new line's
+# national average (the bill sets no multiple), which PolicyEngine applies
+# and this source's notes already name.
 _QUOTES_A_FIGURE = re.compile(
     r"\b(?:billion|trillion|bn)\b"
     rf"|{_NUMBER} percent (?:above|below) Fiscal Lab"
@@ -206,9 +212,17 @@ def annotation(sim: str, line: str, same_input: str) -> tuple[str, str]:
     if verdict not in VERDICTS or not rest:
         raise ValueError(f"{sim} {line}: same_input {same_input[:40]!r}")
     for pattern, new in REWORDED.get((sim, line), []):
-        rest, n = re.subn(pattern, lambda _, new=new: new, rest)
-        if n != 1:
-            raise ValueError(f"{sim} {line}: {pattern[:40]!r} matched {n} times")
+        found = list(re.finditer(pattern, rest))
+        if len(found) != 1:
+            raise ValueError(
+                f"{sim} {line}: {pattern[:40]!r} matched {len(found)} times"
+            )
+        above = found[0].groupdict().get("above")
+        if above is not None and float(above) < WELL_ABOVE:
+            raise ValueError(
+                f"{sim} {line}: a gap under {WELL_ABOVE} percent is not well above"
+            )
+        rest = rest[: found[0].start()] + new + rest[found[0].end() :]
     text = (
         f"Same policy input as Fiscal Lab's line: {verdict}. "
         f"{rest[0].upper()}{rest[1:]}."

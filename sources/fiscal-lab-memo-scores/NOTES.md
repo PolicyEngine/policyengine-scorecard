@@ -64,6 +64,8 @@ and not the terms. Of Fiscal Lab's text, the repository holds:
 - each bill's title and its model and effect labels;
 - the CSV's column headings, and a few short phrases the adapter matches in
   the page's bill notes to read each bill's version and Congress;
+- the labels of the score-table lines the 15 line figures come from, in the
+  extract and `pe_lines.json` (see Line claims);
 - the titles of the memo, the page and the announcement, and the short terms
   quote, in `source.json`.
 

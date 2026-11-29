@@ -2214,7 +2214,7 @@ def test_pe_lines_rebuilds_from_the_pinned_commit():
 _NOTE = (
     "no: Fiscal Lab's coverage model puts $12.5 billion on restoring "
     "immigrants' credits, and more. If that sum is inside this line, "
-    "PolicyEngine is about 7 percent above Fiscal Lab on the rest (inferred)"
+    "PolicyEngine is about 60 percent above Fiscal Lab on the rest (inferred)"
 )
 
 
@@ -2230,6 +2230,12 @@ def test_pe_lines_rewords_each_quoted_figure_and_holds_none_itself():
     )
     with pytest.raises(ValueError, match="matched 0 times"):
         builder.annotation("hr4849_coverage", "Premium tax credits", "no: other")
+    with pytest.raises(ValueError, match="not well above"):
+        builder.annotation(
+            "hr4849_coverage",
+            "Premium tax credits",
+            _NOTE.replace("about 60 percent", "about 7 percent"),
+        )
     with pytest.raises(ValueError, match="quotes a Fiscal Lab figure"):
         builder.annotation("hr1428_poverty_line", "SNAP", "partly: $3 billion")
     with pytest.raises(ValueError, match="same_input"):
