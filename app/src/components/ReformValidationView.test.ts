@@ -264,13 +264,25 @@ describe("a window total's year path", () => {
   });
 
   test("a year shows the three decimals its source prints", () => {
-    const scale = pathScale([row({ claim_id: "y", external_value: 70.736e9 })]);
-    expect(scale).toEqual([1e9, "B"]);
+    const scale = pathScale(
+      [70.736e9, 250.94e9, 0].map((v, i) => row({ claim_id: `y${i}`, external_value: v })),
+    );
+    expect(scale).toEqual([1e9, "B", 3]);
     expect(fmtYear(70.736e9, "usd", scale)).toBe("$70.736B");
+    // the source prints 250.940: the column keeps its three decimals
+    expect(fmtYear(250.94e9, "usd", scale)).toBe("$250.940B");
     expect(fmtYear(-0.063e9, "usd", scale)).toBe("−$0.063B");
-    expect(fmtYear(0, "usd", scale)).toBe("$0B");
+    expect(fmtYear(0, "usd", scale)).toBe("$0.000B");
     expect(fmtYear(null, "usd", scale)).toBe("—");
     expect(fmtYear(0.25, "share", scale)).toBe("25.0%");
+  });
+
+  test("a path takes the fewest decimals that print every year exactly", () => {
+    const scale = (values: number[]) =>
+      pathScale(values.map((v, i) => row({ claim_id: `y${i}`, external_value: v })));
+    expect(scale([1.5e9, 2e9])).toEqual([1e9, "B", 1]);
+    expect(scale([7e6, 5e6])).toEqual([1e6, "M", 0]);
+    expect(scale([0, 0])).toEqual([1, "", 0]);
   });
 
   test("a row that is not a window total has no path", () => {
