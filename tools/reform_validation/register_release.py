@@ -5,8 +5,8 @@ reform_validation.json; this drops it under
 ``sources/populace-reform-validation/raw/<release_id>.json`` and adds the
 release to that source's ``source.json`` ``releases`` list (deduped, ordered
 oldest-first by the release timestamp — the same order the ingest globs in).
-It does NOT run the ingest; the workflow does that next so the rebuilt DB is
-part of the same commit.
+It does NOT run the ingest: the workflow builds the database next (it is
+derived and never committed) and commits the feeds that build regenerates.
 
 Usage:
     python tools/reform_validation/register_release.py <release_id> <artifact_path>

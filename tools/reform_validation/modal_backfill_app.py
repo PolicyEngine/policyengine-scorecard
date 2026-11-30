@@ -17,9 +17,10 @@ Division of labor with the scheduled workflow
                           sources/populace-reform-validation/raw/, verify the
                           DB builds (scorecard_db.build_db to a throwaway
                           path — the DB is a derived artifact post-#74, never
-                          committed), commit the raw artifact + source.json,
-                          open a PR. No simulation runs on the runner, so
-                          ticks take seconds.
+                          committed), commit the raw artifact, source.json
+                          and the feeds regenerated from them, open a PR. No
+                          simulation runs on the runner, so ticks take
+                          seconds.
 
   This app                clone microcosm at the requested ref, install the
   (simulation layer)      release-exact policyengine-us/-core from the

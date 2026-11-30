@@ -134,7 +134,7 @@ def test_new_release_ingests_using_the_artifacts_engine_block(tmp_path):
         )
     }
     assert engines == {"1.799.9"}
-    # OBBBA rows default to the current producer's scoring mode. Their
+    # OBBBA rows carry the scoring mode the artifact stamps. Their
     # construction is reform_delta:<measure>:<mode>:cy2026_for_fy<fy>; other
     # reform_delta rows (state bills, repeals) carry no mode segment.
     modes = {
