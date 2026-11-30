@@ -4,6 +4,9 @@ import {
   BE_REFORM_DESCRIPTION,
   conditionValues,
   filterRows,
+  fmtYear,
+  pathScale,
+  yearPath,
 } from "./ReformValidationView";
 import type { PopulationRow } from "../types";
 
@@ -143,5 +146,185 @@ describe("retrieval by event and benchmark class (#136)", () => {
         (r) => r.claim_id,
       ),
     ).toEqual(["a"]);
+  });
+});
+
+describe("a window total's year path", () => {
+  const conditions = { geography: "US", scenario: "central" };
+  const total = row({
+    claim_id: "total",
+    source: "fiscal_lab",
+    country: "US",
+    metric: "primary_deficit_change",
+    unit_concept: "usd",
+    period: 2029,
+    period_start: 2027,
+    period_end: 2029,
+    conditions: { ...conditions, window_kind: "total" },
+  });
+  const year = (claim_id: string, period: number, extra: Partial<PopulationRow> = {}) =>
+    row({
+      claim_id,
+      source: "fiscal_lab",
+      country: "US",
+      metric: "primary_deficit_change",
+      unit_concept: "usd",
+      period,
+      conditions,
+      ...extra,
+    });
+  const rows = [
+    total,
+    year("y2029", 2029),
+    year("y2027", 2027),
+    year("y2028", 2028),
+    year("before", 2026),
+    year("after", 2030),
+    year("low", 2028, { conditions: { ...conditions, scenario: "low" } }),
+    year("other-bill", 2028, { reform_key: "other" }),
+    year("other-source", 2028, { source: "cbo" }),
+    year("other-metric", 2028, { metric: "revenue_change" }),
+    year("other-unit", 2028, { unit_concept: "usd_millions" }),
+    year("calendar", 2028, { time_basis: "annual" }),
+    year("window", 2028, { period_start: 2027, period_end: 2028 }),
+  ];
+
+  test("lists the total's own years in order and nothing else", () => {
+    expect(yearPath(total, rows).map((r) => r.claim_id)).toEqual([
+      "y2027",
+      "y2028",
+      "y2029",
+    ]);
+  });
+
+  test("a year's fy label is set aside, as NZ Treasury's years carry one", () => {
+    const nz = [total, year("fy", 2028, { conditions: { ...conditions, fy: "2027-28" } })];
+    expect(yearPath(total, nz).map((r) => r.claim_id)).toEqual(["fy"]);
+  });
+
+  test("an fy label on the total is set aside too", () => {
+    const labelled = {
+      ...total,
+      conditions: { ...total.conditions, fy: "2026-27 to 2028-29" },
+    };
+    expect(yearPath(labelled, rows).map((r) => r.claim_id)).toEqual([
+      "y2027",
+      "y2028",
+      "y2029",
+    ]);
+  });
+
+  test("two rows claiming one year leave no path, rather than a guess", () => {
+    const twice = [...rows, year("y2028-again", 2028)];
+    expect(yearPath(total, twice)).toEqual([]);
+  });
+
+  test("NZ Treasury's Budget 2025 path, as the feed stages it", () => {
+    // Working for Families abatement changes: the feed's conditions, less
+    // the fiscal_event-to-subgroup keys that every row here shares.
+    const shared = {
+      accounting_scope: "official_vote_operating_impact",
+      fiscal_event: "budget_2025",
+      geography: "NZ",
+      measure: "Working for Families – Abatement Changes",
+      source_scale: "nzd_millions",
+      subgroup: "total",
+    };
+    const nzRow = (claim_id: string, period: number, extra: Partial<PopulationRow>) =>
+      row({
+        claim_id,
+        source: "nz_treasury",
+        country: "NZ",
+        metric: "operating_cost_change",
+        unit_concept: "nzd",
+        value_kind: "nzd",
+        reform_key: "012d508d622f765c",
+        period,
+        ...extra,
+      });
+    const nzTotal = nzRow("nz-total", 2029, {
+      period_start: 2025,
+      period_end: 2029,
+      external_value: 205e6,
+      conditions: { ...shared, window_kind: "total" },
+    });
+    const printed = [0, 15, 63, 64, 63];
+    const nzYears = printed.map((m, i) =>
+      nzRow(`nz-${2025 + i}`, 2025 + i, {
+        external_value: m * 1e6,
+        conditions: { ...shared, fy: `${2024 + i}-${String(25 + i).slice(-2)}` },
+      }),
+    );
+    const path = yearPath(nzTotal, [nzTotal, ...nzYears.reverse()]);
+    expect(path.map((r) => r.period)).toEqual([2025, 2026, 2027, 2028, 2029]);
+    expect(path.reduce((s, r) => s + (r.external_value ?? 0), 0)).toBe(205e6);
+    expect(path.map((r) => fmtYear(r.external_value, r.value_kind, pathScale(path)))).toEqual(
+      ["NZ$0M", "NZ$15M", "NZ$63M", "NZ$64M", "NZ$63M"],
+    );
+  });
+
+  test("a year shows the three decimals its source prints", () => {
+    const scale = pathScale(
+      [70.736e9, 250.94e9, 0].map((v, i) => row({ claim_id: `y${i}`, external_value: v })),
+    );
+    expect(scale).toEqual([1e9, "B", 3]);
+    expect(fmtYear(70.736e9, "usd", scale)).toBe("$70.736B");
+    // the source prints 250.940: the column keeps its three decimals
+    expect(fmtYear(250.94e9, "usd", scale)).toBe("$250.940B");
+    expect(fmtYear(-0.063e9, "usd", scale)).toBe("−$0.063B");
+    expect(fmtYear(0, "usd", scale)).toBe("$0.000B");
+    expect(fmtYear(null, "usd", scale)).toBe("—");
+    expect(fmtYear(0.25, "share", scale)).toBe("25.0%");
+  });
+
+  test("a path takes the fewest decimals that print every year exactly", () => {
+    const scale = (values: number[]) =>
+      pathScale(values.map((v, i) => row({ claim_id: `y${i}`, external_value: v })));
+    expect(scale([1.5e9, 2e9])).toEqual([1e9, "B", 1]);
+    expect(scale([7e6, 5e6])).toEqual([1e6, "M", 0]);
+    expect(scale([0, 0])).toEqual([1, "", 0]);
+  });
+
+  test("no nonzero year prints as zero (round 2)", () => {
+    const scale = (values: number[]) =>
+      pathScale(values.map((v, i) => row({ claim_id: `y${i}`, external_value: v })));
+    // $1 beside $2B: billions cannot print $1, so the column moves down a unit
+    const tiny = scale([2e9, 1]);
+    expect(tiny).toEqual([1e3, "k", 3]);
+    expect(fmtYear(1, "usd", tiny)).toBe("$0.001k");
+    // $250,000 beside $2B needs four decimals of a billion: millions instead
+    const quarter = scale([2e9, 250_000]);
+    expect(quarter).toEqual([1e6, "M", 2]);
+    expect([2e9, 250_000].map((v) => fmtYear(v, "usd", quarter))).toEqual([
+      "$2000.00M",
+      "$0.25M",
+    ]);
+    // a PolicyEngine value the column's decimals would round to zero
+    const millions = scale([7e6, 5e6]);
+    expect(millions).toEqual([1e6, "M", 0]);
+    expect(fmtYear(-400_000, "usd", millions)).toBe("−$0.4M");
+    expect(fmtYear(-100, "usd", millions)).toBe("−$100");
+    expect(fmtYear(5.3e6, "usd", millions)).toBe("$5M");
+  });
+
+  test("small-dollar years keep their decimals and never read as $0 (round 3)", () => {
+    const scale = (values: number[]) =>
+      pathScale(values.map((v, i) => row({ claim_id: `y${i}`, external_value: v })));
+    // $7.0000005 is not exact at any decimals up to three: the column keeps three
+    const near = scale([7.0000005, 5]);
+    expect(near).toEqual([1, "", 3]);
+    expect(fmtYear(0.51, "usd", near)).toBe("$0.510");
+    // under a dollar beside millions: its own unit, then significant figures
+    const millions = scale([7e6, 5e6]);
+    expect(fmtYear(0.4, "usd", millions)).toBe("$0.4");
+    expect(fmtYear(-0.0001, "usd", millions)).toBe("−$0.00010");
+    for (const v of [0.25, 0.04, 0.0006, 1e-7])
+      expect(fmtYear(v, "usd", millions)).not.toMatch(/^\$0(\.0*)?M?$/);
+  });
+
+  test("a row that is not a window total has no path", () => {
+    expect(yearPath(rows[1], rows)).toEqual([]);
+    const average = { ...total, conditions: { ...conditions, window_kind: "annual_average" } };
+    expect(yearPath(average, rows)).toEqual([]);
   });
 });
