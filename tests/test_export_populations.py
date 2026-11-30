@@ -5,7 +5,8 @@ import json
 from dataclasses import replace
 
 import pytest
-from hypothesis import given, strategies as st
+from hypothesis import given
+from hypothesis import strategies as st
 
 from scorecard_db import ScorecardDB
 from scorecard_db.export_populations import (
@@ -16,7 +17,6 @@ from scorecard_db.export_populations import (
     release_label,
     uk_measures,
 )
-
 from scorecard_db.models import (
     BASELINE,
     ComparisonStatus,
@@ -154,7 +154,7 @@ def small_db(tmp_path):
 
 
 def test_export_shape_and_guards(tmp_path, small_db):
-    db_path, multi_id = small_db
+    db_path, _ = small_db
     out = tmp_path / "populations.json"
     stats = export(db_path, out_path=out, built="2026-08-05")
     assert stats["rows"] == 3  # urban + unopted uncomputed claims excluded
@@ -405,12 +405,25 @@ def test_integration_committed_db(tmp_path):
     # 14 ASPE Indicator 4 claims at their latest period (TANF, SNAP, SSI) +
     # 88 Census STC State income tax collections (44 jurisdictions, FY2023
     # and FY2025) with CY2024 counterparts (#176).
+    # + 5 CA FTB fiscal notes on the YCTC bills AB 397 and AB 1690 with
+    # reform-minus-baseline counterparts (lane ca-fiscal-notes, #4).
     # The March 2026 PMD contributes only its 246 new cells; November's
     # historical/comprehensive claims and the existing main feed stay intact.
-    # Pre-publish comparables (docs/COMPARABLES.md) add every staged claim of
-    # each analysis record: 20 for the £100,000 childcare dashboard (12 CenTax,
-    # 8 Centre for British Progress), with or without a result.
-    assert dist == {"US": 535 + 90, "UK": 5163 + 23_752 + 246 + 168, "BE": 9, "NZ": 12}
+    # + 13 UK rows from lane uk-benefit-uprating: the 11 Resolution
+    # Foundation uprating claims, now with parameter-tree results, and the
+    # ONS and OBR September 2026 CPI claims; + 36 from uk-childcare-100k:
+    # the £100,000 childcare limit costings (24 CenTax Table 4.2 cells, 12
+    # CBP abolition cells), all opted into display; + 123 from
+    # uk-two-child-limit-poverty: DWP's Budget 2025 two-child limit note
+    # (Tables 1-4, the FYE 2026 figure, children in gaining households).
+    # The eight backfills add 90 US and 146 UK rows to the base feed.
+    # The base already includes the 22 childcare comparables.
+    assert dist == {
+        "US": 540 + 90,
+        "UK": 29355 + 146,
+        "BE": 9,
+        "NZ": 12,
+    }
     nz = [row for row in payload["rows"] if row["country"] == "NZ"]
     assert len(nz) == 12
     assert {row["source"] for row in nz} == {"nz_treasury"}
@@ -445,8 +458,9 @@ def test_integration_committed_db(tmp_path):
     assert committed["summary"] == payload["summary"]
     assert committed["event_archives"] == payload["event_archives"]
     # Every event is reachable in the deployed copy, with bounded requests.
-    # 5,719 + the 258 rows of the comparables records (168 UK, 90 US)
-    assert len(payload["rows"]) == 5719 + 258
+    # + 123 DWP two-child limit claims (uk-two-child-limit-poverty)
+    # The backfills belong in the initial feed, outside the event archives.
+    assert len(payload["rows"]) == 5918 + 90 + 146
     for archive in payload["event_archives"]:
         relative = archive["path"].removeprefix("data/")
         freshly_exported = (tmp_path / relative).read_bytes()
