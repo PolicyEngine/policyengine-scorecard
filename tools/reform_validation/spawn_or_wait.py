@@ -137,10 +137,19 @@ def check(release_id: str) -> tuple[str, str]:
     try:
         call_id = (_read(vol, f"{prefix}/call_id") or "").strip()
         spawned_at = _read(vol, f"{prefix}/spawned_at")
-        attempts = int((_read(vol, f"{prefix}/attempts") or "0").strip() or 0)
+        attempts_raw = (_read(vol, f"{prefix}/attempts") or "0").strip()
         started = _read(vol, f"{prefix}/started")
     except Exception as e:
         return "WAIT", f"a marker is unreadable ({type(e).__name__}) — failing closed"
+    # A count that reads but doesn't parse is not a transport blip; waiting on
+    # it would never end, so say so.
+    if not attempts_raw.isdigit():
+        return (
+            "FAIL",
+            f"{prefix}/attempts is not a count ({attempts_raw!r}); delete it to "
+            "re-arm.",
+        )
+    attempts = int(attempts_raw)
 
     if not call_id:
         # No call recorded: either nothing was ever spawned, or the spawner

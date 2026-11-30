@@ -310,6 +310,15 @@ def test_call_without_a_spawn_time_fails_loudly():
     assert spawn_or_wait.check(REL)[0] == "FAIL"
 
 
+def test_corrupt_spawn_count_fails_loudly_not_waits():
+    # Read fine, parses badly: no transport error to wait out.
+    _reset(
+        files={f"{PREFIX}/call_id": "call-1", f"{PREFIX}/attempts": "two"},
+        call_get=_mexc.RemoteError("boom"),
+    )
+    assert spawn_or_wait.check(REL)[0] == "FAIL"
+
+
 def test_unreadable_spawn_count_fails_closed():
     _reset(
         files={f"{PREFIX}/call_id": "call-1"},
