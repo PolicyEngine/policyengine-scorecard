@@ -124,3 +124,17 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — the registry/adapter
 contract and the divergence-diagnosis stage that classifies each material
 delta as PE gap, external-model issue, concept mismatch, or data vintage,
 and drafts the fix.
+
+## License
+
+PolicyEngine releases the code in this repository under the [MIT
+License](LICENSE), and the documentation and other prose it wrote here under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Third-party
+reports, data and vendored files keep their own terms, including the reports
+and tables from other organisations in `sources/`.
+
+The pipeline depends on `policyengine`, `policyengine-us`, `policyengine-uk`
+and `policyengine-core`, which carry
+[AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html). The MIT License covers
+the code in this repository on its own. A combined work that includes those
+packages, such as a deployed application, falls under AGPL-3.0 as a whole.
