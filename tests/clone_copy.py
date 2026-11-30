@@ -4,20 +4,18 @@ A test that needs its own writable copy of a large committed artifact (the
 built database, a sealed replay namespace, the pipeline tree) used to get a
 byte-for-byte copy in tmp_path. On APFS, clonefile(2) makes the same copy
 by writing metadata only: the clone shares the source's blocks until either
-file is written, and then only the written blocks are copied. A test that
-changes a few pages of a 200 MB database pays for those pages, not for
-200 MB.
+file is written, and only the affected extents are copied. Small edits
+to a 200 MB database can therefore allocate much less than a byte copy.
 
 Each function here takes the arguments of its shutil namesake, returns what
-it returns, and leaves a file with the same bytes, the same mode bits
-(setuid and sticky included), the same file flags and, for copy2, the same
-access and modification times. Where a clone is not possible (another
+it returns, and leaves a file with the same bytes, mode bits, file flags
+and, for copy2, modification time. Where a clone is not possible (another
 platform, such as CI's Linux runners; another volume; an existing
 destination), it calls the shutil function itself.
 
-Two differences remain, and no test here reads either: a clone keeps the
-source's extended attributes and its creation time, where shutil's copies
-on macOS get none of the first and the current time for the second.
+On macOS a clone also keeps the source's extended attributes and creation
+time. A copy2 clone keeps the source's access time at the moment of cloning.
+shutil reads the file first, which may update that time before it is copied.
 """
 
 from __future__ import annotations
@@ -122,7 +120,22 @@ def copy2(src, dst, *, follow_symlinks=True):
     return shutil.copy2(src, dst, follow_symlinks=follow_symlinks)
 
 
-def copytree(src, dst, **kwargs):
-    """shutil.copytree with every file made by copy2 above."""
-    kwargs.setdefault("copy_function", copy2)
-    return shutil.copytree(src, dst, **kwargs)
+def copytree(
+    src,
+    dst,
+    symlinks=False,
+    ignore=None,
+    copy_function=copy2,
+    ignore_dangling_symlinks=False,
+    dirs_exist_ok=False,
+):
+    """shutil.copytree with copy2 above as the default file copier."""
+    return shutil.copytree(
+        src,
+        dst,
+        symlinks,
+        ignore,
+        copy_function,
+        ignore_dangling_symlinks,
+        dirs_exist_ok,
+    )

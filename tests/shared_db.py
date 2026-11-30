@@ -9,9 +9,8 @@ database", inside the test that tried. Two checks catch a write that gets
 around the mode bits (a test that chmods the file back, or a process
 running as root): every test that takes the share compares its stat
 signature before and after, and the session compares the file's SHA-256 at
-the end with the one taken when the share was made. A writer that also
-puts back the file's mtime gets past the first check; the second still
-fails the session, without naming the test.
+the end with the one taken when the share was made. The session check
+also covers readers that use the session fixture directly.
 
 Before it seals the share, the session lets a ``prepare`` step write to it.
 conftest.py's step opens it with ScorecardDB, whose open brings a file
@@ -49,17 +48,23 @@ def sha256(path) -> str:
     return digest.hexdigest()
 
 
-def signature(path) -> tuple:
-    """What any write to the file changes: inode, size, mtime and mode."""
-    st = os.stat(path)
-    return (st.st_ino, st.st_size, st.st_mtime_ns, stat.S_IMODE(st.st_mode))
+def signature(path) -> tuple | None:
+    """File metadata for detecting writes and replacements."""
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
+        return None
+    return (st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns, st.st_mode)
 
 
 def siblings(path) -> list[str]:
     """Files beside the share: SQLite's -journal, -wal or -shm would mean a
     connection opened it for writing."""
     path = Path(path)
-    return sorted(p.name for p in path.parent.iterdir() if p.name != path.name)
+    try:
+        return sorted(p.name for p in path.parent.iterdir() if p.name != path.name)
+    except FileNotFoundError:
+        return []
 
 
 def snapshot(source, dest, copy=clone_copy.copy2):
@@ -119,16 +124,20 @@ def read_only_share(source, directory, prepare=None):
     path = Path(directory) / Path(source).name
     snapshot(source, path)
     if prepare is not None:
+        path.chmod(stat.S_IMODE(path.stat().st_mode) | stat.S_IWUSR)
         prepare(path)
-    os.chmod(path, 0o444)
+    path.chmod(0o444)
+    inode = path.stat().st_ino
     expected = sha256(path)
     try:
         yield path
     finally:
-        found = sha256(path) if path.exists() else None
+        found = None
+        current = signature(path)
+        if current is not None and current[0] == inode and stat.S_ISREG(current[-1]):
+            path.chmod(0o644)
+            found = sha256(path)
         extra = siblings(path)
-        if path.exists():
-            os.chmod(path, 0o644)
         if found != expected or extra:
             raise SharedDatabaseWritten(
                 f"the shared read-only database {path} changed during the "
@@ -140,10 +149,23 @@ def read_only_share(source, directory, prepare=None):
 def unchanged_by(path, who: str):
     """Raise SharedDatabaseWritten if ``path`` changes inside the block."""
     before = signature(path)
-    yield path
-    after = signature(path)
-    if after != before or siblings(path):
-        raise SharedDatabaseWritten(
-            f"{who} changed the shared read-only database {path}: "
-            f"signature {before} -> {after}, files beside it {siblings(path)}"
-        )
+    before_extra = siblings(path)
+    try:
+        yield path
+    finally:
+        after = signature(path)
+        after_extra = siblings(path)
+        if after != before or after_extra != before_extra:
+            if (
+                before
+                and after
+                and after[0] == before[0]
+                and stat.S_ISREG(after[-1])
+                and after[-1] != before[-1]
+            ):
+                os.chmod(path, stat.S_IMODE(before[-1]))
+            raise SharedDatabaseWritten(
+                f"{who} changed the shared read-only database {path}: "
+                f"signature {before} -> {after}, "
+                f"files beside it {before_extra} -> {after_extra}"
+            )

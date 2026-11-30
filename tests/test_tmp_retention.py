@@ -3,8 +3,8 @@
 Inner pytest sessions run under the repository's own pytest.ini and check
 what its comment says. A passing test's tmp_path goes when the test ends.
 A test whose body fails or skips keeps its folder. A test whose error is in
-setup or teardown keeps nothing. And a session that passes leaves no
-basetemp behind. Under pytest's default policy ("all"), every one of those
+setup or teardown keeps nothing. A successful session deletes its
+automatically chosen basetemp. Under pytest's default policy ("all"), every one of those
 folders would stay.
 """
 
@@ -45,6 +45,12 @@ def test_skips_in_its_body(tmp_path):
     pytest.skip("inside the body")
 
 
+@pytest.mark.xfail(reason="an expected failure in the body")
+def test_xfails(tmp_path):
+    (tmp_path / "evidence").write_text("x")
+    assert False
+
+
 def test_errors_in_setup(broken_setup):
     pass
 
@@ -60,11 +66,11 @@ def test_only_a_body_that_does_not_pass_keeps_its_tmp_path(pytester):
     basetemp = pytester.path.parent / "inner-basetemp"
     result = pytester.runpytest("-p", "no:cacheprovider", f"--basetemp={basetemp}")
     # test_errors_in_teardown counts once as passed and once as an error.
-    result.assert_outcomes(passed=2, failed=1, skipped=1, errors=2)
+    result.assert_outcomes(passed=2, failed=1, skipped=1, xfailed=1, errors=2)
     # Folders only: pytest also points a "test_failscurrent" link at the one
     # it keeps.
     left = sorted(p.name for p in basetemp.iterdir() if not p.is_symlink())
-    assert left == ["test_fails0", "test_skips_in_its_body0"], left
+    assert left == ["test_fails0", "test_skips_in_its_body0", "test_xfails0"], left
     for kept in left:
         assert (basetemp / kept / "evidence").read_text() == "x"
 

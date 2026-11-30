@@ -237,7 +237,7 @@ def test_copytree_copies_the_tree_shutil_copies(tmp_path):
     for symlinks in (False, True):
         ours = tmp_path / f"ours-{symlinks}"
         theirs = tmp_path / f"theirs-{symlinks}"
-        clone_copy.copytree(src, ours, ignore=ignore, symlinks=symlinks)
+        clone_copy.copytree(src, ours, symlinks, ignore)
         shutil.copytree(src, theirs, ignore=ignore, symlinks=symlinks)
 
         def listing(root):
