@@ -9,11 +9,15 @@ which ingest_platform seeds the DB from on rebuild).
 
 from __future__ import annotations
 
+import fcntl
 import json
+import os
 import re
+import stat
 from collections import Counter
 from datetime import date
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 from . import (
     ingest_budget_lab,
@@ -104,60 +108,71 @@ def sync_lane_feed(
     display meta; defaults to this module's harvest registry (other
     exporters pass their own — the merge only touches listed ids).
 
-    ``updated`` is a LITERAL the caller supplies, not a derived value.
-    That is the contract, stated here because it is easy to misread: the
-    feed's top-level `updated` stamp is whatever the LAST caller in a
-    build passes, so every ingest that syncs this feed must pass the SAME
-    constant. If two callers disagree, the committed data/lanes.json
-    drifts depending on ingest order and the no-drift gate fails — the
-    exact breakage that had to be repaired once already. A lane's own
-    `updated_at` comes from its DB row and is per-lane; only this
-    top-level stamp is the shared literal.
+    The top-level freshness date is the newer of the existing stamp and
+    the caller's date. Each lane's own stamp comes from its DB row.
     """
-    feed = json.loads(feed_path.read_text())
-    by_id = {lane["id"]: lane for lane in feed["lanes"]}
-    n = 0
-    for lane_id, meta in (LANE_FEED if lanes is None else lanes).items():
-        row = db.conn.execute(
-            "SELECT stage, detail, updated_at FROM lanes WHERE lane = ?",
-            (lane_id,),
-        ).fetchone()
-        if row is None:
-            raise ValueError(f"lane {lane_id} missing from DB after ingest")
-        entry = by_id.get(lane_id)
-        if entry is None:
-            # A newly appended entry must state its country explicitly:
-            # the app's countryOf() defaults a missing key to "US", so a
-            # country-less append would silently file a UK lane under US.
-            if "country" not in meta:
-                raise ValueError(
-                    f"lane {lane_id}: feed meta has no 'country' — appended "
-                    "lane entries must carry it explicitly (missing country "
-                    "renders as US in the app)"
-                )
-            entry = {"id": lane_id, **meta}
-            feed["lanes"].append(entry)
-            by_id[lane_id] = entry
-        entry.update(
-            stage=row["stage"],
-            running=False,
-            updated=row["updated_at"],
-            note=row["detail"],
+    feed_path = feed_path.resolve()
+    lock_path = feed_path.with_name(f".{feed_path.name}.lock")
+    # Keep the lock file so waiting and future callers lock the same inode.
+    with lock_path.open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        feed = json.loads(feed_path.read_text())
+        by_id = {lane["id"]: lane for lane in feed["lanes"]}
+        n = 0
+        for lane_id, meta in (LANE_FEED if lanes is None else lanes).items():
+            row = db.conn.execute(
+                "SELECT stage, detail, updated_at FROM lanes WHERE lane = ?",
+                (lane_id,),
+            ).fetchone()
+            if row is None:
+                raise ValueError(f"lane {lane_id} missing from DB after ingest")
+            entry = by_id.get(lane_id)
+            if entry is None:
+                # A newly appended entry must state its country explicitly:
+                # the app's countryOf() defaults a missing key to "US", so a
+                # country-less append would silently file a UK lane under US.
+                if "country" not in meta:
+                    raise ValueError(
+                        f"lane {lane_id}: feed meta has no 'country' — appended "
+                        "lane entries must carry it explicitly (missing country "
+                        "renders as US in the app)"
+                    )
+                entry = {"id": lane_id, **meta}
+                feed["lanes"].append(entry)
+                by_id[lane_id] = entry
+            entry.update(
+                stage=row["stage"],
+                running=False,
+                updated=row["updated_at"],
+                note=row["detail"],
+            )
+            n += 1
+        # Lane writers run independently and some source modules carry an older
+        # pinned update date. Never let a later build/test step regress the feed's
+        # top-level freshness marker (the BE 2026-08-21 lane used to be followed
+        # by a UK 2026-08-19 sync). Non-date legacy placeholders such as "old" are
+        # replaced by the incoming date.
+        try:
+            existing_date = date.fromisoformat(feed.get("updated", ""))
+            incoming_date = date.fromisoformat(updated)
+        except (TypeError, ValueError):
+            feed["updated"] = updated
+        else:
+            feed["updated"] = max(existing_date, incoming_date).isoformat()
+        temporary = NamedTemporaryFile(
+            mode="w",
+            dir=feed_path.parent,
+            prefix=f".{feed_path.name}.",
+            suffix=".tmp",
+            delete=False,
         )
-        n += 1
-    # Lane writers run independently and some source modules carry an older
-    # pinned update date. Never let a later build/test step regress the feed's
-    # top-level freshness marker (the BE 2026-08-21 lane used to be followed
-    # by a UK 2026-08-19 sync). Non-date legacy placeholders such as "old" are
-    # replaced by the incoming date.
-    try:
-        existing_date = date.fromisoformat(feed.get("updated", ""))
-        incoming_date = date.fromisoformat(updated)
-    except (TypeError, ValueError):
-        feed["updated"] = updated
-    else:
-        feed["updated"] = max(existing_date, incoming_date).isoformat()
-    feed_path.write_text(json.dumps(feed, indent=1) + "\n")
+        try:
+            with temporary:
+                temporary.write(json.dumps(feed, indent=1) + "\n")
+                os.fchmod(temporary.fileno(), stat.S_IMODE(feed_path.stat().st_mode))
+            os.replace(temporary.name, feed_path)
+        finally:
+            Path(temporary.name).unlink(missing_ok=True)
     return n
 
 
