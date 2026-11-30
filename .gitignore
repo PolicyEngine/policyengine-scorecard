@@ -13,5 +13,9 @@ diagnosis/*.err.log
 data/scorecard.db
 data/uk/policyengine-local/
 
+# Feed lock persists across writers. A killed writer can leave a staging file.
+/data/.lanes.json.lock
+/data/.lanes.json.*.tmp
+
 # Fiscal Lab raw files are fetched, hash-checked and never committed (terms).
 sources/fiscal-lab-memo-scores/raw/
