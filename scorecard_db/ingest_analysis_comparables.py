@@ -10,8 +10,8 @@ published estimates. This ingest puts them on the scorecard:
   ``conditions.analysis`` naming the analysis so its claims are retrievable
   together and never collide with a producer-level source staging the same
   publication;
-- a compared claim gets the analysis's own figure as its result, read from
-  the results file analysis.json pins, with the status its annotation gives
+- a compared claim gets the analysis's own figure recorded in analysis.json
+  with a pin to its results file, and the status its annotation gives
   (``comparable``, or ``constructed`` across two worlds, when none does; a
   gap still pending on its issue keeps that status and says so);
 - an uncompared claim set beside its nearest estimate gets that figure as
@@ -66,7 +66,7 @@ LANES = {
 LANE_FEED_META = {
     lane: {
         "source": "Pre-publish comparables",
-        "area": "every external estimate of each PolicyEngine analysis, found before it is published",
+        "area": "external estimates logged in comparables searches for PolicyEngine analyses",
         "mode": 2,
         "country": country,
     }
@@ -149,7 +149,7 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
             )
         t = tally[a["country"]]
         t["analyses"] += 1
-        estimates = {e["key"]: e for e in a["pe_estimates"]}
+        estimates = {e["key"]: e for e in a.get("pe_estimates") or []}
         evaluation = {row["key"]: row for row in cmp.evaluate(record, policy)}
         notes = {}
         for note in record.annotations:

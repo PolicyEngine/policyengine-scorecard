@@ -5,7 +5,8 @@ import json
 from dataclasses import replace
 
 import pytest
-from hypothesis import given, strategies as st
+from hypothesis import given
+from hypothesis import strategies as st
 
 from scorecard_db import ScorecardDB
 from scorecard_db.export_populations import (
@@ -16,7 +17,6 @@ from scorecard_db.export_populations import (
     release_label,
     uk_measures,
 )
-
 from scorecard_db.models import (
     BASELINE,
     ComparisonStatus,
@@ -154,7 +154,7 @@ def small_db(tmp_path):
 
 
 def test_export_shape_and_guards(tmp_path, small_db):
-    db_path, multi_id = small_db
+    db_path, _ = small_db
     out = tmp_path / "populations.json"
     stats = export(db_path, out_path=out, built="2026-08-05")
     assert stats["rows"] == 3  # urban + unopted uncomputed claims excluded

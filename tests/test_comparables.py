@@ -44,7 +44,8 @@ import sqlite3
 from pathlib import Path
 
 import pytest
-from hypothesis import assume, given, settings, strategies as st
+from hypothesis import assume, given, settings
+from hypothesis import strategies as st
 
 from scorecard_db import comparables as cmp
 from scorecard_db import signs
@@ -703,6 +704,7 @@ def test_a_superseded_estimate_stays_as_history():
     record = synthetic(-100.0, -105.0)
     old = copy.deepcopy(record.analysis["pe_estimates"][0])
     old.update(superseded_on="2026-10-21")
+    old["provenance"]["computed_at"] = "2026-10-19"
     new = record.analysis["pe_estimates"][0]
     new["provenance"]["commit"] = "c" * 40
     record.analysis["superseded_estimates"] = [old]
@@ -710,6 +712,11 @@ def test_a_superseded_estimate_stays_as_history():
         f"PolicyEngine/test@{'c' * 40}:{SHA}"
     ]
     assert errors_of(record) == []
+    old["conditions"]["program"] = "different_programme"
+    assert any("history must describe" in e for e in errors_of(record))
+    old["conditions"]["program"] = new["conditions"]["program"]
+    old["provenance"]["computed_at"] = new["provenance"]["computed_at"]
+    assert any("must be distinct" in e for e in errors_of(record))
 
 
 def test_the_first_search_is_never_a_later_kind():
@@ -742,6 +749,17 @@ def test_a_household_calculator_is_searched_with_no_estimates():
     assert errors_of(_calculator(synthetic(-100.0, -105.0))) == []
 
 
+@pytest.mark.parametrize("missing", [None, "omit"])
+def test_a_calculator_can_build_an_index_without_pe_estimates(missing):
+    record = _calculator(synthetic(-100.0, -105.0))
+    if missing is None:
+        record.analysis["pe_estimates"] = None
+    else:
+        del record.analysis["pe_estimates"]
+    assert errors_of(record) == []
+    assert cmp.index_entry(record, POLICY)["current_pins"] == []
+
+
 def test_only_a_declared_calculator_may_pin_no_estimates():
     record = _calculator(synthetic(-100.0, -105.0))
     record.analysis.pop("calculator")
@@ -757,6 +775,23 @@ def test_only_a_declared_calculator_may_pin_no_estimates():
 def test_a_skipped_producer_fails():
     errors = mutate(lambda r: _search(r).pop(0))
     assert any("producers not searched: ['obr']" in e for e in errors)
+
+
+def test_adding_a_producer_does_not_reclassify_earlier_open_search_finds():
+    record = synthetic(-100.0, -105.0)
+    claim = claim0(record)
+    claim.update(source="test_lab", found_by="open_search")
+    for producer in _search(record):
+        if producer["producer"] == "ifs":
+            producer.update(result="none_found", claims=[])
+        if producer["producer"] == "open_search":
+            producer.update(result="found", claims=[claim["key"]])
+    assert errors_of(record) == []
+    producers = copy.deepcopy(PRODUCERS)
+    producers["countries"]["UK"].append(
+        {"slug": "test_lab", "added": "2026-10-22", "applies_to": "all"}
+    )
+    assert cmp.validate(record, producers, POLICY) == []
 
 
 def test_an_unlisted_producer_fails():
@@ -863,6 +898,13 @@ def test_a_quote_must_print_the_whole_number_with_its_sign():
     assert cmp.quote_contains("between £3bn – £3.4bn", "£3.4bn")
     assert not cmp.quote_contains("a saving of -3.4bn", "3.4bn")
     assert not cmp.quote_contains("costs £-3.4bn", "3.4bn")
+    assert not cmp.quote_contains("Cost 800.4", "800")
+    assert not cmp.quote_contains("Cost 800,400", "800")
+    assert not cmp.quote_contains("Cost 800m", "800")
+    assert not cmp.quote_contains("Cost minus 800m", "800m")
+    assert not cmp.quote_contains("Cost (£800m)", "£800m")
+    assert not cmp.quote_contains("3,850 -800m", "800m")
+    assert cmp.quote_contains("Cost (£800m)", "(£800m)")
 
 
 def test_an_unhashed_primary_fails():
@@ -892,7 +934,8 @@ def test_a_different_world_needs_a_reason():
     assert any("compare across worlds only with" in e for e in mutate(f))
 
 
-def test_a_cross_world_comparison_is_not_plainly_comparable():
+@pytest.mark.parametrize("status", ["comparable", "pe_gap"])
+def test_a_cross_world_comparison_is_constructed(status):
     def f(r):
         r.analysis["worlds"]["other"] = {
             "policy": "uk_other",
@@ -908,11 +951,9 @@ def test_a_cross_world_comparison_is_not_plainly_comparable():
                 }
             ],
         }
-        r.annotations.append(
-            note("x", ["ext_cost_fy2027"], "comparable", explains=True)
-        )
+        r.annotations.append(note("x", ["ext_cost_fy2027"], status, explains=True))
 
-    assert any("constructed, not comparable" in e for e in mutate(f))
+    assert any(f"constructed, not {status}" in e for e in mutate(f))
 
 
 def test_baselines_must_agree():
@@ -986,6 +1027,25 @@ def test_a_claim_beside_its_nearest_estimate_needs_a_cited_mismatch():
     assert mutate(annotate) == []
 
 
+def test_naming_a_mismatch_cannot_hide_a_like_for_like_comparison():
+    record = synthetic(-300.0, -100.0)
+    other = copy.deepcopy(record.analysis["pe_estimates"][0])
+    other["key"] = "pe_net_cost_fy2027"
+    other["conditions"]["basis"] = "post_behavioural"
+    record.analysis["pe_estimates"].append(other)
+    claim0(record).update(
+        compare_to=None,
+        pe_missing="The named result is net of behaviour.",
+        nearest_estimate=other["key"],
+    )
+    record.annotations.append(
+        note("not-the-same", [claim0(record)["key"]], "concept_mismatch")
+    )
+    assert any(
+        "it is the same quantity as pe_cost_fy2027" in e for e in errors_of(record)
+    )
+
+
 def test_a_range_needs_both_bounds_and_is_judged_as_a_range():
     def lone(r):
         claim0(r).update(value_kind="range_low")
@@ -1023,6 +1083,20 @@ def test_a_range_needs_both_bounds_and_is_judged_as_a_range():
     assert all(r["over"] for r in rows)
     assert rows[0]["group_gap"] == pytest.approx(300 / 200 - 1)
 
+    magnitude = pair(180.0, -100.0, 200.0)
+    for row in [*magnitude.claims, *magnitude.analysis["pe_estimates"]]:
+        row["metric"] = "benefit_cost"
+    for claim in magnitude.claims:
+        claim["conditions"]["change_direction"] = "unsigned"
+    assert errors_of(magnitude) == []
+    assert all(r["group_gap"] == 0 for r in cmp.evaluate(magnitude, POLICY))
+
+    mixed = pair(-150.0, -100.0, -200.0)
+    mixed.claims[1]["conditions"]["sign_convention"] = (
+        "positive = cost to the exchequer"
+    )
+    assert any("bounds use different orientations" in e for e in errors_of(mixed))
+
 
 def test_an_issue_basis_is_a_github_issue():
     def f(r):
@@ -1052,6 +1126,16 @@ def test_a_price_base_is_part_of_a_figures_identity():
     record = synthetic(-100.0, -105.0)
     record.analysis["pe_estimates"][0]["conditions"]["prices"] = "unstated"
     assert any("conditions.prices must be one of" in e for e in errors_of(record))
+
+    record = synthetic(-100.0, -105.0)
+    claim0(record)["conditions"].update(prices="real", price_base="2024-25")
+    conditions = record.analysis["pe_estimates"][0]["conditions"]
+    conditions.update(prices="real", price_base="2025-26")
+    assert any("price_base '2024-25' differs" in e for e in errors_of(record))
+    conditions["price_base"] = "2024-25"
+    assert errors_of(record) == []
+    del conditions["price_base"]
+    assert any("real prices need conditions.price_base" in e for e in errors_of(record))
 
 
 def test_an_unstated_basis_is_never_the_same_quantity():
@@ -1366,9 +1450,31 @@ def test_report_runs_while_gaps_are_unexplained(tmp_path, capsys, monkeypatch):
     out = capsys.readouterr()
     assert json.loads(out.out)["over_threshold"]
     assert cmp.UNEXPLAINED in out.err
+    notes.append(
+        note("incomplete-cause", ["centax_static_central_fy2027"], "constructed")
+    )
+    (source / "annotations.json").write_text(json.dumps(notes))
+    assert cmp._main(["report", source.name, "--since", "2026-10-01"]) == 0
+    out = capsys.readouterr()
+    assert json.loads(out.out)["over_threshold"]
+    assert "must explain the gap" in out.err
     # any other error still refuses the record
     (source / "search_log.json").write_text("{}")
     assert cmp._main(["report", source.name, "--since", "2026-10-01"]) == 1
+
+
+def test_report_serializes_an_unbounded_gap_as_strict_json():
+    record = synthetic(-100.0, 0.0)
+    payload = cmp.report(record, SEARCH_DATE, POLICY)
+    row = json.loads(json.dumps(payload, allow_nan=False))["over_threshold"][0]
+    assert row["gap"] is None
+    assert row["gap_unbounded"] is True
+
+
+@pytest.mark.parametrize("constant", ["NaN", "Infinity", "-Infinity"])
+def test_record_json_refuses_non_json_constants(constant):
+    with pytest.raises(ValueError, match="is not a JSON number"):
+        cmp._loads('{"value": ' + constant + "}")
 
 
 def test_deployments_are_https_pages_listed_once():
@@ -1487,6 +1593,15 @@ def test_due_lists_recent_estimates_only(tmp_path):
         ("post", "analysis-us-untagged"),
         ("app", "analysis-uk-a"),
     ]
+
+
+def test_due_only_suggests_records_for_supported_countries(tmp_path):
+    posts = [
+        {"filename": "canada.md", "date": "2026-10-02", "tags": ["ca", "policy"]},
+        {"filename": "mixed.md", "date": "2026-10-02", "tags": ["ca", "us", "policy"]},
+    ]
+    rows = cmp.due([], posts, "2026-10-21", 183, root=tmp_path)
+    assert [r["source"] for r in rows] == ["analysis-us-mixed"]
 
 
 def test_due_refuses_two_entries_sharing_a_record(tmp_path):
@@ -1643,7 +1758,7 @@ def test_db_holds_exactly_the_records_claims(db):
         cond = json.loads(r["conditions"])
         key = (cond["analysis"], cond["analysis_claim"])
         seen.add(key)
-        row, claim = expected[key]
+        row, _ = expected[key]
         results = db.execute(
             "SELECT status, computed_value FROM pe_results WHERE claim_id = ?",
             (r["claim_id"],),

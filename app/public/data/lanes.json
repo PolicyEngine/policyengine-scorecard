@@ -636,7 +636,7 @@
   {
    "id": "analysis-comparables-uk",
    "source": "Pre-publish comparables",
-   "area": "every external estimate of each PolicyEngine analysis, found before it is published",
+   "area": "external estimates logged in comparables searches for PolicyEngine analyses",
    "mode": 2,
    "country": "UK",
    "stage": "computed",
@@ -647,7 +647,7 @@
   {
    "id": "analysis-comparables-us",
    "source": "Pre-publish comparables",
-   "area": "every external estimate of each PolicyEngine analysis, found before it is published",
+   "area": "external estimates logged in comparables searches for PolicyEngine analyses",
    "mode": 2,
    "country": "US",
    "stage": "registered",

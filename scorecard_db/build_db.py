@@ -74,31 +74,31 @@ from . import (
     ingest_campaign,
     ingest_census_stc,
     ingest_diagnoses,
+    ingest_dwp_pensions,
     ingest_fiscal_lab,
     ingest_fns_snap_rates,
     ingest_harvest,
     ingest_hmt_distributional,
     ingest_irs_eitc_participation,
-    ingest_obr_divergence,
+    ingest_lpc_minimum_wage,
     ingest_obr_costings,
+    ingest_obr_divergence,
     ingest_obr_pmd,
     ingest_obr_pmd_march2026,
     ingest_obr_policy_effects,
+    ingest_ons_etb,
     ingest_platform,
     ingest_reform_validation,
     ingest_solo,
-    ingest_uk_deductions,
-    ingest_uk_externals,
-    ingest_dwp_pensions,
-    ingest_lpc_minimum_wage,
     ingest_uk_ab2025,
     ingest_uk_benefit_uprating,
     ingest_uk_childcare_100k,
+    ingest_uk_deductions,
+    ingest_uk_externals,
     ingest_uk_thinktanks,
     ingest_uk_two_child_limit_poverty,
-    ingest_us_admin_outturns,
-    ingest_ons_etb,
     ingest_urban,
+    ingest_us_admin_outturns,
     produce_campaign_uk,
     produce_obr_costings,
 )
@@ -319,11 +319,9 @@ def build(db_path: Path) -> dict:
         ),
         ("fiscal_lab", lambda: ingest_fiscal_lab.ingest(db_path)),
         ("nz_budget_scores", lambda: ingest_official_budget_scores.ingest(db_path)),
-        # Pre-publish comparables (docs/COMPARABLES.md): every external
-        # estimate found for each PolicyEngine analysis, held out, with the
-        # analysis's own published figure as its result. Validates every
-        # sources/analysis-* directory first, so an incomplete record fails
-        # the build.
+        # Pre-publish comparables (docs/COMPARABLES.md): held-out claims from
+        # logged searches, with the analysis's figure where one is attached.
+        # Incomplete sources/analysis-* records fail the build.
         (
             "analysis_comparables",
             lambda: ingest_analysis_comparables.ingest(db_path),

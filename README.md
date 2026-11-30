@@ -78,14 +78,13 @@ python pipeline/build_moments.py                 # -> app/public/data/moments.js
 
 ## Pre-publish comparables
 
-A PolicyEngine analysis is searched against every listed external producer
-before it is published or promoted, and each estimate found is recorded here
-with the cause of any gap over the threshold, 25% by default
-(docs/COMPARABLES.md). One directory per analysis,
-`sources/analysis-<country>-<slug>/`; the validator and index are
-`scorecard_db/comparables.py`. policyengine-app-v2's CI
-(PolicyEngine/policyengine-app-v2#1380) and PolicyEngine/newsletters' CI
-(PolicyEngine/newsletters#29) read the index.
+For UK and US analyses, authors log their searches, stage figures with
+readable primaries, and explain gaps over the threshold (25% by default).
+`scorecard_db/comparables.py` validates the records under
+`sources/analysis-<country>-<slug>/` and builds a public index. Companion
+changes propose using the index to gate publication and promotion
+(PolicyEngine/policyengine-app-v2#1380 and PolicyEngine/newsletters#29).
+See `docs/COMPARABLES.md` for the workflow.
 
 ## Reproducing
 
