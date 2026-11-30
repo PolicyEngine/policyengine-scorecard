@@ -5,6 +5,7 @@ sys.modules before importing spawn_or_wait, then drive check() through the
 decision table — especially the fail-closed paths that a transport blip must
 never turn into a respawn."""
 
+import json
 import subprocess
 import sys
 import time
@@ -358,3 +359,48 @@ def test_spawn_refuses_when_a_marker_is_unreadable(marker):
     with pytest.raises(SystemExit, match="unreadable"):
         spawn_or_wait.spawn(REL, "aaaaaaa", DRIVER)
     assert _STATE["spawned"] == []
+
+
+# --------------------------------------------------------------------------- #
+# Harvest: the artifact must come from the recorded call (round 3, finding 2)
+# --------------------------------------------------------------------------- #
+def _artifact(tmp_path, attestation):
+    p = tmp_path / "artifact.json"
+    body = {"release_id": REL, "reforms": []}
+    if attestation is not None:
+        body["_attestation"] = attestation
+    p.write_text(json.dumps(body))
+    return p
+
+
+def test_harvest_accepts_the_recorded_call(tmp_path):
+    _reset(files={f"{PREFIX}/call_id": "call-7\n"})
+    spawn_or_wait.verify_harvest(REL, _artifact(tmp_path, {"modal_call_id": "call-7"}))
+
+
+@pytest.mark.parametrize(
+    "files, attestation",
+    [
+        # The workflow used to skip the comparison in each of these cases.
+        ({}, {"modal_call_id": "call-7"}),  # no recorded id (workdir gone)
+        ({f"{PREFIX}/call_id": ""}, {"modal_call_id": "call-7"}),
+        ({f"{PREFIX}/call_id": "call-7"}, {"modal_call_id": ""}),
+        ({f"{PREFIX}/call_id": "call-7"}, {}),
+        ({f"{PREFIX}/call_id": "call-7"}, None),  # no attestation at all
+        ({f"{PREFIX}/call_id": "call-7"}, {"modal_call_id": "call-8"}),
+    ],
+)
+def test_harvest_refuses_an_artifact_it_cannot_tie_to_the_run(
+    tmp_path, files, attestation
+):
+    _reset(files=files)
+    with pytest.raises(SystemExit, match="call id mismatch"):
+        spawn_or_wait.verify_harvest(REL, _artifact(tmp_path, attestation))
+
+
+def test_harvest_fails_closed_when_the_recorded_id_is_unreadable(tmp_path):
+    _reset(errors={f"{PREFIX}/call_id": ConnectionError("blip")})
+    with pytest.raises(ConnectionError):
+        spawn_or_wait.verify_harvest(
+            REL, _artifact(tmp_path, {"modal_call_id": "call-7"})
+        )

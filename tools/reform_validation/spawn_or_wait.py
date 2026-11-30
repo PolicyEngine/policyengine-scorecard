@@ -29,9 +29,13 @@ Usage (from the repo root, Modal credentials in the environment):
     python3 tools/reform_validation/spawn_or_wait.py spawn <release_id> \\
         <producer_ref> <driver_ref>
         spawns the backfill and records its call id on the Volume
+    python3 tools/reform_validation/spawn_or_wait.py verify <release_id> \\
+        <artifact_path>
+        exits non-zero unless the artifact came from the recorded call
 """
 
 import hashlib
+import json
 import re
 import sys
 import tempfile
@@ -277,6 +281,26 @@ def spawn(release_id: str, producer_ref: str, driver_ref: str) -> None:
     )
 
 
+def verify_harvest(release_id: str, artifact_path: Path) -> None:
+    """Refuse an artifact unless it names the call the spawner recorded.
+
+    Both ids are required (re-gate round 3, finding 2): an unreadable or
+    missing recorded id, or an artifact with no ``modal_call_id``, is a
+    refusal, not a skip, because either means the artifact can't be tied to
+    a run this workflow started."""
+    vol = modal.Volume.from_name(VOLUME_NAME, create_if_missing=True)
+    prefix = f"rv_{_sha8(release_id)}"
+    recorded = (_read(vol, f"{prefix}/call_id") or "").strip()
+    artifact = json.loads(Path(artifact_path).read_text())
+    attested = str((artifact.get("_attestation") or {}).get("modal_call_id") or "")
+    if not recorded or not attested or recorded != attested.strip():
+        raise SystemExit(
+            f"{release_id}: Modal call id mismatch (artifact={attested!r}, "
+            f"recorded={recorded!r}) — refusing an artifact this workflow "
+            "can't tie to a run it started."
+        )
+
+
 def _id_timestamp(release_id: str) -> str:
     # Trailing YYYYMMDD(THHMMSSZ) — enough to order releases oldest-first
     # without importing the ingest (kept dependency-free for the workflow).
@@ -328,6 +352,8 @@ def main() -> None:
         if len(sys.argv) != 5:
             raise SystemExit("usage: spawn <release_id> <producer_ref> <driver_ref>")
         spawn(sys.argv[2], sys.argv[3], sys.argv[4])
+    elif mode == "verify":
+        verify_harvest(sys.argv[2], Path(sys.argv[3]))
     elif mode == "artifacts":
         for rid in list_artifacts():
             print(rid)
@@ -336,7 +362,7 @@ def main() -> None:
             print(rid)
     else:
         raise SystemExit(
-            f"unknown mode {mode!r}; use check, spawn, artifacts or pending"
+            f"unknown mode {mode!r}; use check, spawn, verify, artifacts or pending"
         )
 
 

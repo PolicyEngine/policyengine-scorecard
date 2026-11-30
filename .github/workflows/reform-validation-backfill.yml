@@ -179,21 +179,18 @@ jobs:
           if [ -n "$TARGET" ]; then
             mkdir -p "$RUNNER_TEMP/harvest"
             modal volume get "$MODAL_VOLUME" "reform_validation_$TARGET.json" "$RUNNER_TEMP/harvest/$TARGET.json" --force
-            # Cross-check the harvested artifact's Modal call id against the id
-            # the spawner recorded on the Volume — a mismatch means the artifact
-            # came from a run we didn't track, so refuse it (blocker 2). Both
-            # present required; the recorded id is read before the workdir goes.
-            if modal volume get "$MODAL_VOLUME" "rv_$(sha8 "$TARGET")/call_id" "$RUNNER_TEMP/recorded_call" --force 2>/dev/null; then
-              RECORDED=$(tr -d '\r\n' < "$RUNNER_TEMP/recorded_call")
-              ARTIFACT_CALL=$(python3 -c "import json,sys;print((json.load(open(sys.argv[1])).get('_attestation') or {}).get('modal_call_id',''))" "$RUNNER_TEMP/harvest/$TARGET.json")
-              if [ -n "$RECORDED" ] && [ -n "$ARTIFACT_CALL" ] && [ "$RECORDED" != "$ARTIFACT_CALL" ]; then
-                echo "::error::$TARGET Modal call id mismatch (artifact=$ARTIFACT_CALL recorded=$RECORDED) — refusing a run we didn't track."
-                exit 1
-              fi
-            fi
-            # Drop the bulky workdir (H5 + partials); the published artifact
-            # stays on the Volume as the done-signal until the PR merges.
-            modal volume rm "$MODAL_VOLUME" "rv_$(sha8 "$TARGET")" -r || true
+            # The artifact must name the Modal call the spawner recorded — a
+            # missing or unreadable id on either side, or a mismatch, means it
+            # can't be tied to a run this workflow started, so the tick fails
+            # rather than ingesting it (round 3, finding 2).
+            python3 tools/reform_validation/spawn_or_wait.py verify "$TARGET" "$RUNNER_TEMP/harvest/$TARGET.json"
+            # Drop the bulky part of the workdir (H5, partials, the workdir
+            # copy). The small markers stay, so a re-harvest — after a closed
+            # PR or a failure in a later step — can run the check above again.
+            # The published artifact stays on the Volume as the done-signal.
+            for f in partials populace_us_2024.h5 calibration_diagnostics.json reform_validation.json; do
+              modal volume rm "$MODAL_VOLUME" "rv_$(sha8 "$TARGET")/$f" -r 2>/dev/null || true
+            done
             echo "harvested=$TARGET" >> "$GITHUB_OUTPUT"
             echo "::notice::harvested $TARGET — ingesting and opening a PR."
             exit 0

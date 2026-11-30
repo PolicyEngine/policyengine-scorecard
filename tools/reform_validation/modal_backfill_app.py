@@ -267,7 +267,9 @@ def _backfill(release_id: str, producer_ref: str, driver_ref: str) -> str:
             # Real, container-populated identifiers only. The old `modal_image_id`
             # read MODAL_IMAGE_ID, which the pinned client never sets (always
             # ""), so it was a forged-provenance no-op — dropped (blocker 6).
-            "modal_call_id": call_id or os.environ.get("MODAL_TASK_ID", ""),
+            # No task-id stand-in for an empty call id: the harvest refuses an
+            # artifact whose call id doesn't match the recorded one.
+            "modal_call_id": call_id,
             "modal_task_id": os.environ.get("MODAL_TASK_ID", ""),
             "producer_ref": producer_ref,
             "driver_ref": driver_ref,
