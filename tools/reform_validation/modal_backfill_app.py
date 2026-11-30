@@ -38,7 +38,10 @@ Manual use:
     python -c "
     import modal
     fn = modal.Function.from_name('scorecard-reform-validation-backfill', 'backfill')
-    print(fn.spawn('<release-id>', '<microcosm-ref>').object_id)"
+    print(fn.spawn('<release-id>', '<microcosm-ref>', '<scorecard-sha>').object_id)"
+
+Prefer ``spawn_or_wait.py spawn``: it also records the markers the schedule's
+liveness check reads (call id, spawn time, spawn count).
 
 Requires Modal credentials (MODAL_TOKEN_ID / MODAL_TOKEN_SECRET) for the
 PolicyEngine workspace.
@@ -83,12 +86,23 @@ PRODUCER_PACKAGES = (
 )
 
 
+def _current_call_id() -> str:
+    # Defensive getattr — the call-id accessor has moved across Modal client
+    # versions. An empty id is refused at harvest, never papered over.
+    for getter in ("current_function_call_id", "current_call_id"):
+        fn = getattr(modal, getter, None)
+        if callable(fn):
+            try:
+                return fn() or ""
+            except Exception:
+                return ""
+    return ""
+
+
 @app.function(
     image=image, timeout=8 * 3600, memory=65536, cpu=8.0, volumes={"/vol": volume}
 )
-def backfill(
-    release_id: str, producer_ref: str = "main", driver_ref: str = "unknown"
-) -> str:
+def backfill(release_id: str, producer_ref: str, driver_ref: str) -> str:
     """Produce reform_validation.json for ``release_id`` on the Volume.
 
     Writes, in order:
@@ -96,15 +110,40 @@ def backfill(
       /vol/reform_validation_<release_id>.json  the finished artifact
     The workdir's ``started`` marker (timestamped) plus the spawner-recorded
     ``call_id`` let the workflow distinguish in-flight from dead runs
-    (spawn_or_wait.py) instead of trusting the marker alone.
+    (spawn_or_wait.py) instead of trusting the marker alone. If the run
+    raises, ``rv_<sha8>/failed`` records this call's id and the error:
+    Modal re-raises a user-code exception as itself, so without the marker
+    spawn_or_wait could not tell a dead run from a transport error.
     """
+    import hashlib
+    import time
+
+    try:
+        return _backfill(release_id, producer_ref, driver_ref)
+    except Exception as e:
+        workdir = f"/vol/rv_{hashlib.sha256(release_id.encode()).hexdigest()[:8]}"
+        Path(workdir).mkdir(parents=True, exist_ok=True)
+        detail = f"{type(e).__name__}: {e}".replace("\n", " ")[:500]
+        Path(workdir, "failed").write_text(
+            f"{_current_call_id()}\n{detail}\nfailed_at {int(time.time())}\n"
+        )
+        volume.commit()
+        raise
+
+
+def _backfill(release_id: str, producer_ref: str, driver_ref: str) -> str:
     import hashlib
     import json
     import os
+    import re
     import subprocess
     import time
     import urllib.request
 
+    # merge() refuses partials stamped with an unknown driver revision, so a
+    # run without one would compute for hours and then purge its work.
+    if not re.fullmatch(r"[0-9a-f]{7,64}", driver_ref):
+        raise ValueError(f"driver_ref {driver_ref!r} is not a git sha")
     subprocess.run(
         ["git", "clone", "https://github.com/PolicyEngine/microcosm", "/opt/microcosm"],
         check=True,
@@ -218,18 +257,9 @@ def backfill(
     artifact = json.loads(Path(workdir, "reform_validation.json").read_text())
     n_rows = len(artifact["reforms"])
     # Bind the compute environment into the attestation backfill.py started
-    # (blocker 6): which Modal app/call/image and producer ref actually
-    # produced this artifact. Defensive getattr — the call-id accessor has
-    # moved across Modal client versions.
-    call_id = ""
-    for getter in ("current_function_call_id", "current_call_id"):
-        fn = getattr(modal, getter, None)
-        if callable(fn):
-            try:
-                call_id = fn() or ""
-            except Exception:
-                call_id = ""
-            break
+    # (blocker 6): which Modal app/call and producer ref actually produced
+    # this artifact.
+    call_id = _current_call_id()
     att = artifact.setdefault("_attestation", {})
     att.update(
         {
