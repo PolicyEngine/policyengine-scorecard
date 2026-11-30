@@ -143,9 +143,9 @@
    "urban": 3
   },
   "by_latest_status": {
-   "comparable": 154,
-   "concept_mismatch": 155,
-   "constructed": 1753,
+   "comparable": 146,
+   "concept_mismatch": 166,
+   "constructed": 1750,
    "not_computed": 27200,
    "pe_gap": 890
   },
@@ -7570,7 +7570,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "5ff7fcd866a6f1a923ad",
+   "claim_id": "c512219a3c37f3e25914",
    "source": "cbo",
    "country": "US",
    "source_column": "Change in Revenues, 2026",
@@ -7586,18 +7586,18 @@
    "period_start": null,
    "period_end": null,
    "geography": null,
-   "program": "futa_with_income_and_payroll_tax_offset",
+   "program": "futa_and_suta_with_income_and_payroll_tax_offset",
    "conditions": {
     "analysis": "us/futa-wage-base-dashboard",
     "analysis_claim": "cbo_option_2018_futa_base_fy2026",
-    "basis": "static",
-    "basis_note": "includes an offset for the reduction in income subject to income and payroll taxes (volume, printed page 201)",
+    "basis": "post_behavioural",
+    "basis_note": "Includes projected state unemployment tax rate responses and the income and payroll tax offset.",
     "benchmark_class": "different_model",
     "country": "US",
     "fiscal_year": "FY2026",
     "option": "Revenues\u2014Option 23",
     "pe_missing": "CBO scores a different policy: a $40,000 base indexed to wage growth with the net FUTA rate cut to 0.167%, counting the state unemployment taxes the higher base raises, by fiscal year. The dashboard holds the 0.6% rate, indexes a $43,000 base to the CPI-U, counts the FUTA line only and reports calendar years; it publishes no estimate of CBO's option.",
-    "program": "futa_with_income_and_payroll_tax_offset",
+    "program": "futa_and_suta_with_income_and_payroll_tax_offset",
     "scope": "federal budget revenues: FUTA plus the state unemployment (SUTA) taxes the higher base raises, which the budget counts, net of the rate cuts CBO expects states to make",
     "sign_convention": "positive = higher government revenue (CBO volume notes: 'positive numbers for revenues reduce the deficit')",
     "value_verbatim": "-1.3"
@@ -7648,7 +7648,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "2192be5b3a1d77372203",
+   "claim_id": "a893ac65e0ab973cf362",
    "source": "cbo",
    "country": "US",
    "source_column": "Change in Revenues, wage-base alternative, 2026",
@@ -7664,18 +7664,18 @@
    "period_start": null,
    "period_end": null,
    "geography": null,
-   "program": "futa",
+   "program": "futa_and_suta",
    "conditions": {
     "analysis": "us/futa-wage-base-dashboard",
     "analysis_claim": "cbo_option_2016_futa_base_fy2026",
-    "basis": "unstated",
-    "basis_note": "not recorded by the backfill search; the claim is not compared",
+    "basis": "post_behavioural",
+    "basis_note": "Includes projected state unemployment tax rate responses.",
     "benchmark_class": "different_model",
     "country": "US",
     "fiscal_year": "FY2026",
     "option": "Revenues\u2014Option 24, second alternative",
     "pe_missing": "CBO scores a different policy: a $40,000 base indexed to wage growth with the net FUTA rate cut to 0.167%, counting the state unemployment taxes the higher base raises, by fiscal year. The dashboard holds the 0.6% rate, indexes a $43,000 base to the CPI-U, counts the FUTA line only and reports calendar years; it publishes no estimate of CBO's option.",
-    "program": "futa",
+    "program": "futa_and_suta",
     "scope": "federal budget revenues: FUTA plus the state unemployment (SUTA) taxes the higher base raises, which the budget counts, net of the rate cuts CBO expects states to make",
     "sign_convention": "positive = higher government revenue (CBO volume notes: 'positive numbers for revenues reduce the deficit')",
     "value_verbatim": "-3.7"
@@ -7726,7 +7726,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "457c21d6e672dd77ba93",
+   "claim_id": "e8e26c028be396e09135",
    "source": "cbo",
    "country": "US",
    "source_column": "Change in Revenues, wage-base alternative, Total 2017\u20132026",
@@ -7742,19 +7742,19 @@
    "period_start": null,
    "period_end": null,
    "geography": null,
-   "program": "futa",
+   "program": "futa_and_suta",
    "conditions": {
     "analysis": "us/futa-wage-base-dashboard",
     "analysis_claim": "cbo_option_2016_futa_base_fy2017_2026",
-    "basis": "unstated",
-    "basis_note": "not recorded by the backfill search; the claim is not compared",
+    "basis": "post_behavioural",
+    "basis_note": "Includes projected state unemployment tax rate responses.",
     "benchmark_class": "different_model",
     "country": "US",
     "estimate_kind": "cumulative",
     "fiscal_year": "FY2017-FY2026",
     "option": "Revenues\u2014Option 24, second alternative",
     "pe_missing": "CBO scores a different policy: a $40,000 base indexed to wage growth with the net FUTA rate cut to 0.167%, counting the state unemployment taxes the higher base raises, by fiscal year. The dashboard holds the 0.6% rate, indexes a $43,000 base to the CPI-U, counts the FUTA line only and reports calendar years; it publishes no estimate of CBO's option.",
-    "program": "futa",
+    "program": "futa_and_suta",
     "scope": "federal budget revenues: FUTA plus the state unemployment (SUTA) taxes the higher base raises, which the budget counts, net of the rate cuts CBO expects states to make",
     "sign_convention": "positive = higher government revenue (CBO volume notes: 'positive numbers for revenues reduce the deficit')",
     "value_verbatim": "13.1",
@@ -7883,7 +7883,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "02ec96dabbab418c4329",
+   "claim_id": "bbebd9d2fbab13cbb028",
    "source": "cbo",
    "country": "US",
    "source_column": "Change in Revenues, 2027",
@@ -7899,18 +7899,18 @@
    "period_start": null,
    "period_end": null,
    "geography": null,
-   "program": "futa_with_income_and_payroll_tax_offset",
+   "program": "futa_and_suta_with_income_and_payroll_tax_offset",
    "conditions": {
     "analysis": "us/futa-wage-base-dashboard",
     "analysis_claim": "cbo_option_2018_futa_base_fy2027",
-    "basis": "static",
-    "basis_note": "includes an offset for the reduction in income subject to income and payroll taxes (volume, printed page 201)",
+    "basis": "post_behavioural",
+    "basis_note": "Includes projected state unemployment tax rate responses and the income and payroll tax offset.",
     "benchmark_class": "different_model",
     "country": "US",
     "fiscal_year": "FY2027",
     "option": "Revenues\u2014Option 23",
     "pe_missing": "CBO scores a different policy: a $40,000 base indexed to wage growth with the net FUTA rate cut to 0.167%, counting the state unemployment taxes the higher base raises, by fiscal year. The dashboard holds the 0.6% rate, indexes a $43,000 base to the CPI-U, counts the FUTA line only and reports calendar years; it publishes no estimate of CBO's option.",
-    "program": "futa_with_income_and_payroll_tax_offset",
+    "program": "futa_and_suta_with_income_and_payroll_tax_offset",
     "scope": "federal budget revenues: FUTA plus the state unemployment (SUTA) taxes the higher base raises, which the budget counts, net of the rate cuts CBO expects states to make",
     "sign_convention": "positive = higher government revenue (CBO volume notes: 'positive numbers for revenues reduce the deficit')",
     "value_verbatim": "-1.9"
@@ -7961,7 +7961,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "c7103bd74c8dc385924a",
+   "claim_id": "35c0795c6fd0646ff7c1",
    "source": "cbo",
    "country": "US",
    "source_column": "Change in Revenues, 2028",
@@ -7977,18 +7977,18 @@
    "period_start": null,
    "period_end": null,
    "geography": null,
-   "program": "futa_with_income_and_payroll_tax_offset",
+   "program": "futa_and_suta_with_income_and_payroll_tax_offset",
    "conditions": {
     "analysis": "us/futa-wage-base-dashboard",
     "analysis_claim": "cbo_option_2018_futa_base_fy2028",
-    "basis": "static",
-    "basis_note": "includes an offset for the reduction in income subject to income and payroll taxes (volume, printed page 201)",
+    "basis": "post_behavioural",
+    "basis_note": "Includes projected state unemployment tax rate responses and the income and payroll tax offset.",
     "benchmark_class": "different_model",
     "country": "US",
     "fiscal_year": "FY2028",
     "option": "Revenues\u2014Option 23",
     "pe_missing": "CBO scores a different policy: a $40,000 base indexed to wage growth with the net FUTA rate cut to 0.167%, counting the state unemployment taxes the higher base raises, by fiscal year. The dashboard holds the 0.6% rate, indexes a $43,000 base to the CPI-U, counts the FUTA line only and reports calendar years; it publishes no estimate of CBO's option.",
-    "program": "futa_with_income_and_payroll_tax_offset",
+    "program": "futa_and_suta_with_income_and_payroll_tax_offset",
     "scope": "federal budget revenues: FUTA plus the state unemployment (SUTA) taxes the higher base raises, which the budget counts, net of the rate cuts CBO expects states to make",
     "sign_convention": "positive = higher government revenue (CBO volume notes: 'positive numbers for revenues reduce the deficit')",
     "value_verbatim": "-2.5"
@@ -8039,7 +8039,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "a9046938ff191e2752ed",
+   "claim_id": "52acd124d0b38177453c",
    "source": "cbo",
    "country": "US",
    "source_column": "Change in Revenues, Total 2019\u20132028",
@@ -8055,19 +8055,19 @@
    "period_start": null,
    "period_end": null,
    "geography": null,
-   "program": "futa_with_income_and_payroll_tax_offset",
+   "program": "futa_and_suta_with_income_and_payroll_tax_offset",
    "conditions": {
     "analysis": "us/futa-wage-base-dashboard",
     "analysis_claim": "cbo_option_2018_futa_base_fy2019_2028",
-    "basis": "static",
-    "basis_note": "includes an offset for the reduction in income subject to income and payroll taxes (volume, printed page 201)",
+    "basis": "post_behavioural",
+    "basis_note": "Includes projected state unemployment tax rate responses and the income and payroll tax offset.",
     "benchmark_class": "different_model",
     "country": "US",
     "estimate_kind": "cumulative",
     "fiscal_year": "FY2019-FY2028",
     "option": "Revenues\u2014Option 23",
     "pe_missing": "CBO scores a different policy: a $40,000 base indexed to wage growth with the net FUTA rate cut to 0.167%, counting the state unemployment taxes the higher base raises, by fiscal year. The dashboard holds the 0.6% rate, indexes a $43,000 base to the CPI-U, counts the FUTA line only and reports calendar years; it publishes no estimate of CBO's option.",
-    "program": "futa_with_income_and_payroll_tax_offset",
+    "program": "futa_and_suta_with_income_and_payroll_tax_offset",
     "scope": "federal budget revenues: FUTA plus the state unemployment (SUTA) taxes the higher base raises, which the budget counts, net of the rate cuts CBO expects states to make",
     "sign_convention": "positive = higher government revenue (CBO volume notes: 'positive numbers for revenues reduce the deficit')",
     "value_verbatim": "18.1",
@@ -45962,7 +45962,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "2213a1a3e651029c4184",
+   "claim_id": "74253971d2acca7ae5c6",
    "source": "desnz",
    "country": "UK",
    "source_column": "households receiving a rebate",
@@ -45982,12 +45982,13 @@
    "conditions": {
     "analysis": "uk/energy-autumn-budget",
     "analysis_claim": "desnz_whd_rebates_fy2026",
-    "basis": "static",
-    "basis_note": "basis not recorded by the backfill search; compared as a cost at today's consumption, the dashboard's basis",
+    "basis": "forecast",
+    "basis_note": "Delivery forecast based on the share of qualifying households that received the rebate under the existing scheme.",
     "benchmark_class": "different_model",
     "country": "UK",
     "fy": "2026-27",
     "geography": "Great Britain",
+    "pe_missing": "DESNZ forecasts rebates after supplier matching and delivery losses. The dashboard's static eligibility proxy assumes full take-up and does not apply those delivery losses.",
     "period_basis": "the cohort estimate for the 2026/27 to 2030/31 scheme; Table 6 costs 5.9m rebates in each year",
     "population": "households receiving a rebate",
     "program": "warm_home_discount",
@@ -46005,42 +46006,42 @@
    "claim_baseline": "current_law",
    "latest": {
     "value": 7850000.0,
-    "status": "constructed",
+    "status": "concept_mismatch",
     "engine_version": "policyengine==6.2.7 policyengine_core==3.33.0 policyengine_uk==2.125.1",
     "data_bundle": "microcosm-uk-2024-25-national-20261002T230158Z-5c6b3f68",
     "release": "1002T230158Z",
-    "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": true, \"estimate\": \"whd_top_up_households_fy2026\", \"field\": \"options[fy=2026-27, option_id=whd_top_up].recipients_m\", \"path\": \"src/data/options.json\", \"relation\": \"same\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
+    "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": false, \"estimate\": \"whd_top_up_households_fy2026\", \"field\": \"options[fy=2026-27, option_id=whd_top_up].recipients_m\", \"path\": \"src/data/options.json\", \"relation\": \"same\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
     "policyengine_variables": [],
     "computed_at": "2026-10-12T14:31:27+00:00",
     "annotations": [
-     "whd-proxy-caseload: The dashboard's proxy pays the \u00a3100 to every Great Britain household where anyone receives a listed means-tested benefit (the note on the option in its results file), so it reaches 7.85m households, close to the 8.3m DESNZ estimates are on a qualifying benefit. Not all of them receive the Warm Home Discount: the benefit recipient or partner must be named on the energy bill and data matching misses some households, so DESNZ expects around 5.9m rebates, from about 85% of Pension Credit recipients and about 70% of recipients of other means-tested benefits (impact assessment, paragraphs 38 to 40). A top-up paid with the rebate reaches those 5.9m, so the proxy overstates its reach by about a third. The dashboard states the gap itself ('Modelled caseload 7.8m households against about 6m in official estimates')."
+     "whd-proxy-caseload: DESNZ forecasts rebates after supplier matching and delivery losses. The dashboard's static eligibility proxy assumes full take-up and does not apply those delivery losses. The dashboard's proxy pays the \u00a3100 to every Great Britain household where anyone receives a listed means-tested benefit (the note on the option in its results file), so it reaches 7.85m households, close to the 8.3m DESNZ estimates are on a qualifying benefit. Not all of them receive the Warm Home Discount: the benefit recipient or partner must be named on the energy bill and data matching misses some households, so DESNZ expects around 5.9m rebates, from about 85% of Pension Credit recipients and about 70% of recipients of other means-tested benefits (impact assessment, paragraphs 38 to 40). A top-up paid with the rebate reaches those 5.9m, so the proxy overstates its reach by about a third. The dashboard states the gap itself ('Modelled caseload 7.8m households against about 6m in official estimates')."
     ],
     "baseline": "current_law",
-    "status_effective": "constructed",
+    "status_effective": "concept_mismatch",
     "ratio": 1.3305084745762712,
     "delta": 1950000.0
    },
    "results": [
     {
      "value": 7850000.0,
-     "status": "constructed",
+     "status": "concept_mismatch",
      "engine_version": "policyengine==6.2.7 policyengine_core==3.33.0 policyengine_uk==2.125.1",
      "data_bundle": "microcosm-uk-2024-25-national-20261002T230158Z-5c6b3f68",
      "release": "1002T230158Z",
-     "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": true, \"estimate\": \"whd_top_up_households_fy2026\", \"field\": \"options[fy=2026-27, option_id=whd_top_up].recipients_m\", \"path\": \"src/data/options.json\", \"relation\": \"same\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
+     "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": false, \"estimate\": \"whd_top_up_households_fy2026\", \"field\": \"options[fy=2026-27, option_id=whd_top_up].recipients_m\", \"path\": \"src/data/options.json\", \"relation\": \"same\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
      "policyengine_variables": [],
      "computed_at": "2026-10-12T14:31:27+00:00",
      "annotations": [
-      "whd-proxy-caseload: The dashboard's proxy pays the \u00a3100 to every Great Britain household where anyone receives a listed means-tested benefit (the note on the option in its results file), so it reaches 7.85m households, close to the 8.3m DESNZ estimates are on a qualifying benefit. Not all of them receive the Warm Home Discount: the benefit recipient or partner must be named on the energy bill and data matching misses some households, so DESNZ expects around 5.9m rebates, from about 85% of Pension Credit recipients and about 70% of recipients of other means-tested benefits (impact assessment, paragraphs 38 to 40). A top-up paid with the rebate reaches those 5.9m, so the proxy overstates its reach by about a third. The dashboard states the gap itself ('Modelled caseload 7.8m households against about 6m in official estimates')."
+      "whd-proxy-caseload: DESNZ forecasts rebates after supplier matching and delivery losses. The dashboard's static eligibility proxy assumes full take-up and does not apply those delivery losses. The dashboard's proxy pays the \u00a3100 to every Great Britain household where anyone receives a listed means-tested benefit (the note on the option in its results file), so it reaches 7.85m households, close to the 8.3m DESNZ estimates are on a qualifying benefit. Not all of them receive the Warm Home Discount: the benefit recipient or partner must be named on the energy bill and data matching misses some households, so DESNZ expects around 5.9m rebates, from about 85% of Pension Credit recipients and about 70% of recipients of other means-tested benefits (impact assessment, paragraphs 38 to 40). A top-up paid with the rebate reaches those 5.9m, so the proxy overstates its reach by about a third. The dashboard states the gap itself ('Modelled caseload 7.8m households against about 6m in official estimates')."
      ],
      "baseline": "current_law",
-     "status_effective": "constructed"
+     "status_effective": "concept_mismatch"
     }
    ],
    "diagnosis": null
   },
   {
-   "claim_id": "cbf071793c4087a9ef7e",
+   "claim_id": "234ccef890fc85b07f0d",
    "source": "desnz",
    "country": "UK",
    "source_column": "average saving per year",
@@ -46060,12 +46061,13 @@
    "conditions": {
     "analysis": "uk/energy-autumn-budget",
     "analysis_claim": "desnz_vat_saving_fy2027",
-    "basis": "static",
-    "basis_note": "basis not recorded by the backfill search; compared as a cost at today's consumption, the dashboard's basis",
+    "basis": "unstated",
+    "basis_note": "The publication does not state how it treats changes in electricity demand.",
     "benchmark_class": "different_model",
     "country": "UK",
     "fy": "2027-28",
     "geography": "Great Britain",
+    "pe_missing": "DESNZ reports an annualised saving for the cut announced for October 2026. The dashboard gives a mean for a 2027-28 extension at its own electricity prices and consumption, and DESNZ does not state a demand response.",
     "period_basis": "a cost or saving per year at 2026 electricity prices (the current cut, from 1 October 2026); staged against 2027-28, the first full year of a measure announced at the 28 October 2026 Budget and the only year the dashboard costs this option",
     "program": "domestic_electricity_vat",
     "sign_convention": "positive = gain to households (printed as a bill saving)",
@@ -46083,32 +46085,36 @@
    "claim_baseline": "current_law",
    "latest": {
     "value": 49.0,
-    "status": "comparable",
+    "status": "concept_mismatch",
     "engine_version": "policyengine==6.2.7 policyengine_core==3.33.0 policyengine_uk==2.125.1",
     "data_bundle": "microcosm-uk-2024-25-national-20261002T230158Z-5c6b3f68",
     "release": "1002T230158Z",
-    "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": true, \"estimate\": \"extend_vat_cut_avg_gain_fy2027\", \"field\": \"options[fy=2027-28, option_id=extend_vat_cut].avg_per_household\", \"path\": \"src/data/options.json\", \"relation\": \"same\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
+    "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": false, \"estimate\": \"extend_vat_cut_avg_gain_fy2027\", \"field\": \"options[fy=2027-28, option_id=extend_vat_cut].avg_per_household\", \"path\": \"src/data/options.json\", \"relation\": \"same\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
     "policyengine_variables": [],
     "computed_at": "2026-10-12T14:31:27+00:00",
-    "annotations": [],
+    "annotations": [
+     "desnz-vat-saving-fy2027: DESNZ reports an annualised saving for the cut announced for October 2026. The dashboard gives a mean for a 2027-28 extension at its own electricity prices and consumption, and DESNZ does not state a demand response."
+    ],
     "baseline": "current_law",
-    "status_effective": "comparable",
+    "status_effective": "concept_mismatch",
     "ratio": 1.0888888888888888,
     "delta": 4.0
    },
    "results": [
     {
      "value": 49.0,
-     "status": "comparable",
+     "status": "concept_mismatch",
      "engine_version": "policyengine==6.2.7 policyengine_core==3.33.0 policyengine_uk==2.125.1",
      "data_bundle": "microcosm-uk-2024-25-national-20261002T230158Z-5c6b3f68",
      "release": "1002T230158Z",
-     "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": true, \"estimate\": \"extend_vat_cut_avg_gain_fy2027\", \"field\": \"options[fy=2027-28, option_id=extend_vat_cut].avg_per_household\", \"path\": \"src/data/options.json\", \"relation\": \"same\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
+     "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": false, \"estimate\": \"extend_vat_cut_avg_gain_fy2027\", \"field\": \"options[fy=2027-28, option_id=extend_vat_cut].avg_per_household\", \"path\": \"src/data/options.json\", \"relation\": \"same\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
      "policyengine_variables": [],
      "computed_at": "2026-10-12T14:31:27+00:00",
-     "annotations": [],
+     "annotations": [
+      "desnz-vat-saving-fy2027: DESNZ reports an annualised saving for the cut announced for October 2026. The dashboard gives a mean for a 2027-28 extension at its own electricity prices and consumption, and DESNZ does not state a demand response."
+     ],
      "baseline": "current_law",
-     "status_effective": "comparable"
+     "status_effective": "concept_mismatch"
     }
    ],
    "diagnosis": null
@@ -177409,7 +177415,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "a08e1521d074011ce421",
+   "claim_id": "e8a1833edc68236c581d",
    "source": "ifs",
    "country": "UK",
    "source_column": "2026-27",
@@ -177430,10 +177436,11 @@
     "analysis": "uk/triple-lock",
     "analysis_claim": "ifs_since_2011_fy2026",
     "basis": "static",
-    "basis_note": "the new triple lock applied since 2011 against spending as it is",
+    "basis_note": "State Pension expenditure under alternative uprating rules from the 2010\u201311 starting level.",
     "benchmark_class": "different_model",
     "country": "UK",
     "fy": "2026-27",
+    "pe_missing": "IFS starts from 2010\u201311 and excludes the 2022 suspension and the use of RPI in 2011 from its old-lock path. The dashboard starts in April 2012 and uses the triple lock as paid.",
     "price_basis": "cash, 2026-27",
     "program": "state_pension",
     "sign_convention": "positive = saving (expenditure in 2026-27 'would be \u00a39 billion lower')",
@@ -177441,7 +177448,7 @@
    },
    "measure": null,
    "reform_framework": "policy_ref",
-   "reform_key": "8e17757fd40fb263",
+   "reform_key": "7a11cb5687e8e7a4",
    "external_value": 9000000000.0,
    "sign_relative_to_pe": "opposite",
    "sign_basis": "stated:spending:opposite",
@@ -177450,32 +177457,36 @@
    "claim_baseline": "current_law",
    "latest": {
     "value": -7253585729.199216,
-    "status": "comparable",
+    "status": "concept_mismatch",
     "engine_version": "policyengine==6.2.6 policyengine_core==3.33.0 policyengine_uk==2.125.1",
     "data_bundle": "enhanced_frs_2024_25@1.58.0 (runtime sha256 5ba399ea5ab9a6c7d4e9aaf6c623080beb34d9ad5f330f6244dbad72b8d960b6)",
     "release": "d72b8d960b6)",
-    "construction": "{\"analysis\": \"uk/triple-lock\", \"commit\": \"5a6acc5a62d43cb00c61a41f99622b9ac2b51d9d\", \"compared\": true, \"estimate\": \"history_since_2012_gross_fy2026\", \"field\": \"trajectories.history.groups[0].model_years.saving_bn.2026.gross\", \"path\": \"dashboard/public/data/results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-triple-lock\", \"sha256\": \"e35c1fac84f7191c1eadf88426ffde50e75503a38090e55285aabba717ce8781\", \"superseded_on\": null}",
+    "construction": "{\"analysis\": \"uk/triple-lock\", \"commit\": \"5a6acc5a62d43cb00c61a41f99622b9ac2b51d9d\", \"compared\": false, \"estimate\": \"history_since_2012_gross_fy2026\", \"field\": \"trajectories.history.groups[0].model_years.saving_bn.2026.gross\", \"path\": \"dashboard/public/data/results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-triple-lock\", \"sha256\": \"e35c1fac84f7191c1eadf88426ffde50e75503a38090e55285aabba717ce8781\", \"superseded_on\": null}",
     "policyengine_variables": [],
     "computed_at": "2026-10-15T14:44:51+00:00",
-    "annotations": [],
+    "annotations": [
+     "ifs-historical-uprating-window: IFS starts from 2010\u201311 and excludes the 2022 suspension and the use of RPI in 2011 from its old-lock path. The dashboard starts in April 2012 and uses the triple lock as paid."
+    ],
     "baseline": "current_law",
-    "status_effective": "comparable",
+    "status_effective": "concept_mismatch",
     "ratio": -0.805953969911024,
     "delta": -16253585729.199215
    },
    "results": [
     {
      "value": -7253585729.199216,
-     "status": "comparable",
+     "status": "concept_mismatch",
      "engine_version": "policyengine==6.2.6 policyengine_core==3.33.0 policyengine_uk==2.125.1",
      "data_bundle": "enhanced_frs_2024_25@1.58.0 (runtime sha256 5ba399ea5ab9a6c7d4e9aaf6c623080beb34d9ad5f330f6244dbad72b8d960b6)",
      "release": "d72b8d960b6)",
-     "construction": "{\"analysis\": \"uk/triple-lock\", \"commit\": \"5a6acc5a62d43cb00c61a41f99622b9ac2b51d9d\", \"compared\": true, \"estimate\": \"history_since_2012_gross_fy2026\", \"field\": \"trajectories.history.groups[0].model_years.saving_bn.2026.gross\", \"path\": \"dashboard/public/data/results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-triple-lock\", \"sha256\": \"e35c1fac84f7191c1eadf88426ffde50e75503a38090e55285aabba717ce8781\", \"superseded_on\": null}",
+     "construction": "{\"analysis\": \"uk/triple-lock\", \"commit\": \"5a6acc5a62d43cb00c61a41f99622b9ac2b51d9d\", \"compared\": false, \"estimate\": \"history_since_2012_gross_fy2026\", \"field\": \"trajectories.history.groups[0].model_years.saving_bn.2026.gross\", \"path\": \"dashboard/public/data/results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-triple-lock\", \"sha256\": \"e35c1fac84f7191c1eadf88426ffde50e75503a38090e55285aabba717ce8781\", \"superseded_on\": null}",
      "policyengine_variables": [],
      "computed_at": "2026-10-15T14:44:51+00:00",
-     "annotations": [],
+     "annotations": [
+      "ifs-historical-uprating-window: IFS starts from 2010\u201311 and excludes the 2022 suspension and the use of RPI in 2011 from its old-lock path. The dashboard starts in April 2012 and uses the triple lock as paid."
+     ],
      "baseline": "current_law",
-     "status_effective": "comparable"
+     "status_effective": "concept_mismatch"
     }
    ],
    "diagnosis": null
@@ -177693,7 +177704,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "85e0adaf74f06a20923e",
+   "claim_id": "f6699e948175c8a3e6c8",
    "source": "ifs",
    "country": "UK",
    "source_column": "2034-35",
@@ -177719,7 +177730,9 @@
     "country": "UK",
     "fy": "2034-35",
     "geography": "not stated",
+    "pe_missing": "IFS gives no price base and does not specify whether the amount is before or after tax. The dashboard estimate is gross and nominal.",
     "price_basis": "not stated",
+    "prices": "unstated",
     "program": "state_pension",
     "sign_convention": "positive = saving (the reform 'will save around \u00a34 billion per year')",
     "value_verbatim": "around \u00a34 billion"
@@ -177735,36 +177748,36 @@
    "claim_baseline": "current_law",
    "latest": {
     "value": -3211813254.6700063,
-    "status": "comparable",
+    "status": "concept_mismatch",
     "engine_version": "policyengine==6.2.6 policyengine_core==3.33.0 policyengine_uk==2.125.1",
     "data_bundle": "enhanced_frs_2024_25@1.58.0 (runtime sha256 5ba399ea5ab9a6c7d4e9aaf6c623080beb34d9ad5f330f6244dbad72b8d960b6)",
     "release": "d72b8d960b6)",
-    "construction": "{\"analysis\": \"uk/triple-lock\", \"commit\": \"5a6acc5a62d43cb00c61a41f99622b9ac2b51d9d\", \"compared\": true, \"estimate\": \"ev_gross_fy2034\", \"field\": \"expected_value.estimates.primary.gross.2034.mean\", \"path\": \"dashboard/public/data/results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-triple-lock\", \"sha256\": \"e35c1fac84f7191c1eadf88426ffde50e75503a38090e55285aabba717ce8781\", \"superseded_on\": null}",
+    "construction": "{\"analysis\": \"uk/triple-lock\", \"commit\": \"5a6acc5a62d43cb00c61a41f99622b9ac2b51d9d\", \"compared\": false, \"estimate\": \"ev_gross_fy2034\", \"field\": \"expected_value.estimates.primary.gross.2034.mean\", \"path\": \"dashboard/public/data/results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-triple-lock\", \"sha256\": \"e35c1fac84f7191c1eadf88426ffde50e75503a38090e55285aabba717ce8781\", \"superseded_on\": null}",
     "policyengine_variables": [],
     "computed_at": "2026-10-15T14:44:51+00:00",
     "annotations": [
-     "ifs-price-basis-not-stated: The comparison takes IFS's 'around \u00a34 billion' as cash and gross, the basis of the dashboard's figure; IFS states neither. If it is in today's prices, as the \u00a311bn in the paragraph before it is, its cash value in 2034-35 is higher (about \u00a34.7bn at 2% a year inflation) and the gap about -32%. If it is net of tax, the dashboard's figure is \u00a32.30bn net and the gap -43%. Either reading would put it over the threshold, so the -20% here rests on the cash, gross reading."
+     "ifs-price-basis-not-stated: IFS gives no price base and does not specify whether the amount is before or after tax. The dashboard estimate is gross and nominal."
     ],
     "baseline": "current_law",
-    "status_effective": "comparable",
+    "status_effective": "concept_mismatch",
     "ratio": -0.8029533136675016,
     "delta": -7211813254.670006
    },
    "results": [
     {
      "value": -3211813254.6700063,
-     "status": "comparable",
+     "status": "concept_mismatch",
      "engine_version": "policyengine==6.2.6 policyengine_core==3.33.0 policyengine_uk==2.125.1",
      "data_bundle": "enhanced_frs_2024_25@1.58.0 (runtime sha256 5ba399ea5ab9a6c7d4e9aaf6c623080beb34d9ad5f330f6244dbad72b8d960b6)",
      "release": "d72b8d960b6)",
-     "construction": "{\"analysis\": \"uk/triple-lock\", \"commit\": \"5a6acc5a62d43cb00c61a41f99622b9ac2b51d9d\", \"compared\": true, \"estimate\": \"ev_gross_fy2034\", \"field\": \"expected_value.estimates.primary.gross.2034.mean\", \"path\": \"dashboard/public/data/results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-triple-lock\", \"sha256\": \"e35c1fac84f7191c1eadf88426ffde50e75503a38090e55285aabba717ce8781\", \"superseded_on\": null}",
+     "construction": "{\"analysis\": \"uk/triple-lock\", \"commit\": \"5a6acc5a62d43cb00c61a41f99622b9ac2b51d9d\", \"compared\": false, \"estimate\": \"ev_gross_fy2034\", \"field\": \"expected_value.estimates.primary.gross.2034.mean\", \"path\": \"dashboard/public/data/results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-triple-lock\", \"sha256\": \"e35c1fac84f7191c1eadf88426ffde50e75503a38090e55285aabba717ce8781\", \"superseded_on\": null}",
      "policyengine_variables": [],
      "computed_at": "2026-10-15T14:44:51+00:00",
      "annotations": [
-      "ifs-price-basis-not-stated: The comparison takes IFS's 'around \u00a34 billion' as cash and gross, the basis of the dashboard's figure; IFS states neither. If it is in today's prices, as the \u00a311bn in the paragraph before it is, its cash value in 2034-35 is higher (about \u00a34.7bn at 2% a year inflation) and the gap about -32%. If it is net of tax, the dashboard's figure is \u00a32.30bn net and the gap -43%. Either reading would put it over the threshold, so the -20% here rests on the cash, gross reading."
+      "ifs-price-basis-not-stated: IFS gives no price base and does not specify whether the amount is before or after tax. The dashboard estimate is gross and nominal."
      ],
      "baseline": "current_law",
-     "status_effective": "comparable"
+     "status_effective": "concept_mismatch"
     }
    ],
    "diagnosis": null
@@ -178896,7 +178909,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "9dbeaaa5d65adab8054f",
+   "claim_id": "edee55b239b6ed09327e",
    "source": "ifs",
    "country": "UK",
    "source_column": "2039-40, range high",
@@ -178922,7 +178935,9 @@
     "country": "UK",
     "estimate_kind": "range_high",
     "fy": "2039-40",
+    "pe_missing": "IFS does not specify the price base of its range. The dashboard estimate is gross and nominal and is an expected saving, a different statistic from the range of possible outcomes.",
     "price_basis": "not stated",
+    "prices": "unstated",
     "program": "state_pension",
     "range_group": "ifs_saving_range_fy2039",
     "sign_convention": "positive = saving",
@@ -178939,42 +178954,42 @@
    "claim_baseline": "current_law",
    "latest": {
     "value": -11136863655.051073,
-    "status": "comparable",
+    "status": "concept_mismatch",
     "engine_version": "policyengine==6.2.6 policyengine_core==3.33.0 policyengine_uk==2.125.1",
     "data_bundle": "enhanced_frs_2024_25@1.58.0 (runtime sha256 5ba399ea5ab9a6c7d4e9aaf6c623080beb34d9ad5f330f6244dbad72b8d960b6)",
     "release": "d72b8d960b6)",
-    "construction": "{\"analysis\": \"uk/triple-lock\", \"commit\": \"5a6acc5a62d43cb00c61a41f99622b9ac2b51d9d\", \"compared\": true, \"estimate\": \"ev_gross_fy2039\", \"field\": \"expected_value.estimates.primary.gross.2039.mean\", \"path\": \"dashboard/public/data/results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-triple-lock\", \"sha256\": \"e35c1fac84f7191c1eadf88426ffde50e75503a38090e55285aabba717ce8781\", \"superseded_on\": null}",
+    "construction": "{\"analysis\": \"uk/triple-lock\", \"commit\": \"5a6acc5a62d43cb00c61a41f99622b9ac2b51d9d\", \"compared\": false, \"estimate\": \"ev_gross_fy2039\", \"field\": \"expected_value.estimates.primary.gross.2039.mean\", \"path\": \"dashboard/public/data/results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-triple-lock\", \"sha256\": \"e35c1fac84f7191c1eadf88426ffde50e75503a38090e55285aabba717ce8781\", \"superseded_on\": null}",
     "policyengine_variables": [],
     "computed_at": "2026-10-15T14:44:51+00:00",
     "annotations": [
-     "ifs-range-of-outcomes: IFS's \u00a34bn to \u00a320bn is a range of outcomes, where the saving 'could reasonably be'; it is compared, as a range, with the dashboard's expected gross saving for 2039-40 (\u00a311.14bn), which lies inside it. The comparison reads IFS's figures as cash, the basis of the dashboard's figure; IFS does not say whether its range is in cash or today's prices. The dashboard's like-for-like spread, its 'Middle 80% of paths' card (\u00a33.9bn to \u00a318.9bn gross), is computed in the browser from the paths (dataHelpers.js getSavingSpread), so the results file stores no percentile to pin."
+     "ifs-range-of-outcomes: IFS does not specify the price base of its range. The dashboard estimate is gross and nominal and is an expected saving, a different statistic from the range of possible outcomes."
     ],
     "baseline": "current_law",
-    "status_effective": "comparable",
+    "status_effective": "concept_mismatch",
     "ratio": -0.5568431827525536,
     "delta": -31136863655.05107
    },
    "results": [
     {
      "value": -11136863655.051073,
-     "status": "comparable",
+     "status": "concept_mismatch",
      "engine_version": "policyengine==6.2.6 policyengine_core==3.33.0 policyengine_uk==2.125.1",
      "data_bundle": "enhanced_frs_2024_25@1.58.0 (runtime sha256 5ba399ea5ab9a6c7d4e9aaf6c623080beb34d9ad5f330f6244dbad72b8d960b6)",
      "release": "d72b8d960b6)",
-     "construction": "{\"analysis\": \"uk/triple-lock\", \"commit\": \"5a6acc5a62d43cb00c61a41f99622b9ac2b51d9d\", \"compared\": true, \"estimate\": \"ev_gross_fy2039\", \"field\": \"expected_value.estimates.primary.gross.2039.mean\", \"path\": \"dashboard/public/data/results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-triple-lock\", \"sha256\": \"e35c1fac84f7191c1eadf88426ffde50e75503a38090e55285aabba717ce8781\", \"superseded_on\": null}",
+     "construction": "{\"analysis\": \"uk/triple-lock\", \"commit\": \"5a6acc5a62d43cb00c61a41f99622b9ac2b51d9d\", \"compared\": false, \"estimate\": \"ev_gross_fy2039\", \"field\": \"expected_value.estimates.primary.gross.2039.mean\", \"path\": \"dashboard/public/data/results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-triple-lock\", \"sha256\": \"e35c1fac84f7191c1eadf88426ffde50e75503a38090e55285aabba717ce8781\", \"superseded_on\": null}",
      "policyengine_variables": [],
      "computed_at": "2026-10-15T14:44:51+00:00",
      "annotations": [
-      "ifs-range-of-outcomes: IFS's \u00a34bn to \u00a320bn is a range of outcomes, where the saving 'could reasonably be'; it is compared, as a range, with the dashboard's expected gross saving for 2039-40 (\u00a311.14bn), which lies inside it. The comparison reads IFS's figures as cash, the basis of the dashboard's figure; IFS does not say whether its range is in cash or today's prices. The dashboard's like-for-like spread, its 'Middle 80% of paths' card (\u00a33.9bn to \u00a318.9bn gross), is computed in the browser from the paths (dataHelpers.js getSavingSpread), so the results file stores no percentile to pin."
+      "ifs-range-of-outcomes: IFS does not specify the price base of its range. The dashboard estimate is gross and nominal and is an expected saving, a different statistic from the range of possible outcomes."
      ],
      "baseline": "current_law",
-     "status_effective": "comparable"
+     "status_effective": "concept_mismatch"
     }
    ],
    "diagnosis": null
   },
   {
-   "claim_id": "7722e305e72571c0bf0c",
+   "claim_id": "c4de59cb732ad03eecb8",
    "source": "ifs",
    "country": "UK",
    "source_column": "2039-40, range low",
@@ -179000,7 +179015,9 @@
     "country": "UK",
     "estimate_kind": "range_low",
     "fy": "2039-40",
+    "pe_missing": "IFS does not specify the price base of its range. The dashboard estimate is gross and nominal and is an expected saving, a different statistic from the range of possible outcomes.",
     "price_basis": "not stated",
+    "prices": "unstated",
     "program": "state_pension",
     "range_group": "ifs_saving_range_fy2039",
     "sign_convention": "positive = saving",
@@ -179017,36 +179034,36 @@
    "claim_baseline": "current_law",
    "latest": {
     "value": -11136863655.051073,
-    "status": "comparable",
+    "status": "concept_mismatch",
     "engine_version": "policyengine==6.2.6 policyengine_core==3.33.0 policyengine_uk==2.125.1",
     "data_bundle": "enhanced_frs_2024_25@1.58.0 (runtime sha256 5ba399ea5ab9a6c7d4e9aaf6c623080beb34d9ad5f330f6244dbad72b8d960b6)",
     "release": "d72b8d960b6)",
-    "construction": "{\"analysis\": \"uk/triple-lock\", \"commit\": \"5a6acc5a62d43cb00c61a41f99622b9ac2b51d9d\", \"compared\": true, \"estimate\": \"ev_gross_fy2039\", \"field\": \"expected_value.estimates.primary.gross.2039.mean\", \"path\": \"dashboard/public/data/results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-triple-lock\", \"sha256\": \"e35c1fac84f7191c1eadf88426ffde50e75503a38090e55285aabba717ce8781\", \"superseded_on\": null}",
+    "construction": "{\"analysis\": \"uk/triple-lock\", \"commit\": \"5a6acc5a62d43cb00c61a41f99622b9ac2b51d9d\", \"compared\": false, \"estimate\": \"ev_gross_fy2039\", \"field\": \"expected_value.estimates.primary.gross.2039.mean\", \"path\": \"dashboard/public/data/results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-triple-lock\", \"sha256\": \"e35c1fac84f7191c1eadf88426ffde50e75503a38090e55285aabba717ce8781\", \"superseded_on\": null}",
     "policyengine_variables": [],
     "computed_at": "2026-10-15T14:44:51+00:00",
     "annotations": [
-     "ifs-range-of-outcomes: IFS's \u00a34bn to \u00a320bn is a range of outcomes, where the saving 'could reasonably be'; it is compared, as a range, with the dashboard's expected gross saving for 2039-40 (\u00a311.14bn), which lies inside it. The comparison reads IFS's figures as cash, the basis of the dashboard's figure; IFS does not say whether its range is in cash or today's prices. The dashboard's like-for-like spread, its 'Middle 80% of paths' card (\u00a33.9bn to \u00a318.9bn gross), is computed in the browser from the paths (dataHelpers.js getSavingSpread), so the results file stores no percentile to pin."
+     "ifs-range-of-outcomes: IFS does not specify the price base of its range. The dashboard estimate is gross and nominal and is an expected saving, a different statistic from the range of possible outcomes."
     ],
     "baseline": "current_law",
-    "status_effective": "comparable",
+    "status_effective": "concept_mismatch",
     "ratio": -2.7842159137627682,
     "delta": -15136863655.051073
    },
    "results": [
     {
      "value": -11136863655.051073,
-     "status": "comparable",
+     "status": "concept_mismatch",
      "engine_version": "policyengine==6.2.6 policyengine_core==3.33.0 policyengine_uk==2.125.1",
      "data_bundle": "enhanced_frs_2024_25@1.58.0 (runtime sha256 5ba399ea5ab9a6c7d4e9aaf6c623080beb34d9ad5f330f6244dbad72b8d960b6)",
      "release": "d72b8d960b6)",
-     "construction": "{\"analysis\": \"uk/triple-lock\", \"commit\": \"5a6acc5a62d43cb00c61a41f99622b9ac2b51d9d\", \"compared\": true, \"estimate\": \"ev_gross_fy2039\", \"field\": \"expected_value.estimates.primary.gross.2039.mean\", \"path\": \"dashboard/public/data/results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-triple-lock\", \"sha256\": \"e35c1fac84f7191c1eadf88426ffde50e75503a38090e55285aabba717ce8781\", \"superseded_on\": null}",
+     "construction": "{\"analysis\": \"uk/triple-lock\", \"commit\": \"5a6acc5a62d43cb00c61a41f99622b9ac2b51d9d\", \"compared\": false, \"estimate\": \"ev_gross_fy2039\", \"field\": \"expected_value.estimates.primary.gross.2039.mean\", \"path\": \"dashboard/public/data/results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-triple-lock\", \"sha256\": \"e35c1fac84f7191c1eadf88426ffde50e75503a38090e55285aabba717ce8781\", \"superseded_on\": null}",
      "policyengine_variables": [],
      "computed_at": "2026-10-15T14:44:51+00:00",
      "annotations": [
-      "ifs-range-of-outcomes: IFS's \u00a34bn to \u00a320bn is a range of outcomes, where the saving 'could reasonably be'; it is compared, as a range, with the dashboard's expected gross saving for 2039-40 (\u00a311.14bn), which lies inside it. The comparison reads IFS's figures as cash, the basis of the dashboard's figure; IFS does not say whether its range is in cash or today's prices. The dashboard's like-for-like spread, its 'Middle 80% of paths' card (\u00a33.9bn to \u00a318.9bn gross), is computed in the browser from the paths (dataHelpers.js getSavingSpread), so the results file stores no percentile to pin."
+      "ifs-range-of-outcomes: IFS does not specify the price base of its range. The dashboard estimate is gross and nominal and is an expected saving, a different statistic from the range of possible outcomes."
      ],
      "baseline": "current_law",
-     "status_effective": "comparable"
+     "status_effective": "concept_mismatch"
     }
    ],
    "diagnosis": null
@@ -202193,7 +202210,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "f6312ce2feae21469395",
+   "claim_id": "ab89b231c43070b543d3",
    "source": "ifs",
    "country": "UK",
    "source_column": "Annual cost of a permanent electricity VAT cut",
@@ -202213,11 +202230,12 @@
    "conditions": {
     "analysis": "uk/middle-east-war-living-standards",
     "analysis_claim": "ifs_vat_cut_permanent_annual_cost",
-    "basis": "static",
-    "basis_note": "basis not recorded by the backfill search; compared as a cost at today's consumption, the dashboard's basis",
+    "basis": "unstated",
+    "basis_note": "The publication does not state how it treats changes in electricity demand.",
     "benchmark_class": "different_model",
     "country": "UK",
     "fy": "2027-28",
+    "pe_missing": "IFS gives an illustrative annual cost that depends on future electricity spending. It does not state a demand response or specify the dashboard's 2027-28 scenario.",
     "program": "domestic_electricity_vat",
     "program_note": "domestic electricity VAT zero rate made permanent",
     "sign_convention": "positive = cost to the Exchequer",
@@ -202234,32 +202252,36 @@
    "claim_baseline": "current_law",
    "latest": {
     "value": -1550000000.0,
-    "status": "constructed",
+    "status": "concept_mismatch",
     "engine_version": "policyengine==5.3.0 policyengine_uk==2.90.2",
     "data_bundle": "enhanced_frs_2024_25 policyengine-uk-data-1.56.16 (bundle uk-5.3.0)",
     "release": "6 (bundle uk",
-    "construction": "{\"analysis\": \"uk/middle-east-war-living-standards\", \"commit\": \"45592bb72bdb0e6f4bca0facd1cceb7996eea515\", \"compared\": true, \"estimate\": \"elec_vat_cut_cost_low\", \"field\": \"policy_responses.low_shock.elec_vat_cut.gross_outlay_bn\", \"path\": \"dashboard/public/data/iran_impact_results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/impact-iran-war-living-standards\", \"sha256\": \"382d64b98cd35a1d8bfd3064f2e4eec2895155abb1ba7de9613fdee0b94afead\", \"superseded_on\": null}",
+    "construction": "{\"analysis\": \"uk/middle-east-war-living-standards\", \"commit\": \"45592bb72bdb0e6f4bca0facd1cceb7996eea515\", \"compared\": false, \"estimate\": \"elec_vat_cut_cost_low\", \"field\": \"policy_responses.low_shock.elec_vat_cut.gross_outlay_bn\", \"path\": \"dashboard/public/data/iran_impact_results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/impact-iran-war-living-standards\", \"sha256\": \"382d64b98cd35a1d8bfd3064f2e4eec2895155abb1ba7de9613fdee0b94afead\", \"superseded_on\": null}",
     "policyengine_variables": [],
     "computed_at": "2026-09-28T17:09:48+00:00",
-    "annotations": [],
+    "annotations": [
+     "ifs-vat-cut-permanent-annual-cost: IFS gives an illustrative annual cost that depends on future electricity spending. It does not state a demand response or specify the dashboard's 2027-28 scenario."
+    ],
     "baseline": "current_law",
-    "status_effective": "constructed",
+    "status_effective": "concept_mismatch",
     "ratio": -1.0333333333333334,
     "delta": -3050000000.0
    },
    "results": [
     {
      "value": -1550000000.0,
-     "status": "constructed",
+     "status": "concept_mismatch",
      "engine_version": "policyengine==5.3.0 policyengine_uk==2.90.2",
      "data_bundle": "enhanced_frs_2024_25 policyengine-uk-data-1.56.16 (bundle uk-5.3.0)",
      "release": "6 (bundle uk",
-     "construction": "{\"analysis\": \"uk/middle-east-war-living-standards\", \"commit\": \"45592bb72bdb0e6f4bca0facd1cceb7996eea515\", \"compared\": true, \"estimate\": \"elec_vat_cut_cost_low\", \"field\": \"policy_responses.low_shock.elec_vat_cut.gross_outlay_bn\", \"path\": \"dashboard/public/data/iran_impact_results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/impact-iran-war-living-standards\", \"sha256\": \"382d64b98cd35a1d8bfd3064f2e4eec2895155abb1ba7de9613fdee0b94afead\", \"superseded_on\": null}",
+     "construction": "{\"analysis\": \"uk/middle-east-war-living-standards\", \"commit\": \"45592bb72bdb0e6f4bca0facd1cceb7996eea515\", \"compared\": false, \"estimate\": \"elec_vat_cut_cost_low\", \"field\": \"policy_responses.low_shock.elec_vat_cut.gross_outlay_bn\", \"path\": \"dashboard/public/data/iran_impact_results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/impact-iran-war-living-standards\", \"sha256\": \"382d64b98cd35a1d8bfd3064f2e4eec2895155abb1ba7de9613fdee0b94afead\", \"superseded_on\": null}",
      "policyengine_variables": [],
      "computed_at": "2026-09-28T17:09:48+00:00",
-     "annotations": [],
+     "annotations": [
+      "ifs-vat-cut-permanent-annual-cost: IFS gives an illustrative annual cost that depends on future electricity spending. It does not state a demand response or specify the dashboard's 2027-28 scenario."
+     ],
      "baseline": "current_law",
-     "status_effective": "constructed"
+     "status_effective": "concept_mismatch"
     }
    ],
    "diagnosis": null
@@ -202421,7 +202443,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "059df1c2d9ae37dc8a00",
+   "claim_id": "912b82f0ff796ce56571",
    "source": "ifs",
    "country": "UK",
    "source_column": "annual cost of a permanent cut",
@@ -202441,12 +202463,13 @@
    "conditions": {
     "analysis": "uk/energy-autumn-budget",
     "analysis_claim": "ifs_vat_permanent_cost_fy2027",
-    "basis": "static",
-    "basis_note": "basis not recorded by the backfill search; compared as a cost at today's consumption, the dashboard's basis",
+    "basis": "unstated",
+    "basis_note": "The publication does not state how it treats changes in electricity demand.",
     "benchmark_class": "different_model",
     "country": "UK",
     "fy": "2027-28",
     "geography": "Great Britain",
+    "pe_missing": "IFS gives an illustrative annual cost that depends on future electricity spending. It does not state a demand response or specify the dashboard's 2027-28 scenario.",
     "period_basis": "the annual cost of keeping the cut beyond 31 March 2027, whose first year is 2027-28",
     "program": "domestic_electricity_vat",
     "program_note": "VAT on domestic electricity",
@@ -202464,32 +202487,36 @@
    "claim_baseline": "current_law",
    "latest": {
     "value": -1450000000.0,
-    "status": "comparable",
+    "status": "concept_mismatch",
     "engine_version": "policyengine==6.2.7 policyengine_core==3.33.0 policyengine_uk==2.125.1",
     "data_bundle": "microcosm-uk-2024-25-national-20261002T230158Z-5c6b3f68",
     "release": "1002T230158Z",
-    "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": true, \"estimate\": \"extend_vat_cut_cost_fy2027\", \"field\": \"options[fy=2027-28, option_id=extend_vat_cut].cost_bn\", \"path\": \"src/data/options.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
+    "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": false, \"estimate\": \"extend_vat_cut_cost_fy2027\", \"field\": \"options[fy=2027-28, option_id=extend_vat_cut].cost_bn\", \"path\": \"src/data/options.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
     "policyengine_variables": [],
     "computed_at": "2026-10-12T14:31:27+00:00",
-    "annotations": [],
+    "annotations": [
+     "ifs-vat-permanent-cost-fy2027: IFS gives an illustrative annual cost that depends on future electricity spending. It does not state a demand response or specify the dashboard's 2027-28 scenario."
+    ],
     "baseline": "current_law",
-    "status_effective": "comparable",
+    "status_effective": "concept_mismatch",
     "ratio": -0.9666666666666667,
     "delta": -2950000000.0
    },
    "results": [
     {
      "value": -1450000000.0,
-     "status": "comparable",
+     "status": "concept_mismatch",
      "engine_version": "policyengine==6.2.7 policyengine_core==3.33.0 policyengine_uk==2.125.1",
      "data_bundle": "microcosm-uk-2024-25-national-20261002T230158Z-5c6b3f68",
      "release": "1002T230158Z",
-     "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": true, \"estimate\": \"extend_vat_cut_cost_fy2027\", \"field\": \"options[fy=2027-28, option_id=extend_vat_cut].cost_bn\", \"path\": \"src/data/options.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
+     "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": false, \"estimate\": \"extend_vat_cut_cost_fy2027\", \"field\": \"options[fy=2027-28, option_id=extend_vat_cut].cost_bn\", \"path\": \"src/data/options.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
      "policyengine_variables": [],
      "computed_at": "2026-10-12T14:31:27+00:00",
-     "annotations": [],
+     "annotations": [
+      "ifs-vat-permanent-cost-fy2027: IFS gives an illustrative annual cost that depends on future electricity spending. It does not state a demand response or specify the dashboard's 2027-28 scenario."
+     ],
      "baseline": "current_law",
-     "status_effective": "comparable"
+     "status_effective": "concept_mismatch"
     }
    ],
    "diagnosis": null
@@ -367285,7 +367312,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "1e697c0e26214d15cbe9",
+   "claim_id": "257df6aa3ce7beefcb46",
    "source": "resolution_foundation",
    "country": "UK",
    "source_column": "value of the FiT and remaining RO per year",
@@ -367305,12 +367332,13 @@
    "conditions": {
     "analysis": "uk/energy-autumn-budget",
     "analysis_claim": "rf_ro_fit_saving_fy2027",
-    "basis": "static",
-    "basis_note": "basis not recorded by the backfill search; compared as a cost at today's consumption, the dashboard's basis",
+    "basis": "unstated",
+    "basis_note": "The publication does not state how it treats changes in electricity demand.",
     "benchmark_class": "different_model",
     "country": "UK",
     "fy": "2027-28",
     "geography": "Great Britain",
+    "pe_missing": "RF quotes an annual bill saving without stating the bill statistic, the demand response or a 2027-28 levy schedule. The dashboard gives a 2027-28 mean over households.",
     "period_basis": "a cost or saving per year at July 2026 levy rates; staged against 2027-28, the first full year of a measure announced at the 28 October 2026 Budget and the only year the dashboard costs this option",
     "program": "renewables_obligation_and_feed_in_tariffs",
     "sign_convention": "positive = gain to households (printed as a bill saving)",
@@ -367328,36 +367356,36 @@
    "claim_baseline": "current_law",
    "latest": {
     "value": 130.0,
-    "status": "comparable",
+    "status": "concept_mismatch",
     "engine_version": "policyengine==6.2.7 policyengine_core==3.33.0 policyengine_uk==2.125.1",
     "data_bundle": "microcosm-uk-2024-25-national-20261002T230158Z-5c6b3f68",
     "release": "1002T230158Z",
-    "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": true, \"estimate\": \"remove_levies_avg_gain_fy2027\", \"field\": \"options[fy=2027-28, option_id=remove_levies].avg_per_household\", \"path\": \"src/data/options.json\", \"relation\": \"same\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
+    "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": false, \"estimate\": \"remove_levies_avg_gain_fy2027\", \"field\": \"options[fy=2027-28, option_id=remove_levies].avg_per_household\", \"path\": \"src/data/options.json\", \"relation\": \"same\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
     "policyengine_variables": [],
     "computed_at": "2026-10-12T14:31:27+00:00",
     "annotations": [
-     "levy-scope-120-assumption: The dashboard does not price the two levies. It sets the cut so that it takes \u00a3120 off a typical 2027-28 electricity bill of 2,500 kWh, a figure it takes from press reports with a \u00a33.2bn price tag (LEVY_SAVING_TYPICAL in budget_options.py, citing the Guardian of 6 October and the FT of 11 October 2026), and applies that share, 12.6%, to every GB household's electricity bill. The remaining 25% of the Renewables Obligation and the Feed-in Tariffs are worth far less: CBP prices them together at c. \u00a31.5bn and \u00a353 a household (\u00a3780m and \u00a3730m), RF at \u00a342 a year and, as mean averages, \u00a326 and \u00a324 a year, Good Energy at \u00a30.61bn and \u00a30.57bn (\u00a320.45 and \u00a319.25 on a typical bill), and HM Treasury's costing of the 75% of the domestic RO already funded (-\u00a32,100m in 2027-28) puts the remaining quarter near \u00a30.7bn. \u00a3120 is the size producers give for removing every remaining policy cost: RF's mean of \u00a3128 for all of them (Power struggle), the MCS Foundation's average of around \u00a3120 (at its archetypes' 3,955 kWh), the REA's \u00a3112 for a typical bill. So the option prices that wider change under the narrower label (annotation wider-levy-scope): its \u00a33.83bn is close to RF's \u00a33.75bn for every remaining policy cost plus the Carbon Price Support, and 20-28% above the REA's \u00a33.2bn and the MCS Foundation's just over \u00a33bn. The year does not close the gap: the producers' figures are at 2026 levy rates, the RO part falls in 2027-28 (the Treasury's 75% costing goes from \u00a32,580m in 2026-27 to \u00a32,100m), and the FiT part (\u00a30.57bn in Good Energy's table to c. \u00a30.73bn in CBP's) is too small to make up a difference of about \u00a32.3bn whatever its indexation. RF's \u00a342 is per household and the dashboard's \u00a3130 is the mean over all households; the dashboard's own typical-household saving is \u00a3120, so the statistic accounts for little of the gap."
+     "rf-ro-fit-saving-fy2027: RF quotes an annual bill saving without stating the bill statistic, the demand response or a 2027-28 levy schedule. The dashboard gives a 2027-28 mean over households."
     ],
     "baseline": "current_law",
-    "status_effective": "comparable",
+    "status_effective": "concept_mismatch",
     "ratio": 3.0952380952380953,
     "delta": 88.0
    },
    "results": [
     {
      "value": 130.0,
-     "status": "comparable",
+     "status": "concept_mismatch",
      "engine_version": "policyengine==6.2.7 policyengine_core==3.33.0 policyengine_uk==2.125.1",
      "data_bundle": "microcosm-uk-2024-25-national-20261002T230158Z-5c6b3f68",
      "release": "1002T230158Z",
-     "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": true, \"estimate\": \"remove_levies_avg_gain_fy2027\", \"field\": \"options[fy=2027-28, option_id=remove_levies].avg_per_household\", \"path\": \"src/data/options.json\", \"relation\": \"same\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
+     "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": false, \"estimate\": \"remove_levies_avg_gain_fy2027\", \"field\": \"options[fy=2027-28, option_id=remove_levies].avg_per_household\", \"path\": \"src/data/options.json\", \"relation\": \"same\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
      "policyengine_variables": [],
      "computed_at": "2026-10-12T14:31:27+00:00",
      "annotations": [
-      "levy-scope-120-assumption: The dashboard does not price the two levies. It sets the cut so that it takes \u00a3120 off a typical 2027-28 electricity bill of 2,500 kWh, a figure it takes from press reports with a \u00a33.2bn price tag (LEVY_SAVING_TYPICAL in budget_options.py, citing the Guardian of 6 October and the FT of 11 October 2026), and applies that share, 12.6%, to every GB household's electricity bill. The remaining 25% of the Renewables Obligation and the Feed-in Tariffs are worth far less: CBP prices them together at c. \u00a31.5bn and \u00a353 a household (\u00a3780m and \u00a3730m), RF at \u00a342 a year and, as mean averages, \u00a326 and \u00a324 a year, Good Energy at \u00a30.61bn and \u00a30.57bn (\u00a320.45 and \u00a319.25 on a typical bill), and HM Treasury's costing of the 75% of the domestic RO already funded (-\u00a32,100m in 2027-28) puts the remaining quarter near \u00a30.7bn. \u00a3120 is the size producers give for removing every remaining policy cost: RF's mean of \u00a3128 for all of them (Power struggle), the MCS Foundation's average of around \u00a3120 (at its archetypes' 3,955 kWh), the REA's \u00a3112 for a typical bill. So the option prices that wider change under the narrower label (annotation wider-levy-scope): its \u00a33.83bn is close to RF's \u00a33.75bn for every remaining policy cost plus the Carbon Price Support, and 20-28% above the REA's \u00a33.2bn and the MCS Foundation's just over \u00a33bn. The year does not close the gap: the producers' figures are at 2026 levy rates, the RO part falls in 2027-28 (the Treasury's 75% costing goes from \u00a32,580m in 2026-27 to \u00a32,100m), and the FiT part (\u00a30.57bn in Good Energy's table to c. \u00a30.73bn in CBP's) is too small to make up a difference of about \u00a32.3bn whatever its indexation. RF's \u00a342 is per household and the dashboard's \u00a3130 is the mean over all households; the dashboard's own typical-household saving is \u00a3120, so the statistic accounts for little of the gap."
+      "rf-ro-fit-saving-fy2027: RF quotes an annual bill saving without stating the bill statistic, the demand response or a 2027-28 levy schedule. The dashboard gives a 2027-28 mean over households."
      ],
      "baseline": "current_law",
-     "status_effective": "comparable"
+     "status_effective": "concept_mismatch"
     }
    ],
    "diagnosis": null
@@ -451155,7 +451183,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "7d69cebde4a74c79c0f1",
+   "claim_id": "c20c7289189258b4ff95",
    "source": "resolution_foundation",
    "country": "UK",
    "source_column": "Annual cost of the VAT cut in future years",
@@ -451175,11 +451203,12 @@
    "conditions": {
     "analysis": "uk/middle-east-war-living-standards",
     "analysis_claim": "rf_vat_cut_annual_cost_future_years",
-    "basis": "static",
-    "basis_note": "basis not recorded by the backfill search; compared as a cost at today's consumption, the dashboard's basis",
+    "basis": "unstated",
+    "basis_note": "The publication does not state how it treats changes in electricity demand.",
     "benchmark_class": "different_model",
     "country": "UK",
     "fy": "2027-28",
+    "pe_missing": "RF gives an annual cost in future years without stating an electricity price path or whether it allows for changes in demand. The dashboard costs a specified 2027-28 scenario at fixed consumption.",
     "program": "domestic_electricity_vat",
     "program_note": "domestic electricity VAT zero rate continued after 31 March 2027",
     "sign_convention": "positive = cost to the Exchequer",
@@ -451196,32 +451225,36 @@
    "claim_baseline": "current_law",
    "latest": {
     "value": -1550000000.0,
-    "status": "constructed",
+    "status": "concept_mismatch",
     "engine_version": "policyengine==5.3.0 policyengine_uk==2.90.2",
     "data_bundle": "enhanced_frs_2024_25 policyengine-uk-data-1.56.16 (bundle uk-5.3.0)",
     "release": "6 (bundle uk",
-    "construction": "{\"analysis\": \"uk/middle-east-war-living-standards\", \"commit\": \"45592bb72bdb0e6f4bca0facd1cceb7996eea515\", \"compared\": true, \"estimate\": \"elec_vat_cut_cost_low\", \"field\": \"policy_responses.low_shock.elec_vat_cut.gross_outlay_bn\", \"path\": \"dashboard/public/data/iran_impact_results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/impact-iran-war-living-standards\", \"sha256\": \"382d64b98cd35a1d8bfd3064f2e4eec2895155abb1ba7de9613fdee0b94afead\", \"superseded_on\": null}",
+    "construction": "{\"analysis\": \"uk/middle-east-war-living-standards\", \"commit\": \"45592bb72bdb0e6f4bca0facd1cceb7996eea515\", \"compared\": false, \"estimate\": \"elec_vat_cut_cost_low\", \"field\": \"policy_responses.low_shock.elec_vat_cut.gross_outlay_bn\", \"path\": \"dashboard/public/data/iran_impact_results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/impact-iran-war-living-standards\", \"sha256\": \"382d64b98cd35a1d8bfd3064f2e4eec2895155abb1ba7de9613fdee0b94afead\", \"superseded_on\": null}",
     "policyengine_variables": [],
     "computed_at": "2026-09-28T17:09:48+00:00",
-    "annotations": [],
+    "annotations": [
+     "rf-vat-cut-annual-cost-future-years: RF gives an annual cost in future years without stating an electricity price path or whether it allows for changes in demand. The dashboard costs a specified 2027-28 scenario at fixed consumption."
+    ],
     "baseline": "current_law",
-    "status_effective": "constructed",
+    "status_effective": "concept_mismatch",
     "ratio": -0.9117647058823529,
     "delta": -3250000000.0
    },
    "results": [
     {
      "value": -1550000000.0,
-     "status": "constructed",
+     "status": "concept_mismatch",
      "engine_version": "policyengine==5.3.0 policyengine_uk==2.90.2",
      "data_bundle": "enhanced_frs_2024_25 policyengine-uk-data-1.56.16 (bundle uk-5.3.0)",
      "release": "6 (bundle uk",
-     "construction": "{\"analysis\": \"uk/middle-east-war-living-standards\", \"commit\": \"45592bb72bdb0e6f4bca0facd1cceb7996eea515\", \"compared\": true, \"estimate\": \"elec_vat_cut_cost_low\", \"field\": \"policy_responses.low_shock.elec_vat_cut.gross_outlay_bn\", \"path\": \"dashboard/public/data/iran_impact_results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/impact-iran-war-living-standards\", \"sha256\": \"382d64b98cd35a1d8bfd3064f2e4eec2895155abb1ba7de9613fdee0b94afead\", \"superseded_on\": null}",
+     "construction": "{\"analysis\": \"uk/middle-east-war-living-standards\", \"commit\": \"45592bb72bdb0e6f4bca0facd1cceb7996eea515\", \"compared\": false, \"estimate\": \"elec_vat_cut_cost_low\", \"field\": \"policy_responses.low_shock.elec_vat_cut.gross_outlay_bn\", \"path\": \"dashboard/public/data/iran_impact_results.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/impact-iran-war-living-standards\", \"sha256\": \"382d64b98cd35a1d8bfd3064f2e4eec2895155abb1ba7de9613fdee0b94afead\", \"superseded_on\": null}",
      "policyengine_variables": [],
      "computed_at": "2026-09-28T17:09:48+00:00",
-     "annotations": [],
+     "annotations": [
+      "rf-vat-cut-annual-cost-future-years: RF gives an annual cost in future years without stating an electricity price path or whether it allows for changes in demand. The dashboard costs a specified 2027-28 scenario at fixed consumption."
+     ],
      "baseline": "current_law",
-     "status_effective": "constructed"
+     "status_effective": "concept_mismatch"
     }
    ],
    "diagnosis": null
@@ -451305,7 +451338,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "4386b03d13fd70f68a2b",
+   "claim_id": "e34dda1fb5a4782060f0",
    "source": "resolution_foundation",
    "country": "UK",
    "source_column": "annual cost in future years",
@@ -451325,12 +451358,13 @@
    "conditions": {
     "analysis": "uk/energy-autumn-budget",
     "analysis_claim": "rf_vat_annual_cost_fy2027",
-    "basis": "static",
-    "basis_note": "basis not recorded by the backfill search; compared as a cost at today's consumption, the dashboard's basis",
+    "basis": "unstated",
+    "basis_note": "The publication does not state how it treats changes in electricity demand.",
     "benchmark_class": "different_model",
     "country": "UK",
     "fy": "2027-28",
     "geography": "Great Britain",
+    "pe_missing": "RF gives an annual cost in future years without stating an electricity price path or whether it allows for changes in demand. The dashboard costs a specified 2027-28 scenario at fixed consumption.",
     "period_basis": "the annual cost of the 0% rate in future years, the first of which is 2027-28",
     "program": "domestic_electricity_vat",
     "program_note": "VAT on domestic electricity",
@@ -451348,32 +451382,36 @@
    "claim_baseline": "current_law",
    "latest": {
     "value": -1450000000.0,
-    "status": "comparable",
+    "status": "concept_mismatch",
     "engine_version": "policyengine==6.2.7 policyengine_core==3.33.0 policyengine_uk==2.125.1",
     "data_bundle": "microcosm-uk-2024-25-national-20261002T230158Z-5c6b3f68",
     "release": "1002T230158Z",
-    "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": true, \"estimate\": \"extend_vat_cut_cost_fy2027\", \"field\": \"options[fy=2027-28, option_id=extend_vat_cut].cost_bn\", \"path\": \"src/data/options.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
+    "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": false, \"estimate\": \"extend_vat_cut_cost_fy2027\", \"field\": \"options[fy=2027-28, option_id=extend_vat_cut].cost_bn\", \"path\": \"src/data/options.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
     "policyengine_variables": [],
     "computed_at": "2026-10-12T14:31:27+00:00",
-    "annotations": [],
+    "annotations": [
+     "rf-vat-annual-cost-fy2027: RF gives an annual cost in future years without stating an electricity price path or whether it allows for changes in demand. The dashboard costs a specified 2027-28 scenario at fixed consumption."
+    ],
     "baseline": "current_law",
-    "status_effective": "comparable",
+    "status_effective": "concept_mismatch",
     "ratio": -0.8529411764705882,
     "delta": -3150000000.0
    },
    "results": [
     {
      "value": -1450000000.0,
-     "status": "comparable",
+     "status": "concept_mismatch",
      "engine_version": "policyengine==6.2.7 policyengine_core==3.33.0 policyengine_uk==2.125.1",
      "data_bundle": "microcosm-uk-2024-25-national-20261002T230158Z-5c6b3f68",
      "release": "1002T230158Z",
-     "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": true, \"estimate\": \"extend_vat_cut_cost_fy2027\", \"field\": \"options[fy=2027-28, option_id=extend_vat_cut].cost_bn\", \"path\": \"src/data/options.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
+     "construction": "{\"analysis\": \"uk/energy-autumn-budget\", \"commit\": \"4d916d54c15f12407d6d463d23acb47ac89b55be\", \"compared\": false, \"estimate\": \"extend_vat_cut_cost_fy2027\", \"field\": \"options[fy=2027-28, option_id=extend_vat_cut].cost_bn\", \"path\": \"src/data/options.json\", \"relation\": \"opposite\", \"repo\": \"PolicyEngine/uk-energy-autumn-budget\", \"sha256\": \"c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba\", \"superseded_on\": null}",
      "policyengine_variables": [],
      "computed_at": "2026-10-12T14:31:27+00:00",
-     "annotations": [],
+     "annotations": [
+      "rf-vat-annual-cost-fy2027: RF gives an annual cost in future years without stating an electricity price path or whether it allows for changes in demand. The dashboard costs a specified 2027-28 scenario at fixed consumption."
+     ],
      "baseline": "current_law",
-     "status_effective": "comparable"
+     "status_effective": "concept_mismatch"
     }
    ],
    "diagnosis": null

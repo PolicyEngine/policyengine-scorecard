@@ -35,5 +35,43 @@
         "ref": "https://github.com/PolicyEngine/impact-iran-war-living-standards/blob/45592bb72bdb0e6f4bca0facd1cceb7996eea515/dashboard/public/data/iran_impact_results.json"
       }
     ]
+  },
+  {
+    "id": "rf-vat-cut-annual-cost-future-years",
+    "claims": [
+      "rf_vat_cut_annual_cost_future_years"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "RF gives an annual cost in future years without stating an electricity price path or whether it allows for changes in demand. The dashboard costs a specified 2027-28 scenario at fixed consumption.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/comment/trimming-the-vat/"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/impact-iran-war-living-standards/blob/45592bb72bdb0e6f4bca0facd1cceb7996eea515/src/iran_impact/pipeline.py#L728-L730"
+      }
+    ]
+  },
+  {
+    "id": "ifs-vat-cut-permanent-annual-cost",
+    "claims": [
+      "ifs_vat_cut_permanent_annual_cost"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "IFS gives an illustrative annual cost that depends on future electricity spending. It does not state a demand response or specify the dashboard's 2027-28 scenario.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://ifs.org.uk/system/files/2026-10/IFS_Green_Budget_2026_0.pdf#page=89"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/impact-iran-war-living-standards/blob/45592bb72bdb0e6f4bca0facd1cceb7996eea515/src/iran_impact/pipeline.py#L728-L730"
+      }
+    ]
   }
 ]

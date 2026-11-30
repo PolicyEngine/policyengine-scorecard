@@ -9,6 +9,9 @@
   },
   "title": "Free childcare hours and a 75% subsidy",
   "url": "https://policyengine.org/uk/free-childcare-reform",
+  "deployments": [
+    "https://free-childcare-reform.vercel.app/uk/free-childcare-reform"
+  ],
   "published": "2026-09-03",
   "owner": {
     "author": "vahid-ahmadi"

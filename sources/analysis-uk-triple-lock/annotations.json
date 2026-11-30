@@ -149,9 +149,9 @@
     "claims": [
       "ifs_saving_fy2034"
     ],
-    "status": "comparable",
+    "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "The comparison takes IFS's 'around £4 billion' as cash and gross, the basis of the dashboard's figure; IFS states neither. If it is in today's prices, as the £11bn in the paragraph before it is, its cash value in 2034-35 is higher (about £4.7bn at 2% a year inflation) and the gap about -32%. If it is net of tax, the dashboard's figure is £2.30bn net and the gap -43%. Either reading would put it over the threshold, so the -20% here rests on the cash, gross reading.",
+    "cause": "IFS gives no price base and does not specify whether the amount is before or after tax. The dashboard estimate is gross and nominal.",
     "basis": [
       {
         "kind": "document",
@@ -169,9 +169,9 @@
       "ifs_range_low_fy2039",
       "ifs_range_high_fy2039"
     ],
-    "status": "comparable",
+    "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "IFS's £4bn to £20bn is a range of outcomes, where the saving 'could reasonably be'; it is compared, as a range, with the dashboard's expected gross saving for 2039-40 (£11.14bn), which lies inside it. The comparison reads IFS's figures as cash, the basis of the dashboard's figure; IFS does not say whether its range is in cash or today's prices. The dashboard's like-for-like spread, its 'Middle 80% of paths' card (£3.9bn to £18.9bn gross), is computed in the browser from the paths (dataHelpers.js getSavingSpread), so the results file stores no percentile to pin.",
+    "cause": "IFS does not specify the price base of its range. The dashboard estimate is gross and nominal and is an expected saving, a different statistic from the range of possible outcomes.",
     "basis": [
       {
         "kind": "document",
@@ -238,6 +238,25 @@
       {
         "kind": "document",
         "ref": "https://www.resolutionfoundation.org/press-releases/recycling-savings-from-ending-the-triple-lock-into-social-care-is-good-news-for-vulnerable-pensioners/"
+      }
+    ]
+  },
+  {
+    "id": "ifs-historical-uprating-window",
+    "claims": [
+      "ifs_since_2011_fy2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "IFS starts from 2010–11 and excludes the 2022 suspension and the use of RPI in 2011 from its old-lock path. The dashboard starts in April 2012 and uses the triple lock as paid.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://ifs.org.uk/articles/how-will-new-triple-lock-work-and-what-effects-will-it-have"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/5a6acc5a62d43cb00c61a41f99622b9ac2b51d9d/dashboard/public/data/results.json"
       }
     ]
   }

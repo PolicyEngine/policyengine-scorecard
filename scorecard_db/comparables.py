@@ -1717,7 +1717,7 @@ def _comparisons(record: AnalysisRecord, rows: list[dict]) -> list[dict]:
                 if row["nearest"]
                 else None,
                 "nearest_gap": _round(row["nearest_gap"]),
-                "status": row["status"],
+                "status": row["status"] or ComparisonStatus.CONCEPT_MISMATCH.value,
                 "cause": causes.get(row["annotation"]),
                 "pe_missing": c.get("pe_missing"),
             }

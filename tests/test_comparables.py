@@ -44,7 +44,8 @@ import sqlite3
 from pathlib import Path
 
 import pytest
-from hypothesis import assume, given, settings, strategies as st
+from hypothesis import assume, given, settings
+from hypothesis import strategies as st
 
 from scorecard_db import comparables as cmp
 from scorecard_db import signs
@@ -330,6 +331,16 @@ def test_index_lists_every_record_and_only_records():
     assert sorted(index["analyses"]) == [d.name for d in cmp.analysis_dirs()]
     assert index["gap_threshold"] == THRESHOLD
     assert index["promotion_window_days"] == WINDOW
+
+
+def test_backfill_index_reaches_direct_dashboard_links():
+    entries = json.loads(cmp.INDEX_PATH.read_text())["analyses"]
+    assert entries["analysis-uk-triple-lock"]["deployments"] == [
+        "https://uk-triple-lock.vercel.app/uk/triple-lock"
+    ]
+    assert entries["analysis-uk-marriage"]["deployments"] == [
+        "https://marriage-zeta-beryl.vercel.app/us/marriage?country=uk"
+    ]
 
 
 def test_the_index_publishes_the_entry_rules_the_validator_applies():
@@ -1329,6 +1340,10 @@ def test_index_comparisons_are_every_staged_estimate(directory):
     for c in entry["comparisons"]:
         row = rows[c["claim"]]
         assert c["estimate"] == row["estimate"]
+        assert c["status"] == (row["status"] or "concept_mismatch")
+        if row["status"] is None:
+            assert c["pe_missing"]
+            assert c["gap"] is None
         if row["gap"] is not None and not math.isinf(row["gap"]):
             assert c["gap"] == pytest.approx(row["gap"], abs=5e-5)
         assert (c["pe_value"] is None) == (row["estimate"] is None)
@@ -1643,7 +1658,7 @@ def test_db_holds_exactly_the_records_claims(db):
         cond = json.loads(r["conditions"])
         key = (cond["analysis"], cond["analysis_claim"])
         seen.add(key)
-        row, claim = expected[key]
+        row, _ = expected[key]
         results = db.execute(
             "SELECT status, computed_value FROM pe_results WHERE claim_id = ?",
             (r["claim_id"],),

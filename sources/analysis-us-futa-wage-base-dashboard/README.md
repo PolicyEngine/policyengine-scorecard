@@ -8,7 +8,7 @@ published on 17 September 2026, before the gate existed. This is its first searc
 
 The estimates are pinned in `analysis.json`. They cover FUTA revenue from raising the taxable
 wage base from $7,000 to $43,000 in 2026 and indexing it to the CPI-U, at the unchanged 0.6%
-net rate. They count the FUTA line only, for calendar years 2026 to 2035. Every figure comes
+net rate under the standard full state credit. They count the FUTA line only, for calendar years 2026 to 2035. Every figure comes
 from `PolicyEngine/futa-wage-base-dashboard` at `72e3137`, the commit Vercel serves in
 production.
 
@@ -38,7 +38,7 @@ the then-current 0.8% net rate at $8.7 billion, with no year stated. It is logge
   to $14,000 for calendar 2026-35, net of an income-tax offset of about 25%. Its $14,000 rows
   under each indexing rule are staged, with its decade baseline ("about $64B").
 - **CBO's budget options** raise the base to $40,000, index it to wages and cut the net rate
-  to 0.167%. CBO counts the state unemployment taxes that follow. Staged:
+  to 0.167%. CBO includes state unemployment taxes and projects how states adjust their rates. Staged:
   - the December 2018 option for FY2026 to FY2028, with its ten-year total;
   - the December 2016 option for FY2026, with its ten-year total.
 - **CBO's January 2025 baseline** gives FUTA revenue for FY2025 to FY2035.

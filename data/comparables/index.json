@@ -850,7 +850,9 @@
    "slug": "energy-autumn-budget",
    "title": "Energy bills and the Autumn Budget 2026",
    "url": "https://policyengine.org/uk/energy-autumn-budget",
-   "deployments": [],
+   "deployments": [
+    "https://uk-energy-autumn-budget.vercel.app/uk/energy-autumn-budget"
+   ],
    "owner": "vahid-ahmadi",
    "published": "2026-10-14",
    "current_pins": [
@@ -903,14 +905,14 @@
     }
    ],
    "claims": 30,
-   "compared": 9,
-   "beside_nearest": 21,
-   "over_threshold": 4,
+   "compared": 4,
+   "beside_nearest": 26,
+   "over_threshold": 2,
    "sign_disagreements": 0,
-   "explained": 4,
+   "explained": 2,
    "pending": 0,
    "unbounded_gaps": 0,
-   "max_abs_gap": 2.0952,
+   "max_abs_gap": 1.5533,
    "tracking_issues": [],
    "search_log": "https://github.com/PolicyEngine/policyengine-scorecard/blob/main/sources/analysis-uk-energy-autumn-budget/search_log.json",
    "comparisons": [
@@ -1055,7 +1057,7 @@
      "url": "https://www.resolutionfoundation.org/comment/trimming-the-vat/",
      "locator": "paragraph on how the cut is funded",
      "metric": "revenue_change",
-     "basis": "static",
+     "basis": "unstated",
      "program": "domestic_electricity_vat",
      "period": 2028,
      "fy": "2027-28",
@@ -1064,20 +1066,20 @@
      "value": 1700000000.0,
      "value_raw": "£1.7 billion",
      "sign_convention": "positive = cost to the Exchequer (printed as a cost)",
-     "estimate": "extend_vat_cut_cost_fy2027",
-     "estimate_label": "Cost to government of the 0% VAT on domestic electricity kept through 2027-28, 2027-28",
-     "pe_value": -1450000000,
-     "gap": -0.1471,
+     "estimate": null,
+     "estimate_label": null,
+     "pe_value": null,
+     "gap": null,
      "gap_unbounded": false,
      "group_gap": null,
      "sign_disagrees": false,
      "over_threshold": false,
-     "nearest_estimate": null,
-     "nearest_pe_value": null,
-     "nearest_gap": null,
-     "status": "comparable",
-     "cause": null,
-     "pe_missing": null
+     "nearest_estimate": "extend_vat_cut_cost_fy2027",
+     "nearest_pe_value": -1450000000,
+     "nearest_gap": -0.1471,
+     "status": "concept_mismatch",
+     "cause": "RF gives an annual cost in future years without stating an electricity price path or whether it allows for changes in demand. The dashboard costs a specified 2027-28 scenario at fixed consumption.",
+     "pe_missing": "RF gives an annual cost in future years without stating an electricity price path or whether it allows for changes in demand. The dashboard costs a specified 2027-28 scenario at fixed consumption."
     },
     {
      "claim": "rf_ro_fit_saving_fy2027",
@@ -1088,7 +1090,7 @@
      "url": "https://www.resolutionfoundation.org/comment/trimming-the-vat/",
      "locator": "paragraph comparing the VAT cut with levies",
      "metric": "average_annual_gain",
-     "basis": "static",
+     "basis": "unstated",
      "program": "renewables_obligation_and_feed_in_tariffs",
      "period": 2028,
      "fy": "2027-28",
@@ -1097,20 +1099,20 @@
      "value": 42.0,
      "value_raw": "£42 per year",
      "sign_convention": "positive = gain to households (printed as a bill saving)",
-     "estimate": "remove_levies_avg_gain_fy2027",
-     "estimate_label": "Average gain per household (all households) from the remaining 25% of the RO and the FiT moved to taxation, 2027-28",
-     "pe_value": 130,
-     "gap": 2.0952,
+     "estimate": null,
+     "estimate_label": null,
+     "pe_value": null,
+     "gap": null,
      "gap_unbounded": false,
      "group_gap": null,
      "sign_disagrees": false,
-     "over_threshold": true,
-     "nearest_estimate": null,
-     "nearest_pe_value": null,
-     "nearest_gap": null,
-     "status": "comparable",
-     "cause": "The dashboard does not price the two levies. It sets the cut so that it takes £120 off a typical 2027-28 electricity bill of 2,500 kWh, a figure it takes from press reports with a £3.2bn price tag (LEVY_SAVING_TYPICAL in budget_options.py, citing the Guardian of 6 October and the FT of 11 October 2026), and applies that share, 12.6%, to every GB household's electricity bill. The remaining 25% of the Renewables Obligation and the Feed-in Tariffs are worth far less: CBP prices them together at c. £1.5bn and £53 a household (£780m and £730m), RF at £42 a year and, as mean averages, £26 and £24 a year, Good Energy at £0.61bn and £0.57bn (£20.45 and £19.25 on a typical bill), and HM Treasury's costing of the 75% of the domestic RO already funded (-£2,100m in 2027-28) puts the remaining quarter near £0.7bn. £120 is the size producers give for removing every remaining policy cost: RF's mean of £128 for all of them (Power struggle), the MCS Foundation's average of around £120 (at its archetypes' 3,955 kWh), the REA's £112 for a typical bill. So the option prices that wider change under the narrower label (annotation wider-levy-scope): its £3.83bn is close to RF's £3.75bn for every remaining policy cost plus the Carbon Price Support, and 20-28% above the REA's £3.2bn and the MCS Foundation's just over £3bn. The year does not close the gap: the producers' figures are at 2026 levy rates, the RO part falls in 2027-28 (the Treasury's 75% costing goes from £2,580m in 2026-27 to £2,100m), and the FiT part (£0.57bn in Good Energy's table to c. £0.73bn in CBP's) is too small to make up a difference of about £2.3bn whatever its indexation. RF's £42 is per household and the dashboard's £130 is the mean over all households; the dashboard's own typical-household saving is £120, so the statistic accounts for little of the gap.",
-     "pe_missing": null
+     "over_threshold": false,
+     "nearest_estimate": "remove_levies_avg_gain_fy2027",
+     "nearest_pe_value": 130,
+     "nearest_gap": 2.0952,
+     "status": "concept_mismatch",
+     "cause": "RF quotes an annual bill saving without stating the bill statistic, the demand response or a 2027-28 levy schedule. The dashboard gives a 2027-28 mean over households.",
+     "pe_missing": "RF quotes an annual bill saving without stating the bill statistic, the demand response or a 2027-28 levy schedule. The dashboard gives a 2027-28 mean over households."
     },
     {
      "claim": "ifs_vat_permanent_cost_fy2027",
@@ -1121,7 +1123,7 @@
      "url": "https://ifs.org.uk/system/files/2026-10/IFS_Green_Budget_2026_0.pdf",
      "locator": "chapter 'The outlook for the public finances', section 'Temporary giveaways', printed page 88 (PDF page 89)",
      "metric": "revenue_change",
-     "basis": "static",
+     "basis": "unstated",
      "program": "domestic_electricity_vat",
      "period": 2028,
      "fy": "2027-28",
@@ -1130,20 +1132,20 @@
      "value": 1500000000.0,
      "value_raw": "around £1.5 billion",
      "sign_convention": "positive = cost to the Exchequer (printed as a cost)",
-     "estimate": "extend_vat_cut_cost_fy2027",
-     "estimate_label": "Cost to government of the 0% VAT on domestic electricity kept through 2027-28, 2027-28",
-     "pe_value": -1450000000,
-     "gap": -0.0333,
+     "estimate": null,
+     "estimate_label": null,
+     "pe_value": null,
+     "gap": null,
      "gap_unbounded": false,
      "group_gap": null,
      "sign_disagrees": false,
      "over_threshold": false,
-     "nearest_estimate": null,
-     "nearest_pe_value": null,
-     "nearest_gap": null,
-     "status": "comparable",
-     "cause": null,
-     "pe_missing": null
+     "nearest_estimate": "extend_vat_cut_cost_fy2027",
+     "nearest_pe_value": -1450000000,
+     "nearest_gap": -0.0333,
+     "status": "concept_mismatch",
+     "cause": "IFS gives an illustrative annual cost that depends on future electricity spending. It does not state a demand response or specify the dashboard's 2027-28 scenario.",
+     "pe_missing": "IFS gives an illustrative annual cost that depends on future electricity spending. It does not state a demand response or specify the dashboard's 2027-28 scenario."
     },
     {
      "claim": "cbp_ro_fit_cost_fy2027",
@@ -1286,7 +1288,7 @@
      "url": "https://assets.publishing.service.gov.uk/media/6978a8b51c24881f40a4d675/continuing-the-warm-home-discount-scheme-impact-assessment.pdf",
      "locator": "'Estimated cohort size', paragraph 40, PDF page 11",
      "metric": "affected_count",
-     "basis": "static",
+     "basis": "forecast",
      "program": "warm_home_discount",
      "period": 2027,
      "fy": "2026-27",
@@ -1295,20 +1297,20 @@
      "value": 5900000.0,
      "value_raw": "around 5.9m",
      "sign_convention": null,
-     "estimate": "whd_top_up_households_fy2026",
-     "estimate_label": "Households reached by the Warm Home Discount +£100 (means-tested-household proxy), 2026-27",
-     "pe_value": 7850000,
-     "gap": 0.3305,
+     "estimate": null,
+     "estimate_label": null,
+     "pe_value": null,
+     "gap": null,
      "gap_unbounded": false,
      "group_gap": null,
      "sign_disagrees": false,
-     "over_threshold": true,
-     "nearest_estimate": null,
-     "nearest_pe_value": null,
-     "nearest_gap": null,
-     "status": "constructed",
-     "cause": "The dashboard's proxy pays the £100 to every Great Britain household where anyone receives a listed means-tested benefit (the note on the option in its results file), so it reaches 7.85m households, close to the 8.3m DESNZ estimates are on a qualifying benefit. Not all of them receive the Warm Home Discount: the benefit recipient or partner must be named on the energy bill and data matching misses some households, so DESNZ expects around 5.9m rebates, from about 85% of Pension Credit recipients and about 70% of recipients of other means-tested benefits (impact assessment, paragraphs 38 to 40). A top-up paid with the rebate reaches those 5.9m, so the proxy overstates its reach by about a third. The dashboard states the gap itself ('Modelled caseload 7.8m households against about 6m in official estimates').",
-     "pe_missing": null
+     "over_threshold": false,
+     "nearest_estimate": "whd_top_up_households_fy2026",
+     "nearest_pe_value": 7850000,
+     "nearest_gap": 0.3305,
+     "status": "concept_mismatch",
+     "cause": "DESNZ forecasts rebates after supplier matching and delivery losses. The dashboard's static eligibility proxy assumes full take-up and does not apply those delivery losses. The dashboard's proxy pays the £100 to every Great Britain household where anyone receives a listed means-tested benefit (the note on the option in its results file), so it reaches 7.85m households, close to the 8.3m DESNZ estimates are on a qualifying benefit. Not all of them receive the Warm Home Discount: the benefit recipient or partner must be named on the energy bill and data matching misses some households, so DESNZ expects around 5.9m rebates, from about 85% of Pension Credit recipients and about 70% of recipients of other means-tested benefits (impact assessment, paragraphs 38 to 40). A top-up paid with the rebate reaches those 5.9m, so the proxy overstates its reach by about a third. The dashboard states the gap itself ('Modelled caseload 7.8m households against about 6m in official estimates').",
+     "pe_missing": "DESNZ forecasts rebates after supplier matching and delivery losses. The dashboard's static eligibility proxy assumes full take-up and does not apply those delivery losses."
     },
     {
      "claim": "mcs_all_levies_cost_fy2027",
@@ -1880,7 +1882,7 @@
      "url": "https://www.gov.uk/government/news/breathing-space-on-your-energy-bill",
      "locator": "second paragraph",
      "metric": "average_annual_gain",
-     "basis": "static",
+     "basis": "unstated",
      "program": "domestic_electricity_vat",
      "period": 2028,
      "fy": "2027-28",
@@ -1889,20 +1891,20 @@
      "value": 45.0,
      "value_raw": "£45",
      "sign_convention": "positive = gain to households (printed as a bill saving)",
-     "estimate": "extend_vat_cut_avg_gain_fy2027",
-     "estimate_label": "Average gain per household (all households) from the 0% VAT on domestic electricity kept through 2027-28, 2027-28",
-     "pe_value": 49,
-     "gap": 0.0889,
+     "estimate": null,
+     "estimate_label": null,
+     "pe_value": null,
+     "gap": null,
      "gap_unbounded": false,
      "group_gap": null,
      "sign_disagrees": false,
      "over_threshold": false,
-     "nearest_estimate": null,
-     "nearest_pe_value": null,
-     "nearest_gap": null,
-     "status": "comparable",
-     "cause": null,
-     "pe_missing": null
+     "nearest_estimate": "extend_vat_cut_avg_gain_fy2027",
+     "nearest_pe_value": 49,
+     "nearest_gap": 0.0889,
+     "status": "concept_mismatch",
+     "cause": "DESNZ reports an annualised saving for the cut announced for October 2026. The dashboard gives a mean for a 2027-28 extension at its own electricity prices and consumption, and DESNZ does not state a demand response.",
+     "pe_missing": "DESNZ reports an annualised saving for the cut announced for October 2026. The dashboard gives a mean for a 2027-28 extension at its own electricity prices and consumption, and DESNZ does not state a demand response."
     }
    ]
   },
@@ -1913,7 +1915,9 @@
    "slug": "free-childcare-reform",
    "title": "Free childcare hours and a 75% subsidy",
    "url": "https://policyengine.org/uk/free-childcare-reform",
-   "deployments": [],
+   "deployments": [
+    "https://free-childcare-reform.vercel.app/uk/free-childcare-reform"
+   ],
    "owner": "vahid-ahmadi",
    "published": "2026-09-03",
    "current_pins": [
@@ -2398,7 +2402,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "IPPR adds the 15 hours to the 2022 system, when under-threes of working parents had no funded hours and only disadvantaged two-year-olds had 15. The analysis's free-hours leg starts from the system after the 2023-25 expansion, where under-threes of working parents under £100,000 already have 30 hours, gives 15 hours to the children not already entitled, from age 1 rather than six or nine months (FRS ages are whole years: reforms.py), in 2027-28 to 2029-30, and publishes no figure for one age group or on IPPR's baseline."
     },
@@ -2431,7 +2435,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "IPPR adds the 15 hours to the 2022 system, when under-threes of working parents had no funded hours and only disadvantaged two-year-olds had 15. The analysis's free-hours leg starts from the system after the 2023-25 expansion, where under-threes of working parents under £100,000 already have 30 hours, gives 15 hours to the children not already entitled, from age 1 rather than six or nine months (FRS ages are whole years: reforms.py), in 2027-28 to 2029-30, and publishes no figure for one age group or on IPPR's baseline."
     },
@@ -2464,7 +2468,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "IPPR's figure is the total cost of one subsidy replacing both Tax-Free Childcare and the UC childcare element (95% for UC families) and covering school-age care, in a world with 30 free hours for every child from six months, at 2022 rates. The analysis publishes the change in spending from replacing Tax-Free Childcare alone with a 75% subsidy, keeping the UC element at 85% and the 2025 entitlements, in 2027-28 to 2029-30. Its results file also holds the reform's spending on the subsidy (legs.subsidy.spending.tax_free_childcare, 5.5062 in 2027), which the dashboard does not publish and which leaves out UC families; neither figure measures IPPR's quantity."
     },
@@ -2497,7 +2501,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "NEF's figure is the net cost of replacing the whole system (the funded hours, Tax-Free Childcare and UC childcare support) with 15 universal hours from nine months plus an earnings cap on further hours, once families buy more childcare. The analysis keeps the working-parent 30 hours and the UC element, lets no childcare use respond to the 75% subsidy (results file subsidy_take_up.note: 'Neither models new childcare use'), treats 90.53% of new free hours as displacing care families already buy (assumptions.free_hours_displacement), and publishes no figure on NEF's definition."
     },
@@ -2530,7 +2534,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "NEF's figure is the net cost of replacing the whole system (the funded hours, Tax-Free Childcare and UC childcare support) with 15 universal hours from nine months plus an earnings cap on further hours, once families buy more childcare. The analysis keeps the working-parent 30 hours and the UC element, lets no childcare use respond to the 75% subsidy (results file subsidy_take_up.note: 'Neither models new childcare use'), treats 90.53% of new free hours as displacing care families already buy (assumptions.free_hours_displacement), and publishes no figure on NEF's definition."
     }
@@ -2543,7 +2547,9 @@
    "slug": "marriage",
    "title": "Marriage calculator",
    "url": "https://policyengine.org/uk/marriage",
-   "deployments": [],
+   "deployments": [
+    "https://marriage-zeta-beryl.vercel.app/us/marriage?country=uk"
+   ],
    "owner": "max-ghenis",
    "published": "2026-09-11",
    "current_pins": [],
@@ -2627,7 +2633,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -2660,7 +2666,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -2693,7 +2699,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -2726,7 +2732,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -2759,7 +2765,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -2792,7 +2798,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -2825,7 +2831,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -2858,7 +2864,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -2891,7 +2897,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -2924,7 +2930,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -2957,7 +2963,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -2990,7 +2996,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3023,7 +3029,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3056,7 +3062,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3089,7 +3095,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3122,7 +3128,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3155,7 +3161,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3188,7 +3194,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3221,7 +3227,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3254,7 +3260,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3287,7 +3293,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3320,7 +3326,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3353,7 +3359,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3386,7 +3392,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3419,7 +3425,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3452,7 +3458,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3485,7 +3491,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3518,7 +3524,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3551,7 +3557,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3584,7 +3590,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3617,7 +3623,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3650,7 +3656,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3683,7 +3689,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3716,7 +3722,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3749,7 +3755,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator computes taxes and benefits for households the user enters and publishes no fixed population aggregate, share or average with which to compare this IFS estimate."
     },
@@ -3782,7 +3788,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine household calculator publishes no aggregate or fixed household estimate; it calculates results for inputs entered by the user."
     },
@@ -3815,7 +3821,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine household calculator publishes no aggregate or fixed household estimate; it calculates results for inputs entered by the user."
     },
@@ -3848,7 +3854,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -3881,7 +3887,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -3914,7 +3920,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -3947,7 +3953,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -3980,7 +3986,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -4013,7 +4019,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -4046,7 +4052,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -4079,7 +4085,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -4112,7 +4118,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -4145,7 +4151,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -4178,7 +4184,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -4211,7 +4217,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -4244,7 +4250,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -4277,7 +4283,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -4310,7 +4316,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -4343,7 +4349,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -4376,7 +4382,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -4409,7 +4415,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -4442,7 +4448,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -4475,7 +4481,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Marriage calculator publishes no fixed population aggregate and no pinned result for this historical OECD hypothetical household; its results depend on the household the user enters."
     },
@@ -4508,7 +4514,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -4541,7 +4547,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -4574,7 +4580,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -4607,7 +4613,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -4640,7 +4646,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -4673,7 +4679,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -4706,7 +4712,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -4739,7 +4745,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -4772,7 +4778,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -4805,7 +4811,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -4838,7 +4844,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -4871,7 +4877,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -4904,7 +4910,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -4937,7 +4943,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -4970,7 +4976,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5003,7 +5009,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5036,7 +5042,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5069,7 +5075,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5102,7 +5108,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5135,7 +5141,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5168,7 +5174,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5201,7 +5207,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5234,7 +5240,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5267,7 +5273,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5300,7 +5306,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5333,7 +5339,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5366,7 +5372,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5399,7 +5405,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5432,7 +5438,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5465,7 +5471,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5498,7 +5504,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5531,7 +5537,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5564,7 +5570,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5597,7 +5603,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5630,7 +5636,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5663,7 +5669,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5696,7 +5702,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5729,7 +5735,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5762,7 +5768,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     },
@@ -5795,7 +5801,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The PolicyEngine Marriage calculator publishes no aggregate or fixed household estimate; it calculates tax and benefit differences only for the household entered by its user."
     }
@@ -5808,7 +5814,9 @@
    "slug": "middle-east-war-living-standards",
    "title": "Impact of the Middle East war on UK living standards",
    "url": "https://policyengine.org/uk/middle-east-war-living-standards",
-   "deployments": [],
+   "deployments": [
+    "https://uk-energy-shock-impact.vercel.app/uk/middle-east-war-living-standards"
+   ],
    "owner": "vahid-ahmadi",
    "published": "2026-09-25",
    "current_pins": [
@@ -5858,14 +5866,14 @@
     }
    ],
    "claims": 34,
-   "compared": 2,
-   "beside_nearest": 3,
+   "compared": 0,
+   "beside_nearest": 5,
    "over_threshold": 0,
    "sign_disagreements": 0,
    "explained": 0,
    "pending": 0,
    "unbounded_gaps": 0,
-   "max_abs_gap": 0.0882,
+   "max_abs_gap": null,
    "tracking_issues": [],
    "search_log": "https://github.com/PolicyEngine/policyengine-scorecard/blob/main/sources/analysis-uk-middle-east-war-living-standards/search_log.json",
    "comparisons": [
@@ -5898,7 +5906,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "RF's figure is the median working-age household's real-income loss in 2026-27 against a no-conflict forecast; the analysis estimates the mean direct cost of the price rises per household in 2027-28 (household_cost_low, _central, _severe: £538, £1,334, £2,304), a different year and statistic."
     },
@@ -5931,7 +5939,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "A rise in the typical annual bill under the price cap at sustained March 2026 prices; the analysis's energy channel is the mean rise in each household's own gas and electricity spending over 2027-28 (energy_bill_rise_low, _central, _severe: £238, £713, £1,426), a different period and statistic. The dashboard sets RF's ~£500 beside that channel in its comparison table."
     },
@@ -5964,7 +5972,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "A change in the annualised price cap for the July-September 2026 quarter; the analysis's energy channel is the mean rise in each household's own gas and electricity spending over 2027-28 (energy_bill_rise_low, _central, _severe: £238, £713, £1,426), a different period and statistic. The dashboard sets RF's ~£500 beside that channel in its comparison table."
     },
@@ -5997,7 +6005,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "A change in the annualised price cap for the July-September 2026 quarter; the analysis's energy channel is the mean rise in each household's own gas and electricity spending over 2027-28 (energy_bill_rise_low, _central, _severe: £238, £713, £1,426), a different period and statistic. The dashboard sets RF's ~£500 beside that channel in its comparison table."
     },
@@ -6030,7 +6038,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "A change in the annualised price cap for the July-September 2026 quarter; the analysis's energy channel is the mean rise in each household's own gas and electricity spending over 2027-28 (energy_bill_rise_low, _central, _severe: £238, £713, £1,426), a different period and statistic. The dashboard sets RF's ~£500 beside that channel in its comparison table."
     },
@@ -6063,7 +6071,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "An annualised 2026-27 cost of bringing forward planned Universal Credit rises; the analysis's accelerated uprating raises CPI-uprated benefits by the shock's residual CPI addition in 2027-28 (accelerated_uprating_cost_low, _central, _severe: £0.66bn, £3.64bn, £7.27bn), a different policy and year."
     },
@@ -6096,7 +6104,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The analysis publishes the total cost of energy, fuel and food rises for 2027-28 (scenarios.*.summary.total_impact_bn: £17.0bn, £42.1bn, £72.7bn), which no registered metric names; RF's figure is energy and fuel only, in calendar 2026."
     },
@@ -6129,7 +6137,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "A blanket discount sized to offset a 1.5 point CPI rise for a year from Q3 2026; the analysis's Energy Price Guarantee pays each household's bill rise above 10% in 2027-28 (epg_cost_low, _central, _severe: £2.5bn, £17.51bn, £40.02bn), a different design and year."
     },
@@ -6162,7 +6170,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "RF's shares are for the six-month cut in 2026-27; the analysis gives quintile shares of its full-year 2027-28 extension (policy_responses.*.elec_vat_cut.by_quintile.benefit_share_pct: 18.8% to the top quintile in every scenario, quintiles of PolicyEngine's household income decile), a different year and period of relief."
     },
@@ -6195,7 +6203,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "RF's shares are for the six-month cut in 2026-27; the analysis gives quintile shares of its full-year 2027-28 extension (policy_responses.*.elec_vat_cut.by_quintile.benefit_share_pct: 18.8% to the bottom quintile in every scenario, quintiles of PolicyEngine's household income decile), a different year and period of relief."
     },
@@ -6208,7 +6216,7 @@
      "url": "https://www.resolutionfoundation.org/comment/trimming-the-vat/",
      "locator": "comment, 'Finally, the Government should be clear' paragraph",
      "metric": "revenue_change",
-     "basis": "static",
+     "basis": "unstated",
      "program": "domestic_electricity_vat",
      "period": 2028,
      "fy": "2027-28",
@@ -6217,20 +6225,20 @@
      "value": 1700000000,
      "value_raw": "£1.7 billion",
      "sign_convention": "positive = cost to the Exchequer",
-     "estimate": "elec_vat_cut_cost_low",
-     "estimate_label": "Gross outlay of the electricity VAT cut extension, Summer 2026 prices, 2027-28",
-     "pe_value": -1550000000.0,
-     "gap": -0.0882,
+     "estimate": null,
+     "estimate_label": null,
+     "pe_value": null,
+     "gap": null,
      "gap_unbounded": false,
      "group_gap": null,
      "sign_disagrees": false,
      "over_threshold": false,
-     "nearest_estimate": null,
-     "nearest_pe_value": null,
-     "nearest_gap": null,
-     "status": "constructed",
-     "cause": null,
-     "pe_missing": null
+     "nearest_estimate": "elec_vat_cut_cost_low",
+     "nearest_pe_value": -1550000000.0,
+     "nearest_gap": -0.0882,
+     "status": "concept_mismatch",
+     "cause": "RF gives an annual cost in future years without stating an electricity price path or whether it allows for changes in demand. The dashboard costs a specified 2027-28 scenario at fixed consumption.",
+     "pe_missing": "RF gives an annual cost in future years without stating an electricity price path or whether it allows for changes in demand. The dashboard costs a specified 2027-28 scenario at fixed consumption."
     },
     {
      "claim": "rf_fuel_duty_gradual_reversal_cost_fy2028",
@@ -6274,7 +6282,7 @@
      "url": "https://ifs.org.uk/system/files/2026-10/IFS_Green_Budget_2026_0.pdf",
      "locator": "chapter 2, section 2.4, 'Temporary giveaways', printed page 88 (PDF page 89)",
      "metric": "revenue_change",
-     "basis": "static",
+     "basis": "unstated",
      "program": "domestic_electricity_vat",
      "period": 2028,
      "fy": "2027-28",
@@ -6283,20 +6291,20 @@
      "value": 1500000000,
      "value_raw": "£1.5 billion",
      "sign_convention": "positive = cost to the Exchequer",
-     "estimate": "elec_vat_cut_cost_low",
-     "estimate_label": "Gross outlay of the electricity VAT cut extension, Summer 2026 prices, 2027-28",
-     "pe_value": -1550000000.0,
-     "gap": 0.0333,
+     "estimate": null,
+     "estimate_label": null,
+     "pe_value": null,
+     "gap": null,
      "gap_unbounded": false,
      "group_gap": null,
      "sign_disagrees": false,
      "over_threshold": false,
-     "nearest_estimate": null,
-     "nearest_pe_value": null,
-     "nearest_gap": null,
-     "status": "constructed",
-     "cause": null,
-     "pe_missing": null
+     "nearest_estimate": "elec_vat_cut_cost_low",
+     "nearest_pe_value": -1550000000.0,
+     "nearest_gap": 0.0333,
+     "status": "concept_mismatch",
+     "cause": "IFS gives an illustrative annual cost that depends on future electricity spending. It does not state a demand response or specify the dashboard's 2027-28 scenario.",
+     "pe_missing": "IFS gives an illustrative annual cost that depends on future electricity spending. It does not state a demand response or specify the dashboard's 2027-28 scenario."
     },
     {
      "claim": "ifs_fuel_duty_5p_permanent_and_freeze_obr_inflation",
@@ -6393,7 +6401,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "A 2029-30 cost; the analysis estimates 2027-28 only."
     },
@@ -6426,7 +6434,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "A 2029-30 cost; the analysis estimates 2027-28 only."
     },
@@ -6459,7 +6467,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The Government's cost is for the six-month cut in 2026-27; the analysis costs a full-year extension in 2027-28 (elec_vat_cut_cost_low, _central, _severe: £1.55bn, £1.95bn, £2.56bn), a different year and length of relief."
     },
@@ -6492,7 +6500,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "A saving on the October 2026 annualised cap; the analysis's counterpart is the mean support per household from its full-year 2027-28 extension (policy_responses.*.elec_vat_cut.avg_benefit_per_hh: £49, £62, £81, shown on the dashboard's policy tab), a different period and statistic."
     },
@@ -6525,7 +6533,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "NIESR counts households below an absolute after-housing-costs line in 2026-27, from a functional VAR of oil shocks and the income distribution; the analysis counts households below an anchored before-housing-costs line in 2027-28 after netting the price rises off income (newly_below_line_households_low, _central, _severe: 185,699, 750,843, 1,159,588), a different year, line and method."
     },
@@ -6558,7 +6566,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "A relative-poverty count for 2026-27, whose line moves with the median; the analysis holds its line fixed at the 2027-28 pre-shock median and counts households newly below it in 2027-28, a different year and line."
     },
@@ -6591,7 +6599,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "A £10 a week uplift for six months of 2026-27; the analysis costs a £20 a week uplift for the whole of 2027-28 (uc_uplift_cost_low, _central, _severe: £6.28bn), a different policy and year."
     },
@@ -6624,7 +6632,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "NIESR's figures are 2026-27 increases by income decile; the analysis gives the shock's energy and fuel cost against no shock in 2027-28 by income quintile (scenarios.*.by_quintile.energy and .fuel), a different year and grouping."
     },
@@ -6657,7 +6665,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "NIESR's figures are 2026-27 increases by income decile; the analysis gives the shock's energy and fuel cost against no shock in 2027-28 by income quintile (scenarios.*.by_quintile.energy and .fuel), a different year and grouping."
     },
@@ -6690,7 +6698,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "NIESR's figures are 2026-27 increases by income decile; the analysis gives the shock's energy and fuel cost against no shock in 2027-28 by income quintile (scenarios.*.by_quintile.energy and .fuel), a different year and grouping."
     },
@@ -6723,7 +6731,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "A cap holding prices at the April 2026 cap, on July 2026 projections; the analysis's Energy Price Guarantee pays each household's bill rise above 10% in 2027-28 (epg_cost_low, _central, _severe: £2.5bn, £17.51bn, £40.02bn), a different design and year."
     },
@@ -6756,7 +6764,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "Cebr's is a calendar-2026 real-income loss including slower wage growth, against its pre-conflict forecast; the analysis estimates the direct cost of the price rises at fixed consumption in 2027-28 (household_cost_low, _central, _severe: £538, £1,334, £2,304), with no wage or labour-market effects."
     },
@@ -6789,7 +6797,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "Cebr's is a calendar-2027 real-income loss including slower wage growth, against its pre-conflict forecast; the analysis estimates the direct cost of the price rises at fixed consumption in 2027-28 (household_cost_low, _central, _severe: £538, £1,334, £2,304), with no wage or labour-market effects."
     },
@@ -6822,7 +6830,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "An aggregate calendar-2026 real-income loss including wage effects; the analysis's aggregate is the total cost of the price rises in 2027-28 (scenarios.*.summary.total_impact_bn), which no registered metric names."
     },
@@ -6855,7 +6863,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "An aggregate calendar-2027 real-income loss including wage effects; the analysis's aggregate is the total cost of the price rises in 2027-28 (scenarios.*.summary.total_impact_bn), which no registered metric names."
     },
@@ -6888,7 +6896,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "An annualised cost at 2026 price caps of a percentage cut to whole bills for half or two-thirds of households by equivalised income; the analysis's social tariff offsets half the energy price rise for Universal Credit households and those with household net income below £20,000 in 2027-28 (social_tariff_cost_low, _central, _severe: £0.71bn, £2.12bn, £4.25bn), a different design and year."
     },
@@ -6921,7 +6929,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "An annualised cost at 2026 price caps of a percentage cut to whole bills for half or two-thirds of households by equivalised income; the analysis's social tariff offsets half the energy price rise for Universal Credit households and those with household net income below £20,000 in 2027-28 (social_tariff_cost_low, _central, _severe: £0.71bn, £2.12bn, £4.25bn), a different design and year."
     },
@@ -6954,7 +6962,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "An annualised cost at 2026 price caps of a percentage cut to whole bills for half or two-thirds of households by equivalised income; the analysis's social tariff offsets half the energy price rise for Universal Credit households and those with household net income below £20,000 in 2027-28 (social_tariff_cost_low, _central, _severe: £0.71bn, £2.12bn, £4.25bn), a different design and year."
     },
@@ -6987,7 +6995,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "An annualised cost at 2026 price caps of a percentage cut to whole bills for half or two-thirds of households by equivalised income; the analysis's social tariff offsets half the energy price rise for Universal Credit households and those with household net income below £20,000 in 2027-28 (social_tariff_cost_low, _central, _severe: £0.71bn, £2.12bn, £4.25bn), a different design and year."
     }
@@ -7000,7 +7008,9 @@
    "slug": "triple-lock",
    "title": "The Burnham plan vs the triple lock",
    "url": "https://policyengine.org/uk/triple-lock",
-   "deployments": [],
+   "deployments": [
+    "https://uk-triple-lock.vercel.app/uk/triple-lock"
+   ],
    "owner": "vahid-ahmadi",
    "published": "2026-10-16",
    "current_pins": [
@@ -7051,14 +7061,14 @@
     }
    ],
    "claims": 35,
-   "compared": 16,
-   "beside_nearest": 16,
+   "compared": 12,
+   "beside_nearest": 20,
    "over_threshold": 4,
    "sign_disagreements": 0,
    "explained": 3,
    "pending": 1,
    "unbounded_gaps": 0,
-   "max_abs_gap": 1.7842,
+   "max_abs_gap": 0.587,
    "tracking_issues": [
     "https://github.com/PolicyEngine/uk-triple-lock/issues/13"
    ],
@@ -7214,20 +7224,20 @@
      "value": 4000000000.0,
      "value_raw": "around £4 billion",
      "sign_convention": "positive = saving (the reform 'will save around £4 billion per year')",
-     "estimate": "ev_gross_fy2034",
-     "estimate_label": "Expected gross saving, Burnham plan vs triple lock, 2034-35",
-     "pe_value": -3211813254.6700063,
-     "gap": -0.197,
+     "estimate": null,
+     "estimate_label": null,
+     "pe_value": null,
+     "gap": null,
      "gap_unbounded": false,
      "group_gap": null,
      "sign_disagrees": false,
      "over_threshold": false,
-     "nearest_estimate": null,
-     "nearest_pe_value": null,
-     "nearest_gap": null,
-     "status": "comparable",
-     "cause": "The comparison takes IFS's 'around £4 billion' as cash and gross, the basis of the dashboard's figure; IFS states neither. If it is in today's prices, as the £11bn in the paragraph before it is, its cash value in 2034-35 is higher (about £4.7bn at 2% a year inflation) and the gap about -32%. If it is net of tax, the dashboard's figure is £2.30bn net and the gap -43%. Either reading would put it over the threshold, so the -20% here rests on the cash, gross reading.",
-     "pe_missing": null
+     "nearest_estimate": "ev_gross_fy2034",
+     "nearest_pe_value": -3211813254.6700063,
+     "nearest_gap": -0.197,
+     "status": "concept_mismatch",
+     "cause": "IFS gives no price base and does not specify whether the amount is before or after tax. The dashboard estimate is gross and nominal.",
+     "pe_missing": "IFS gives no price base and does not specify whether the amount is before or after tax. The dashboard estimate is gross and nominal."
     },
     {
      "claim": "ifs_range_low_fy2039",
@@ -7247,20 +7257,20 @@
      "value": 4000000000.0,
      "value_raw": "£4 billion",
      "sign_convention": "positive = saving",
-     "estimate": "ev_gross_fy2039",
-     "estimate_label": "Expected gross saving, Burnham plan vs triple lock, 2039-40",
-     "pe_value": -11136863655.051073,
-     "gap": 1.7842,
+     "estimate": null,
+     "estimate_label": null,
+     "pe_value": null,
+     "gap": null,
      "gap_unbounded": false,
-     "group_gap": 0.0,
+     "group_gap": null,
      "sign_disagrees": false,
      "over_threshold": false,
-     "nearest_estimate": null,
-     "nearest_pe_value": null,
-     "nearest_gap": null,
-     "status": "comparable",
-     "cause": "IFS's £4bn to £20bn is a range of outcomes, where the saving 'could reasonably be'; it is compared, as a range, with the dashboard's expected gross saving for 2039-40 (£11.14bn), which lies inside it. The comparison reads IFS's figures as cash, the basis of the dashboard's figure; IFS does not say whether its range is in cash or today's prices. The dashboard's like-for-like spread, its 'Middle 80% of paths' card (£3.9bn to £18.9bn gross), is computed in the browser from the paths (dataHelpers.js getSavingSpread), so the results file stores no percentile to pin.",
-     "pe_missing": null
+     "nearest_estimate": "ev_gross_fy2039",
+     "nearest_pe_value": -11136863655.051073,
+     "nearest_gap": 1.7842,
+     "status": "concept_mismatch",
+     "cause": "IFS does not specify the price base of its range. The dashboard estimate is gross and nominal and is an expected saving, a different statistic from the range of possible outcomes.",
+     "pe_missing": "IFS does not specify the price base of its range. The dashboard estimate is gross and nominal and is an expected saving, a different statistic from the range of possible outcomes."
     },
     {
      "claim": "ifs_range_high_fy2039",
@@ -7280,20 +7290,20 @@
      "value": 20000000000.0,
      "value_raw": "£20 billion",
      "sign_convention": "positive = saving",
-     "estimate": "ev_gross_fy2039",
-     "estimate_label": "Expected gross saving, Burnham plan vs triple lock, 2039-40",
-     "pe_value": -11136863655.051073,
-     "gap": -0.4432,
+     "estimate": null,
+     "estimate_label": null,
+     "pe_value": null,
+     "gap": null,
      "gap_unbounded": false,
-     "group_gap": 0.0,
+     "group_gap": null,
      "sign_disagrees": false,
      "over_threshold": false,
-     "nearest_estimate": null,
-     "nearest_pe_value": null,
-     "nearest_gap": null,
-     "status": "comparable",
-     "cause": "IFS's £4bn to £20bn is a range of outcomes, where the saving 'could reasonably be'; it is compared, as a range, with the dashboard's expected gross saving for 2039-40 (£11.14bn), which lies inside it. The comparison reads IFS's figures as cash, the basis of the dashboard's figure; IFS does not say whether its range is in cash or today's prices. The dashboard's like-for-like spread, its 'Middle 80% of paths' card (£3.9bn to £18.9bn gross), is computed in the browser from the paths (dataHelpers.js getSavingSpread), so the results file stores no percentile to pin.",
-     "pe_missing": null
+     "nearest_estimate": "ev_gross_fy2039",
+     "nearest_pe_value": -11136863655.051073,
+     "nearest_gap": -0.4432,
+     "status": "concept_mismatch",
+     "cause": "IFS does not specify the price base of its range. The dashboard estimate is gross and nominal and is an expected saving, a different statistic from the range of possible outcomes.",
+     "pe_missing": "IFS does not specify the price base of its range. The dashboard estimate is gross and nominal and is an expected saving, a different statistic from the range of possible outcomes."
     },
     {
      "claim": "ifs_since_2011_fy2026",
@@ -7313,20 +7323,20 @@
      "value": 9000000000.0,
      "value_raw": "£9 billion",
      "sign_convention": "positive = saving (expenditure in 2026-27 'would be £9 billion lower')",
-     "estimate": "history_since_2012_gross_fy2026",
-     "estimate_label": "Gross saving in 2026-27 had the Burnham plan applied from April 2012",
-     "pe_value": -7253585729.199216,
-     "gap": -0.194,
+     "estimate": null,
+     "estimate_label": null,
+     "pe_value": null,
+     "gap": null,
      "gap_unbounded": false,
      "group_gap": null,
      "sign_disagrees": false,
      "over_threshold": false,
-     "nearest_estimate": null,
-     "nearest_pe_value": null,
-     "nearest_gap": null,
-     "status": "comparable",
-     "cause": null,
-     "pe_missing": null
+     "nearest_estimate": "history_since_2012_gross_fy2026",
+     "nearest_pe_value": -7253585729.199216,
+     "nearest_gap": -0.194,
+     "status": "concept_mismatch",
+     "cause": "IFS starts from 2010–11 and excludes the 2022 suspension and the use of RPI in 2011 from its old-lock path. The dashboard starts in April 2012 and uses the triple lock as paid.",
+     "pe_missing": "IFS starts from 2010–11 and excludes the 2022 suspension and the use of RPI in 2011 from its old-lock path. The dashboard starts in April 2012 and uses the triple lock as paid."
     },
     {
      "claim": "rf_decade_2010s_fy2039",
@@ -7489,7 +7499,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The dashboard prints the same quantity, 'today's full new State Pension would be 6.3% lower' had the plan started in April 2012 (results.json trajectories.history.groups[0].level_ratio.2026 = 0.9370), but no registered metric names a change in a benefit's rate, so it cannot be pinned until the proposed metric is decided."
     },
@@ -8162,7 +8172,7 @@
      "url": "https://obr.uk/frs/fiscal-risks-and-sustainability-july-2026/",
      "locator": "Chapter 3, footnote 80 (state pension)",
      "metric": "uprating_premium_over_earnings",
-     "basis": "outturn",
+     "basis": "forecast",
      "program": "state_pension",
      "period": 2040,
      "fy": "2039-40",
@@ -8182,7 +8192,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The dashboard's Benchmarks tab prints the triple lock's expected premium over earnings for the April 2034-2039 rises, 0.55 points a year (results.json expected_value.gap_by_calibration.means_shift.mean_rate_minus_earnings_2034_2039.triple_lock = 0.00546), but no registered metric names an uprating premium over earnings, so it cannot be pinned until the proposed metric is decided."
     },
@@ -8215,7 +8225,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The dashboard's Benchmarks tab prints the triple lock's expected premium over earnings for the April 2034-2039 rises, 0.55 points a year (results.json expected_value.gap_by_calibration.means_shift.mean_rate_minus_earnings_2034_2039.triple_lock = 0.00546), but no registered metric names an uprating premium over earnings, so it cannot be pinned until the proposed metric is decided."
     }
@@ -9157,7 +9167,9 @@
    "slug": "child-poverty-impact-dashboard",
    "title": "Child poverty impact dashboard",
    "url": "https://policyengine.org/us/child-poverty-impact-dashboard",
-   "deployments": [],
+   "deployments": [
+    "https://child-poverty-impact-dashboard-sigma.vercel.app/"
+   ],
    "owner": "david-trimmer",
    "published": "2026-09-15",
    "current_pins": [
@@ -9310,7 +9322,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "CBPP scores tax year 2021 against pre-Rescue Plan law (the $2,000 TCJA credit); the dashboard publishes 2026 only, against OBBBA's $2,200 credit, so no PolicyEngine estimate shares this claim's year. The designs also differ: the 2021 design covers 17-year-olds, and the dashboard's restoration covers children under 17 (see the arpa_ctc_restored world)."
     },
@@ -9343,7 +9355,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "CBPP scores the 2021 design in tax year 2024, against the then-current $2,000 credit (TCJA); the dashboard publishes 2026 only, against OBBBA's $2,200 credit, so no PolicyEngine estimate shares this claim's year. The designs also differ: the 2021 design covers 17-year-olds, and the dashboard's restoration covers children under 17 (see the arpa_ctc_restored world)."
     },
@@ -9376,7 +9388,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "Urban scores the 2021 design in 2018, a typical pre-pandemic year, against the then-current $2,000 credit (TCJA); the dashboard publishes 2026 only, against OBBBA's $2,200 credit, so no PolicyEngine estimate shares this claim's year. The designs also differ: the 2021 design covers 17-year-olds, and the dashboard's restoration covers children under 17 (see the arpa_ctc_restored world)."
     },
@@ -9409,7 +9421,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "Urban scores the 2021 design in 2018, a typical pre-pandemic year, against the then-current $2,000 credit (TCJA); the dashboard publishes 2026 only, against OBBBA's $2,200 credit, so no PolicyEngine estimate shares this claim's year. The designs also differ: the 2021 design covers 17-year-olds, and the dashboard's restoration covers children under 17 (see the arpa_ctc_restored world)."
     },
@@ -9442,7 +9454,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "Urban scores the 2021 design in 2018, a typical pre-pandemic year, against the then-current $2,000 credit (TCJA); the dashboard publishes 2026 only, against OBBBA's $2,200 credit, so no PolicyEngine estimate shares this claim's year. The designs also differ: the 2021 design covers 17-year-olds, and the dashboard's restoration covers children under 17 (see the arpa_ctc_restored world)."
     },
@@ -9475,7 +9487,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "PPIC scores the 2021 design in 2018 data on the California Poverty Measure, against the then-current $2,000 credit (TCJA); the dashboard publishes 2026 only, against OBBBA's $2,200 credit, so no PolicyEngine estimate shares this claim's year. The designs also differ: the 2021 design covers 17-year-olds, and the dashboard's restoration covers children under 17 (see the arpa_ctc_restored world)."
     },
@@ -9508,7 +9520,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "ITEP scores the 2021 design in 2023, against the then-current $2,000 credit (TCJA); the dashboard publishes 2026 only, against OBBBA's $2,200 credit, so no PolicyEngine estimate shares this claim's year. The designs also differ: the 2021 design covers 17-year-olds, and the dashboard's restoration covers children under 17 (see the arpa_ctc_restored world)."
     },
@@ -9541,7 +9553,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "A national cost on 2019 survey data (2018 incomes), against the $2,000 credit; the dashboard publishes the cost for California households in 2026 only, against OBBBA's $2,200 credit, and its restoration leaves out 17-year-olds."
     },
@@ -9574,7 +9586,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "National, for 2021, and measured against no Child Tax Credit at all; the dashboard publishes the effect of restoring the 2021 amounts on top of OBBBA's $2,200 credit, for California in 2026."
     },
@@ -9607,7 +9619,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The whole 2021 credit against no Child Tax Credit, in 2021; the dashboard publishes the effect of restoring the 2021 amounts on top of OBBBA's $2,200 credit in 2026, and its restoration leaves out 17-year-olds."
     },
@@ -9640,7 +9652,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The whole 2021 credit against no Child Tax Credit, in 2021; the dashboard publishes the effect of restoring the 2021 amounts on top of OBBBA's $2,200 credit in 2026, and its restoration leaves out 17-year-olds."
     }
@@ -9653,7 +9665,9 @@
    "slug": "futa-wage-base-dashboard",
    "title": "FUTA taxable wage base dashboard",
    "url": "https://policyengine.org/us/futa-wage-base-dashboard",
-   "deployments": [],
+   "deployments": [
+    "https://futa-wage-base-dashboard.vercel.app/"
+   ],
    "owner": "david-trimmer",
    "published": "2026-09-17",
    "current_pins": [
@@ -9719,8 +9733,8 @@
      "url": "https://www.cbo.gov/system/files/2019-06/54667-budgetoptions-2.pdf",
      "locator": "Revenues—Option 23, printed page 264 (PDF page 274)",
      "metric": "revenue_change",
-     "basis": "static",
-     "program": "futa_with_income_and_payroll_tax_offset",
+     "basis": "post_behavioural",
+     "program": "futa_and_suta_with_income_and_payroll_tax_offset",
      "period": 2026,
      "fy": null,
      "value_kind": "point",
@@ -9752,8 +9766,8 @@
      "url": "https://www.cbo.gov/system/files/2019-06/54667-budgetoptions-2.pdf",
      "locator": "Revenues—Option 23, printed page 264 (PDF page 274)",
      "metric": "revenue_change",
-     "basis": "static",
-     "program": "futa_with_income_and_payroll_tax_offset",
+     "basis": "post_behavioural",
+     "program": "futa_and_suta_with_income_and_payroll_tax_offset",
      "period": 2027,
      "fy": null,
      "value_kind": "point",
@@ -9785,8 +9799,8 @@
      "url": "https://www.cbo.gov/system/files/2019-06/54667-budgetoptions-2.pdf",
      "locator": "Revenues—Option 23, printed page 264 (PDF page 274)",
      "metric": "revenue_change",
-     "basis": "static",
-     "program": "futa_with_income_and_payroll_tax_offset",
+     "basis": "post_behavioural",
+     "program": "futa_and_suta_with_income_and_payroll_tax_offset",
      "period": 2028,
      "fy": null,
      "value_kind": "point",
@@ -9818,8 +9832,8 @@
      "url": "https://www.cbo.gov/system/files/2019-06/54667-budgetoptions-2.pdf",
      "locator": "Revenues—Option 23, printed page 264 (PDF page 274)",
      "metric": "revenue_change",
-     "basis": "static",
-     "program": "futa_with_income_and_payroll_tax_offset",
+     "basis": "post_behavioural",
+     "program": "futa_and_suta_with_income_and_payroll_tax_offset",
      "period": 2028,
      "fy": null,
      "value_kind": "cumulative",
@@ -9851,8 +9865,8 @@
      "url": "https://www.cbo.gov/system/files/2018-09/52142-budgetoptions2.pdf",
      "locator": "Revenues—Option 24, printed page 175 (PDF page 187)",
      "metric": "revenue_change",
-     "basis": "unstated",
-     "program": "futa",
+     "basis": "post_behavioural",
+     "program": "futa_and_suta",
      "period": 2026,
      "fy": null,
      "value_kind": "point",
@@ -9884,8 +9898,8 @@
      "url": "https://www.cbo.gov/system/files/2018-09/52142-budgetoptions2.pdf",
      "locator": "Revenues—Option 24, printed page 175 (PDF page 187)",
      "metric": "revenue_change",
-     "basis": "unstated",
-     "program": "futa",
+     "basis": "post_behavioural",
+     "program": "futa_and_suta",
      "period": 2026,
      "fy": null,
      "value_kind": "cumulative",
@@ -9970,7 +9984,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges (results.json baseline_revenue_flat_06), a different time basis and concept."
     },
@@ -10003,7 +10017,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges (results.json baseline_revenue_flat_06), a different time basis and concept."
     },
@@ -10036,7 +10050,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges (results.json baseline_revenue_flat_06), a different time basis and concept."
     },
@@ -10069,7 +10083,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges (results.json baseline_revenue_flat_06), a different time basis and concept."
     },
@@ -10102,7 +10116,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges (results.json baseline_revenue_flat_06), a different time basis and concept."
     },
@@ -10135,7 +10149,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges (results.json baseline_revenue_flat_06), a different time basis and concept."
     },
@@ -10168,7 +10182,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges (results.json baseline_revenue_flat_06), a different time basis and concept."
     },
@@ -10201,7 +10215,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges (results.json baseline_revenue_flat_06), a different time basis and concept."
     },
@@ -10234,7 +10248,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges (results.json baseline_revenue_flat_06), a different time basis and concept."
     },
@@ -10267,7 +10281,7 @@
      "nearest_estimate": null,
      "nearest_pe_value": null,
      "nearest_gap": null,
-     "status": null,
+     "status": "concept_mismatch",
      "cause": null,
      "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges (results.json baseline_revenue_flat_06), a different time basis and concept."
     },

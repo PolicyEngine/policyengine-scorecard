@@ -9,6 +9,9 @@
   },
   "title": "Impact of the Middle East war on UK living standards",
   "url": "https://policyengine.org/uk/middle-east-war-living-standards",
+  "deployments": [
+    "https://uk-energy-shock-impact.vercel.app/uk/middle-east-war-living-standards"
+  ],
   "published": "2026-09-25",
   "owner": {
     "author": "vahid-ahmadi"

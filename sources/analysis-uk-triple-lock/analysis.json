@@ -9,6 +9,9 @@
   },
   "title": "The Burnham plan vs the triple lock",
   "url": "https://policyengine.org/uk/triple-lock",
+  "deployments": [
+    "https://uk-triple-lock.vercel.app/uk/triple-lock"
+  ],
   "published": "2026-10-16",
   "owner": {
     "author": "vahid-ahmadi"
@@ -39,6 +42,10 @@
     "earnings_link_instead_of_triple_lock": {
       "policy": "uk_state_pension_earnings_link",
       "description": "The Resolution Foundation's approximation of the plan: the basic and new State Pension uprated in line with earnings instead of by the triple lock, with no CPI or 2.5% floor; scored against the triple lock."
+    },
+    "ifs_burnham_since_2010_11": {
+      "policy": "uk_state_pension_adjusted_triple_lock_ifs_replay",
+      "description": "IFS Figure 2 starts at the 2010–11 State Pension level and compares alternative uprating paths. Its old-lock path excludes the 2022 suspension and the use of RPI in 2011."
     }
   },
   "pe_estimates": [

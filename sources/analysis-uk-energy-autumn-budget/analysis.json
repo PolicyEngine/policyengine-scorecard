@@ -9,6 +9,9 @@
   },
   "title": "Energy bills and the Autumn Budget 2026",
   "url": "https://policyengine.org/uk/energy-autumn-budget",
+  "deployments": [
+    "https://uk-energy-autumn-budget.vercel.app/uk/energy-autumn-budget"
+  ],
   "published": "2026-10-14",
   "owner": {
     "author": "vahid-ahmadi"

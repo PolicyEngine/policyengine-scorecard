@@ -232,7 +232,9 @@ A superseded estimate adds a history result. Lanes `analysis-comparables-uk` and
 ## The index and the app-v2 record
 
 `python -m scorecard_db.comparables index` writes `data/comparables/index.json`, keyed by
-directory. policyengine-app-v2 reads it from this repository's main branch (the repository is
+directory. The index labels an unannotated claim with no PolicyEngine counterpart as
+`concept_mismatch`. Its `pe_missing` reason explains the absence of a gap or database result.
+policyengine-app-v2 reads the index from this repository's main branch (the repository is
 public, so a raw fetch needs no token). The block to paste into the analysis's apps.json or
 posts.json entry is printed by:
 

@@ -9,6 +9,9 @@
   },
   "title": "FUTA taxable wage base dashboard",
   "url": "https://policyengine.org/us/futa-wage-base-dashboard",
+  "deployments": [
+    "https://futa-wage-base-dashboard.vercel.app/"
+  ],
   "published": "2026-09-17",
   "owner": {
     "author": "david-trimmer"

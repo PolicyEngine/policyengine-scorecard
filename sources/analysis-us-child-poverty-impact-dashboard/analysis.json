@@ -9,6 +9,9 @@
   },
   "title": "Child poverty impact dashboard",
   "url": "https://policyengine.org/us/child-poverty-impact-dashboard",
+  "deployments": [
+    "https://child-poverty-impact-dashboard-sigma.vercel.app/"
+  ],
   "published": "2026-09-15",
   "owner": {
     "author": "david-trimmer"

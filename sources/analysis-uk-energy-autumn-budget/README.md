@@ -2,7 +2,7 @@
 
 A backfill under the pre-publish comparables gate (docs/COMPARABLES.md). The dashboard was
 published on 14 October 2026, before the gate existed. The search ran on 21 October 2026, a
-week before the Budget, so no Budget-day costing exists yet.
+week before the Budget, so it did not cover Budget-day costings.
 
 ## What is pinned
 
@@ -46,7 +46,7 @@ reported £120 and £3.2bn levy plan.
 ## The gaps
 
 **Levy removal.** The dashboard puts the option at £3.83bn and £130 a household. That is
-155% above CBP's c. £1.5bn, and 145% and 210% above CBP's and RF's per-household values.
+155% above CBP's c. £1.5bn and 145% above CBP's per-household figure.
 
 - The option does not price its two levies. It applies a press-reported £120 typical-bill
   saving (`LEVY_SAVING_TYPICAL`) as a 12.6% cut to every electricity bill.
@@ -61,8 +61,8 @@ reported £120 and £3.2bn levy plan.
 - The annotation cites the code, CBP, RF, MCS Foundation, REA, Good Energy and HM Treasury's
   costing of the 75% of the RO already moved.
 
-**Warm Home Discount top-up reach.** The dashboard reaches 7.85m households, 33% above DESNZ's
-5.9m rebates.
+**Warm Home Discount top-up reach.** The dashboard's static proxy reaches 7.85m households.
+DESNZ forecasts 5.9m rebate recipients after taking delivery losses into account.
 
 - The dashboard's proxy pays every household with a means-tested benefit. That population is
   close to DESNZ's 8.3m households on a qualifying benefit, an English Housing Survey count
@@ -77,12 +77,10 @@ reported £120 and £3.2bn levy plan.
 |---|---|
 | Targeted discount cost (RF) | +7% |
 | Targeted discount share of households (RF) | +4% |
-| VAT extension cost in 2027-28 (IFS) | −3% |
-| VAT extension cost in 2027-28 (RF) | −15% |
-| VAT cut's average saving (DESNZ) | +9% |
 
-RF's £1.7bn is twice the government's £850m for six winter months, so it is staged with
-`source_model: arithmetic`.
+IFS's and RF's annual VAT costs, RF's levy saving and DESNZ's annualised VAT saving sit
+beside the dashboard estimates. The sources leave the demand response unspecified and
+the figures refer to different price assumptions or periods.
 
 **Denominators.** The dashboard's shares and means count all UK households, with Northern
 Ireland at zero for the options paid only in Great Britain. Against Great Britain figures they
@@ -102,9 +100,7 @@ and the FiT part (£0.57bn to c. £0.73bn) is too small to make up a difference 
 - Energy UK's report returned 401.
 - Cornwall Insight, the Commons Library and obr.uk returned 403. The OBR was read through
   Wayback and gov.uk mirrors.
-- ifs.org.uk's HTML pages returned 403. The Green Budget PDF was read, but its launch day
-  could not be confirmed (the PDF was created on 10 October, first archived on 15 October), so
-  its date is the month as printed.
+- ifs.org.uk's HTML pages returned 403 during the search. The Green Budget PDF was read.
 - landmaneconomics.co.uk did not resolve.
 - The Guardian and FT reports are known only from press citations.
 - The session's web search budget ran out before an obr.uk site search and deeper searches of

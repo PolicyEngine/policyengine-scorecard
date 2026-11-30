@@ -24,13 +24,10 @@ listed on policyengine.org on 25 September 2026, before the gate existed.
   while the dashboard models 2027-28 only, so each says in `pe_missing` why it is not compared.
   They include the price-cap figures the dashboard sets beside its own energy channel (RF's
   ~£500 if prices were sustained, and its £130, £230 and £440 July 2026 cap scenarios).
-- **The comparisons**: two, both constructed across worlds. IFS puts the annual cost of making
-  the electricity VAT cut permanent at about £1.5bn and RF the cut's annual cost in future years
-  at £1.7bn; the dashboard's full-year 2027-28 extension costs £1.55bn under Summer 2026 prices,
-  3% above IFS and 9% below RF. Neither producer names a year, so the 2027-28 reading is noted
-  on each claim; the dashboard's version also covers Northern Ireland, which the enacted cut
-  does not, and omits the non-household supplies the relief covers. Under the escalation
-  scenarios the same extension costs £1.95bn and £2.56bn.
+- **Electricity VAT**: IFS and RF give annual costs without specifying how electricity
+  demand responds or tying their figures to 2027-28. The record shows them beside the
+  dashboard's fixed-consumption Summer 2026 prices scenario. The dashboard covers Northern
+  Ireland, where the VAT rate stayed at 5%, and excludes qualifying non-household supplies.
 - **Annotated**: the IFS cost of making the 5p fuel duty cut permanent and freezing duty for a
   further year (£2.7bn, or £3.2bn on Barclays inflation) and RF's cost of reversing the cut
   gradually (over £1bn in 2027-28) score different policies from the dashboard's 5p cut

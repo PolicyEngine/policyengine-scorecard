@@ -3,8 +3,7 @@
     "id": "levy-scope-120-assumption",
     "claims": [
       "cbp_ro_fit_cost_fy2027",
-      "cbp_ro_fit_saving_fy2027",
-      "rf_ro_fit_saving_fy2027"
+      "cbp_ro_fit_saving_fy2027"
     ],
     "status": "comparable",
     "explains_gap": true,
@@ -57,9 +56,9 @@
     "claims": [
       "desnz_whd_rebates_fy2026"
     ],
-    "status": "constructed",
-    "explains_gap": true,
-    "cause": "The dashboard's proxy pays the £100 to every Great Britain household where anyone receives a listed means-tested benefit (the note on the option in its results file), so it reaches 7.85m households, close to the 8.3m DESNZ estimates are on a qualifying benefit. Not all of them receive the Warm Home Discount: the benefit recipient or partner must be named on the energy bill and data matching misses some households, so DESNZ expects around 5.9m rebates, from about 85% of Pension Credit recipients and about 70% of recipients of other means-tested benefits (impact assessment, paragraphs 38 to 40). A top-up paid with the rebate reaches those 5.9m, so the proxy overstates its reach by about a third. The dashboard states the gap itself ('Modelled caseload 7.8m households against about 6m in official estimates').",
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "DESNZ forecasts rebates after supplier matching and delivery losses. The dashboard's static eligibility proxy assumes full take-up and does not apply those delivery losses. The dashboard's proxy pays the £100 to every Great Britain household where anyone receives a listed means-tested benefit (the note on the option in its results file), so it reaches 7.85m households, close to the 8.3m DESNZ estimates are on a qualifying benefit. Not all of them receive the Warm Home Discount: the benefit recipient or partner must be named on the energy bill and data matching misses some households, so DESNZ expects around 5.9m rebates, from about 85% of Pension Credit recipients and about 70% of recipients of other means-tested benefits (impact assessment, paragraphs 38 to 40). A top-up paid with the rebate reaches those 5.9m, so the proxy overstates its reach by about a third. The dashboard states the gap itself ('Modelled caseload 7.8m households against about 6m in official estimates').",
     "basis": [
       {
         "kind": "document",
@@ -229,6 +228,82 @@
       {
         "kind": "engine_metadata",
         "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L221-L225"
+      }
+    ]
+  },
+  {
+    "id": "rf-vat-annual-cost-fy2027",
+    "claims": [
+      "rf_vat_annual_cost_fy2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "RF gives an annual cost in future years without stating an electricity price path or whether it allows for changes in demand. The dashboard costs a specified 2027-28 scenario at fixed consumption.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/comment/trimming-the-vat/"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
+      }
+    ]
+  },
+  {
+    "id": "ifs-vat-permanent-cost-fy2027",
+    "claims": [
+      "ifs_vat_permanent_cost_fy2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "IFS gives an illustrative annual cost that depends on future electricity spending. It does not state a demand response or specify the dashboard's 2027-28 scenario.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://ifs.org.uk/system/files/2026-10/IFS_Green_Budget_2026_0.pdf#page=89"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
+      }
+    ]
+  },
+  {
+    "id": "rf-ro-fit-saving-fy2027",
+    "claims": [
+      "rf_ro_fit_saving_fy2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "RF quotes an annual bill saving without stating the bill statistic, the demand response or a 2027-28 levy schedule. The dashboard gives a 2027-28 mean over households.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/comment/trimming-the-vat/"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
+      }
+    ]
+  },
+  {
+    "id": "desnz-vat-saving-fy2027",
+    "claims": [
+      "desnz_vat_saving_fy2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "DESNZ reports an annualised saving for the cut announced for October 2026. The dashboard gives a mean for a 2027-28 extension at its own electricity prices and consumption, and DESNZ does not state a demand response.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.gov.uk/government/news/breathing-space-on-your-energy-bill"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
       }
     ]
   }

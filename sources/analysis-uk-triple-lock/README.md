@@ -26,7 +26,7 @@ from. The file is byte-identical to `data/results.json` and has not changed sinc
 - **DWP:** £15bn (cash) and £11bn (2025-26 prices) for 2039-40, and Chart 1's pensioner relative
   poverty for 2034-35 and 2039-40, read from the chart's vector file.
 - **IFS:** around £4bn in 2034-35; £4bn to £20bn for 2039-40; and £9bn lower spending in 2026-27
-  had the new rule run since 2011.
+  under IFS's historical replay starting from 2010–11.
 - **Resolution Foundation:**
   - £24bn if the 2030s repeat the decade after 2016;
   - its reconstruction of the government's figure (restated);
@@ -61,10 +61,6 @@ gives a partial account:
 This is an accounting decomposition, not the matched full-run counterfactual `uk-triple-lock#13`
 asks for, which is why the gap stays pending.
 
-**IFS range.** IFS's £4bn to £20bn for 2039-40 is compared as a range with the expected gross saving,
-£11.14bn, which lies inside it. The comparison reads IFS's figures as cash, as it does IFS's £4bn
-for 2034-35; IFS does not say.
-
 **CBP calculator.** The dashboard is 25% below the calculator in 2039-40, 37% below in 2032-33 and
 59% below in 2031-32. CBP's own methodology documents why:
 
@@ -78,6 +74,8 @@ These claims are recorded beside their nearest estimate with a concept-mismatch 
 
 - DWP's real-terms table (`prices: real`);
 - DWP's relative poverty (the dashboard prints absolute levels only);
+- IFS's expected saving and its range of possible savings (the price base is unstated), and
+  IFS's historical replay (a different starting point and old-lock path);
 - RF's decade replay, its reconstruction, and its £5bn and £15bn (staged, unlike RF's other
   earnings-link figures, because The Telegraph reported them as the plan's saving; they score an
   earnings link, recorded as their own world);
@@ -85,7 +83,7 @@ These claims are recorded beside their nearest estimate with a concept-mismatch 
 
 Two have a nearby figure that cannot be pinned:
 
-- The "middle 80% of paths" card, £3.9bn to £18.9bn, is the like-for-like spread for IFS's range.
+- The "middle 80% of paths" card, £3.9bn to £18.9bn, shows the dashboard's own spread.
   The page shows it, but the results file does not store it.
 - Relative pensioner poverty, 13.8%, is well above DWP's chart (about 9% in 2039-40). The results
   file stores it, but the page does not show it. The record claims no cause for that difference.
