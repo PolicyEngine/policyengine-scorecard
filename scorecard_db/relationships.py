@@ -3,7 +3,7 @@
 The doctrine (issue #1 point 2) exists to label tautologies: a comparison
 whose PE side was disciplined toward the same administrative quantity class
 the external number embodies is not a validation win. Urban's own numbers are
-never literally consumed by populace targets, but the FNS/SSA/SOI series
+never literally consumed by Microcosm targets, but the FNS/SSA/SOI series
 underlying several of its columns are — so relationship is assigned at the
 (program, metric) level from the certified build's documented target surface
 and seeds (docs/replication-assessment.md §3-§4), not defaulted.
@@ -94,7 +94,7 @@ _MAP = {
 # targets (ACS population/structure/income margins); survey tax-benefit
 # quantities (total SNAP from the CPS) and their derivatives (SPM/OPM
 # poverty above all; other models' survey-based estimates) = NEVER.
-# Populace replaces the survey's tax-benefit measurement with imputed,
+# Microcosm replaces the survey's tax-benefit measurement with imputed,
 # computed, admin-calibrated values; fitting the survey-derived version
 # launders its error back in and destroys the validation signal. Release
 # gates may fail on held-out regressions (issue #1 point 3); fitting the
@@ -168,11 +168,45 @@ _IRS_EITC_HELD = (
 )
 
 
-def us_source_relationship(source, program, metric):
+# Census STC individual income tax collections (lane census-stc, #176),
+# read 2026-10-15 from the same calibration_diagnostics.json: the FY2023
+# T40 collections of 44 jurisdictions (41 States with a broad income tax,
+# DC, New Hampshire and Washington) are targets
+# (census_stc.fy2023.individual_income_tax_collections.<st>.t40), matched
+# against the CY2024 State income tax. Other fiscal years of the series
+# are not targets, but they are the same quantity one or two years on.
+CENSUS_STC_TARGET_YEAR = 2023
+_CENSUS_STC_CONSUMED = (
+    CR.CONSUMED_AS_TARGET,
+    "us-6.2.1 calibrates to Census STC FY2023 T40 individual income tax "
+    "collections for 44 jurisdictions "
+    "(census_stc.fy2023.individual_income_tax_collections.<st>.t40), "
+    "matched against CY2024 State income tax; soft targets, so the "
+    "calibrated value can still miss",
+)
+_CENSUS_STC_HELD = (
+    CR.HELD_OUT,
+    "not a calibration target; the FY2023 value of this series is (44 "
+    "jurisdictions), so a later fiscal year is out of sample only by the "
+    "year's growth",
+)
+
+
+def us_source_relationship(source, program, metric, period=None):
     """(CalibrationRelationship, basis) for a US claim whose source has a
-    source-keyed rule; every other source takes effective_relationship."""
+    source-keyed rule; every other source takes effective_relationship.
+    ``period`` is needed only by rules that depend on the claim's year."""
     if metric is not None and never_calibrate(metric):
         return CR.HELD_OUT, PERMANENT_HOLDOUT_BASIS
+    if source == "census_stc":
+        if Metric(metric) is not Metric.TAX_COLLECTIONS or period is None:
+            raise ValueError(
+                f"census_stc {program}/{metric} needs a deliberate "
+                "relationship assignment (and the claim's period)"
+            )
+        if period == CENSUS_STC_TARGET_YEAR:
+            return _CENSUS_STC_CONSUMED
+        return _CENSUS_STC_HELD
     if source == "irs_eitc_participation":
         metric = Metric(metric)
         if program == "eitc" and metric in (
@@ -585,6 +619,35 @@ _AB2025_HELD: dict[str, tuple] = {
 }
 
 
+# Autumn Budget 2026 port (#230, tranche 2): the producers whose AB2026
+# claims reach the DB and that AB2025 didn't have. Held out:
+# policyengine-uk 2.151.0, the Budget-day engine, names Citizens Advice
+# nowhere in its parameters or variables (searched 2026-11-05).
+_AB2026_HELD: dict[str, tuple] = {
+    "citizens_advice": (
+        CR.HELD_OUT,
+        "Citizens Advice's Budget figures are scored, never consumed "
+        "(policyengine-uk 2.151.0's parameters and variables searched "
+        "2026-11-05).",
+    ),
+}
+
+# Centre for British Progress, "Rates and wrongs" technical appendix (lane
+# uk-childcare-100k), read 2026-10-21: the certified Microcosm UK 2023 build's 149
+# calibration targets (microcosm fixture packages/microcosm-data/tests/
+# fixtures/uk_june_2023/populace-uk-2023-dd68c73-4aa4b14-20260619T023711Z/
+# calibration_diagnostics.json) include no childcare entitlement, Tax-Free
+# Childcare or CBP quantity, and policyengine-uk 2.89.2 names neither CBP
+# nor CenTax anywhere in its package. CenTax's own entry is _AB2025_HELD.
+_CBP_HELD = (
+    CR.HELD_OUT,
+    "CBP's synthetic-microsimulation reform estimates are scored, never "
+    "consumed: none of the certified Microcosm UK 2023 build's 149 targets is a "
+    "childcare or CBP quantity, and policyengine-uk 2.89.2 reads nothing "
+    "from CBP (read 2026-10-21)",
+)
+
+
 def uk_relationship(source, metric, program=None, kind=None):
     """(CalibrationRelationship, basis) for a UK claim, keyed exactly.
 
@@ -662,8 +725,27 @@ def uk_relationship(source, metric, program=None, kind=None):
         return (CR.HELD_OUT, "fiscal-event costings are scored, never consumed.")
     if source == "obr_pmd":
         return _OBR_PMD_HELD
+    if source == "ons_cpi":
+        return (
+            CR.CONSUMED_AS_TARGET,
+            "policyengine-uk enters ONS D7G7 September rates as statutory "
+            "uprating inputs (gov.economic_assumptions.statutory_uprating_"
+            "inputs.cpi_september); a match checks that the input is current, "
+            "not model skill.",
+        )
+    if source == "obr_efo_economy":
+        return (
+            CR.CONSUMED_AS_TARGET,
+            "policyengine-uk uprates by the OBR economy determinants "
+            "(gov.economic_assumptions.yoy_growth.obr.*) of the EFO it last "
+            "loaded; a match checks the vintage, not model skill.",
+        )
     if source in _AB2025_HELD:
         return _AB2025_HELD[source]
+    if source in _AB2026_HELD:
+        return _AB2026_HELD[source]
+    if source == "centre_for_british_progress":
+        return _CBP_HELD
     if source == "dwp":
         return (
             CR.HELD_OUT,

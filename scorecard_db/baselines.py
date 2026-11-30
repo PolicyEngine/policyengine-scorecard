@@ -129,7 +129,7 @@ BASELINES: list[tuple[dict, str, str, str, str]] = [
         "US current law before OBBBA's enactment — the baseline of CBO's "
         "December-2024 revenue-option scores.",
         "policy_ref",
-        "populace reform-validation registry: federal.cbo_rates_plus_1pt "
+        "Microcosm reform-validation registry: federal.cbo_rates_plus_1pt "
         "is scored against pre-OBBBA current law "
         "(scorecard_db/ingest_reform_validation.py; CBO Options for "
         "Reducing the Deficit, Dec 2024).",
@@ -189,6 +189,23 @@ BASELINES: list[tuple[dict, str, str, str, str]] = [
         "TPC T26-0009 by-race tables (published March 2026), re-parsed at "
         "sources/harvest-2026-08-02/tpc/reparse_t26_0009.py; descriptor "
         "set in scorecard_db/ingest_tpc.py (PRE_OBBBA).",
+    ),
+    (
+        {"policy": "cbo_january_2025_baseline"},
+        "cbo_january_2025_baseline",
+        "CBO's January 2025 baseline projections — pre-OBBBA current law "
+        "as CBO projected it in January 2025, the stated counterfactual of "
+        "CBO's post-enactment P.L. 119-21 analyses (publication 61367, "
+        "August 2025). Not the law in force when CBO published, so not "
+        "the null baseline; equivalence with pre_obbba_current_law or "
+        "pre_obbba_law is a deliberate future act, never assumed.",
+        "policy_ref",
+        "61367-SNAP.pdf p.1 ('relative to CBO's January 2025 baseline "
+        "projections') and 61367-Distributional-Effects.pdf p.1 "
+        "('relative to the Congressional Budget Office's January 2025 "
+        "baseline projections'); "
+        "sources/cbo-pl119-21/source.json; descriptor set in "
+        "scorecard_db/ingest_cbo.py (CBO_JAN_2025).",
     ),
     (
         {"policy": "ifs_2cl_fp_removal_rolled_out"},
@@ -379,6 +396,37 @@ BASELINES: list[tuple[dict, str, str, str, str]] = [
         "the adapter emits from the vendored workbooks; descriptor "
         "stamped by scorecard_db/ingest_obr_policy_effects.py "
         "(_baseline_descriptor).",
+    ),
+    (
+        {
+            "policy": "obr_pre_measures_autumn_budget_2026",
+            "counterfactual": "policy_parameters",
+        },
+        "obr_pre_measures_autumn_budget_2026__policy_parameters",
+        "OBR's pre-measures October 2026 forecast, the world the "
+        "Autumn Budget 2026 package and its individually scored measures "
+        "are measured against; counterfactual kind: the measures' pre-announcement legislated parameters.",
+        "policy_ref",
+        "sources/harvest-uk-ab2026-2026-10-29/uk_obr_tables (proposed_baseline "
+        "'OBR pre-measures Autumn Budget 2026 policy parameters'); mapped by "
+        "scorecard_db/ingest_uk_ab2026.py, as AB2025's world is for its OBR rows.",
+    ),
+    (
+        {
+            "policy": "obr_october_2026_budget_forecast",
+            "counterfactual": "policy_parameters",
+        },
+        "obr_october_2026_budget_forecast__policy_parameters",
+        "In its October 2026 forecast, the OBR assumes that the government "
+        "implements the Autumn Budget 2026 measures. The government freezes "
+        "fuel duty rates until July 2027 and raises them from then. The OBR "
+        "costs a continued freeze against that forecast (EFO October 2026, "
+        "paragraphs 3.43 and 4.30).",
+        "policy_ref",
+        "sources/harvest-uk-ab2026-2026-10-29/uk_obr_tables (proposed_baseline "
+        "'OBR October 2026 forecast, on the assumption that the latest policy "
+        "is implemented' on rows 2740 and 2800); mapped by "
+        "scorecard_db/ingest_uk_ab2026.py.",
     ),
     (
         {
@@ -1049,6 +1097,62 @@ BASELINES: list[tuple[dict, str, str, str, str]] = [
         "sources/harvest-uk-ab2025-2026-09-24/uk_macro_calls/NOTES.md (proposed_baseline on the NiGEM rows).",
     ),
 ]
+
+
+# November 2025 PMD: register every event's announcement baseline. Reuse
+# existing policy-effects/costings worlds rather than replacing their
+# descriptions. The historical entries deliberately name HM Treasury:
+# those scorecards predate the OBR (including the March 2010 Budget).
+from .obr_pmd_identity import (  # noqa: E402
+    EVENTS as PMD_EVENTS,
+    HISTORICAL_EVENTS as PMD_HISTORICAL_EVENTS,
+    MARCH_EVENTS as PMD_MARCH_EVENTS,
+    baseline_descriptor as pmd_baseline_descriptor,
+    march_baseline_descriptor as pmd_march_baseline_descriptor,
+)
+
+_PMD_REGISTERED = {baseline_key(descriptor) for descriptor, *_ in BASELINES}
+for _event in PMD_EVENTS:
+    _descriptor = pmd_baseline_descriptor(_event)
+    if baseline_key(_descriptor) in _PMD_REGISTERED:
+        continue
+    _historical = _event in PMD_HISTORICAL_EVENTS
+    BASELINES.append(
+        (
+            _descriptor,
+            f"{_descriptor['policy']}__policy_parameters",
+            (
+                f"HM Treasury's pre-measures scorecard baseline for {_event}, "
+                "the historical Treasury costing's pre-announcement policy parameters."
+                if _historical
+                else f"The pre-measures forecast for {_event}, against which "
+                "HM Treasury's OBR-scrutinised scorecard measures are costed; "
+                "counterfactual kind: pre-announcement policy parameters."
+            ),
+            "policy_ref",
+            "Policy measures database November 2025, Notes worksheet; "
+            "sources/harvest-uk-2026-08-02/uk_obr/NOTES.md "
+            "(pre-June-2010 Treasury scorecards and post-2010 OBR-scrutinised "
+            "original costings). Descriptor follows ingest_obr_costings.py.",
+        )
+    )
+
+
+for _event in PMD_MARCH_EVENTS:
+    _descriptor = pmd_march_baseline_descriptor(_event)
+    BASELINES.append(
+        (
+            _descriptor,
+            f"{_descriptor['policy']}__policy_parameters",
+            f"The pre-measures forecast for {_event}, against which "
+            "HM Treasury's OBR-scrutinised scorecard measures are costed; "
+            "counterfactual kind: pre-announcement policy parameters.",
+            "policy_ref",
+            "Policy measures database March 2026, Notes worksheet; "
+            "sources/obr-pmd-march-2026/receipt.json. Edition-delta claims "
+            "only; no replay registry is implied.",
+        )
+    )
 
 
 def register_baselines_txn(db: ScorecardDB) -> int:

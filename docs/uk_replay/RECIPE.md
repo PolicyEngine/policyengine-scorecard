@@ -407,6 +407,35 @@ receipts; corrected construction explanations are supplied by this recipe
 and comparison annotations. A current-builder `--check` applies to a rebuilt
 event registry, rather than regenerating those preserved input receipts.
 
+## Running on another certified variant
+
+`data/uk/replay_variants.json` lists the certified replay variants; the
+default is the Microcosm UK 2023 world above. `--variant <id>` selects another
+one, validated exactly (see [RELEASE_REPLAY.md](RELEASE_REPLAY.md)): build an
+environment from the variant's requirements file, then
+
+```bash
+UV_CACHE_DIR=.venv-uv-cache uv venv --python 3.12 .venv-candidate
+UV_CACHE_DIR=.venv-uv-cache uv pip install --python .venv-candidate/bin/python -r docs/uk_replay/requirements/pe6.2.6_uk2.125.1_policyengine-uk-data-1.58.0.txt
+PYTHONPATH=. .venv-candidate/bin/python -m pipeline.compute_uk_event --event autumn_budget_2024 --variant pe6.2.6_uk2.125.1_policyengine-uk-data-1.58.0 --guards
+PYTHONPATH=. .venv-candidate/bin/python -m pipeline.compute_uk_event --event autumn_budget_2024 --variant pe6.2.6_uk2.125.1_policyengine-uk-data-1.58.0 --workers 2
+PYTHONPATH=. .venv-candidate/bin/python pipeline/stage_uk_event.py --event autumn_budget_2024 --artifact-dir results/uk/replays/pe6.2.6_uk2.125.1_policyengine-uk-data-1.58.0/autumn_budget_2024
+```
+
+On the shared Mac, check the host reservation before a local run:
+`python3 ~/reviews/fleet-ops/tools/reservation.py allowed w6-replay` exits 1
+while a reserved run (the 29 October–2 November triple-lock rebuild) holds
+heavy local work back. Qualification runs from policyengine.py go through
+the receiver workflow on GitHub runners instead; see
+[RELEASE_REPLAY.md](RELEASE_REPLAY.md).
+
+The dataset must already be local: the runner finds the certified bytes by
+SHA-256 in the Hugging Face cache, or takes `--dataset-file <path>`, and
+copies them into `.venv-replay-checks/runtime/<variant_id>/data/`. Results
+default to `results/uk/replays/<variant_id>/<event>/`. Years outside the
+variant's data years are not run; they are recorded in the manifest and
+staged as `unsupported_on_variant`.
+
 ## Commands and compute budget
 
 Use the existing `.venv-replay` and `.venv-replay-checks/modal-control` for
@@ -470,8 +499,8 @@ only when the host has capacity and no other lane is simulating. Each worker
 holds one live managed simulation and reuses one certified baseline
 extraction per year across measures. Keep independently launched event
 processes within that same global two-simulation cap. Follow the requested event order: Autumn Budget 2024,
-Autumn Statement 2023, Spring Budget 2024, Spring Statement 2025, then Spring
-Budget 2023.
+Autumn Statement 2023, Spring Budget 2024, Spring Statement 2025, Spring
+Budget 2023, then Autumn Budget 2025.
 
 Expected run time is proportional to supported years times changed worlds,
 plus one baseline per year. Historical mode-2 runs recorded a 36.99s median
@@ -598,10 +627,67 @@ fields and head effects. `--allow-changed-existing` permits replacement only
 after that report has been reviewed; original bytes remain in the backup.
 `--allow-partial` permits read-only inspection of a focused download, but
 partial or noncanonical outputs cannot be adopted. Keep raw receipts for
-provenance. Each Modal invocation uses one replay worker. Count every
-active invocation and local simulation toward the overall maximum of two;
-separate invocations do not share a global concurrency gate. A full event
-plus one focused repeat uses both slots. Remote wall time is recorded
+provenance. Each Modal invocation uses one replay worker and first takes one of two
+simulation slots in the Modal Dict `scorecard-replay-simulation-slots`
+(`modal_uk_event.SimulationSlots`), waiting while both are held, so Modal
+invocations never run more than two simulations at once. How the slots hold:
+
+* A slot has one chain of claims per calendar day,
+  `claim-{slot}-{day}-{generation}`. A slot changes hands only through
+  `put(..., skip_if_exists=True)`, Modal's atomic create-if-absent: a caller
+  creates a chain's next generation only when its newest one is released or
+  lapsed. Nothing is deleted, there is no pointer that a late write could
+  roll back, and a holder writes only its own claims, to release them. A
+  lease that crosses midnight holds a claim in both days' chains.
+* Assumptions: every invocation uses the same Modal workspace and
+  environment (the Dict is looked up by name in the active one), and the
+  clocks of Modal's containers are within 30 seconds of true time
+  (`CLOCK_SKEW_SECONDS`). Freeing a slot when a run returns also assumes
+  Modal returns an input's result only after any earlier attempt of that
+  input has stopped.
+* A day's chain matters for at most a day plus a lease, far inside the 7 days
+  after which Modal expires an idle entry, so no claim that still matters
+  can have expired, and a write that arrives days late lands in a chain that
+  no longer governs anything. The guarantee needs no assumption about how
+  long a step stalls.
+* Leases run on Modal's clock: every lease decision reads the time from
+  Modal through a small remote function, so this machine's clock plays no
+  part, and a lapsed claim is taken over only 2 minutes after its expiry.
+  Even with the run's guard container 30 seconds slow and the contender's
+  reading container 30 seconds fast, a takeover comes 11 minutes after the
+  run's end (`test_the_worst_clock_corner_leaves_a_gap_and_overlaps_without_the_margins`
+  computes this on the real class).
+* The lease is 4 hours. The remote function refuses to start unless its
+  whole 3-hour timeout plus a 10-minute margin fits inside it, so a run
+  ends before its slot can pass on, even if the client dies.
+* A finished run and a run never started free the slot at once. Anything
+  else after the run started (ctrl-C, a lost connection, a remote error, a
+  refusal by the remote guard, a client killed outright) leaves the claim
+  until the lease lapses. A refusal exits with status 75 but does not show
+  that nothing ran: Modal may have retried the input after an earlier
+  attempt that could still be running. Modal's client
+  asks the server to stop the app on ctrl-C, but nothing confirms the task
+  stopped, so the slot is not freed early. A failed release never costs a
+  returned result: it is downloaded and the claim lapses.
+* The slot is taken with the app already open, after the image build, so a
+  build never eats into a lease; an invocation waits for a slot (polling
+  every 30 seconds, in no set order) with its app open and idle. After 6
+  hours without a free slot it exits with status 75 and holds nothing.
+* `tests/test_modal_uk_event.py` checks this call by call. A Hypothesis
+  model interleaves two to four holders' Dict calls on one or both slots;
+  every clock read (each holder's Modal time and each run's guard) is
+  drawn within 30 seconds of true time, independently per read. The clock
+  jumps by drawn amounts (seconds to 8 days, so midnight and Modal's 7-day
+  expiry occur) or to just around a started lease's expiry, runs can start
+  as late as their guard allows and run their whole timeout, and holders
+  crash, are interrupted or lose their connection. It asserts that no two
+  runs overlap on a slot and that every slot can be taken once every lease
+  has lapsed. With both margins removed the same model finds an overlap
+  (a test asserts it does), so it exercises the clock corners it covers.
+
+Local simulations are not in that lease: count them yourself toward the
+overall maximum of two. A full event plus one focused repeat uses both
+slots. Remote wall time is recorded
 separately in `MODAL_RECEIPT.json`; use the completed event's observed timings
 when planning the next lane.
 

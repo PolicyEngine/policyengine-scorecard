@@ -69,6 +69,12 @@ class Metric(str, Enum):
     TAX_LIABILITY = "tax_liability"
     RETURN_COUNT = "return_count"
     TAX_CREDITS_APPLIED = "tax_credits_applied"
+    # Census STC (lane census-stc, #176): a tax's cash collections in a
+    # government's fiscal year, net of refunds — a LEVEL, kept apart from
+    # tax_liability (what a tax year's units owe) because the two differ
+    # by timing (withholding, estimated payments, refunds across years).
+    # A liability counterpart is constructed, never comparable.
+    TAX_COLLECTIONS = "tax_collections"
     # …and program benefit statistics (conditions: program, per).
     AVERAGE_MONTHLY_BENEFIT = "average_monthly_benefit"
     MAXIMUM_MONTHLY_BENEFIT = "maximum_monthly_benefit"
@@ -153,6 +159,11 @@ class Metric(str, Enum):
     SPENDING_SHARE = "spending_share"
     BENEFIT_UPRATING_RATE = "benefit_uprating_rate"
     REAL_INCOME_GROWTH = "real_income_growth"
+    # The CPI 12-month rate itself (lane uk-benefit-uprating): September's
+    # rate sets most April benefit upratings, so it is the price input a
+    # benefit_uprating_rate is judged against. NOT cpi_inflation_effect,
+    # which is what a policy does to the CPI.
+    CPI_INFLATION_RATE = "cpi_inflation_rate"
     # OBR published policy effects (#55): what policy does to the ECONOMY,
     # not to a household or the exchequer's take. gdp_level_effect and
     # supply_side_impact are both per cent of output and deliberately
@@ -203,6 +214,19 @@ class Metric(str, Enum):
     SHARE_NO_CHANGE = "share_no_change"
     ENERGY_BILL_CHANGE = "energy_bill_change"
     REVENUE_SHARE = "revenue_share"
+    # CBO's P.L. 119-21 SNAP supplement (lane cbo-cost-estimates). CHANGE
+    # siblings of participant_count and average_monthly_benefit, under the
+    # rule above: a change is not a level.
+    #   participant_count_change        — net change in participants in
+    #                                     an average month (section 10102:
+    #                                     2.4 million fewer)
+    #   average_monthly_benefit_change  — change in the monthly benefit
+    #                                     of the households a provision
+    #                                     reaches (section 10103: $100
+    #                                     less for 3 percent of them); the
+    #                                     unit rides in conditions["per"]
+    PARTICIPANT_COUNT_CHANGE = "participant_count_change"
+    AVERAGE_MONTHLY_BENEFIT_CHANGE = "average_monthly_benefit_change"
 
 
 class UnitConcept(str, Enum):
@@ -350,6 +374,20 @@ STANDARD_CONDITIONS = frozenset(
         "spending_head",
         "tax_head",
         "obr_measure_key",
+        # Comprehensive PMD capture: replay source identity distinguishes
+        # repeated worksheet rows. Inventory keys and classifications are
+        # copied verbatim, independently of the canonical replay key.
+        "source_row_id",
+        "edition",
+        "event_key",
+        "inventory_measure_key",
+        # Exact printed cell text/numeric representation retained alongside
+        # normalized floating-point values by the harvest ingests.
+        "value_verbatim",
+        "pmd_class",
+        "pe_out_reason",
+        "pe_readiness",
+        "pe_expressibility_note",
         # when a macro house made its call relative to the fiscal event
         # (pre-Budget expectation | post-Budget assessment), #55 lane
         "timing",
@@ -490,6 +528,11 @@ STANDARD_CONDITIONS = frozenset(
         #                 publication's own words
         "horizon",
         "horizon_note",
+        # scenario        the source's named scenario where one costing is
+        #                 published under several assumption sets (CenTax's
+        #                 childcare cliff-edge Table 4.2: "central" |
+        #                 "high_cost" | "low_cost"); identity-bearing
+        "scenario",
     }
 )
 
@@ -684,7 +727,7 @@ BASELINE = ReformRef()
 
 @dataclass
 class ExternalScore:
-    """One claim by an external model, populace-target-style."""
+    """One claim by an external model, Microcosm-target-style."""
 
     source: str  # publisher slug: urban_sotsn, cbo, jct, tpc, cpsp, ca_lao…
     metric: Metric

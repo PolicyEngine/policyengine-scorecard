@@ -1,0 +1,677 @@
+{
+ "default_variant": "pe5.0.2_uk2.89.2_populace-uk-2023-dd68c73-4aa4b14-20260619T023711Z",
+ "schema_version": 1,
+ "variants": [
+  {
+   "certification": {
+    "certified_for_model_version": "2.89.2",
+    "compatibility_basis": "built_with_model_package",
+    "data_build_id": "populace-uk-2023-dd68c73-4aa4b14-20260619T023711Z",
+    "source": "policyengine.py 5.0.2 packaged bundle manifest; docs/uk_replay/OFFLINE_BUNDLE_AUDIT.json"
+   },
+   "data_years": [
+    2023,
+    2024,
+    2025,
+    2026,
+    2027,
+    2028,
+    2029,
+    2030
+   ],
+   "data_years_evidence": {
+    "dataset_time_period": [
+     "2023"
+    ],
+    "engine_extension": "policyengine_uk 2.89.2 data/economic_assumptions.py extend_single_year_dataset end_year=2030",
+    "simulation_dataset_years": [
+     2023,
+     2024,
+     2025,
+     2026,
+     2027,
+     2028,
+     2029,
+     2030
+    ],
+    "source": "docs/uk_replay/YEARS.md"
+   },
+   "executor": [
+    "local",
+    "modal"
+   ],
+   "identity": {
+    "dataset": {
+     "path": "populace_uk_2023.h5",
+     "repo_id": "policyengine/populace-uk-private",
+     "repo_type": "dataset",
+     "revision": "populace-uk-2023-dd68c73-4aa4b14-20260619T023711Z",
+     "sha256": "f17306ccb2aad7ff0130be3589b560afb2e2a12a943570911cd0c77f07934833",
+     "size_bytes": 1315880118
+    },
+    "materialization": "hf_cache_mirror",
+    "packaged_bundle_manifest_sha256": "255dbb893f455d078a6bcece87399f0a22478f56bc4c6e526b758c4fd5b4db24",
+    "packages": {
+     "policyengine": {
+      "record_sha256": "8d5eec548a5ce206a8fe59ef018542c701e26c0f927351f92339a7a57591b990",
+      "version": "5.0.2"
+     },
+     "policyengine-core": {
+      "record_sha256": "103128a1c2a3397268b65e33b83edddfa8e406a4eb64fb6f4ff2310db421c770",
+      "version": "3.27.1"
+     },
+     "policyengine-uk": {
+      "record_sha256": "4628bbb8ad80eec4624fc4c18214c186d1405098fa8cf40894a4437e071e1acc",
+      "version": "2.89.2"
+     }
+    },
+    "python": "3.12",
+    "release_bundle": {
+     "bundle_id": "uk-5.0.2",
+     "certified_by": "policyengine.py bundle certification",
+     "certified_data_artifact_sha256": "f17306ccb2aad7ff0130be3589b560afb2e2a12a943570911cd0c77f07934833",
+     "certified_data_build_id": "populace-uk-2023-dd68c73-4aa4b14-20260619T023711Z",
+     "compatibility_basis": "built_with_model_package",
+     "country_id": "uk",
+     "data_build_fingerprint": null,
+     "data_build_model_git_sha": null,
+     "data_build_model_version": "2.89.2",
+     "data_package": "populace-data",
+     "data_version": "0.1.0",
+     "default_dataset": "populace_uk_2023",
+     "default_dataset_uri": "hf://policyengine/populace-uk-private/populace_uk_2023.h5@populace-uk-2023-dd68c73-4aa4b14-20260619T023711Z",
+     "model_package": "policyengine-uk",
+     "model_version": "2.89.2",
+     "policyengine_version": "5.0.2"
+    },
+    "requirements_sha256": "450e64b173b66333027ac36e056e19928d23df1cbe2690e462bab09b31ddff9d"
+   },
+   "identity_sha256": "3f1a33f31ac70a8f0beac2373b6408c8be3366128ec0d0e3c1b716de3880003c",
+   "layout": "legacy_events",
+   "note": "The bundle the track 1 replays were computed against. Its 1.3GB populace dataset needs Modal's 32GiB containers for full events.",
+   "requirements": {
+    "path": "docs/uk_replay/requirements.txt",
+    "sha256": "450e64b173b66333027ac36e056e19928d23df1cbe2690e462bab09b31ddff9d"
+   },
+   "result_root": "results/uk/events",
+   "status": "certified",
+   "variant_id": "pe5.0.2_uk2.89.2_populace-uk-2023-dd68c73-4aa4b14-20260619T023711Z"
+  },
+  {
+   "certification": {
+    "certified_for_model_version": "2.125.1",
+    "compatibility_basis": "legacy_compatible_model_package",
+    "data_build_id": "policyengine-uk-data-1.58.0",
+    "source": "policyengine.py 6.2.6 packaged bundle manifest (PolicyEngine/policyengine.py#555, 481940eca44fc75e41fbf9de4ff454e0a0d7c0e0)"
+   },
+   "data_years": [
+    2024,
+    2025,
+    2026,
+    2027,
+    2028,
+    2029,
+    2030
+   ],
+   "data_years_evidence": {
+    "dataset_time_period": [
+     "2024"
+    ],
+    "engine_extension": "policyengine_uk 2.125.1 data/economic_assumptions.py:53-56 extend_single_year_dataset end_year=2030",
+    "simulation_dataset_years": [
+     2024,
+     2025,
+     2026,
+     2027,
+     2028,
+     2029,
+     2030
+    ],
+    "source": "Measured 2026-10-11 with the installed wheels: pandas.read_hdf(<dataset>, 'time_period') and pe.uk.managed_microsimulation().dataset.years; a 2023 calculation returned defaults (income_tax 0.0) without raising."
+   },
+   "executor": [
+    "local",
+    "modal"
+   ],
+   "identity": {
+    "dataset": {
+     "path": "enhanced_frs_2024_25.h5",
+     "repo_id": "policyengine/policyengine-uk-data-private",
+     "repo_type": "model",
+     "revision": "1.58.0",
+     "sha256": "5ba399ea5ab9a6c7d4e9aaf6c623080beb34d9ad5f330f6244dbad72b8d960b6",
+     "size_bytes": 128369110
+    },
+    "materialization": "policyengine_data_dir",
+    "packaged_bundle_manifest_sha256": "8633ad814c9c85e53c7c513f69c4c7b1500a03cd2f6ef133d6e2ea8346b2db54",
+    "packages": {
+     "policyengine": {
+      "record_sha256": "f5990ac205b959621c56585c16ed963a5d1b07b1403adaa7242e0131fbf61f40",
+      "version": "6.2.6",
+      "wheel_sha256": "9ac20a2599cc1f4b50c128c2245042b105c40592e07fc25d39c99a529c9f410b"
+     },
+     "policyengine-core": {
+      "record_sha256": "53a92f2e67982a16faeba61b8b3d145d3ab9a50d298e92c512d61166ffe5d5d4",
+      "version": "3.33.0",
+      "wheel_sha256": "2e32d02a8910ab683a2b7600987904b351d058fc2bd5910a8ea6641438bcd789"
+     },
+     "policyengine-uk": {
+      "record_sha256": "c39b8d44d042125cb380ff8d9f8bf75516aba129b877c416e536e63c49ce0b72",
+      "version": "2.125.1",
+      "wheel_sha256": "a0983b4cef868467578a4fd0d163a977a0da8f710dd5194ec01c75f66d512c5a"
+     }
+    },
+    "python": "3.12",
+    "release_bundle": {
+     "bundle_id": "uk-6.2.6",
+     "certified_by": "policyengine.py bundle certification",
+     "certified_data_artifact_sha256": "5ba399ea5ab9a6c7d4e9aaf6c623080beb34d9ad5f330f6244dbad72b8d960b6",
+     "certified_data_build_id": "policyengine-uk-data-1.58.0",
+     "compatibility_basis": "legacy_compatible_model_package",
+     "country_id": "uk",
+     "data_build_fingerprint": "sha256:c094d7006fdd81df220090284212f16bbffb15624643bc442c4bb3e1b1e5dac8",
+     "data_build_model_git_sha": "4cbedbecca352f52dffe47e849553c2759a00711",
+     "data_build_model_version": "2.122.2",
+     "data_package": "policyengine-uk-data",
+     "data_version": "1.58.0",
+     "default_dataset": "enhanced_frs_2024_25",
+     "default_dataset_uri": "hf://policyengine/policyengine-uk-data-private/enhanced_frs_2024_25.h5@1.58.0",
+     "model_package": "policyengine-uk",
+     "model_version": "2.125.1",
+     "policyengine_version": "6.2.6"
+    },
+    "requirements_sha256": "5c333faef091e6780b2c178ac7584249ac7db0159841921727b913505577bcdb"
+   },
+   "identity_sha256": "3f62a208a9bf522cccb391fe65c1411124abaf4488ab760c522b0568f5b417aa",
+   "layout": "replay_namespace",
+   "note": "The newest certified pair on 11 October 2026; data built with policyengine-uk 2.122.2 and certified for 2.125.1.",
+   "requirements": {
+    "path": "docs/uk_replay/requirements/pe6.2.6_uk2.125.1_policyengine-uk-data-1.58.0.txt",
+    "sha256": "5c333faef091e6780b2c178ac7584249ac7db0159841921727b913505577bcdb"
+   },
+   "result_root": "results/uk/replays/pe6.2.6_uk2.125.1_policyengine-uk-data-1.58.0",
+   "status": "certified",
+   "variant_id": "pe6.2.6_uk2.125.1_policyengine-uk-data-1.58.0"
+  },
+  {
+   "certification": {
+    "certified_for_model_version": "2.130.1",
+    "compatibility_basis": "legacy_compatible_model_package",
+    "data_build_id": "policyengine-uk-data-1.58.1",
+    "source": "policyengine.py 6.4.1 packaged bundle manifest (qualification request; {\"pypi\": {\"wheel_sha256\": \"550c3a9ae9c74d409d2fa81b7090850c2e5115b57f91ef1814f3c5fddaca36f2\"}})"
+   },
+   "data_years": [
+    2024,
+    2025,
+    2026,
+    2027,
+    2028,
+    2029,
+    2030,
+    2031,
+    2032
+   ],
+   "data_years_evidence": {
+    "simulation_dataset_years": [
+     2024,
+     2025,
+     2026,
+     2027,
+     2028,
+     2029,
+     2030,
+     2031,
+     2032
+    ],
+    "source": "Measured by pipeline/uk_replay_qualify.py probe in the candidate environment."
+   },
+   "executor": [
+    "local"
+   ],
+   "identity": {
+    "dataset": {
+     "path": "enhanced_frs_2024_25.h5",
+     "repo_id": "policyengine/policyengine-uk-data-private",
+     "repo_type": "model",
+     "revision": "1.58.1",
+     "sha256": "056e80fd8e9151d78f432a25cde863340baee81304c6216a37fb575ce8563784",
+     "size_bytes": 128409762
+    },
+    "materialization": "policyengine_data_dir",
+    "packaged_bundle_manifest_sha256": "fc1abd76660e9b0bdfe6319a2ae5f221847750e087143e5ba6da859a9422e333",
+    "packages": {
+     "policyengine": {
+      "record_sha256": "292af3479d12a7ad10cc8c84377e81cf5362d75b8289603c0948968f53a24790",
+      "version": "6.4.1",
+      "wheel_sha256": "550c3a9ae9c74d409d2fa81b7090850c2e5115b57f91ef1814f3c5fddaca36f2"
+     },
+     "policyengine-core": {
+      "record_sha256": "53a92f2e67982a16faeba61b8b3d145d3ab9a50d298e92c512d61166ffe5d5d4",
+      "version": "3.33.0",
+      "wheel_sha256": "2e32d02a8910ab683a2b7600987904b351d058fc2bd5910a8ea6641438bcd789"
+     },
+     "policyengine-uk": {
+      "record_sha256": "365cc5256f85b474bd445403462e17e468a1c2f5da6cc2c2b1cbf626ac20e243",
+      "version": "2.130.1",
+      "wheel_sha256": "f8b1b8b917c9297ff66937811dbebd9a62d3b1796ce894c326e98051cac4c873"
+     }
+    },
+    "python": "3.12",
+    "release_bundle": {
+     "bundle_id": "uk-6.4.1",
+     "certified_by": "policyengine.py bundle certification",
+     "certified_data_artifact_sha256": "056e80fd8e9151d78f432a25cde863340baee81304c6216a37fb575ce8563784",
+     "certified_data_build_id": "policyengine-uk-data-1.58.1",
+     "compatibility_basis": "legacy_compatible_model_package",
+     "country_id": "uk",
+     "data_build_fingerprint": "sha256:c094d7006fdd81df220090284212f16bbffb15624643bc442c4bb3e1b1e5dac8",
+     "data_build_model_git_sha": "daad71cd26c107f1b784ff600d1464ba59c70e4a",
+     "data_build_model_version": "2.122.2",
+     "data_package": "policyengine-uk-data",
+     "data_version": "1.58.1",
+     "default_dataset": "enhanced_frs_2024_25",
+     "default_dataset_uri": "hf://policyengine/policyengine-uk-data-private/enhanced_frs_2024_25.h5@1.58.1",
+     "model_package": "policyengine-uk",
+     "model_version": "2.130.1",
+     "policyengine_version": "6.4.1"
+    },
+    "requirements_sha256": "d1636b4d91af2a1e1802f5e7551a7bf3023ac1124db7730d31d05925725024d9"
+   },
+   "identity_sha256": "fb1d19d6469a82dd447fdba3aff65daab22da9ed654a718a572da8d0da40d774",
+   "layout": "replay_namespace",
+   "note": "The 6.4.1 released bundle, qualified through the receiver on 16 October 2026 (request b1f9a93d, receipt 3b420b5e); data built with policyengine-uk 2.122.2 and certified for 2.130.1.",
+   "qualification_request_sha256": "b1f9a93db03ec45c73fad3d73537ece9af197284dc87a04a7461041b475968e0",
+   "requirements": {
+    "path": "docs/uk_replay/requirements/pe6.4.1_uk2.130.1_policyengine-uk-data-1.58.1.txt",
+    "sha256": "d1636b4d91af2a1e1802f5e7551a7bf3023ac1124db7730d31d05925725024d9"
+   },
+   "result_root": "results/uk/replays/pe6.4.1_uk2.130.1_policyengine-uk-data-1.58.1",
+   "status": "certified",
+   "variant_id": "pe6.4.1_uk2.130.1_policyengine-uk-data-1.58.1"
+  },
+  {
+   "certification": {
+    "certified_for_model_version": "2.130.1",
+    "compatibility_basis": "legacy_compatible_model_package",
+    "data_build_id": "policyengine-uk-data-1.58.1",
+    "source": "policyengine.py 6.5.0 packaged bundle manifest (qualification request; {\"pypi\": {\"wheel_sha256\": \"312a04f7ceb7058aa803d012ed836a8fdd0ed4885dea46112f5c205a42193856\"}})"
+   },
+   "data_years": [
+    2024,
+    2025,
+    2026,
+    2027,
+    2028,
+    2029,
+    2030,
+    2031,
+    2032
+   ],
+   "data_years_evidence": {
+    "simulation_dataset_years": [
+     2024,
+     2025,
+     2026,
+     2027,
+     2028,
+     2029,
+     2030,
+     2031,
+     2032
+    ],
+    "source": "Measured by pipeline/uk_replay_qualify.py probe in the candidate environment."
+   },
+   "executor": [
+    "local"
+   ],
+   "identity": {
+    "dataset": {
+     "path": "enhanced_frs_2024_25.h5",
+     "repo_id": "policyengine/policyengine-uk-data-private",
+     "repo_type": "model",
+     "revision": "1.58.1",
+     "sha256": "056e80fd8e9151d78f432a25cde863340baee81304c6216a37fb575ce8563784",
+     "size_bytes": 128409762
+    },
+    "materialization": "policyengine_data_dir",
+    "packaged_bundle_manifest_sha256": "6de668d4f0b417c82d981e334ee5a4b95d3c02904491109e94c62ce84246761c",
+    "packages": {
+     "policyengine": {
+      "record_sha256": "8710127f5a784e9fc0867c34912a03092e6f2b6c3627c046fab6a95d217533b4",
+      "version": "6.5.0",
+      "wheel_sha256": "312a04f7ceb7058aa803d012ed836a8fdd0ed4885dea46112f5c205a42193856"
+     },
+     "policyengine-core": {
+      "record_sha256": "53a92f2e67982a16faeba61b8b3d145d3ab9a50d298e92c512d61166ffe5d5d4",
+      "version": "3.33.0",
+      "wheel_sha256": "2e32d02a8910ab683a2b7600987904b351d058fc2bd5910a8ea6641438bcd789"
+     },
+     "policyengine-uk": {
+      "record_sha256": "365cc5256f85b474bd445403462e17e468a1c2f5da6cc2c2b1cbf626ac20e243",
+      "version": "2.130.1",
+      "wheel_sha256": "f8b1b8b917c9297ff66937811dbebd9a62d3b1796ce894c326e98051cac4c873"
+     }
+    },
+    "python": "3.12",
+    "release_bundle": {
+     "bundle_id": "uk-6.5.0",
+     "certified_by": "policyengine.py bundle certification",
+     "certified_data_artifact_sha256": "056e80fd8e9151d78f432a25cde863340baee81304c6216a37fb575ce8563784",
+     "certified_data_build_id": "policyengine-uk-data-1.58.1",
+     "compatibility_basis": "legacy_compatible_model_package",
+     "country_id": "uk",
+     "data_build_fingerprint": "sha256:c094d7006fdd81df220090284212f16bbffb15624643bc442c4bb3e1b1e5dac8",
+     "data_build_model_git_sha": "daad71cd26c107f1b784ff600d1464ba59c70e4a",
+     "data_build_model_version": "2.122.2",
+     "data_package": "policyengine-uk-data",
+     "data_version": "1.58.1",
+     "default_dataset": "enhanced_frs_2024_25",
+     "default_dataset_uri": "hf://policyengine/policyengine-uk-data-private/enhanced_frs_2024_25.h5@1.58.1",
+     "model_package": "policyengine-uk",
+     "model_version": "2.130.1",
+     "policyengine_version": "6.5.0"
+    },
+    "requirements_sha256": "f37ab7eac78e2b29f2f4b51b2af189ef63517cdda38a7150d60af0dd86f42b99"
+   },
+   "identity_sha256": "8d5dcd6ae41f0e7685871806c24de41786f414b8f2079ad62ff8acfb28ed4f3c",
+   "layout": "replay_namespace",
+   "note": "The 6.5.0 released bundle, qualified through the receiver on 16 October 2026 (request d83eaf59, receipt a7a67c26) with the processed-value check and the AB2024 CGT construction revision (#186); data built with policyengine-uk 2.122.2 and certified for 2.130.1.",
+   "qualification_request_sha256": "d83eaf590d3ebe846506d9ce9be399fe5b9b95dc58362d573d4e19fd501a649a",
+   "requirements": {
+    "path": "docs/uk_replay/requirements/pe6.5.0_uk2.130.1_policyengine-uk-data-1.58.1.txt",
+    "sha256": "f37ab7eac78e2b29f2f4b51b2af189ef63517cdda38a7150d60af0dd86f42b99"
+   },
+   "result_root": "results/uk/replays/pe6.5.0_uk2.130.1_policyengine-uk-data-1.58.1",
+   "status": "certified",
+   "variant_id": "pe6.5.0_uk2.130.1_policyengine-uk-data-1.58.1"
+  },
+  {
+   "certification": {
+    "certified_for_model_version": "2.130.1",
+    "compatibility_basis": "legacy_compatible_model_package",
+    "data_build_id": "policyengine-uk-data-1.58.1",
+    "source": "policyengine.py 6.9.0 packaged bundle manifest (qualification request; {\"pypi\": {\"wheel_sha256\": \"832cb4c72cc847d477cf4b2653984fac503eafba833056bd842f370847524866\"}})"
+   },
+   "data_years": [
+    2024,
+    2025,
+    2026,
+    2027,
+    2028,
+    2029,
+    2030,
+    2031,
+    2032
+   ],
+   "data_years_evidence": {
+    "simulation_dataset_years": [
+     2024,
+     2025,
+     2026,
+     2027,
+     2028,
+     2029,
+     2030,
+     2031,
+     2032
+    ],
+    "source": "Measured by pipeline/uk_replay_qualify.py probe in the candidate environment."
+   },
+   "executor": [
+    "local"
+   ],
+   "identity": {
+    "dataset": {
+     "path": "enhanced_frs_2024_25.h5",
+     "repo_id": "policyengine/policyengine-uk-data-private",
+     "repo_type": "model",
+     "revision": "1.58.1",
+     "sha256": "056e80fd8e9151d78f432a25cde863340baee81304c6216a37fb575ce8563784",
+     "size_bytes": 128409762
+    },
+    "materialization": "policyengine_data_dir",
+    "packaged_bundle_manifest_sha256": "c32e4566725879cda855ec3852e951ee9fda7146e288d5baf05ae628ae49acdd",
+    "packages": {
+     "policyengine": {
+      "record_sha256": "b9d635e29620a2aa16479b4e4c93d523d03dfc5aa3a1ee9ae4d7877029733757",
+      "version": "6.9.0",
+      "wheel_sha256": "832cb4c72cc847d477cf4b2653984fac503eafba833056bd842f370847524866"
+     },
+     "policyengine-core": {
+      "record_sha256": "53a92f2e67982a16faeba61b8b3d145d3ab9a50d298e92c512d61166ffe5d5d4",
+      "version": "3.33.0",
+      "wheel_sha256": "2e32d02a8910ab683a2b7600987904b351d058fc2bd5910a8ea6641438bcd789"
+     },
+     "policyengine-uk": {
+      "record_sha256": "365cc5256f85b474bd445403462e17e468a1c2f5da6cc2c2b1cbf626ac20e243",
+      "version": "2.130.1",
+      "wheel_sha256": "f8b1b8b917c9297ff66937811dbebd9a62d3b1796ce894c326e98051cac4c873"
+     }
+    },
+    "python": "3.12",
+    "release_bundle": {
+     "bundle_id": "uk-6.9.0",
+     "certified_by": "policyengine.py bundle certification",
+     "certified_data_artifact_sha256": "056e80fd8e9151d78f432a25cde863340baee81304c6216a37fb575ce8563784",
+     "certified_data_build_id": "policyengine-uk-data-1.58.1",
+     "compatibility_basis": "legacy_compatible_model_package",
+     "country_id": "uk",
+     "data_build_fingerprint": "sha256:c094d7006fdd81df220090284212f16bbffb15624643bc442c4bb3e1b1e5dac8",
+     "data_build_model_git_sha": "daad71cd26c107f1b784ff600d1464ba59c70e4a",
+     "data_build_model_version": "2.122.2",
+     "data_package": "policyengine-uk-data",
+     "data_version": "1.58.1",
+     "default_dataset": "enhanced_frs_2024_25",
+     "default_dataset_uri": "hf://policyengine/policyengine-uk-data-private/enhanced_frs_2024_25.h5@1.58.1",
+     "model_package": "policyengine-uk",
+     "model_version": "2.130.1",
+     "policyengine_version": "6.9.0"
+    },
+    "requirements_sha256": "81942516c376f9d4c4dbd7ed537a3b4b9ad20788cc9ad2ce47ef7e02a9b447d8"
+   },
+   "identity_sha256": "ff5187900441c7605b79d19cca2424cdf4c208b75555ff50c79a0f4e95c0eb41",
+   "layout": "replay_namespace",
+   "note": "The 6.9.0 released bundle, qualified through the receiver on 21 October 2026 (request 705e2b7a, receipt e9883083); data built with policyengine-uk 2.122.2 and certified for 2.130.1.",
+   "qualification_request_sha256": "705e2b7aeaaf3f9aa2996e7aeb109fc53c221e5b9f440e8905b02ff70438c0e0",
+   "requirements": {
+    "path": "docs/uk_replay/requirements/pe6.9.0_uk2.130.1_policyengine-uk-data-1.58.1.txt",
+    "sha256": "81942516c376f9d4c4dbd7ed537a3b4b9ad20788cc9ad2ce47ef7e02a9b447d8"
+   },
+   "result_root": "results/uk/replays/pe6.9.0_uk2.130.1_policyengine-uk-data-1.58.1",
+   "status": "certified",
+   "variant_id": "pe6.9.0_uk2.130.1_policyengine-uk-data-1.58.1"
+  },
+  {
+   "certification": {
+    "certified_for_model_version": "2.132.6",
+    "compatibility_basis": "built_with_model_package",
+    "data_build_id": "microcosm-uk-2024-25-national-20261019T083323Z-6cba5d71",
+    "source": "policyengine.py 6.11.0 packaged bundle manifest (qualification request; {\"pypi\": {\"wheel_sha256\": \"b2aa90b97a5c608f4aaad5e6833c21014d786bfd96bb831c9c51b9bb60ff2a50\"}})"
+   },
+   "data_years": [
+    2024,
+    2025,
+    2026,
+    2027,
+    2028,
+    2029,
+    2030,
+    2031,
+    2032
+   ],
+   "data_years_evidence": {
+    "simulation_dataset_years": [
+     2024,
+     2025,
+     2026,
+     2027,
+     2028,
+     2029,
+     2030,
+     2031,
+     2032
+    ],
+    "source": "Measured by pipeline/uk_replay_qualify.py probe in the candidate environment."
+   },
+   "executor": [
+    "local"
+   ],
+   "identity": {
+    "dataset": {
+     "path": "microcosm_uk_2024_25.h5",
+     "repo_id": "policyengine/populace-uk-private",
+     "repo_type": "dataset",
+     "revision": "microcosm-uk-2024-25-national-20261019T083323Z-6cba5d71",
+     "sha256": "810ba980005a8b907cb51464279fa5e0125464b7af9a4871b7f6744c30951ece",
+     "size_bytes": 321798995
+    },
+    "materialization": "policyengine_data_dir",
+    "packaged_bundle_manifest_sha256": "bccf23acde631aed4665757094c04f86e60993fb9d388e7dc958b90c876e5a80",
+    "packages": {
+     "policyengine": {
+      "record_sha256": "113897bc23a82dab3fd29a0715c7a111fbb948f9b791eaf866e1324d75c06bbf",
+      "version": "6.11.0",
+      "wheel_sha256": "b2aa90b97a5c608f4aaad5e6833c21014d786bfd96bb831c9c51b9bb60ff2a50"
+     },
+     "policyengine-core": {
+      "record_sha256": "e68eb6a81f472df42aff4fbf56c8537d1185075078ffb2e0a6399f1df0b66bc2",
+      "version": "3.33.3",
+      "wheel_sha256": "5847d9938412095fe9848c2ce535838a7dc8fac9238d8fd9e6c9d0a0648e0888"
+     },
+     "policyengine-uk": {
+      "record_sha256": "ca7c36b7617f950f48a04e2816a29e1eb962c44097f3ef08ed4036d7414d2709",
+      "version": "2.132.6",
+      "wheel_sha256": "cc54025f2a3bc54be4f8d024d1e6f11ed29fed75ca513b214f2d2963c5bf4354"
+     }
+    },
+    "python": "3.12",
+    "release_bundle": {
+     "bundle_id": "uk-6.11.0",
+     "certified_by": "policyengine.py bundle certification",
+     "certified_data_artifact_sha256": "810ba980005a8b907cb51464279fa5e0125464b7af9a4871b7f6744c30951ece",
+     "certified_data_build_id": "microcosm-uk-2024-25-national-20261019T083323Z-6cba5d71",
+     "compatibility_basis": "built_with_model_package",
+     "country_id": "uk",
+     "data_build_fingerprint": null,
+     "data_build_model_git_sha": null,
+     "data_build_model_version": "2.132.6",
+     "data_package": "microcosm-data",
+     "data_version": "0.1.0",
+     "default_dataset": "microcosm_uk_2024_25",
+     "default_dataset_uri": "hf://policyengine/populace-uk-private/microcosm_uk_2024_25.h5@microcosm-uk-2024-25-national-20261019T083323Z-6cba5d71",
+     "model_package": "policyengine-uk",
+     "model_version": "2.132.6",
+     "policyengine_version": "6.11.0"
+    },
+    "requirements_sha256": "bd6f9631e4f5d47a31f43a038a1764cce04b9686da4925e6cb80d035e19bc0aa"
+   },
+   "identity_sha256": "0c858984a085d89a32de94ac2d3b771fe14aec6410fddd3d10c32a2c371adfe1",
+   "layout": "replay_namespace",
+   "note": "The 6.11.0 released bundle, qualified through the receiver on 30 October 2026 (request 55070155, receipt 48ac3847); data built with policyengine-uk 2.132.6 and certified for 2.132.6.",
+   "qualification_request_sha256": "55070155eca385a57b72ad7098c0e678fcf15c7fb3c2e00a9d3cf38d3aa027e1",
+   "requirements": {
+    "path": "docs/uk_replay/requirements/pe6.11.0_uk2.132.6_microcosm-uk-2024-25-national-20261019T083323Z-6cba5d71.txt",
+    "sha256": "bd6f9631e4f5d47a31f43a038a1764cce04b9686da4925e6cb80d035e19bc0aa"
+   },
+   "result_root": "results/uk/replays/pe6.11.0_uk2.132.6_microcosm-uk-2024-25-national-20261019T083323Z-6cba5d71",
+   "status": "certified",
+   "variant_id": "pe6.11.0_uk2.132.6_microcosm-uk-2024-25-national-20261019T083323Z-6cba5d71"
+  },
+  {
+   "certification": {
+    "certified_for_model_version": "2.151.0",
+    "compatibility_basis": "built_with_model_package",
+    "data_build_id": "microcosm-uk-2024-25-national-20261025T091414Z-a6299504",
+    "source": "policyengine.py 6.11.1 packaged bundle manifest (qualification request; {\"pypi\": {\"wheel_sha256\": \"9ada4083d27ee4f4ca637335371186e3b3fd1607e00980c03a14d293e385080b\"}})"
+   },
+   "data_years": [
+    2024,
+    2025,
+    2026,
+    2027,
+    2028,
+    2029,
+    2030,
+    2031,
+    2032
+   ],
+   "data_years_evidence": {
+    "simulation_dataset_years": [
+     2024,
+     2025,
+     2026,
+     2027,
+     2028,
+     2029,
+     2030,
+     2031,
+     2032
+    ],
+    "source": "Measured by pipeline/uk_replay_qualify.py probe in the candidate environment."
+   },
+   "executor": [
+    "local"
+   ],
+   "identity": {
+    "dataset": {
+     "path": "microcosm_uk_2024_25.h5",
+     "repo_id": "policyengine/populace-uk-private",
+     "repo_type": "dataset",
+     "revision": "microcosm-uk-2024-25-national-20261025T091414Z-a6299504",
+     "sha256": "b96a8cd625b645a409c063b1de5158532708a2f0d3c3897a794a8fb0bbd5064e",
+     "size_bytes": 342348841
+    },
+    "materialization": "policyengine_data_dir",
+    "packaged_bundle_manifest_sha256": "ab60903b390e7a765ea6558ec5e2d8fa5aede06b6f735fbf4e4c96109ffd1617",
+    "packages": {
+     "policyengine": {
+      "record_sha256": "1cbe7c39b44aec8372f3f8616721224caade0b631aaad6386688b0b57946d85c",
+      "version": "6.11.1",
+      "wheel_sha256": "9ada4083d27ee4f4ca637335371186e3b3fd1607e00980c03a14d293e385080b"
+     },
+     "policyengine-core": {
+      "record_sha256": "e68eb6a81f472df42aff4fbf56c8537d1185075078ffb2e0a6399f1df0b66bc2",
+      "version": "3.33.3",
+      "wheel_sha256": "5847d9938412095fe9848c2ce535838a7dc8fac9238d8fd9e6c9d0a0648e0888"
+     },
+     "policyengine-uk": {
+      "record_sha256": "5107c6f7cbfb5ed2680237286612c4eeebea827c8da6a549a6155f025bfe160e",
+      "version": "2.151.0",
+      "wheel_sha256": "5722f55aca3eb88e1a228e95e1a57e3bd70a4d530a5a000991565ebd8955ce35"
+     }
+    },
+    "python": "3.12",
+    "release_bundle": {
+     "bundle_id": "uk-6.11.1",
+     "certified_by": "policyengine.py bundle certification",
+     "certified_data_artifact_sha256": "b96a8cd625b645a409c063b1de5158532708a2f0d3c3897a794a8fb0bbd5064e",
+     "certified_data_build_id": "microcosm-uk-2024-25-national-20261025T091414Z-a6299504",
+     "compatibility_basis": "built_with_model_package",
+     "country_id": "uk",
+     "data_build_fingerprint": null,
+     "data_build_model_git_sha": null,
+     "data_build_model_version": "2.151.0",
+     "data_package": "microcosm-data",
+     "data_version": "0.1.0",
+     "default_dataset": "microcosm_uk_2024_25",
+     "default_dataset_uri": "hf://policyengine/populace-uk-private/microcosm_uk_2024_25.h5@microcosm-uk-2024-25-national-20261025T091414Z-a6299504",
+     "model_package": "policyengine-uk",
+     "model_version": "2.151.0",
+     "policyengine_version": "6.11.1"
+    },
+    "requirements_sha256": "54b99224f37ccda0c44ceb52b0cf8a3e100ba1e41941bf0f703d1698a25735ed"
+   },
+   "identity_sha256": "20f9f81d378be19a58d4e79422c0abbdcbad833d6e3ec16cc5003f4d4832be36",
+   "layout": "replay_namespace",
+   "note": "The 6.11.1 released bundle, qualified through the receiver on 31 October 2026 (request 5d4c83c0, receipt 50fe9740); data built with policyengine-uk 2.151.0 and certified for 2.151.0.",
+   "qualification_request_sha256": "5d4c83c070a33443ccb41bf2f1998b134bc9c58b0bdc3f15802e8b1449e0c847",
+   "requirements": {
+    "path": "docs/uk_replay/requirements/pe6.11.1_uk2.151.0_microcosm-uk-2024-25-national-20261025T091414Z-a6299504.txt",
+    "sha256": "54b99224f37ccda0c44ceb52b0cf8a3e100ba1e41941bf0f703d1698a25735ed"
+   },
+   "result_root": "results/uk/replays/pe6.11.1_uk2.151.0_microcosm-uk-2024-25-national-20261025T091414Z-a6299504",
+   "status": "certified",
+   "variant_id": "pe6.11.1_uk2.151.0_microcosm-uk-2024-25-national-20261025T091414Z-a6299504"
+  }
+ ]
+}

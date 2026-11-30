@@ -26,7 +26,6 @@ collapsed fuel-duty path) were read at the pin on 2026-09-24.
 
 import gzip
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -40,8 +39,10 @@ DATES = [f"{y}-06-01" for y in range(2025, 2032)]
 
 # Keep the pinned traversal shared with the event-parametrised replay builder.
 try:
+    from pipeline.name_search import name_search as _name_search
     from pipeline.uk_engine_registry import engine_dumps as _engine_dumps
 except ModuleNotFoundError:  # direct script invocation without PYTHONPATH
+    from name_search import name_search as _name_search
     from uk_engine_registry import engine_dumps as _engine_dumps
 
 
@@ -106,15 +107,7 @@ def r10(x):
 
 
 def ns(pattern):
-    rx = re.compile(pattern, re.I)
-    ph = [p for p in P if rx.search(p) and not p.startswith("baseline.")]
-    vh = [v for v in V if rx.search(v)]
-    return (
-        f"Searched BOTH the parameter tree and the VARIABLE list for /{pattern}/. "
-        f"Parameters: {len(ph)} node(s) {ph[:6]}. Variables: {len(vh)} {vh[:6]}. "
-        "Both are searched because a parameter-only search misses a variable "
-        f"(#106). Re-run at policyengine-uk {PIN}."
-    )
+    return _name_search(pattern, P, V, PIN)
 
 
 UPSTREAM = {
@@ -2342,14 +2335,18 @@ o(
     pe_reform_delta={
         "gov.dwp.benefit_cap.single.outside_london": 10000000,
         "gov.dwp.benefit_cap.single.in_london": 10000000,
+        "gov.dwp.benefit_cap.non_single.outside_london": 10000000,
+        "gov.dwp.benefit_cap.non_single.in_london": 10000000,
     },
     delta_kind="absolute_value",
     engine_baseline_2026={
         "gov.dwp.benefit_cap.single.outside_london": 14753,
         "gov.dwp.benefit_cap.single.in_london": 16967,
+        "gov.dwp.benefit_cap.non_single.outside_london": 22020,
+        "gov.dwp.benefit_cap.non_single.in_london": 25323,
     },
     head_variables=["benefit_cap_reduction", "universal_credit"],
-    note="Removal expressed as an unreachable cap; the couple/family cap nodes are set alongside at compute (all gov.dwp.benefit_cap.* leaves).",
+    note="Removal expressed as an unreachable cap on all four gov.dwp.benefit_cap leaves. The non_single leaves cap couples and every claimant with children; nothing adds them at compute, so the delta names them.",
 )
 o(
     "raise_the_benefit_cap_to_living_wage_equivalent",
