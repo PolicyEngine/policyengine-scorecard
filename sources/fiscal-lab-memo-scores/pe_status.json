@@ -487,7 +487,7 @@
     "policyengine_us/variables/gov/hhs/medicaid/costs/medicaid_federal_cost.py",
     "policyengine_us/variables/gov/hhs/chip/chip_federal_cost.py"
    ],
-   "counterpart": "PolicyEngine/fiscal-lab-comparison (https://github.com/PolicyEngine/fiscal-lab-comparison) computes H.R. 4849's coverage provisions over 2027-2036. Its results sit on the bill's three line claims (Medicaid and CHIP, premium tax credits, Basic Health Program), not on the whole bill."
+   "counterpart": "PolicyEngine/fiscal-lab-comparison (https://github.com/PolicyEngine/fiscal-lab-comparison) computes H.R. 4849's coverage provisions over 2027-2036. Its results sit on nine line claims, one for each of the low, central and high cases for Medicaid and CHIP, premium tax credits, and the Basic Health Program."
   },
   "H_R_4958": {
    "status": "pe_gap",

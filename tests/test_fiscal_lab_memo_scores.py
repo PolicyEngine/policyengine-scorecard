@@ -1874,7 +1874,7 @@ def _bill_totals(scores):
     }
 
 
-def test_line_claims_sit_beside_their_bills_totals(lines, scores, payload):
+def test_line_claims_sit_beside_their_bills_totals(lines, scores, payload, status):
     """Each line claim has its bill's total's reform, period and conditions,
     plus the comparison's line name as provision, so it never shares a
     claim id with the total or another line."""
@@ -1888,6 +1888,9 @@ def test_line_claims_sit_beside_their_bills_totals(lines, scores, payload):
         ("H_R_4849", "high"): 3,
         ("H_R_1428", "central"): 6,
     }
+    counterpart = status["bills"]["H_R_4849"]["counterpart"]
+    assert "nine line claims" in counterpart
+    assert "low, central and high" in counterpart
     ids = {s.claim_id() for s in lines}
     assert len(ids) == 15 and not ids & {s.claim_id() for s in scores}
     totals = _bill_totals(scores)
@@ -2031,8 +2034,8 @@ def test_a_rerun_changes_nothing_and_drops_an_earlier_commits_rows(
     tmp_path, monkeypatch, lines, pe_lines
 ):
     """A rerun on the same pin leaves the database as it was. A later pin
-    replaces the earlier commit's rows on the line claims; another step's
-    result on a line claim, off the comparison's run-id shape, survives."""
+    replaces the earlier commit's rows on the line claims and preserves
+    other writers' results, even when they share a run-id shape."""
     monkeypatch.setattr(mod, "sync_lane_feed", lambda *a, **k: 1)
     path = tmp_path / "scorecard.db"
     first = mod.ingest(path)
@@ -2054,8 +2057,21 @@ def test_a_rerun_changes_nothing_and_drops_an_earlier_commits_rows(
     assert mod.ingest(path) == first
     assert snapshot() == before
     other = _result(lines[0], run_id=mod.LINE_RUN_PREFIX + "local", when="2026-12-03")
+    classifier_shaped = replace(
+        _result(
+            lines[0],
+            run_id=mod.STATUS_RUN_ID,
+            status=ComparisonStatus.PE_GAP,
+            when="2026-12-04",
+        ),
+        data_bundle=mod.NO_RUN_BUNDLE,
+    )
+    comparison_shaped = replace(
+        _result(lines[0], run_id=mod.LINE_RUN_PREFIX + "b" * 12, when="2026-12-05"),
+        pe_construction="other-writer",
+    )
     db = ScorecardDB(path)
-    db.add_results([other])
+    db.add_results([other, classifier_shaped, comparison_shaped])
     db.close()
     later = copy.deepcopy(pe_lines)
     later["commit"] = "a" * 40
@@ -2072,9 +2088,25 @@ def test_a_rerun_changes_nothing_and_drops_an_earlier_commits_rows(
                 (mod.LINE_RUN_PREFIX + "%",),
             )
         )
+        attached = {
+            r[0]
+            for r in db.conn.execute(
+                "SELECT run_id FROM pe_results WHERE claim_id = ?",
+                (lines[0].claim_id(),),
+            )
+        }
     finally:
         db.close()
-    assert runs == {mod.line_run_id(later): 15, mod.LINE_RUN_PREFIX + "local": 1}
+    assert {
+        classifier_shaped.run_id,
+        comparison_shaped.run_id,
+        other.run_id,
+    } <= attached
+    assert runs == {
+        mod.line_run_id(later): 15,
+        comparison_shaped.run_id: 1,
+        other.run_id: 1,
+    }
 
 
 def test_a_line_run_id_off_the_rerun_pattern_is_refused(tmp_path, monkeypatch):
@@ -2244,6 +2276,47 @@ def test_pe_lines_rewords_each_quoted_figure_and_holds_none_itself():
     assert not re.search(r"\d+\.\d+ billion|\d+ percent above|about \d", source)
 
 
+def test_pe_lines_rewords_only_a_lower_medicare_savings_factor():
+    builder = _pe_lines_builder()
+    sim = "hr1428_poverty_line"
+    line = "Medicare Savings Programs (federal Medicaid share)"
+    note = (
+        "no: Fiscal Lab's line for a Medicare couple averages about 1.50 times "
+        "today's line; PolicyEngine applies 1.97 to everyone"
+    )
+    assert (
+        "less than 1.97 times today's line; PolicyEngine applies 1.97"
+        in (builder.annotation(sim, line, note)[1])
+    )
+    for factor in ("1.97", "2.00"):
+        with pytest.raises(ValueError, match="below 1.97"):
+            builder.annotation(sim, line, note.replace("1.50", factor))
+    with pytest.raises(ValueError, match="matched 0 times"):
+        builder.annotation(sim, line, note.replace("applies 1.97", "applies 1.98"))
+
+
+def test_pe_lines_allows_only_the_statutory_dollar_literals():
+    builder = _pe_lines_builder()
+    note = "An annual income of $6,960, or $580-a-month"
+    assert (
+        note in builder.annotation("hr1428_poverty_line", "SNAP", f"partly: {note}")[1]
+    )
+    for amount in ("$1.2B", "$42", "$580M", "$6,960 M", "$580.00"):
+        with pytest.raises(ValueError, match="quotes a Fiscal Lab figure"):
+            builder.annotation("hr1428_poverty_line", "SNAP", f"partly: Costs {amount}")
+
+
+def test_pe_lines_reads_literal_assignments_but_rejects_calls():
+    builder = _pe_lines_builder()
+    constants = "\n".join(
+        f"{name} = 'note'" for name in sorted(builder._CONSTANTS - {"LINES"})
+    )
+    script = constants + "\nLINES = {'test': [(MEDICAID_PRICE + ' text', None)]}"
+    assert builder.read_lines(script.encode()) == {"test": [("note text", None)]}
+    with pytest.raises(TypeError, match="LINES.*Call"):
+        builder.read_lines(script.replace("' text'", "' TEXT'.lower()").encode())
+
+
 def _line_bill(slug, rows, ranged):
     t2 = [
         {
@@ -2319,3 +2392,19 @@ def test_qc_lines_sums_the_named_score_table_lines():
         "line ranges",
     )
     broken(lambda d, s: d["bills"][0]["t1"]["rows"].pop(), "not unique")
+
+
+def test_qc_lines_rejects_duplicate_annual_labels():
+    data, spec = _line_data()
+    annual = data["bills"][0]["t1"]["rows"]
+    annual.insert(0, {"label": "A", "values": [0.0] * 10})
+    with pytest.raises(ValueError, match="not unique"):
+        _adapter().extract_lines(data, spec)
+
+
+@pytest.mark.parametrize("endpoint", ["low", "high"])
+def test_qc_lines_rejects_zero_range_endpoints_on_unranged_lines(endpoint):
+    data, spec = _line_data()
+    data["bills"][1]["t2"]["rows"][0][endpoint] = 0.0
+    with pytest.raises(ValueError, match="line ranges"):
+        _adapter().extract_lines(data, spec)

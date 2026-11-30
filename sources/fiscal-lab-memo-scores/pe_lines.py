@@ -17,8 +17,8 @@ copied as they are, except where they quote a Fiscal Lab figure: REWORDED
 gives a pattern for each such phrase, with its figure as a number pattern so
 this file holds none either, and the words that replace it. The build fails
 if a pattern does not match exactly once, or if a note still quotes a
-billions figure, a percentage of Fiscal Lab's or an average Fiscal Lab
-multiple afterwards.
+dollar figure other than the statutory literals, a percentage of Fiscal
+Lab's or an average Fiscal Lab multiple afterwards.
 
 Checks (any failure raises):
   1. the pinned blobs' sha256 equal TABLE_SHA256 and SCRIPT_SHA256
@@ -29,7 +29,8 @@ Checks (any failure raises):
   4. the CSV's lines are exactly compare.py's modeled lines
 
 compare.py is read without running it: only its string constants and
-LINES are evaluated, from its syntax tree, with no builtins.
+LINES are evaluated, from literal and concatenation expressions, with no
+builtins.
 
 Usage (stdlib and git only):
     python sources/fiscal-lab-memo-scores/pe_lines.py build [--repo PATH]
@@ -108,7 +109,8 @@ REWORDED = {
         (
             (
                 r"Fiscal Lab's line for a Medicare couple averages about "
-                rf"{_NUMBER} times today's line"
+                rf"(?P<average>{_NUMBER}) times today's line"
+                r"(?=; PolicyEngine applies 1\.97 to everyone\b)"
             ),
             (
                 "Fiscal Lab's line for a Medicare couple averages less than "
@@ -119,11 +121,14 @@ REWORDED = {
 }
 # What no annotation may say once reworded: a figure in billions, a
 # percentage above or below Fiscal Lab, or an average multiple of Fiscal
-# Lab's. The 1.97 the notes keep is Fiscal Lab's estimate of the new line's
-# national average (the bill sets no multiple), which PolicyEngine applies
-# and this source's notes already name.
+# Lab's. The only dollar literals allowed are the statutory amounts as
+# used by PolicyEngine. The 1.97 the notes keep is Fiscal Lab's estimate of
+# the new line's national average (the bill sets no multiple), which
+# PolicyEngine applies and this source's notes already name.
 _QUOTES_A_FIGURE = re.compile(
     r"\b(?:billion|trillion|bn)\b"
+    r"|\$(?!(?:6,960|580)\b"
+    r"(?![.,]\d|\s*(?:[kmbt]|mn|bn|tn|thousand|million)\b))"
     rf"|{_NUMBER} percent (?:above|below) Fiscal Lab"
     rf"|averag\w* about {_NUMBER}",
     re.IGNORECASE,
@@ -159,12 +164,27 @@ def _pinned(repo: Path, path: str, sha: str) -> bytes:
 def read_lines(script: bytes) -> dict:
     """compare.py's LINES, evaluated from its syntax tree: only the string
     constants it is built from and LINES itself, with no builtins."""
+    allowed = (
+        ast.Constant,
+        ast.Dict,
+        ast.List,
+        ast.Tuple,
+        ast.Name,
+        ast.Load,
+        ast.BinOp,
+        ast.Add,
+    )
     ns: dict = {}
     for node in ast.parse(script.decode("utf-8")).body:
         if not isinstance(node, ast.Assign) or len(node.targets) != 1:
             continue
         target = node.targets[0]
         if isinstance(target, ast.Name) and target.id in _CONSTANTS:
+            for part in ast.walk(node.value):
+                if not isinstance(part, allowed):
+                    raise TypeError(
+                        f"compare.py {target.id}: unsupported expression {type(part).__name__}"
+                    )
             code = compile(ast.Expression(node.value), SCRIPT, "eval")
             ns[target.id] = eval(code, {"__builtins__": {}}, dict(ns))
     if set(ns) != _CONSTANTS:
@@ -222,6 +242,9 @@ def annotation(sim: str, line: str, same_input: str) -> tuple[str, str]:
             raise ValueError(
                 f"{sim} {line}: a gap under {WELL_ABOVE} percent is not well above"
             )
+        average = found[0].groupdict().get("average")
+        if average is not None and Decimal(average) >= Decimal("1.97"):
+            raise ValueError(f"{sim} {line}: the Fiscal Lab average must be below 1.97")
         rest = rest[: found[0].start()] + new + rest[found[0].end() :]
     text = (
         f"Same policy input as Fiscal Lab's line: {verdict}. "

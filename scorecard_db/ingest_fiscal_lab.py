@@ -73,7 +73,7 @@ PE_LINES_PATH = SOURCE_DIR / "pe_lines.json"
 EXTRACT_PATH = REPO / "data" / "externals" / "fiscal-lab-memo-scores.json"
 
 EXTRACT_SHA256 = "a6f81e764bab9d3a1c92b60bb495cdd929e3cb1ba340e6e18b4bf341a2203538"
-PE_STATUS_SHA256 = "ece15f6b870f649dd2116e6e5e20ee331a0cc3730f9b73ca22d8551dc23751c6"
+PE_STATUS_SHA256 = "aa3d9c049368c50bb50e81feb12f0eaeafae6ec6fff4dee54939481045dc3942"
 PE_LINES_SHA256 = "57d178d4d135202a0b781bf2d13b31faf95781f94ee847deb5bb698b3075db2b"
 
 SOURCE = "fiscal_lab"
@@ -120,8 +120,8 @@ N_LINES = {"H_R_4849": 3, "H_R_1428": 6}
 N_LINE_CLAIMS = sum(n * (3 if LINE_RANGES[s] else 1) for s, n in N_LINES.items())
 N_CLAIMS = N_BILL_CLAIMS + N_LINE_CLAIMS
 # Each comparison run this module writes is "fiscal-lab-comparison-<the
-# commit's first 12 hex digits>". A rerun deletes rows of that shape on the
-# line claims alone, so results from an earlier pinned commit go with it.
+# commit's first 12 hex digits>". A rerun replaces the rows with this run-id
+# shape and a fiscal-lab-comparison construction on retained line claims.
 LINE_RUN_PREFIX = "fiscal-lab-comparison-"
 LINE_RUN_GLOB = LINE_RUN_PREFIX + "[0-9a-f]" * 12
 LINE_STATUS = {
@@ -1151,8 +1151,8 @@ def _chunks(ids: list[str]) -> list[list[str]]:
 def ingest(db_path: Path) -> dict:
     """Validate, replace this registry, then mirror the lane.
 
-    Claims that left the census go with their results and diagnoses. On the
-    claims that remain, only this module's own pe_gap rows are replaced:
+    Claims that left the census go with their results and diagnoses. On
+    retained bill claims, only this module's own pe_gap rows are replaced:
     valueless pe_gap rows under NO_RUN_BUNDLE from any classifier run
     (STATUS_RUN_GLOB, the prefix and an ISO date), so a reclassification
     under a new date leaves no stale gap, while a counterpart attached later
@@ -1162,9 +1162,9 @@ def ingest(db_path: Path) -> dict:
     stamp itself would be ordered by insert id alone, which a rerun changes,
     so the ingest refuses it.
 
-    On the line claims that remain, the comparison's own rows (LINE_RUN_GLOB)
-    are replaced by pe_lines.json's, so a later pinned commit leaves none of
-    an earlier one's behind; any other result on a line claim survives.
+    On retained line claims, rows matching LINE_RUN_GLOB and the comparison's
+    construction prefix are replaced by pe_lines.json's, so a later pinned
+    commit leaves none of an earlier one's behind.
 
     The write lock is taken before the registry is read, so two overlapping
     ingests run one after the other instead of both reading an empty
@@ -1198,7 +1198,7 @@ def ingest(db_path: Path) -> dict:
                     db.conn.execute(
                         f"DELETE FROM {table} WHERE claim_id IN ({marks})", stale
                     )
-            for kept in _chunks(sorted(old & new_ids)):
+            for kept in _chunks(sorted((old & new_ids) - line_ids)):
                 marks = ",".join("?" for _ in kept)
                 db.conn.execute(
                     "DELETE FROM pe_results WHERE run_id GLOB ? AND status = ? "
@@ -1215,6 +1215,7 @@ def ingest(db_path: Path) -> dict:
                 marks = ",".join("?" for _ in kept)
                 db.conn.execute(
                     "DELETE FROM pe_results WHERE run_id GLOB ? "
+                    "AND pe_construction GLOB 'fiscal-lab-comparison:*' "
                     f"AND claim_id IN ({marks})",
                     [LINE_RUN_GLOB, *kept],
                 )

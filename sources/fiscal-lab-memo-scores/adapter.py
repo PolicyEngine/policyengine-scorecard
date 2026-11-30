@@ -467,9 +467,14 @@ def _table_lines(b: dict) -> dict[str, tuple]:
     """A bill's score-table lines by exact label: (low, central, high, the
     ten yearly values). Every line must carry a yearly row."""
     t2 = [r for r in (b.get("t2") or {}).get("rows") or [] if not r.get("total")]
-    t1 = {r["label"]: r["values"] for r in (b.get("t1") or {}).get("rows") or []}
+    annual = (b.get("t1") or {}).get("rows") or []
+    t1 = {r["label"]: r["values"] for r in annual}
     labels = [r["label"] for r in t2]
-    if len(set(labels)) != len(labels) or set(labels) != set(t1):
+    if (
+        len(t1) != len(annual)
+        or len(set(labels)) != len(labels)
+        or set(labels) != set(t1)
+    ):
         raise ValueError(f"QC failed: {b['slug']} score-table lines are not unique")
     return {
         r["label"]: (r.get("low"), r["central"], r.get("high"), t1[r["label"]])
@@ -499,7 +504,8 @@ def extract_lines(data: dict, pe_lines: dict) -> list[dict]:
                 raise ValueError(f"QC failed: {slug} {label!r} years do not add up")
         ranged = {lo is not None and hi is not None for lo, _, hi, _ in picked}
         if ranged != {LINE_RANGES[slug]} or (
-            not LINE_RANGES[slug] and any(lo or hi for lo, _, hi, _ in picked)
+            not LINE_RANGES[slug]
+            and any(lo is not None or hi is not None for lo, _, hi, _ in picked)
         ):
             raise ValueError(f"QC failed: {slug} {spec['line']!r} line ranges")
         row = {
