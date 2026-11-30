@@ -4,6 +4,7 @@ genuinely-new release whose engine pin is carried in the artifact rather than
 hand-coded in ENGINE_VERSIONS."""
 
 import json
+import re
 import sqlite3
 import sys
 from pathlib import Path
@@ -358,3 +359,40 @@ def test_observed_engine_stamps_installed_versions_or_refuses():
     drifted = {**installed, "policyengine-us": "1.800.0"}
     with pytest.raises(SystemExit, match="installed engines"):
         backfill._observed_engine(manifest, version=drifted.__getitem__)
+
+
+# --------------------------------------------------------------------------- #
+# The automated PR (round 3, finding 3; blocker 3)
+# --------------------------------------------------------------------------- #
+REPO = Path(__file__).resolve().parent.parent
+WORKFLOW = REPO / ".github" / "workflows" / "reform-validation-backfill.yml"
+
+
+def test_automated_pr_carries_the_feeds_a_new_release_moves():
+    # A new release moves committed feeds CI checks for drift: the build
+    # rewrites data/lanes.json, the export rewrites populations.json, and
+    # app/public/data must equal data/. A PR that committed only the raw
+    # artifact and source.json failed CI's `git diff --exit-code` every time.
+    wf = WORKFLOW.read_text()
+    assert "python3 -m scorecard_db.build_db" in wf
+    assert "python3 -m scorecard_db.export_populations" in wf
+    # The app copy is the prebuild script's own list, file for file.
+    copy_data = (REPO / "app" / "scripts" / "copy-data.ts").read_text()
+    listed = re.search(r"for \(const name of \[(.*?)\]\)", copy_data).group(1)
+    names = re.findall(r'"([^"]+)"', listed)
+    loop = re.search(r"for name in ([^;]+); do\s+cp", wf).group(1).split()
+    assert sorted(loop) == sorted(names)
+    assert "app/public/data/populations-pmd" in wf
+    # Every tracked change is staged, and anything untracked stops the PR.
+    assert "git add -u" in wf
+    assert '[ -n "$(git status --porcelain)" ]' in wf
+
+
+def test_automated_pr_push_has_a_lease_to_compare_against():
+    # Without a remote-tracking ref, --force-with-lease expects the branch to
+    # be absent, so a stale branch (pushed, then `gh pr create` failed; or a
+    # closed PR) rejected the push on every tick. The fetch comes first.
+    wf = WORKFLOW.read_text()
+    fetch = wf.index('git fetch --no-tags origin "+refs/heads/$BR')
+    push = wf.index('git push -u --force-with-lease origin "$BR"')
+    assert fetch < push

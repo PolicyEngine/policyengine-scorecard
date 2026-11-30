@@ -252,12 +252,16 @@ jobs:
           set -euo pipefail
           python3 tools/reform_validation/register_release.py "$TARGET" "$RUNNER_TEMP/harvest/$TARGET.json"
 
-      - name: Verify the DB builds with the new artifact
+      - name: Build the DB and regenerate the feeds it drives
         # Post-#74 `data/scorecard.db` is a derived artifact (gitignored, built
         # in CI from the committed sources), never committed. So the verification
         # is: build the whole DB from scratch to a THROWAWAY path and confirm the
-        # newly-registered raw artifact ingests — the DB is never staged, and the
-        # no-drift gates on the PR do the rest.
+        # newly-registered raw artifact ingests — the DB is never staged.
+        # A new release also moves the committed feeds CI checks for drift: the
+        # build rewrites data/lanes.json, the export rewrites populations.json,
+        # and app/public/data must equal data/ (the app's prebuild copy,
+        # app/scripts/copy-data.ts). Regenerate all three here so the PR carries
+        # them; otherwise CI's `git diff --exit-code` fails every automated PR.
         if: steps.harvest.outputs.harvested != ''
         env:
           PYTHONPATH: .
@@ -265,6 +269,14 @@ jobs:
           set -euo pipefail
           python3 -m scorecard_db.build_db "$RUNNER_TEMP/verify.db"
           python3 -c "import sqlite3,sys;n=sqlite3.connect(sys.argv[1]).execute(\"SELECT COUNT(*) FROM pe_results WHERE run_id LIKE 'populace-rv-%'\").fetchone()[0];print(n,'reform-validation results in the freshly built DB');assert n>0" "$RUNNER_TEMP/verify.db"
+          python3 -m scorecard_db.export_populations "$RUNNER_TEMP/verify.db" > /dev/null
+          for name in comparison.json lanes.json exhibits.json populations.json; do
+            cp "data/$name" "app/public/data/$name"
+          done
+          rm -rf app/public/data/populations-pmd
+          if [ -d data/populations-pmd ]; then
+            cp -R data/populations-pmd app/public/data/populations-pmd
+          fi
 
       - name: Open PR
         if: steps.harvest.outputs.harvested != ''
@@ -282,13 +294,28 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BR"
-          # Commit ONLY the durable outputs — the raw artifact + source.json.
-          # data/scorecard.db is gitignored post-#74 (derived, built in CI), so
-          # staging it would abort the step under `set -e`.
+          # Commit the durable outputs — the raw artifact + source.json — and
+          # the tracked feeds the previous step regenerated from them (the
+          # checkout was clean, so every tracked change is theirs).
+          # data/scorecard.db is gitignored post-#74 (derived, built in CI) and
+          # is never staged.
           git add "$RAW_DIR/$TARGET.json" sources/populace-reform-validation/source.json
+          git add -u
           git commit -m "Ingest reform_validation for $TARGET"
-          # force-with-lease so a stale branch from a prior failed attempt is
-          # recoverable without stranding the release (blocker 3).
+          # Anything left over is an output this workflow doesn't know about,
+          # and CI's clean-tree check would fail the PR on it: stop here.
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::the build left files this workflow does not commit:"
+            git status --short
+            exit 1
+          fi
+          COMMITTED=$(git show --stat --format= HEAD)
+          # force-with-lease needs the remote branch as its expected value. With
+          # no remote-tracking ref it expects the branch to be ABSENT, so a stale
+          # branch from a prior failed attempt (pushed, then `gh pr create`
+          # failed; or a closed PR) rejected the push on every tick. Fetch it
+          # first; a fetch that fails because the branch doesn't exist is fine.
+          git fetch --no-tags origin "+refs/heads/$BR:refs/remotes/origin/$BR" 2>/dev/null || true
           git push -u --force-with-lease origin "$BR"
           gh pr create --base main --head "$BR" \
             --title "Ingest reform_validation for $TARGET" \
@@ -299,4 +326,11 @@ jobs:
           - artifact sha256: \`${ART_SHA}\`
           - producer/driver revisions + engine pins: in the artifact's \`_attestation\` block (the ingest consumes it and rejects a missing/\`unknown\` one).
 
-          The producer ran on Modal (\`tools/reform_validation/modal_backfill_app.py\`) against the released \`populace_us_2024.h5\` at the build's exact package versions; \`register_release.py\` landed it under \`$RAW_DIR/\`. Only the raw artifact + \`source.json\` are committed — \`data/scorecard.db\` is a derived artifact (built in CI by \`scorecard_db.build_db\`, verified green here), and the reform-validation ingest asserts non-RV tables are unchanged inside its transaction, rolling back on any cross-slice write. Opened for review rather than auto-merged: confirm the new engine pin and the exact-count ingest tests (\`tests/test_reform_validation_ingest.py\`) before merging."
+          The producer ran on Modal (\`tools/reform_validation/modal_backfill_app.py\`) against the release's dataset at the build's exact package versions; \`register_release.py\` landed it under \`$RAW_DIR/\`. The commit holds the raw artifact, \`source.json\` and the feeds regenerated from them; \`data/scorecard.db\` is a derived artifact (built in CI by \`scorecard_db.build_db\`, verified green here), and the reform-validation ingest asserts non-RV tables are unchanged inside its transaction, rolling back on any cross-slice write.
+
+          **Committed:**
+          \`\`\`
+          ${COMMITTED}
+          \`\`\`
+
+          Opened for review rather than auto-merged: confirm the new engine pin, then update the exact counts a new release moves (\`tests/test_reform_validation_ingest.py\`'s corpus counts and \`tests/test_campaign_ingest.py::test_full_attach_on_committed_db\`'s per-claim result count) before merging."
