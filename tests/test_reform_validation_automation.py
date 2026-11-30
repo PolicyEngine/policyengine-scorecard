@@ -396,3 +396,134 @@ def test_automated_pr_push_has_a_lease_to_compare_against():
     fetch = wf.index('git fetch --no-tags origin "+refs/heads/$BR')
     push = wf.index('git push -u --force-with-lease origin "$BR"')
     assert fetch < push
+
+
+# --------------------------------------------------------------------------- #
+# The Hub's release layout since the Microcosm rename: releases.json, release
+# lines, release-relative artifact paths, top-level engine versions
+# --------------------------------------------------------------------------- #
+LINE = "microcosm-us-2024-national"
+HUB_RELEASE = "populace-us-2024-3b3de63-12693b9db03d-20261127T193416Z"
+HUB_INDEX = {
+    "schema_version": 1,
+    "default": LINE,
+    "releases": {
+        "microcosm-us-2024-local": {
+            "current": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+            "builds": {
+                "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z": {},
+            },
+        },
+        LINE: {
+            "current": HUB_RELEASE,
+            "builds": {
+                HUB_RELEASE: {"withdrawn": False},
+                "populace-us-2024-spm-20260909": {"withdrawn": True},
+            },
+        },
+    },
+}
+HUB_MANIFEST = {
+    "build": HUB_RELEASE,
+    "release": LINE,
+    "built_with_model_package": {"name": "policyengine-us", "version": "2.145.3"},
+    "built_with_core_package": {"name": "policyengine-core", "version": "3.36.1"},
+    "artifacts": {
+        "microcosm_us_2024": {
+            "path": "microcosm_us_2024.h5",
+            "sha256": "6" * 64,
+            "role": "dataset",
+        },
+        "microcosm_us_2024_calibration": {
+            "path": "microcosm_us_2024_calibration.npz",
+            "role": "calibration_weights",
+        },
+        "calibration_diagnostics": {
+            "path": "calibration_diagnostics.json",
+            "sha256": "e" * 64,
+            "role": "calibration_diagnostics",
+        },
+    },
+}
+HUB = "https://huggingface.co/datasets/policyengine/populace-us/resolve/main/"
+
+
+@pytest.fixture
+def hub(monkeypatch):
+    served = {
+        HUB + "releases.json": HUB_INDEX,
+        HUB + f"releases/{LINE}/{HUB_RELEASE}/release_manifest.json": HUB_MANIFEST,
+    }
+
+    def get_json(url):
+        if url not in served:  # what the Hub answers for the pre-rename paths
+            raise FileNotFoundError(f"404 {url}")
+        return served[url]
+
+    monkeypatch.setattr(backfill, "_get_json", get_json)
+    if hasattr(backfill, "release_index"):
+        backfill.release_index.cache_clear()
+    yield
+    if hasattr(backfill, "release_index"):
+        backfill.release_index.cache_clear()
+
+
+def test_latest_release_is_the_default_lines_current_build(hub):
+    # latest.json is gone; the old resolver 404ed on every run.
+    assert backfill.latest_release_id() == HUB_RELEASE
+
+
+def test_manifest_and_dataset_resolve_under_the_release_line(hub):
+    manifest = backfill.release_manifest(HUB_RELEASE)
+    assert backfill.engine_versions(manifest) == ("2.145.3", "3.36.1")
+    art = backfill.dataset_artifact(manifest)
+    assert art["path"] == "microcosm_us_2024.h5"
+    assert backfill.artifact_url(HUB_RELEASE, art) == (
+        HUB + f"releases/{LINE}/{HUB_RELEASE}/microcosm_us_2024.h5"
+    )
+
+
+def test_release_dir_refuses_unknown_and_withdrawn_builds(hub):
+    with pytest.raises(SystemExit, match="0 release lines"):
+        backfill.release_dir("populace-us-2024-nope-20990101T000000Z")
+    with pytest.raises(SystemExit, match="withdrawn"):
+        backfill.release_dir("populace-us-2024-spm-20260909")
+
+
+def test_pre_rename_manifest_shape_still_reads():
+    # Older manifests nested the versions under `build` and gave the H5 a
+    # repo path at a pinned revision.
+    old = {
+        "build": {
+            "built_with_model_package": {"version": "1.764.6"},
+            "built_with_core_package": {"version": "3.20.0"},
+        },
+        "artifacts": {
+            "populace_us_2024": {"path": "x/populace_us_2024.h5", "revision": "abc"},
+        },
+    }
+    assert backfill.engine_versions(old) == ("1.764.6", "3.20.0")
+    art = backfill.dataset_artifact(old)
+    url = backfill.artifact_url("unused", art)
+    assert url.endswith("/resolve/abc/x/populace_us_2024.h5")
+
+
+def test_dataset_artifact_must_be_unambiguous():
+    two = {
+        "artifacts": {
+            "a": {"path": "a.h5", "role": "dataset"},
+            "b": {"path": "b.h5", "role": "dataset"},
+        }
+    }
+    with pytest.raises(SystemExit, match="2 dataset artifacts"):
+        backfill.dataset_artifact(two)
+    with pytest.raises(SystemExit, match="0 dataset artifacts"):
+        backfill.dataset_artifact({"artifacts": {}})
+
+
+def test_observed_engine_reads_the_current_manifest_shape():
+    installed = {"policyengine-us": "2.145.3", "policyengine-core": "3.36.1"}
+    assert backfill._observed_engine(HUB_MANIFEST, version=installed.__getitem__) == {
+        "policyengine_us": "2.145.3",
+        "policyengine_core": "3.36.1",
+    }

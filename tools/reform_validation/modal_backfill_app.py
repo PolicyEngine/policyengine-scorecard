@@ -77,14 +77,6 @@ image = (
     .add_local_file(str(Path(__file__).parent / "backfill.py"), "/root/backfill.py")
 )
 
-PRODUCER_PACKAGES = (
-    "microcosm-build",
-    "microcosm-frame",
-    "microcosm-calibrate",
-    "microcosm-fit",
-    "microcosm-data",
-)
-
 
 def _current_call_id() -> str:
     # Defensive getattr — the call-id accessor has moved across Modal client
@@ -137,8 +129,8 @@ def _backfill(release_id: str, producer_ref: str, driver_ref: str) -> str:
     import os
     import re
     import subprocess
+    import sys
     import time
-    import urllib.request
 
     # merge() refuses partials stamped with an unknown driver revision, so a
     # run without one would compute for hours and then purge its work.
@@ -158,14 +150,12 @@ def _backfill(release_id: str, producer_ref: str, driver_ref: str) -> str:
         check=True,
     ).stdout.strip()
 
-    manifest_url = (
-        "https://huggingface.co/datasets/policyengine/populace-us/resolve/main/"
-        f"releases/{release_id}/release_manifest.json"
-    )
-    with urllib.request.urlopen(manifest_url, timeout=60) as r:
-        build = json.loads(r.read())["build"]
-    peus = build["built_with_model_package"]["version"]
-    pecore = build["built_with_core_package"]["version"]
+    # One reading of the Hub's release layout (releases.json, release lines,
+    # both manifest shapes): the driver's, from the copy baked into the image.
+    sys.path.insert(0, "/root")
+    import backfill as driver
+
+    peus, pecore = driver.engine_versions(driver.release_manifest(release_id))
     subprocess.run(
         [
             "pip",
@@ -184,13 +174,19 @@ def _backfill(release_id: str, producer_ref: str, driver_ref: str) -> str:
     # Install the checked-out microcosm shards so THEIR declared dependencies
     # resolve — microcosm.fit eagerly imports quantile-forest, which putting the
     # src dirs on PYTHONPATH alone never installed, so the producer couldn't
-    # start. A constraints file keeps the release-exact engines pinned while the
+    # start. EVERY shard in the checkout, not a fixed list: the shards depend on
+    # each other (microcosm-build now needs microcosm-graph and
+    # microcosm-diagnostics), none is on PyPI, and pip ignores the workspace's
+    # tool.uv.sources, so a shard left off the command line fails the install.
+    # A constraints file keeps the release-exact engines pinned while the
     # shards' own deps install.
     with open("/tmp/constraints.txt", "w") as c:
         c.write(f"policyengine-us=={peus}\npolicyengine-core=={pecore}\n")
+    shards = sorted(
+        str(p.parent) for p in Path("/opt/microcosm/packages").glob("*/pyproject.toml")
+    )
     subprocess.run(
-        ["pip", "install", "--quiet", "-c", "/tmp/constraints.txt"]
-        + [f"/opt/microcosm/packages/{p}" for p in PRODUCER_PACKAGES],
+        ["pip", "install", "--quiet", "-c", "/tmp/constraints.txt", *shards],
         check=True,
     )
 

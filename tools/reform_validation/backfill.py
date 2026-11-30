@@ -1,8 +1,8 @@
-"""Generate a reform_validation.json for a populace-us release, offline.
+"""Generate a reform_validation.json for a Microcosm US release, offline.
 
 Reproduces a release's reform_validation.json faithfully by running the producer
 (microcosm.build.us_runtime.reform_validation.reform_validation_payload) on the
-released populace_us_2024.h5 — the same call the build pipeline makes — so the
+release's dataset H5 — the same call the build pipeline makes — so the
 Scorecard can ingest a per-release regression point for any certified release,
 including builds promoted to `latest` with the reform-validation step skipped.
 The artifact lands under sources/populace-reform-validation/raw/<release_id>.json
@@ -17,14 +17,21 @@ files are released on exit, checkpointing a partial per batch and merging at the
 end (concat + dedup by id — identical to the monolithic payload). OBBBA stays in
 one batch because its provisions are scored jointly in JCX-stacked order.
 
-Prereqs (the workflow sets these up): the exact policyengine-us / policyengine-core
-versions from the release's release_manifest are installed, and the microcosm
-package tree is importable (PYTHONPATH to packages/*/src of a microcosm checkout).
+Prereqs (the Modal app sets these up): the exact policyengine-us /
+policyengine-core versions from the release's release_manifest are installed,
+and every shard of a microcosm checkout is pip-installed.
+
+Release layout on the Hub (policyengine/populace-us): ``releases.json`` names
+each release line, its ``current`` build and every published build; a build's
+files sit under ``releases/<line>/<build>/``, and its release_manifest.json
+lists them relative to that directory. Older manifests nested the engine
+versions under a ``build`` object and gave artifacts a repo path and pinned
+revision; both shapes are read.
 
 Usage:
     # full run: download H5, score every batch, merge, write reform_validation.json
     python backfill.py --release-id <id> --workdir <dir> [--producer-commit <sha>]
-    # (blank --release-id resolves to latest.json)
+    # (blank --release-id resolves to the default line's current build)
     python backfill.py --workdir <dir> --only <batch>   # one batch (internal)
     python backfill.py --workdir <dir> --merge          # merge partials
     python backfill.py --workdir <dir> --plan           # print batch names
@@ -33,6 +40,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import functools
 import gc
 import hashlib
 import json
@@ -47,6 +55,7 @@ import urllib.request
 from pathlib import Path
 
 HF_REPO = "policyengine/populace-us"
+RELEASES_INDEX = "releases.json"
 PERIOD = 2024
 CHUNK = 2  # baseline + 2 reforms/batch keeps heavy state_income_tax sims bounded
 LEVELS_CHUNK = 16  # baseline-level specs per subprocess (7GB runner headroom)
@@ -64,12 +73,68 @@ def _get_json(url: str) -> dict:
         return json.loads(r.read())
 
 
-def latest_release_id() -> str:
-    return _get_json(_resolve_url("latest.json"))["release_id"]
+@functools.cache
+def release_index() -> dict:
+    return _get_json(_resolve_url(RELEASES_INDEX))
+
+
+def latest_release_id(index: dict | None = None) -> str:
+    """The default release line's ``current`` build (the Hub has no
+    latest.json since the Microcosm rename)."""
+    index = index or release_index()
+    return index["releases"][index["default"]]["current"]
+
+
+def release_dir(release_id: str, index: dict | None = None) -> str:
+    """``releases/<line>/<build>`` for a published, non-withdrawn build."""
+    index = index or release_index()
+    lines = [
+        name
+        for name, line in index["releases"].items()
+        if release_id in (line.get("builds") or {})
+    ]
+    if len(lines) != 1:
+        raise SystemExit(
+            f"{release_id}: listed in {len(lines)} release lines of "
+            f"{RELEASES_INDEX}; need exactly one"
+        )
+    if index["releases"][lines[0]]["builds"][release_id].get("withdrawn"):
+        raise SystemExit(f"{release_id}: withdrawn in {RELEASES_INDEX}")
+    return f"releases/{lines[0]}/{release_id}"
 
 
 def release_manifest(release_id: str) -> dict:
-    return _get_json(_resolve_url(f"releases/{release_id}/release_manifest.json"))
+    return _get_json(_resolve_url(f"{release_dir(release_id)}/release_manifest.json"))
+
+
+def engine_versions(manifest: dict) -> tuple[str, str]:
+    """(policyengine-us, policyengine-core) the release was built with."""
+    b = manifest["build"] if isinstance(manifest.get("build"), dict) else manifest
+    return (
+        b["built_with_model_package"]["version"],
+        b["built_with_core_package"]["version"],
+    )
+
+
+def dataset_artifact(manifest: dict) -> dict:
+    """The release's microdata H5 entry from the manifest's artifacts."""
+    arts = manifest["artifacts"]
+    found = [
+        a for a in arts.values() if isinstance(a, dict) and a.get("role") == "dataset"
+    ]
+    if not found and isinstance(arts.get("populace_us_2024"), dict):
+        found = [arts["populace_us_2024"]]
+    if len(found) != 1:
+        raise SystemExit(
+            f"release manifest lists {len(found)} dataset artifacts; need exactly one"
+        )
+    return found[0]
+
+
+def artifact_url(release_id: str, art: dict) -> str:
+    if "revision" in art:  # older manifests: repo path at a pinned revision
+        return _resolve_url(art["path"], art["revision"])
+    return _resolve_url(f"{release_dir(release_id)}/{art['path']}")
 
 
 def _download(url: str, dest: Path, expect_sha256: str | None = None) -> None:
@@ -84,7 +149,8 @@ def _download(url: str, dest: Path, expect_sha256: str | None = None) -> None:
             h.update(chunk)
     if expect_sha256 and h.hexdigest() != expect_sha256:
         raise SystemExit(
-            f"sha256 mismatch for {dest.name}: got {h.hexdigest()}, want {expect_sha256}"
+            f"sha256 mismatch for {dest.name}: got {h.hexdigest()}, "
+            f"want {expect_sha256}"
         )
 
 
@@ -226,7 +292,7 @@ def run_batch(name, subset, levels_slice):
 
 
 def _backfill_note(manifest: dict, producer_commit: str, h5_sha: str) -> str:
-    b = manifest["build"]
+    peus, pecore = engine_versions(manifest)
     return (
         "Full offline reproduction of reform_validation.json for a release that "
         "shipped without one (the build was promoted to latest with the "
@@ -234,9 +300,8 @@ def _backfill_note(manifest: dict, producer_commit: str, h5_sha: str) -> str:
         "tools/reform_validation/backfill.py (scheduled workflow "
         "reform-validation-backfill.yml) running the producer "
         "(microcosm.build.us_runtime.reform_validation.reform_validation_payload) on "
-        f"the released populace_us_2024.h5 (sha256 {h5_sha}) under the EXACT build "
-        f"versions policyengine-us {b['built_with_model_package']['version']} / "
-        f"policyengine-core {b['built_with_core_package']['version']} (per "
+        f"the release's dataset H5 (sha256 {h5_sha}) under the EXACT build "
+        f"versions policyengine-us {peus} / policyengine-core {pecore} (per "
         "release_manifest), so no version drift. In-sample JCT rows come from the "
         "release's own calibration_diagnostics.json (identical to a native build); "
         "out-of-sample rows (OBBBA JCX-stacked, tax-expenditure, state-program and "
@@ -261,11 +326,8 @@ def _observed_engine(manifest: dict, version=None) -> dict:
     injectable for tests (default: importlib.metadata.version)."""
     if version is None:
         from importlib.metadata import version
-    b = manifest["build"]
-    expected = {
-        "policyengine_us": b["built_with_model_package"]["version"],
-        "policyengine_core": b["built_with_core_package"]["version"],
-    }
+    peus, pecore = engine_versions(manifest)
+    expected = {"policyengine_us": peus, "policyengine_core": pecore}
     observed = {
         "policyengine_us": version("policyengine-us"),
         "policyengine_core": version("policyengine-core"),
@@ -408,10 +470,10 @@ def orchestrate(release_id: str, producer_commit: str) -> Path:
     # Fail fast, before hours of compute, if the provenance-time manifest no
     # longer matches the engines installed from the install-time fetch.
     _observed_engine(manifest)
-    art = manifest["artifacts"]["populace_us_2024"]
+    art = dataset_artifact(manifest)
     if not h5.exists():
         print(f"downloading H5 ({art['sha256'][:12]}…)…", flush=True)
-        _download(_resolve_url(art["path"], art["revision"]), h5, art["sha256"])
+        _download(artifact_url(release_id, art), h5, art["sha256"])
     # Rehash the ACTUAL H5 — downloaded or CACHED — and verify against the
     # manifest. A cached file must not be trusted on filename alone, and the
     # attestation stamps the OBSERVED hash rather than the manifest's expected
@@ -422,9 +484,17 @@ def orchestrate(release_id: str, producer_commit: str) -> Path:
             f"H5 sha256 {h5_sha} != manifest {art['sha256']} — cached/corrupt file; "
             "delete the workdir H5 and re-run."
         )
+    # The in-sample rows come from calibration_diagnostics.json, so it gets
+    # the same check as the H5 whenever the manifest lists its hash.
+    diag_art = manifest["artifacts"].get("calibration_diagnostics") or {
+        "path": "calibration_diagnostics.json"
+    }
     if not diag.exists():
-        _download(
-            _resolve_url(f"releases/{release_id}/calibration_diagnostics.json"), diag
+        _download(artifact_url(release_id, diag_art), diag, diag_art.get("sha256"))
+    if diag_art.get("sha256") and _sha256_file(diag) != diag_art["sha256"]:
+        raise SystemExit(
+            f"calibration_diagnostics.json sha256 != manifest {diag_art['sha256']} "
+            "— cached/corrupt file; delete it from the workdir and re-run."
         )
     plan = [n for n, _, _ in _batches(_load_specs())]
     for name in plan:

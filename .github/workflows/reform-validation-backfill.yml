@@ -55,7 +55,7 @@ on:
   workflow_dispatch:
     inputs:
       release_id:
-        description: "Release id to backfill (blank = current latest)"
+        description: "Release id to backfill (blank = the default line's current build)"
         required: false
         default: ""
 
@@ -95,8 +95,11 @@ jobs:
           set -euo pipefail
           RID="$RELEASE_INPUT"
           if [ -z "$RID" ]; then
-            RID=$(curl -sL "$HF_BASE/latest.json" \
-              | python3 -c "import sys,json;print(json.load(sys.stdin)['release_id'])")
+            # The Hub has no latest.json since the Microcosm rename: releases.json
+            # names each release line and its current build. -f so a missing
+            # index fails here instead of feeding an error page to json.load.
+            RID=$(curl -fsSL "$HF_BASE/releases.json" \
+              | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['releases'][d['default']]['current'])")
           fi
           # Reject multiline BEFORE the regex: `grep -qxE` matches if ANY line
           # matches, so a value whose first line is valid would pass and then
@@ -231,6 +234,13 @@ jobs:
                 exit 1
                 ;;
             esac
+            # The ingest orders releases by the timestamp in the id; one it can't
+            # parse would fail register_release after hours of Modal compute.
+            if ! CAND="$cand" PYTHONPATH=. python3 -c 'import os; from scorecard_db.ingest_reform_validation import _release_timestamp as t; t(os.environ["CAND"])' 2>/dev/null; then
+              echo "::error::$cand has no timestamp the ingest can order by — not spawning it."
+              FAILED="$FAILED $cand"
+              continue
+            fi
             if [ "$DEPLOYED" = "0" ]; then
               modal deploy tools/reform_validation/modal_backfill_app.py
               DEPLOYED=1
