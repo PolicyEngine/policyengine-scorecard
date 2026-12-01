@@ -1,6 +1,4 @@
-"""Comparables: every PolicyEngine analysis is searched against every external
-producer before it is published and again before it is promoted
-(docs/COMPARABLES.md).
+"""Validate and publish records of UK and US comparables searches.
 
 One directory per analysis, ``sources/analysis-<country>-<slug>/``:
 
@@ -23,10 +21,10 @@ One directory per analysis, ``sources/analysis-<country>-<slug>/``:
     annotations.json      the status and cause of anything that is not a plain
                           comparison within the threshold, each citing a basis
 
-The validator below is the gate: a directory that fails it fails CI and the
-database build, so everything on main is a complete record. ``build_index``
-writes data/comparables/index.json, which policyengine-app-v2's and
-PolicyEngine/newsletters' CI read. Nothing in this module reads the network.
+CI and the database build validate submitted records. ``build_index`` writes
+data/comparables/index.json for the proposed app-v2 and newsletters gates.
+Authors and reviewers verify source fidelity and search coverage separately
+(docs/COMPARABLES.md). This module works with local files.
 
     PYTHONPATH=. python -m scorecard_db.comparables check
     PYTHONPATH=. python -m scorecard_db.comparables index [--check]
@@ -325,7 +323,7 @@ def quote_contains(quote: str, value_raw: str) -> bool:
         before = q[: match.start() + number.start()]
         after = q[match.start() + number.end() :]
         quote_negative = _printed_negative(before, after) and not (
-            _RANGE_DASH_BEFORE.search(before) and not negative
+            _RANGE_DASH_BEFORE.search(before)
         )
         if quote_negative == negative and _scale_after(after) == scale:
             return True
@@ -782,6 +780,18 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
     return errors
 
 
+def _computed_at(value) -> dt.datetime | None:
+    if not isinstance(value, str) or not _DATETIME.fullmatch(value):
+        return None
+    try:
+        parsed = dt.datetime.fromisoformat(value)
+        if parsed.tzinfo is None:
+            return parsed.replace(tzinfo=dt.UTC)
+        return parsed.astimezone(dt.UTC)
+    except (ValueError, OverflowError):
+        return None
+
+
 def _check_estimate(e: dict, where: str, world_keys: set) -> list[str]:
     errors = []
     if not _nonempty_str(e.get("label")):
@@ -810,10 +820,7 @@ def _check_estimate(e: dict, where: str, world_keys: set) -> list[str]:
     for f in ("path", "field", "dataset"):
         if not _nonempty_str(prov.get(f)):
             errors.append(f"{where}: provenance.{f} is empty")
-    if not (
-        isinstance(prov.get("computed_at"), str)
-        and _DATETIME.match(prov["computed_at"])
-    ):
+    if _computed_at(prov.get("computed_at")) is None:
         errors.append(f"{where}: provenance.computed_at must be an ISO date or time")
     engine = prov.get("engine")
     if not (_string_map(engine) and engine):
@@ -958,7 +965,7 @@ def validate(
             "or declare a household calculator that publishes none (`calculator`)"
         )
     superseded_pins = set()
-    superseded_times: dict[str, set[str]] = defaultdict(set)
+    superseded_times: dict[str, set[dt.datetime]] = defaultdict(set)
     for i, e in enumerate(a.get("superseded_estimates") or []):
         where = f"{name}: superseded_estimates[{i}]"
         key = e.get("key")
@@ -977,12 +984,18 @@ def validate(
         if current is not None:
             old_time = (e.get("provenance") or {}).get("computed_at")
             new_time = (current.get("provenance") or {}).get("computed_at")
-            if isinstance(old_time, str) and isinstance(new_time, str):
-                if old_time >= new_time or old_time in superseded_times[key]:
+            old_instant, new_instant = _computed_at(old_time), _computed_at(new_time)
+            if old_instant is not None and new_instant is not None:
+                # The database also sorts the stored timestamp strings.
+                if (
+                    old_instant >= new_instant
+                    or old_time >= new_time
+                    or old_instant in superseded_times[key]
+                ):
                     errors.append(
                         f"{where}: computed_at must be distinct and sort before the current estimate"
                     )
-                superseded_times[key].add(old_time)
+                superseded_times[key].add(old_instant)
         if not any(err.startswith(where) and "provenance" in err for err in errors):
             superseded_pins.add(pin(e["provenance"]))
     pins_now = (

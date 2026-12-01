@@ -2,9 +2,9 @@
 
 A template for comparing PolicyEngine/Microcosm estimates against every
 external score or analysis the model can plausibly run — as a filterable,
-honest scorecard. Every external number appears alongside its PolicyEngine
-counterpart with the delta and any concept-mismatch annotation; the misses
-stay on the page.
+honest scorecard. Rows with a computed PolicyEngine counterpart show that
+value and any available delta or mismatch annotation. External-only scores,
+including Fiscal Lab estimates, stay visible with their status.
 
 **Instance 1: Urban Institute's [State of the Safety
 Net](https://apps.urban.org/features/state-safety-net/)** — nine programs

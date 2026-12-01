@@ -719,6 +719,23 @@ def test_a_superseded_estimate_stays_as_history():
     assert any("must be distinct" in e for e in errors_of(record))
 
 
+def test_estimate_history_is_ordered_across_time_zones():
+    record = synthetic(-100.0, -105.0)
+    current = record.analysis["pe_estimates"][0]
+    old = copy.deepcopy(current)
+    old.update(superseded_on="2026-10-21")
+    record.analysis["superseded_estimates"] = [old]
+    old["provenance"]["computed_at"] = "2026-10-19T23:00-03:00"
+    current["provenance"]["computed_at"] = "2026-10-20T01:00Z"
+    assert any("must be distinct" in e for e in errors_of(record))
+
+    current["provenance"]["computed_at"] = "2026-10-20T04:00Z"
+    assert errors_of(record) == []
+
+    old["provenance"]["computed_at"] = "2026-02-30"
+    assert any("must be an ISO date or time" in e for e in errors_of(record))
+
+
 def test_the_first_search_is_never_a_later_kind():
     for kind in cmp.LATER_KINDS:
         errors = mutate(lambda r, k=kind: r.search_log["searches"][0].update(kind=k))
@@ -896,6 +913,8 @@ def test_a_quote_must_print_the_whole_number_with_its_sign():
     # a dash between two numbers is a range, not a sign
     assert cmp.quote_contains("a net cost of ~£3-3.4bn compared", "3.4bn")
     assert cmp.quote_contains("between £3bn – £3.4bn", "£3.4bn")
+    assert not cmp.quote_contains("between £3bn – £3.4bn", "– £3.4bn")
+    assert cmp.quote_contains("from −£4bn – −£3.4bn", "−£3.4bn")
     assert not cmp.quote_contains("a saving of -3.4bn", "3.4bn")
     assert not cmp.quote_contains("costs £-3.4bn", "3.4bn")
     assert not cmp.quote_contains("Cost 800.4", "800")
