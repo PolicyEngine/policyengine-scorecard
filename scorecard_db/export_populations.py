@@ -269,6 +269,9 @@ def export(
                 (c["claim_id"],),
             )
         ]
+        if is_comparables:
+            for result in results:
+                result["compared"] = json.loads(result["construction"])["compared"]
         latest = (
             results[-1]
             if results
@@ -287,12 +290,7 @@ def export(
             }
         )
         reform = json.loads(c["reform_json"])
-        side_by_side = (
-            is_comparables
-            and bool(results)
-            and json.loads(latest["construction"]).get("compared") is False
-        )
-        if not side_by_side:
+        if latest.get("compared") is not False:
             pe, external = latest["value"], c["value"]
             latest = {
                 **latest,

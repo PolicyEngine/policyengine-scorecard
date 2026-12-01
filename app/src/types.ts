@@ -20,15 +20,16 @@ export const COUNTRY_LABELS: Record<Country, string> = {
   NZ: "New Zealand",
 };
 
-/** A concept_mismatch attachment must never render a divergence or ratio:
- * the comparison is declared not comparable (Belgium lane, PR #82). The
- * fallback string is what the caller shows instead of a computed figure. */
+/** Show the fallback for a side-by-side result or a legacy concept mismatch. */
 export function comparabilityFigure(
   statusEffective: string,
   fallback: string,
   compute: () => string,
+  compared?: boolean,
 ): string {
-  return statusEffective === "concept_mismatch" ? fallback : compute();
+  return compared === false || statusEffective === "concept_mismatch"
+    ? fallback
+    : compute();
 }
 
 /**
@@ -171,6 +172,8 @@ export interface ReleaseResult {
   annotations: string[];
   baseline: string | null;
   status_effective: Status;
+  /** Explicit comparison decision for a result from an analysis record. */
+  compared?: boolean;
 }
 
 /** A non-Urban claim from scorecard.db with its per-release history. */

@@ -151,7 +151,15 @@ PRICE_BASES = ("cash", "real", "unstated")
 
 def _condition(row: dict, f: str):
     value = (row.get("conditions") or {}).get(f)
-    return "cash" if f == "prices" and value is None else value
+    if f == "prices" and value is None:
+        return "cash"
+    if f == "window" and isinstance(value, str):
+        try:
+            return parse_window(value)
+        except ValueError:
+            # _check_identity reports the invalid window separately.
+            return value
+    return value
 
 
 # What makes a policyengine.org entry publish an estimate, and when it may say
@@ -1500,6 +1508,11 @@ def validate(
                         f"{where}: {key} is compared across worlds, so it is constructed, "
                         "not comparable"
                     )
+            elif status == "pending":
+                if key not in must_annotate:
+                    errors.append(
+                        f"{where}: an uncompared pending claim needs a nearest estimate"
+                    )
             elif status not in MISMATCH_STATUSES:
                 errors.append(
                     f"{where}: {key} is not compared, so its status is one of {MISMATCH_STATUSES}"
@@ -1517,7 +1530,7 @@ def validate(
         if key not in annotated:
             errors.append(
                 f"{name}: claim {key} sits beside its nearest estimate uncompared, so an "
-                f"annotation with status {' or '.join(MISMATCH_STATUSES)} must say why"
+                f"annotation with status {' or '.join(MISMATCH_STATUSES)} or pending must say why"
             )
 
     # the gate ------------------------------------------------------------------------

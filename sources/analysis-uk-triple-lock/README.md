@@ -41,25 +41,15 @@ carries it. The search log lists figures left unstaged because they score the tr
 an earnings link: the OBR's £15.5bn, the IFS's £16bn, and RF's £9bn net (with the OBR's £12.6bn it
 reports).
 
+## Pending DWP coverage and projection differences
+
+DWP reports a Great Britain projection. The record shows the pinned UK dashboard headline
+beside it for context without a calculated gap. The results include a Great Britain estimate,
+which is outside this record's pins. The available diagnostics cannot isolate the effect of
+payments abroad on DWP's projection. The difference remains `pending` in
+`PolicyEngine/uk-triple-lock#13` and blocks promotion.
+
 ## Gaps over the threshold
-
-**DWP.** The dashboard's UK figure is 26% below DWP's £15bn, and its Great Britain figure 28% below.
-The gap is `pending` on `uk-triple-lock#13`, which says its cause is not established, so the
-analysis may not be promoted until that issue is closed and the cause written. The annotation
-gives a partial account:
-
-- The survey's basic and new State Pension bill is about 14 to 16% below DWP's in every year DWP
-  publishes. DWP's figure includes payments abroad, so the like-for-like shortfall is about 10 to
-  16%.
-- On any path the saving is a fixed share of the basic and new State Pension bill. The engine
-  enforces this, and the paired Microcosm run confirms it: a bill 10.1% larger, a saving £1.12bn
-  larger, the share unchanged.
-- That leaves about 14 to 19% (the Microcosm run gives 20%), inside the threshold. The remainder
-  could come from DWP's unpublished path, its population projection or its rounding, and none can
-  be checked.
-
-This is an accounting decomposition, not the matched full-run counterfactual `uk-triple-lock#13`
-asks for, which is why the gap stays pending.
 
 **CBP calculator.** The dashboard is 25% below the calculator in 2039-40, 37% below in 2032-33 and
 59% below in 2031-32. CBP's own methodology documents why:

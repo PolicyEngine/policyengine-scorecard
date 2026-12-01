@@ -31,15 +31,11 @@ producer.
   the August switch are not comparable with what the live page computes (live backend on 21 October:
   policyengine-us 1.825.2, Build P release `592ae5d6`). The Build P figure is the only pinned one on the
   current dataset.
-- **The comparison.** One, for 2026, within the 25% threshold, against the June run: ITEP's Working
-  Parents Tax Relief Act table puts California's 2026 cost at $2.523bn; the dashboard's is $2.401bn
-  (-4.9%).
-- **A pairing labelled concept mismatch.** New York's FY2027 tax expenditure report puts the dependent
-  exemptions at $264.0m for tax year 2026; the dashboard has repeal raising $265.9m, 0.7% more. Same
-  reform and year, but the report counts New York State tax on resident and nonresident returns, while the
-  dashboard counts federal and state income tax, including New York City tax for households its file
-  places in the city, less benefits, for resident households. The claim names the estimate as its
-  nearest, as the worked example does, and the annotation cites the code and report pages.
+- **Side-by-side figures.** ITEP's Working Parents Tax Relief Act table scores federal income
+  tax in California, including the refundable EITC. The dashboard pins a combined budget
+  effect across federal income tax, state income tax, and benefits. The two appear without
+  a gap calculation. The New York tax expenditure and combined budget effect also remain
+  side by side because their tax and population coverage differ.
 - **Staged, not compared.** The rule: a producer's own estimate of the same reform at the geography the
   dashboard publishes (California for the federal and California reforms, New York for the New York
   ones), the latest vintage of each quantity, plus the two national estimates the dashboard's own prior

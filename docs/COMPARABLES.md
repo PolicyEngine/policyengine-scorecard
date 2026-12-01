@@ -213,9 +213,10 @@ This is the scorecard's existing rule against fabricated mechanisms: a cause tha
 of those does not ship. A miss is allowed; an unexplained one is not.
 
 A comparable that a search after publication finds (`backfill`, `reharvest` or `prepromotion`)
-may instead carry a `pending` annotation naming the `tracking_issue` opened for the owner. The
-index counts it, and it blocks any push, until the cause is written. Nothing found before
-publication can be pending.
+may instead carry a `pending` annotation naming the `tracking_issue` opened for the owner.
+An unresolved difference in scope can also remain pending when the claim sits beside its nearest
+estimate. That pairing carries no calculated gap. The index counts the pending finding and blocks
+promotion until it is resolved. Nothing found before publication can be pending.
 
 ### The database
 

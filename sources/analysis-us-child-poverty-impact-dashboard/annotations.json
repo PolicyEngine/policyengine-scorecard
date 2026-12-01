@@ -33,5 +33,24 @@
         "ref": "https://github.com/PolicyEngine/policyengine-us/blob/03b804ddeaeffc98dec9cdd0861c7c80dcbb6f2d/policyengine_us/variables/household/demographic/geographic/in_nyc.py"
       }
     ]
+  },
+  {
+    "id": "itep-wptra-federal-income-tax-only",
+    "claims": [
+      "itep_wptra_cost_ca_2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "ITEP scores federal income tax including the refundable EITC. The dashboard pins the combined change in federal income tax, state income tax and household benefits. The results file does not pin a federal-only component.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://itep.org/wp-content/uploads/WPTRA-EITC-data.xlsx"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/child-poverty-impact-dashboard/blob/0525a73cb25f50cfad5cbb77355837f32ca95e0c/scripts/modal_cpid_endpoint.py"
+      }
+    ]
   }
 ]

@@ -383,7 +383,9 @@ def test_only_compared_analysis_results_export_gaps(deployed_analysis_rows):
         if not row["results"]:
             continue
         latest = row["latest"]
-        if json.loads(latest["construction"])["compared"]:
+        for result in [*row["results"], latest]:
+            assert result["compared"] is json.loads(result["construction"])["compared"]
+        if latest["compared"]:
             assert {"ratio", "delta"} <= latest.keys()
             compared += 1
         else:
@@ -462,6 +464,27 @@ def test_futa_gross_proxy_only_sits_beside_cbo_net_collections(deployed_analysis
     assert construction["estimate"] == "futa_collections_model_unadjusted_fy2025"
     assert construction["compared"] is False
     assert not {"ratio", "delta"} & row["latest"].keys()
+
+
+@pytest.mark.parametrize(
+    ("claim", "estimate"),
+    [
+        ("itep_wptra_cost_ca_2026", "wptra_cost_2026"),
+        ("dwp_ame_nominal_fy2039", "ev_gross_fy2039"),
+    ],
+)
+def test_scope_mismatches_keep_existing_values_as_context(
+    deployed_analysis_rows, claim, estimate
+):
+    row = next(
+        row
+        for row in deployed_analysis_rows
+        if row["conditions"]["analysis_claim"] == claim
+    )
+    assert row["latest"]["status"] == "concept_mismatch"
+    assert row["latest"]["compared"] is False
+    assert row["latest"]["value"] is not None
+    assert json.loads(row["latest"]["construction"])["estimate"] == estimate
 
 
 def test_spm_releases_use_the_complete_bundle_identifier(deployed_analysis_rows):

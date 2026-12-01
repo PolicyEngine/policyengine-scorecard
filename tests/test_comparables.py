@@ -448,6 +448,46 @@ def test_matching_dates_alone_do_not_make_multi_year_figures_near(difference):
     assert any("is not near this claim" in e for e in errors_of(record))
 
 
+@pytest.mark.parametrize("window", ["2026-35", "2026 - 2035", "2026–2035"])
+def test_equivalent_window_spellings_keep_the_nearest_estimate(window):
+    directory = cmp.SOURCES / "analysis-us-futa-wage-base-dashboard"
+    record = cmp.load_analysis(directory)
+    claim = next(
+        c
+        for c in record.claims
+        if c["key"] == "budget_lab_base_14000_cpi_indexed_cy2026_2035"
+    )
+    claim["conditions"]["window"] = window
+    assert errors_of(record) == []
+    claim.pop("nearest_estimate")
+    assert any("name the nearest" in e for e in errors_of(record))
+
+
+def test_unmatched_dwp_scope_remains_pending_without_a_gap():
+    directory = cmp.SOURCES / "analysis-uk-triple-lock"
+    record = cmp.load_analysis(directory)
+    assert errors_of(record) == []
+    entry = cmp.index_entry(record, POLICY)
+    dwp = next(
+        c for c in entry["comparisons"] if c["claim"] == "dwp_ame_nominal_fy2039"
+    )
+    assert dwp["nearest_estimate"] == "ev_gross_fy2039"
+    assert dwp["estimate"] is None
+    assert dwp["gap"] is None
+    assert dwp["status"] == "pending"
+    assert entry["tracking_issues"] == [
+        "https://github.com/PolicyEngine/uk-triple-lock/issues/13"
+    ]
+    assert any(
+        "dwp_ame_nominal_fy2039" in reason
+        for reason in cmp.fresh(entry, "2026-10-21", WINDOW)
+    )
+
+    record.analysis["published"] = "2026-10-21"
+    record.search_log["searches"][0]["kind"] = "prepublish"
+    assert any("was found before publication" in e for e in errors_of(record))
+
+
 def test_childcare_gap_fails_the_gate_without_its_explanation():
     record = childcare()
     record.annotations = [
@@ -1728,12 +1768,26 @@ def test_db_holds_exactly_the_records_claims(db):
             assert len(results) == history
             want = row["status"]
             if want == "pending":
-                want = "comparable"
+                want = "comparable" if row["estimate"] else "concept_mismatch"
             assert {res["status"] for res in results} == {want} or want == "comparable"
         else:
             assert results == []
             assert cond["pe_missing"]
     assert seen == set(expected)
+
+
+def test_database_exposes_gaps_only_for_compared_analysis_results(db):
+    rows = db.execute(
+        """SELECT pe_value, delta, ratio, json_type(pe_construction, '$.compared') AS compared
+           FROM comparisons
+           WHERE json_extract(publication, '$.registry') = 'analysis_comparables'
+           AND pe_value IS NOT NULL"""
+    ).fetchall()
+    assert {r["compared"] for r in rows} == {"false", "true"}
+    for row in rows:
+        assert (row["delta"] is None) == (row["compared"] == "false")
+        if row["compared"] == "false":
+            assert row["ratio"] is None
 
 
 def test_childcare_result_is_the_published_figure(db):

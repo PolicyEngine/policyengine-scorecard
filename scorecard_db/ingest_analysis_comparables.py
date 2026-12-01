@@ -233,15 +233,16 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
             if note:
                 annotations.append(f"{note['id']}: {note['cause']}")
                 if status == "pending":
-                    # pending is a state of the explanation, not of the
-                    # comparison: the comparison keeps its own status
-                    status = (
-                        ComparisonStatus.CONSTRUCTED.value
-                        if c["world"] != est["world"]
-                        else ComparisonStatus.COMPARABLE.value
-                    )
+                    # The index keeps the pending promotion hold. The
+                    # database describes the pairing itself.
+                    if not row["estimate"]:
+                        status = ComparisonStatus.CONCEPT_MISMATCH.value
+                    elif c["world"] != est["world"]:
+                        status = ComparisonStatus.CONSTRUCTED.value
+                    else:
+                        status = ComparisonStatus.COMPARABLE.value
                     annotations.append(
-                        f"gap unexplained, tracked at {note['tracking_issue']}"
+                        f"difference unresolved, tracked at {note['tracking_issue']}"
                     )
             world_baseline = a["worlds"].get(est["world"], {}).get("baseline")
             executed = _baseline_descriptor(world_baseline) or CURRENT_LAW_DESCRIPTOR

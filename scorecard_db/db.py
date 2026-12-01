@@ -145,10 +145,18 @@ CREATE TABLE IF NOT EXISTS lanes (
 
 """
 
+# Construction is free text for some older results. Check the JSON shape
+# before reading the comparables ingest's explicit comparison flag.
+_SIDE_BY_SIDE = """CASE
+        WHEN json_valid(s.publication) AND json_valid(r.pe_construction)
+        THEN json_extract(s.publication, '$.registry') = 'analysis_comparables'
+             AND json_type(r.pe_construction, '$.compared') = 'false'
+    END"""
+
 # Everything below is (re)created after _migrate so it may reference
 # columns added by migration (baseline_key on pre-#13 files); DROP+CREATE
 # keeps the view definition current on old files.
-VIEW_DDL = """
+VIEW_DDL = f"""
 CREATE INDEX IF NOT EXISTS idx_scores_baseline
     ON external_scores(baseline_key);
 DROP VIEW IF EXISTS comparisons;
@@ -185,8 +193,11 @@ SELECT
         THEN 'baseline_unvalidated'
         ELSE r.status
     END AS pe_status_effective,
-    r.computed_value - s.value AS delta,
-    CASE WHEN s.value != 0 THEN r.computed_value / s.value END AS ratio,
+    CASE WHEN {_SIDE_BY_SIDE} THEN NULL ELSE r.computed_value - s.value END AS delta,
+    CASE
+        WHEN {_SIDE_BY_SIDE} THEN NULL
+        WHEN s.value != 0 THEN r.computed_value / s.value
+    END AS ratio,
     d.diagnosis_class,
     d.rationale AS diagnosis_rationale,
     d.action_link

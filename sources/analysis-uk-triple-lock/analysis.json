@@ -46,6 +46,10 @@
     "ifs_burnham_since_2010_11": {
       "policy": "uk_state_pension_adjusted_triple_lock_ifs_replay",
       "description": "IFS Figure 2 starts at the 2010–11 State Pension level and compares alternative uprating paths. Its old-lock path excludes the 2022 suspension and the use of RPI in 2011."
+    },
+    "dwp_burnham_2030_gb": {
+      "policy": "uk_state_pension_adjusted_triple_lock_from_2030",
+      "description": "DWP's Great Britain projection of direct State Pension savings under the adjusted Triple Lock."
     }
   },
   "pe_estimates": [
