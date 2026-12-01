@@ -145,7 +145,8 @@ no earlier than the country's producer list. Their kinds follow the analysis's l
 
 Each search records `results_pins`, the results files it compared (`repo@commit:sha256`; `python
 -m scorecard_db.comparables pins <source>` prints them). The latest search's pins are the
-estimates' current pins: a new results file needs a new search.
+estimates' current pins: a new results file needs a new search. A search may cite only results
+computed by its date in UTC.
 
 `open_search` and `academic` are on every list: a comparable from a producer not on the list
 when the search ran is found under them and keeps its producer's own slug as `source`. A claim

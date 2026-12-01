@@ -247,7 +247,8 @@ _SIGN_BEFORE = re.compile(r"[" + _MINUS + r"]\s*[£$€]?\s*$")
 _MINUS_WORD_BEFORE = re.compile(r"\bminus\s*[£$€]?\s*$", re.IGNORECASE)
 _PAREN_BEFORE = re.compile(r"\(\s*[£$€]?\s*$")
 _PAREN_AFTER = re.compile(
-    r"^\s*(?:bn|billion|mn|m|million|k|thousand|tn|trillion|%)?\s*\)", re.IGNORECASE
+    r"^\s*(?:bn|billion|mn|m|million|k|thousand|tn|trillion|%|per\s?cent|percent|pp|percentage points?)?\s*\)",
+    re.IGNORECASE,
 )
 
 
@@ -289,12 +290,16 @@ def _printed_negative(before: str, after: str) -> bool:
 
 
 def printed_scale(value_raw: str) -> str | None:
-    """The scale a printed value states right after its number, if any."""
+    """The scale next to the number, including outside an accounting parenthesis."""
     match = _number_match(value_raw)
-    return _scale_after(value_raw.strip()[match.end() :])
+    text = value_raw.strip()
+    return _scale_after(text[: match.start()], text[match.end() :])
 
 
-def _scale_after(after: str) -> str | None:
+def _scale_after(before: str, after: str) -> str | None:
+    suffix = after.lstrip()
+    if suffix.startswith(")") and _PAREN_BEFORE.search(before):
+        after = suffix[1:]
     for pattern, scale in _SCALE_WORDS:
         if pattern.match(after):
             return scale
@@ -308,7 +313,8 @@ _RANGE_DASH_BEFORE = re.compile(
     re.IGNORECASE,
 )
 _FISCAL_YEAR_PREFIX = re.compile(
-    r"\b(?:FY|(?:fiscal|financial|tax) year)\s*$", re.IGNORECASE
+    r"(?:\b(?:FY|(?:fiscal|financial|tax) year)|(?<!\d)[0-9]{4}\s*[-–/])\s*$",
+    re.IGNORECASE,
 )
 _RANGE_PREFIX = re.compile(r"\b(?:between|from)\s*[+−-]?\s*[£$€]?\s*$", re.IGNORECASE)
 
@@ -335,15 +341,16 @@ def quote_contains(quote: str, value_raw: str, *, range_endpoint: bool = False) 
     except ValueError:
         return False
     suffix = raw[number.end() :]
-    negative = _printed_negative(raw[: number.start()], suffix)
-    scale = _scale_after(suffix)
+    raw_before = raw[: number.start()]
+    negative = _printed_negative(raw_before, suffix)
+    scale = _scale_after(raw_before, suffix)
     for match in re.finditer(rf"(?<![\d.,]){re.escape(raw)}(?!\d|[.,]\d)", q):
         before = q[: match.start() + number.start()]
         after = q[match.start() + number.end() :]
         quote_negative = _printed_negative(before, after) and not _range_dash(
             before, range_endpoint
         )
-        if quote_negative == negative and _scale_after(after) == scale:
+        if quote_negative == negative and _scale_after(before, after) == scale:
             return True
     return False
 
@@ -997,9 +1004,9 @@ def validate(
             f"{name}: pe_estimates is empty; pin every figure the analysis publishes, "
             "or declare a household calculator that publishes none (`calculator`)"
         )
-    superseded_pins = set()
     superseded_times: dict[str, set[dt.datetime]] = defaultdict(set)
-    for i, e in enumerate(a.get("superseded_estimates") or []):
+    superseded = a.get("superseded_estimates") or []
+    for i, e in enumerate(superseded):
         where = f"{name}: superseded_estimates[{i}]"
         key = e.get("key")
         current = estimates.get(key)
@@ -1028,13 +1035,18 @@ def validate(
                         f"{where}: computed_at must be distinct and sort before the current estimate"
                     )
                 superseded_times[key].add(old_instant)
-        if not any(err.startswith(where) and "provenance" in err for err in errors):
-            superseded_pins.add(pin(e["provenance"]))
-    pins_now = (
-        set(current_pins(a))
-        if not any("provenance" in err for err in errors)
-        else set()
-    )
+    pins_now = set()
+    pin_computed_dates: dict[str, str] = {}
+    if not any("provenance" in err for err in errors):
+        pins_now = {pin(e["provenance"]) for e in estimates.values()}
+        for e in (*estimates.values(), *superseded):
+            provenance = e["provenance"]
+            instant = computed_at_utc(provenance["computed_at"])
+            assert instant is not None  # checked by _check_estimate
+            result_pin = pin(provenance)
+            pin_computed_dates[result_pin] = max(
+                pin_computed_dates.get(result_pin, ""), instant.date().isoformat()
+            )
 
     # manifest ----------------------------------------------------------------
     manifest: dict[str, dict] = {}
@@ -1130,9 +1142,13 @@ def validate(
                 f"{where}: results_pins must list the results files compared "
                 "(repo@commit:sha256; `comparables pins` prints them)"
             )
-        elif pins_now and not set(pins) <= pins_now | superseded_pins:
+        elif pins_now and not set(pins) <= pin_computed_dates.keys():
             errors.append(
                 f"{where}: results_pins name a results file no estimate is read from"
+            )
+        elif pins_now and any(pin_computed_dates[p] > date for p in pins):
+            errors.append(
+                f"{where}: results_pins includes a result computed after the search"
             )
         entries = s.get("producers")
         if not isinstance(entries, list):
@@ -1866,8 +1882,8 @@ def build_index(
             "Every PolicyEngine analysis whose comparables search is recorded in "
             "this repository, keyed by its sources/ directory. Generated by "
             "`python -m scorecard_db.comparables index` from the directories "
-            "themselves; policyengine-app-v2 and PolicyEngine/newsletters read it "
-            "to check an entry's comparables. A listing means the record passed "
+            "themselves for the proposed policyengine-app-v2 and newsletters "
+            "gates. A listing means the record passed "
             "the gate."
         ),
         "schema": INDEX_SCHEMA,

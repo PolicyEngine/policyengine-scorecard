@@ -700,6 +700,17 @@ def test_a_new_results_file_needs_a_new_search():
     assert any("a new results file needs a new search" in e for e in errors)
 
 
+def test_search_cannot_cite_results_from_a_later_utc_date():
+    record = synthetic(-100.0, -105.0)
+    prov = record.analysis["pe_estimates"][0]["provenance"]
+    prov["computed_at"] = "2030-01-01"
+    assert any("computed after the search" in e for e in errors_of(record))
+    prov["computed_at"] = "2026-10-21T23:00-03:00"
+    assert any("computed after the search" in e for e in errors_of(record))
+    prov["computed_at"] = "2026-10-20T23:00-03:00"
+    assert errors_of(record) == []
+
+
 def test_a_superseded_estimate_stays_as_history():
     record = synthetic(-100.0, -105.0)
     old = copy.deepcopy(record.analysis["pe_estimates"][0])
@@ -950,7 +961,13 @@ def test_a_quote_must_print_the_whole_number_with_its_sign():
     assert cmp.quote_contains("from −£4bn – −£3.4bn", "−£3.4bn")
     assert cmp.quote_contains("2026 − £800m", "− £800m")
     assert not cmp.quote_contains("2026 − £800m", "£800m")
-    for label in ("FY 2027-28", "2027/28", "fiscal year 2027"):
+    for label in (
+        "FY 2027-28",
+        "FY 2027 – 28",
+        "2027 / 28",
+        "2027/28",
+        "fiscal year 2027",
+    ):
         quote = f"{label} - £800m"
         assert cmp.quote_contains(quote, "- £800m")
         assert not cmp.quote_contains(quote, "£800m")
@@ -964,6 +981,16 @@ def test_a_quote_must_print_the_whole_number_with_its_sign():
     assert not cmp.quote_contains("Cost (£800m)", "£800m")
     assert not cmp.quote_contains("3,850 -800m", "800m")
     assert cmp.quote_contains("Cost (£800m)", "(£800m)")
+
+
+def test_accounting_parentheses_keep_the_scale_outside_them():
+    row = {"value_raw": "£(0.4)bn", "value": -0.4, "normalization": "as printed"}
+    assert any("states the scale 'bn'" in e for e in cmp.check_value(row, "test"))
+    row.update(value=-400e6, normalization="GBP bn x 1e9 -> GBP")
+    assert cmp.check_value(row, "test") == []
+    assert cmp.quote_contains("Cost £(0.4)bn", "£(0.4)bn")
+    assert not cmp.quote_contains("Cost £(0.4)bn", "£(0.4)")
+    assert not cmp.quote_contains("Change (4 per cent)", "4 per cent")
 
 
 def test_an_unhashed_primary_fails():
