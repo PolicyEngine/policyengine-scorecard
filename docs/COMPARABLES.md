@@ -173,9 +173,11 @@ mechanically where they can be:
 - **Ranges**: a printed range is two claims, `value_kind` `range_low` and `range_high`, sharing a
   `conditions.range_group`, the same identity and the same `compare_to`. A one-sided figure
   ("over £1 billion") is `lower_bound` or `upper_bound`, and like a `cumulative` total it is set
-  beside an estimate, never compared with one. A cumulative claim carries its full
-  `conditions.window` (for example `2026-2035`) and `conditions.window_kind: total`. The
-  final year stays in `period` for sorting. The database and feeds also carry both window bounds.
+  beside an estimate, never compared with one. A multi-year figure carries its full
+  `conditions.window` (for example `2026-2035`) and its `conditions.window_kind` (`total` or
+  `annual_average`). A claim for a window total uses `value_kind: cumulative`. The final year
+  stays in `period` for sorting, and the database and feeds carry both window bounds. An
+  `FY` prefix requires `time_basis: fiscal_year`.
 
 ### The comparison
 

@@ -50,7 +50,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "DWP's Table 2 gives the same saving in 2025-26 prices; the dashboard publishes cash figures, which DWP gives in Table 1, compared under survey-bill-below-dwp.",
+    "cause": "DWP's Table 2 gives the same saving in 2025-26 prices; the dashboard publishes cash figures, which DWP gives in Table 1 and which this record shows side by side under survey-bill-below-dwp.",
     "basis": [
       {
         "kind": "document",

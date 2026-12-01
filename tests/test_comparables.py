@@ -48,7 +48,7 @@ from hypothesis import assume, given, settings
 from hypothesis import strategies as st
 
 from scorecard_db import comparables as cmp
-from scorecard_db import signs
+from scorecard_db import ingest_analysis_comparables, signs
 
 REPO = Path(__file__).resolve().parent.parent
 COMMITTED_DB = REPO / "data" / "scorecard.db"
@@ -461,6 +461,44 @@ def test_equivalent_window_spellings_keep_the_nearest_estimate(window):
     assert errors_of(record) == []
     claim.pop("nearest_estimate")
     assert any("name the nearest" in e for e in errors_of(record))
+
+
+def test_multi_year_average_uses_the_window_in_both_output_paths(tmp_path):
+    record = synthetic(-100.0, -105.0)
+    claim = claim0(record)
+    estimate = record.analysis["pe_estimates"][0]
+    for figure in (claim, estimate):
+        figure["conditions"].pop("fy", None)
+        figure["conditions"].update(window="FY2026-2028", window_kind="annual_average")
+
+    directory = tmp_path / record.directory.name
+    directory.mkdir()
+    for name, data in (
+        ("analysis.json", record.analysis),
+        ("search_log.json", record.search_log),
+        ("annotations.json", record.annotations),
+    ):
+        (directory / name).write_text(json.dumps(data))
+    for name, data in (
+        ("manifest.jsonl", record.manifest),
+        ("claims_staged.jsonl", record.claims),
+    ):
+        (directory / name).write_text("".join(json.dumps(row) + "\n" for row in data))
+
+    assert errors_of(record) == []
+    scores, _, _ = ingest_analysis_comparables.stage(tmp_path)
+    (score,) = scores
+    assert (score.period_start, score.period, score.period_end) == (2026, 2028, 2028)
+    assert score.publication["window"] == "FY2026-2028"
+    (exported,) = cmp.index_entry(record, POLICY)["comparisons"]
+    assert (exported["period_start"], exported["period_end"]) == (2026, 2028)
+    assert exported["time_basis"] == "fiscal_year"
+    assert exported["window_kind"] == "annual_average"
+
+    claim["time_basis"] = estimate["time_basis"] = "annual"
+    assert any(
+        "FY window has time_basis fiscal_year" in error for error in errors_of(record)
+    )
 
 
 def test_unmatched_dwp_scope_remains_pending_without_a_gap():

@@ -195,7 +195,7 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
             if not row["estimate"] and not row["nearest"]:
                 publication["publish_without_result"] = True
             period_start = period_end = None
-            if c["value_kind"] == "cumulative":
+            if "window" in conditions:
                 publication["window"] = conditions["window"]
                 period_start, period_end = parse_window(conditions["window"])
             score = ExternalScore(

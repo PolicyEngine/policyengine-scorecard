@@ -82,6 +82,10 @@
     "remove_wider_levies": {
       "policy": "uk_energy_remove_wider_electricity_levies",
       "description": "More than the remaining Renewables Obligation and the Feed-in Tariffs moved from household electricity bills to general taxation: at least the Warm Home Discount as well, and for most producers every remaining levy (each producer's list is in its claim's reform_hint)."
+    },
+    "cbp_remove_levies_gb_households": {
+      "policy": "uk_energy_remove_remaining_ro_and_fit",
+      "description": "CBP's bill saving for Great Britain households from removing the remaining Renewables Obligation and Feed-in Tariffs."
     }
   },
   "pe_estimates": [

@@ -742,7 +742,9 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
     if prices is not None and prices not in allowed_prices:
         errors.append(f"{where}: conditions.prices must be one of {allowed_prices}")
     window = conditions.get("window")
-    if window is not None or row.get("value_kind") == "cumulative":
+    kind = conditions.get("window_kind")
+    value_kind = row.get("value_kind")
+    if window is not None or kind is not None or value_kind == "cumulative":
         try:
             _, end = parse_window(window or "")
         except ValueError:
@@ -750,13 +752,21 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
         else:
             if row.get("period") != end:
                 errors.append(f"{where}: period must equal the window end year {end}")
-        if (
-            row.get("value_kind") == "cumulative"
-            and conditions.get("window_kind") != "total"
-        ):
+            if (
+                window.strip().startswith("FY")
+                and row.get("time_basis") != TimeBasis.FISCAL_YEAR.value
+            ):
+                errors.append(f"{where}: an FY window has time_basis fiscal_year")
+        if kind not in ("total", "annual_average"):
+            errors.append(
+                f"{where}: conditions.window_kind must be total or annual_average"
+            )
+        if value_kind == "cumulative" and kind != "total":
             errors.append(
                 f"{where}: a cumulative claim has conditions.window_kind total"
             )
+        if kind == "total" and value_kind not in (None, "cumulative"):
+            errors.append(f"{where}: a window total has value_kind cumulative")
     fy = conditions.get("fy")
     if fy is not None:
         match = _FY.match(fy)
@@ -1717,10 +1727,11 @@ def _comparisons(record: AnalysisRecord, rows: list[dict]) -> list[dict]:
         est = estimates.get(row["estimate"]) if row["estimate"] else None
         conditions = c.get("conditions") or {}
         window = {}
-        if c["value_kind"] == "cumulative":
+        if "window" in conditions:
             start, end = parse_window(conditions["window"])
             window = {
                 "window": conditions["window"],
+                "window_kind": conditions["window_kind"],
                 "period_start": start,
                 "period_end": end,
                 "time_basis": c["time_basis"],

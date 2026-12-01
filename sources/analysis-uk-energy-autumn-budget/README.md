@@ -46,7 +46,7 @@ reported £120 and £3.2bn levy plan.
 ## The gaps
 
 **Levy removal.** The dashboard puts the option at £3.83bn and £130 a household. That is
-155% above CBP's c. £1.5bn and 145% above CBP's per-household figure.
+155% above CBP's c. £1.5bn aggregate cost. CBP's per-household estimate covers Great Britain and sits beside the dashboard's UK mean.
 
 - The option does not price its two levies. It applies a press-reported £120 typical-bill
   saving (`LEVY_SAVING_TYPICAL`) as a 12.6% cut to every electricity bill.
@@ -55,9 +55,8 @@ reported £120 and £3.2bn levy plan.
 - £120 is what producers put on removing every remaining policy cost: RF's mean of £128, the
   MCS Foundation's £120 and the REA's £112. Those estimates sit beside the option as concept
   mismatches.
-- Against those wider scopes, the dashboard's cost is within 2% of RF's £3.75bn (every
-  remaining policy cost plus the Carbon Price Support) and 20–28% above the REA's £3.2bn and
-  the MCS Foundation's £3bn.
+- RF's £3.75bn includes every remaining policy cost plus the Carbon Price Support. The REA
+  and the MCS Foundation also price wider sets of levies.
 - The annotation cites the code, CBP, RF, MCS Foundation, REA, Good Energy and HM Treasury's
   costing of the 75% of the RO already moved.
 
@@ -71,12 +70,9 @@ DESNZ forecasts 5.9m rebate recipients after taking delivery losses into account
 - On DESNZ's 5.9m, £100 a household would cost about £0.59bn, against the dashboard's £0.78bn.
   No producer's costing of the top-up has a readable primary.
 
-**Close matches.**
-
-| Comparison | Dashboard against producer |
-|---|---|
-| Targeted discount cost (RF) | +7% |
-| Targeted discount share of households (RF) | +4% |
+**Targeted discount.** The dashboard's aggregate discount cost is 7% above RF's. The
+household shares are shown side by side because RF covers Great Britain and the dashboard
+uses all UK households as its denominator.
 
 IFS's and RF's annual VAT costs, RF's levy saving and DESNZ's annualised VAT saving sit
 beside the dashboard estimates. The sources leave the demand response unspecified and

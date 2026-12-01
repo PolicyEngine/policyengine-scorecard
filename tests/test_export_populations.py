@@ -471,6 +471,8 @@ def test_futa_gross_proxy_only_sits_beside_cbo_net_collections(deployed_analysis
     [
         ("itep_wptra_cost_ca_2026", "wptra_cost_2026"),
         ("dwp_ame_nominal_fy2039", "ev_gross_fy2039"),
+        ("rf_ted_share_fy2026", "rf_targeted_discount_share_fy2026"),
+        ("cbp_ro_fit_saving_fy2027", "remove_levies_avg_gain_fy2027"),
     ],
 )
 def test_scope_mismatches_keep_existing_values_as_context(

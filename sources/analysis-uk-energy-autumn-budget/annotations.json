@@ -2,12 +2,11 @@
   {
     "id": "levy-scope-120-assumption",
     "claims": [
-      "cbp_ro_fit_cost_fy2027",
-      "cbp_ro_fit_saving_fy2027"
+      "cbp_ro_fit_cost_fy2027"
     ],
     "status": "comparable",
     "explains_gap": true,
-    "cause": "The dashboard does not price the two levies. It sets the cut so that it takes £120 off a typical 2027-28 electricity bill of 2,500 kWh, a figure it takes from press reports with a £3.2bn price tag (LEVY_SAVING_TYPICAL in budget_options.py, citing the Guardian of 6 October and the FT of 11 October 2026), and applies that share, 12.6%, to every GB household's electricity bill. The remaining 25% of the Renewables Obligation and the Feed-in Tariffs are worth far less: CBP prices them together at c. £1.5bn and £53 a household (£780m and £730m), RF at £42 a year and, as mean averages, £26 and £24 a year, Good Energy at £0.61bn and £0.57bn (£20.45 and £19.25 on a typical bill), and HM Treasury's costing of the 75% of the domestic RO already funded (-£2,100m in 2027-28) puts the remaining quarter near £0.7bn. £120 is the size producers give for removing every remaining policy cost: RF's mean of £128 for all of them (Power struggle), the MCS Foundation's average of around £120 (at its archetypes' 3,955 kWh), the REA's £112 for a typical bill. So the option prices that wider change under the narrower label (annotation wider-levy-scope): its £3.83bn is close to RF's £3.75bn for every remaining policy cost plus the Carbon Price Support, and 20-28% above the REA's £3.2bn and the MCS Foundation's just over £3bn. The year does not close the gap: the producers' figures are at 2026 levy rates, the RO part falls in 2027-28 (the Treasury's 75% costing goes from £2,580m in 2026-27 to £2,100m), and the FiT part (£0.57bn in Good Energy's table to c. £0.73bn in CBP's) is too small to make up a difference of about £2.3bn whatever its indexation. RF's £42 is per household and the dashboard's £130 is the mean over all households; the dashboard's own typical-household saving is £120, so the statistic accounts for little of the gap.",
+    "cause": "The dashboard does not price the two levies. It sets the cut so that it takes £120 off a typical 2027-28 electricity bill of 2,500 kWh, a figure it takes from press reports with a £3.2bn price tag (LEVY_SAVING_TYPICAL in budget_options.py, citing the Guardian of 6 October and the FT of 11 October 2026), and applies that share, 12.6%, to every GB household's electricity bill. The remaining 25% of the Renewables Obligation and the Feed-in Tariffs are worth far less: CBP prices them together at c. £1.5bn and £53 a household (£780m and £730m), RF at £42 a year and, as mean averages, £26 and £24 a year, Good Energy at £0.61bn and £0.57bn (£20.45 and £19.25 on a typical bill), and HM Treasury's costing of the 75% of the domestic RO already funded (-£2,100m in 2027-28) puts the remaining quarter near £0.7bn. £120 is the size producers give for removing every remaining policy cost: RF's mean of £128 for all of them (Power struggle), the MCS Foundation's average of around £120 (at its archetypes' 3,955 kWh), the REA's £112 for a typical bill. So the option prices that wider change under the narrower label (annotation wider-levy-scope): RF's £3.75bn prices every remaining policy cost plus the Carbon Price Support. The REA and the MCS Foundation also price wider sets of levies. The year does not close the gap: the producers' figures are at 2026 levy rates, the RO part falls in 2027-28 (the Treasury's 75% costing goes from £2,580m in 2026-27 to £2,100m), and the FiT part (£0.57bn in Good Energy's table to c. £0.73bn in CBP's) is too small to make up a difference of about £2.3bn whatever its indexation. RF's per-household saving and the dashboard's mean have different denominators.",
     "basis": [
       {
         "kind": "engine_metadata",
@@ -58,7 +57,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "DESNZ forecasts rebates after supplier matching and delivery losses. The dashboard's static eligibility proxy assumes full take-up and does not apply those delivery losses. The dashboard's proxy pays the £100 to every Great Britain household where anyone receives a listed means-tested benefit (the note on the option in its results file), so it reaches 7.85m households, close to the 8.3m DESNZ estimates are on a qualifying benefit. Not all of them receive the Warm Home Discount: the benefit recipient or partner must be named on the energy bill and data matching misses some households, so DESNZ expects around 5.9m rebates, from about 85% of Pension Credit recipients and about 70% of recipients of other means-tested benefits (impact assessment, paragraphs 38 to 40). A top-up paid with the rebate reaches those 5.9m, so the proxy overstates its reach by about a third. The dashboard states the gap itself ('Modelled caseload 7.8m households against about 6m in official estimates').",
+    "cause": "DESNZ forecasts rebates after supplier matching and delivery losses. The dashboard's static eligibility proxy assumes full take-up and does not apply those delivery losses. The dashboard's proxy pays the £100 to every Great Britain household where anyone receives a listed means-tested benefit (the note on the option in its results file), so it reaches 7.85m households, close to the 8.3m DESNZ estimates are on a qualifying benefit. Not all of them receive the Warm Home Discount: the benefit recipient or partner must be named on the energy bill and data matching misses some households, so DESNZ expects around 5.9m rebates, from about 85% of Pension Credit recipients and about 70% of recipients of other means-tested benefits (impact assessment, paragraphs 38 to 40). The top-up paid with the rebate and the proxy therefore cover different populations. The dashboard states the gap itself ('Modelled caseload 7.8m households against about 6m in official estimates').",
     "basis": [
       {
         "kind": "document",
@@ -300,6 +299,44 @@
       {
         "kind": "document",
         "ref": "https://www.gov.uk/government/news/breathing-space-on-your-energy-bill"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
+      }
+    ]
+  },
+  {
+    "id": "rf-ted-share-fy2026-denominator",
+    "claims": [
+      "rf_ted_share_fy2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "RF uses Great Britain households as its denominator. The dashboard's share uses all UK households and assigns no benefit to Northern Ireland.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/app/uploads/2026/10/Hitting-the-buffers.pdf"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
+      }
+    ]
+  },
+  {
+    "id": "cbp-ro-fit-saving-fy2027-denominator",
+    "claims": [
+      "cbp_ro_fit_saving_fy2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "CBP reports a bill saving for Great Britain households. The dashboard averages over all UK households, including Northern Ireland households assigned no saving.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://britishprogress.org/api/media/file/quid-pro-quo-cheaper-electricity-now-for-longer-te-2.pdf"
       },
       {
         "kind": "engine_metadata",
