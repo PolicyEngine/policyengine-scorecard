@@ -10,6 +10,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -39,7 +40,14 @@ from scorecard_db.harvest import REPO
 
 ADAPTER_PATH = mod.SOURCE_DIR / "adapter.py"
 RAW_DASHBOARD = mod.SOURCE_DIR / "raw" / "dashboard.html"
-COMMITTED = {"adapter.py", "source.json", "pe_status.json", "NOTES.md"}
+COMMITTED = {
+    "adapter.py",
+    "source.json",
+    "pe_status.json",
+    "NOTES.md",
+    "pe_lines.py",
+    "pe_lines.json",
+}
 RANGE_ROUNDED = {
     "H_J_Res_189",
     "H_R_3521",
@@ -84,9 +92,27 @@ def scores():
     return mod.stage_scores()
 
 
+@pytest.fixture(scope="module")
+def pe_lines(payload):
+    return mod.load_pe_lines(payload["lines"])
+
+
+@pytest.fixture(scope="module")
+def lines():
+    return mod.stage_lines()
+
+
+@pytest.fixture
+def no_line_results(monkeypatch):
+    """The lane tests below count from no PolicyEngine value; the 15 line
+    results would otherwise make every lane computed."""
+    monkeypatch.setattr(mod, "line_rows", lambda *a, **k: [])
+
+
 def test_pinned_hashes_and_census(payload, status):
     assert _sha256(mod.EXTRACT_PATH) == mod.EXTRACT_SHA256
     assert _sha256(mod.PE_STATUS_PATH) == mod.PE_STATUS_SHA256
+    assert _sha256(mod.PE_LINES_PATH) == mod.PE_LINES_SHA256
     bills = payload["bills"]
     assert len(bills) == 110
     assert sum(r["low"] is not None for r in bills) == 69
@@ -109,8 +135,8 @@ def test_pinned_hashes_and_census(payload, status):
 
 
 def test_no_raw_fiscal_lab_file_is_tracked():
-    """The terms allow links and short excerpts: the page, the CSV and the
-    announcement are recorded by hash in source.json and never committed."""
+    """No raw Fiscal Lab file is committed: the page, the CSV, the
+    announcement and the terms are recorded by hash in source.json."""
     try:
         tracked = subprocess.run(
             ["git", "ls-files", "--", str(mod.SOURCE_DIR)],
@@ -148,14 +174,16 @@ def test_extract_carries_only_identifiers_labels_values_and_links(payload):
     assert superseded == ["H_R_4849"]
     rounded = {r["slug"] for r in payload["bills"] if r.get("range_rounded")}
     assert rounded == RANGE_ROUNDED == _adapter().RANGE_ROUNDED
+    for line in payload["lines"]:
+        assert tuple(line) == mod._LINE_FIELDS
     figures = sum(
         1
         + 2 * (r["low"] is not None)
         + len(r["annual"])
         + len(r.get("superseded", {}).keys() & {"central", "low", "high"})
         for r in payload["bills"]
-    )
-    assert figures == 1351
+    ) + sum(1 + 2 * (x["low"] is not None) for x in payload["lines"])
+    assert figures == 1366
 
 
 def test_extract_is_tied_to_the_page_source_json_pins(payload, scores):
@@ -201,7 +229,8 @@ def _years(scores):
 
 
 def test_claim_mapping(scores, payload):
-    assert len(scores) == mod.N_CLAIMS == 1348
+    assert len(scores) == mod.N_BILL_CLAIMS == 1348
+    assert mod.N_CLAIMS == mod.N_BILL_CLAIMS + mod.N_LINE_CLAIMS == 1363
     assert len({s.claim_id() for s in scores}) == 1348
     totals, years = _totals(scores), _years(scores)
     assert len(totals) == mod.N_TOTALS == 248
@@ -345,7 +374,9 @@ def test_comparison_bills_stay_not_computed(status):
         assert mod.COMPARISON_REPO in entry["counterpart"]
 
 
-def test_ingest_writes_claims_gap_rows_and_no_values(tmp_path, monkeypatch, status):
+def test_ingest_writes_claims_gap_rows_and_the_line_results(
+    tmp_path, monkeypatch, status, pe_lines
+):
     monkeypatch.setattr(mod, "sync_lane_feed", lambda *a, **k: 1)
     path = tmp_path / "scorecard.db"
     summary = mod.ingest(path)
@@ -356,20 +387,25 @@ def test_ingest_writes_claims_gap_rows_and_no_values(tmp_path, monkeypatch, stat
         n = db.conn.execute(
             "SELECT COUNT(*) FROM external_scores WHERE source = 'fiscal_lab'"
         ).fetchone()[0]
-        assert n == summary["claims"] == 1348
+        assert n == summary["claims"] == 1363
         results = db.conn.execute(
             "SELECT status, computed_value, run_id, pe_construction FROM pe_results"
         ).fetchall()
-        assert {r["status"] for r in results} <= {ComparisonStatus.PE_GAP.value}
-        assert all(r["computed_value"] is None for r in results)
-        assert {r["pe_construction"].rsplit(":", 1)[1] for r in results} == gaps
+        gap = [r for r in results if r["run_id"] == mod.STATUS_RUN_ID]
+        line = [r for r in results if r["run_id"] == mod.line_run_id(pe_lines)]
+        assert len(gap) + len(line) == len(results)
+        assert {r["status"] for r in gap} == {ComparisonStatus.PE_GAP.value}
+        assert all(r["computed_value"] is None for r in gap)
+        assert {r["pe_construction"].rsplit(":", 1)[1] for r in gap} == gaps
+        assert len(line) == summary["line_results"] == mod.N_LINE_CLAIMS == 15
+        assert all(r["computed_value"] is not None for r in line)
         assert db.conn.execute("SELECT COUNT(*) FROM diagnoses").fetchone()[0] == 0
         lane = db.conn.execute(
             "SELECT stage, detail FROM lanes WHERE lane = ?", (mod.LANE_ID,)
         ).fetchone()
-        assert lane["stage"] == "ingested" == summary["lane_stage"]
-        assert "none computed" in lane["detail"]
-        assert summary["computed_claims"] == 0
+        assert lane["stage"] == "computed" == summary["lane_stage"]
+        assert lane["detail"].startswith("15 of 1363 claims computed")
+        assert summary["computed_claims"] == 15
         first = db.conn.execute(
             "SELECT claim_id, value, publication FROM external_scores ORDER BY 1"
         ).fetchall()
@@ -384,13 +420,13 @@ def test_ingest_writes_claims_gap_rows_and_no_values(tmp_path, monkeypatch, stat
         assert [tuple(r) for r in again] == [tuple(r) for r in first]
         assert (
             db.conn.execute("SELECT COUNT(*) FROM pe_results").fetchone()[0]
-            == summary["pe_gap_results"]
+            == summary["pe_gap_results"] + summary["line_results"]
         )
     finally:
         db.close()
 
 
-def test_feed_shows_every_claim_before_any_result(tmp_path, monkeypatch):
+def test_feed_shows_every_claim_and_the_line_values(tmp_path, monkeypatch):
     from scorecard_db.export_populations import export
 
     monkeypatch.setattr(mod, "sync_lane_feed", lambda *a, **k: 1)
@@ -399,9 +435,9 @@ def test_feed_shows_every_claim_before_any_result(tmp_path, monkeypatch):
     mod.ingest(db_path)
     stats = export(db_path, out_path=out, built="2026-11-26")
     feed = json.loads(out.read_text())
-    assert stats["rows"] == 1348
-    assert feed["summary"]["by_source"] == {"fiscal_lab": 1348}
-    assert sum(row["window"] == "FY2027-2036" for row in feed["rows"]) == 248
+    assert stats["rows"] == 1363
+    assert feed["summary"]["by_source"] == {"fiscal_lab": 1363}
+    assert sum(row["window"] == "FY2027-2036" for row in feed["rows"]) == 263
     # H.R. 4849's years say in the exported window that they are the
     # revised build's; the feed carries no path_note
     years = range(2027, 2037)
@@ -414,8 +450,17 @@ def test_feed_shows_every_claim_before_any_result(tmp_path, monkeypatch):
     revised = [r for r in feed["rows"] if "(revised build)" in r["window"]]
     assert {r["url"].rsplit("#", 1)[1] for r in revised} == set(mod.SUPERSEDED_SLUGS)
     assert all("revised after the release" in r["source_column"] for r in revised)
-    assert set(feed["summary"]["by_latest_status"]) <= {"not_computed", "pe_gap"}
-    assert all(row["latest"]["value"] is None for row in feed["rows"])
+    assert set(feed["summary"]["by_latest_status"]) == {
+        "not_computed",
+        "pe_gap",
+        "concept_mismatch",
+        "constructed",
+    }
+    valued = [r for r in feed["rows"] if r["latest"]["value"] is not None]
+    assert len(valued) == 15
+    assert all(r["source_column"].startswith("FY2027-2036 total, ") for r in valued)
+    assert all("Fiscal Lab's line" in r["source_column"] for r in valued)
+    assert {r["url"].rsplit("#", 1)[1] for r in valued} == mod.COMPARISON_BILLS
     assert all(row["url"].startswith("https://fiscallab.org/") for row in feed["rows"])
 
 
@@ -667,7 +712,7 @@ def _lane(db):
 
 
 def test_refresh_prunes_stale_claims_and_keeps_other_attachments(
-    tmp_path, monkeypatch, scores
+    tmp_path, monkeypatch, scores, no_line_results
 ):
     monkeypatch.setattr(mod, "sync_lane_feed", lambda *a, **k: 1)
     path = tmp_path / "scorecard.db"
@@ -701,7 +746,7 @@ def test_refresh_prunes_stale_claims_and_keeps_other_attachments(
             assert _count(db, table, other.claim_id()) == 1
         lane = _lane(db)
         assert lane["stage"] == "computed"
-        assert "1 of 1348 claims computed" in lane["detail"]
+        assert "1 of 1363 claims computed" in lane["detail"]
     finally:
         db.close()
 
@@ -710,7 +755,7 @@ def test_a_rerun_binds_under_sqlites_oldest_variable_limit(
     tmp_path, monkeypatch, scores
 ):
     """SQLite before 3.32 caps a statement at 999 bound variables. A rerun
-    keeps 1,348 claims and here also prunes 1,000 stale ones, so both
+    keeps 1,363 claims and here also prunes 1,000 stale ones, so the
     deletes must go in chunks."""
 
     class Capped(ScorecardDB):
@@ -731,13 +776,13 @@ def test_a_rerun_binds_under_sqlites_oldest_variable_limit(
     db.upsert_scores(stale)
     db.close()
     summary = mod.ingest(path)
-    assert summary["claims"] == 1348
+    assert summary["claims"] == 1363
     db = Capped(path)
     try:
         n = db.conn.execute(
             "SELECT COUNT(*) FROM external_scores WHERE source = 'fiscal_lab'"
         ).fetchone()[0]
-        assert n == 1348
+        assert n == 1363
     finally:
         db.close()
 
@@ -770,7 +815,7 @@ def test_a_status_flip_removes_that_bills_gap_rows(tmp_path, monkeypatch, status
     try:
         assert gap_rows_for(db, gap) == 0
         total = db.conn.execute("SELECT COUNT(*) FROM pe_results").fetchone()[0]
-        assert total == summary["pe_gap_results"]
+        assert total == summary["pe_gap_results"] + summary["line_results"]
     finally:
         db.close()
 
@@ -803,7 +848,8 @@ def test_a_later_dated_reclassification_leaves_no_stale_gap(
                 tuple(r)
                 for r in db.conn.execute(
                     "SELECT claim_id, run_id, computed_at, status, pe_construction "
-                    "FROM pe_results"
+                    "FROM pe_results WHERE run_id GLOB ?",
+                    (mod.STATUS_RUN_GLOB,),
                 )
             )
         finally:
@@ -933,7 +979,7 @@ def test_a_status_run_id_off_the_rerun_pattern_is_refused(
 
 
 def test_lane_keeps_later_stages_and_regresses_when_results_go(
-    tmp_path, monkeypatch, scores
+    tmp_path, monkeypatch, scores, no_line_results
 ):
     monkeypatch.setattr(mod, "sync_lane_feed", lambda *a, **k: 1)
     path = tmp_path / "scorecard.db"
@@ -960,7 +1006,7 @@ def test_lane_keeps_later_stages_and_regresses_when_results_go(
     assert (summary["lane_stage"], summary["computed_claims"]) == ("regressed", 0)
     db = ScorecardDB(path)
     try:
-        assert "0 of 1348 claims retain a PolicyEngine value" in _lane(db)["detail"]
+        assert "0 of 1363 claims retain a PolicyEngine value" in _lane(db)["detail"]
         db.conn.execute(
             "UPDATE lanes SET stage = 'published' WHERE lane = ?", (mod.LANE_ID,)
         )
@@ -1004,7 +1050,7 @@ def _gap_score(scores, status, n=0):
     [("2026-11-25", False), ("2026-11-26", False), ("2026-12-01", True)],
 )
 def test_lane_counts_a_counterpart_only_where_the_feed_shows_it(
-    tmp_path, monkeypatch, scores, status, when, counted
+    tmp_path, monkeypatch, scores, status, when, counted, no_line_results
 ):
     """On a pe_gap claim the feed shows the latest row by (computed_at, id).
     This module's own row is dated 2026-11-26T00:00:00+00:00, so an earlier
@@ -1033,7 +1079,7 @@ def test_lane_counts_a_counterpart_only_where_the_feed_shows_it(
     ],
 )
 def test_lane_counts_only_a_latest_result_with_a_value(
-    tmp_path, monkeypatch, scores, status, status_, value, counted
+    tmp_path, monkeypatch, scores, status, status_, value, counted, no_line_results
 ):
     """A later result from another run counts only when it carries a
     PolicyEngine value, the feed's and the app's "with a value" rule; a
@@ -1191,12 +1237,12 @@ def test_lane_mirror_failure_is_recoverable_by_idempotent_retry(tmp_path, monkey
         n = db.conn.execute(
             "SELECT COUNT(*) FROM external_scores WHERE source = 'fiscal_lab'"
         ).fetchone()[0]
-        assert n == 1348
-        assert _lane(db)["stage"] == "ingested"
+        assert n == 1363
+        assert _lane(db)["stage"] == "computed"
     finally:
         db.close()
     monkeypatch.setattr(mod, "sync_lane_feed", lambda *a, **k: 1)
-    assert mod.ingest(path)["claims"] == 1348
+    assert mod.ingest(path)["claims"] == 1363
 
 
 def test_write_failure_rolls_back_the_whole_registry(tmp_path, monkeypatch):
@@ -1816,3 +1862,549 @@ def test_overlapping_fetches_keep_their_own_bodies(tmp_path, monkeypatch):
     assert dest.read_bytes() == pinned
     assert beside.read_bytes() == newer
     assert sorted(dest.parent.iterdir()) == sorted([dest, beside])
+
+
+# Line claims: Fiscal Lab's score-table lines that
+# PolicyEngine/fiscal-lab-comparison computes, and its results beside them.
+
+
+def _bill_totals(scores):
+    return {
+        (s.publication["url"], s.conditions["scenario"]): s for s in _totals(scores)
+    }
+
+
+def test_line_claims_sit_beside_their_bills_totals(lines, scores, payload, status):
+    """Each line claim has its bill's total's reform, period and conditions,
+    plus the comparison's line name as provision, so it never shares a
+    claim id with the total or another line."""
+    assert len(lines) == mod.N_LINE_CLAIMS == 15
+    assert Counter(
+        (s.publication["url"].rsplit("#", 1)[1], s.conditions["scenario"])
+        for s in lines
+    ) == {
+        ("H_R_4849", "central"): 3,
+        ("H_R_4849", "low"): 3,
+        ("H_R_4849", "high"): 3,
+        ("H_R_1428", "central"): 6,
+    }
+    counterpart = status["bills"]["H_R_4849"]["counterpart"]
+    assert "nine line claims" in counterpart
+    assert "low, central and high" in counterpart
+    ids = {s.claim_id() for s in lines}
+    assert len(ids) == 15 and not ids & {s.claim_id() for s in scores}
+    totals = _bill_totals(scores)
+    by_line = {(x["slug"], x["line"]): x for x in payload["lines"]}
+    for s in lines:
+        scenario = s.conditions["scenario"]
+        slug = s.publication["url"].rsplit("#", 1)[1]
+        line = by_line[(slug, s.conditions["provision"])]
+        total = totals[(s.publication["url"], scenario)]
+        assert s.reform.key() == total.reform.key()
+        assert {k: v for k, v in s.conditions.items() if k != "provision"} == (
+            total.conditions
+        )
+        assert (s.period, s.period_start, s.period_end) == (2036, 2027, 2036)
+        assert s.value == float(Decimal(line[scenario]) * 10**9)
+        assert s.publication["window"] == mod.WINDOW
+        bill = next(r["bill"] for r in payload["bills"] if r["slug"] == slug)
+        assert s.publication["name"] == f"{bill}: {line['line']} line"
+        assert s.publication["fiscal_lab_lines"] == line["fiscal_lab_lines"]
+        assert "effect" not in s.publication and "pe_status" not in s.publication
+        labels = line["fiscal_lab_lines"]
+        named = "; ".join(f'"{label}"' for label in labels)
+        assert s.source_column == (
+            f"{mod.WINDOW} total, {scenario} case: {line[scenario]} ($bn): "
+            + (
+                f"the sum of Fiscal Lab's lines {named}"
+                if len(labels) > 1
+                else f"Fiscal Lab's line {named}"
+            )
+        )
+
+
+def test_the_extract_and_pe_lines_name_the_same_lines(payload, pe_lines):
+    assert [
+        (x["slug"], x["line"], x["fiscal_lab_lines"]) for x in payload["lines"]
+    ] == [(p["slug"], p["line"], p["fiscal_lab_lines"]) for p in pe_lines["lines"]]
+    assert Counter(x["slug"] for x in payload["lines"]) == mod.N_LINES
+
+
+def _line_results(path, pe_lines):
+    db = ScorecardDB(path)
+    try:
+        return {
+            r["claim_id"]: r
+            for r in db.conn.execute(
+                "SELECT * FROM pe_results WHERE run_id = ?",
+                (mod.line_run_id(pe_lines),),
+            )
+        }
+    finally:
+        db.close()
+
+
+def test_each_line_result_is_the_comparisons_sum(
+    tmp_path, monkeypatch, lines, pe_lines
+):
+    """One result per line claim: its line's FY2027-2036 sum from
+    pe_lines.json, the status from the same-input verdict, the run's
+    versions and data build, and the commit's own time."""
+    monkeypatch.setattr(mod, "sync_lane_feed", lambda *a, **k: 1)
+    path = tmp_path / "scorecard.db"
+    mod.ingest(path)
+    results = _line_results(path, pe_lines)
+    assert set(results) == {s.claim_id() for s in lines}
+    by_line = {(p["slug"], p["line"]): p for p in pe_lines["lines"]}
+    runs = pe_lines["runs"]
+    for s in lines:
+        slug = s.publication["url"].rsplit("#", 1)[1]
+        pe = by_line[(slug, s.conditions["provision"])]
+        r = results[s.claim_id()]
+        assert r["computed_value"] == float(Decimal(pe["total_bn"]) * 10**9)
+        assert sum(Decimal(v) for v in pe["policyengine_cost_bn"].values()) == (
+            Decimal(pe["total_bn"])
+        )
+        assert r["status"] == mod.LINE_STATUS[pe["same_input"]].value
+        assert r["engine_version"] == runs["policyengine-us"] == "2.2.2"
+        assert r["data_bundle"] == runs["data_build"]
+        assert r["computed_at"] == pe_lines["committed_at"]
+        notes = json.loads(r["annotations"])
+        assert notes[0] == pe["annotation"]
+        assert pe_lines["commit"][:8] in notes[1]
+        assert ("one run" in notes[-1]) is mod.LINE_RANGES[slug]
+        assert not any(mod._BILLIONS.search(n) for n in notes)
+    # one PolicyEngine figure on each of H.R. 4849's three cases
+    by_provision = {}
+    for s in lines:
+        by_provision.setdefault(
+            (s.publication["url"], s.conditions["provision"]), set()
+        ).add(results[s.claim_id()]["computed_value"])
+    assert all(len(v) == 1 for v in by_provision.values())
+
+
+def test_the_verdicts_set_each_lines_status(pe_lines):
+    assert {
+        (p["slug"], p["line"].split(" (")[0]): mod.LINE_STATUS[p["same_input"]].value
+        for p in pe_lines["lines"]
+    } == {
+        ("H_R_4849", "Federal Medicaid and CHIP spending"): "concept_mismatch",
+        ("H_R_4849", "Premium tax credits"): "concept_mismatch",
+        ("H_R_4849", "Basic Health Program"): "constructed",
+        ("H_R_1428", "Federal Medicaid and CHIP spending"): "concept_mismatch",
+        ("H_R_1428", "Premium tax credits"): "constructed",
+        ("H_R_1428", "Basic Health Program"): "constructed",
+        ("H_R_1428", "Medicare Savings Programs"): "concept_mismatch",
+        ("H_R_1428", "SNAP"): "constructed",
+        ("H_R_1428", "School meals"): "constructed",
+    }
+
+
+def test_line_signs_read_as_the_claims_sign(lines, pe_lines, payload):
+    """pe_lines.json's costs are positive when they add to deficits, the
+    claims' own sign, so H.R. 1428's premium tax credits stay a PolicyEngine
+    cost beside Fiscal Lab's saving rather than being flipped to agree."""
+    assert pe_lines["sign_convention"] == mod.SIGN_CONVENTION
+    for s in lines:
+        relation, basis = signs.classify(
+            {
+                "metric": s.metric.value,
+                "conditions": s.conditions,
+                "latest": {"annotations": []},
+                "country": "US",
+                "source": s.source,
+            }
+        )
+        assert (relation, basis) == (signs.SAME, "stated:borrowing:same")
+    ptc = next(
+        p
+        for p in pe_lines["lines"]
+        if (p["slug"], p["line"]) == ("H_R_1428", "Premium tax credits")
+    )
+    fl = next(
+        x
+        for x in payload["lines"]
+        if (x["slug"], x["line"]) == ("H_R_1428", "Premium tax credits")
+    )
+    assert Decimal(ptc["total_bn"]) == Decimal("44.088")
+    assert Decimal(fl["central"]) == Decimal("-49.275")
+
+
+def test_a_rerun_changes_nothing_and_drops_an_earlier_commits_rows(
+    tmp_path, monkeypatch, lines, pe_lines
+):
+    """A rerun on the same pin leaves the database as it was. A later pin
+    replaces the earlier commit's rows on the line claims and preserves
+    other writers' results, even when they share a run-id shape."""
+    monkeypatch.setattr(mod, "sync_lane_feed", lambda *a, **k: 1)
+    path = tmp_path / "scorecard.db"
+    first = mod.ingest(path)
+
+    def snapshot():
+        db = ScorecardDB(path)
+        try:
+            return [
+                tuple(r)
+                for r in db.conn.execute(
+                    "SELECT claim_id, status, computed_value, run_id, computed_at, "
+                    "annotations FROM pe_results ORDER BY claim_id, run_id"
+                )
+            ]
+        finally:
+            db.close()
+
+    before = snapshot()
+    assert mod.ingest(path) == first
+    assert snapshot() == before
+    other = _result(lines[0], run_id=mod.LINE_RUN_PREFIX + "local", when="2026-12-03")
+    classifier_shaped = replace(
+        _result(
+            lines[0],
+            run_id=mod.STATUS_RUN_ID,
+            status=ComparisonStatus.PE_GAP,
+            when="2026-12-04",
+        ),
+        data_bundle=mod.NO_RUN_BUNDLE,
+    )
+    comparison_shaped = replace(
+        _result(lines[0], run_id=mod.LINE_RUN_PREFIX + "b" * 12, when="2026-12-05"),
+        pe_construction="other-writer",
+    )
+    db = ScorecardDB(path)
+    db.add_results([other, classifier_shaped, comparison_shaped])
+    db.close()
+    later = copy.deepcopy(pe_lines)
+    later["commit"] = "a" * 40
+    later["committed_at"] = "2026-12-02T00:00:00+00:00"
+    monkeypatch.setattr(mod, "load_pe_lines", lambda *a, **k: later)
+    summary = mod.ingest(path)
+    assert summary["line_results"] == 15
+    db = ScorecardDB(path)
+    try:
+        runs = Counter(
+            r[0]
+            for r in db.conn.execute(
+                "SELECT run_id FROM pe_results WHERE run_id LIKE ?",
+                (mod.LINE_RUN_PREFIX + "%",),
+            )
+        )
+        attached = {
+            r[0]
+            for r in db.conn.execute(
+                "SELECT run_id FROM pe_results WHERE claim_id = ?",
+                (lines[0].claim_id(),),
+            )
+        }
+    finally:
+        db.close()
+    assert {
+        classifier_shaped.run_id,
+        comparison_shaped.run_id,
+        other.run_id,
+    } <= attached
+    assert runs == {
+        mod.line_run_id(later): 15,
+        comparison_shaped.run_id: 1,
+        other.run_id: 1,
+    }
+
+
+def test_a_line_run_id_off_the_rerun_pattern_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(mod, "sync_lane_feed", lambda *a, **k: 1)
+    monkeypatch.setattr(mod, "LINE_RUN_PREFIX", "fiscal-lab-lines-")
+    path = tmp_path / "scorecard.db"
+    with pytest.raises(ValueError, match="line run id"):
+        mod.ingest(path)
+    assert not path.exists()
+
+
+def _line(p, slug, n=0):
+    return [x for x in p["lines"] if x["slug"] == slug][n]
+
+
+@pytest.mark.parametrize(
+    "fn, message",
+    [
+        (lambda p: p["lines"].pop(), "line census"),
+        (lambda p: p["lines"].append(copy.deepcopy(p["lines"][0])), "twice"),
+        (lambda p: _line(p, "H_R_4849").update(slug="H_R_1"), "not a comparison"),
+        (lambda p: _line(p, "H_R_4849").update(line=""), "comparison name"),
+        (lambda p: _line(p, "H_R_4849").update(fiscal_lab_lines=[]), "labels"),
+        (
+            lambda p: _line(p, "H_R_1428", 3)["fiscal_lab_lines"].append(
+                _line(p, "H_R_1428", 3)["fiscal_lab_lines"][0]
+            ),
+            "labels",
+        ),
+        (lambda p: _line(p, "H_R_1428").update(low="1.000"), "low and high"),
+        (lambda p: _line(p, "H_R_4849").update(high=None), "low and high"),
+        (lambda p: _line(p, "H_R_4849").update(central="1.00"), "3 decimals"),
+        (lambda p: _line(p, "H_R_4849").update(central="1.000\n"), "3 decimals"),
+        (lambda p: _line(p, "H_R_4849").update(extra=1), "schema drifted"),
+        (lambda p: p.update(lines=[]), "non-empty list"),
+    ],
+)
+def test_each_line_check_catches_its_own_drift(payload, fn, message):
+    bad = copy.deepcopy(payload)
+    fn(bad)
+    with pytest.raises(ValueError, match=message):
+        mod.validate_extract(bad, mod.load_source())
+
+
+def _pe_line(doc, n=0):
+    return doc["lines"][n]
+
+
+def _off_by_a_thousandth(doc):
+    cost = _pe_line(doc)["policyengine_cost_bn"]
+    cost["FY2030"] = str(Decimal(cost["FY2030"]) + Decimal("0.001"))
+
+
+@pytest.mark.parametrize(
+    "fn, message",
+    [
+        (lambda d: d.update(commit="3894b8ca"), "pin a commit"),
+        (lambda d: d.update(repository="https://example.org/x"), "pin a commit"),
+        (lambda d: d.update(committed_at="2026-11-27"), "UTC stamp"),
+        (lambda d: d.update(committed_at="2026-11-27T00:16:32Z"), "UTC stamp"),
+        (lambda d: d["runs"].update({"policyengine-us": "2.2.3"}), "ran"),
+        (lambda d: d["runs"].update(commit="9f854e6"), "runs record"),
+        (lambda d: d["table"].update(sha256="0" * 63), "table pin"),
+        (lambda d: d.update(sign_convention="positive = saving"), "sign"),
+        (lambda d: _pe_line(d).update(same_input="yes"), "verdict"),
+        (lambda d: _pe_line(d).update(fiscal_year_rule="calendar"), "rule"),
+        (lambda d: _pe_line(d).update(policyengine_variables=[]), "variables"),
+        (
+            lambda d: _pe_line(d).update(
+                annotation=_pe_line(d)["annotation"] + " Fiscal Lab: $1 billion."
+            ),
+            "billions",
+        ),
+        (lambda d: _pe_line(d)["policyengine_cost_bn"].pop("FY2036"), "FY2027-2036"),
+        (_off_by_a_thousandth, "do not add"),
+        (lambda d: d["lines"].reverse(), "different lines"),
+        (
+            lambda d: _pe_line(d)["fiscal_lab_lines"].append("Another line"),
+            "different lines",
+        ),
+        (lambda d: _pe_line(d).update(extra=1), "fields drifted"),
+    ],
+)
+def test_each_pe_lines_check_catches_its_own_drift(payload, pe_lines, fn, message):
+    bad = copy.deepcopy(pe_lines)
+    fn(bad)
+    with pytest.raises(ValueError, match=message):
+        mod.validate_pe_lines(bad, payload["lines"])
+
+
+def test_lane_counts_the_line_results(tmp_path, monkeypatch):
+    monkeypatch.setattr(mod, "sync_lane_feed", lambda *a, **k: 1)
+    path = tmp_path / "scorecard.db"
+    summary = mod.ingest(path)
+    assert (summary["lane_stage"], summary["computed_claims"]) == ("computed", 15)
+    db = ScorecardDB(path)
+    try:
+        lane = _lane(db)
+        assert lane["detail"].startswith("15 of 1363 claims computed — 1363 claims")
+        assert (
+            "15 score-table line claims on H.R. 4849 and H.R. 1428" in (lane["detail"])
+        )
+    finally:
+        db.close()
+
+
+@functools.cache
+def _pe_lines_builder():
+    spec = importlib.util.spec_from_file_location(
+        "fiscal_lab_pe_lines", mod.SOURCE_DIR / "pe_lines.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_pe_lines_rebuilds_from_the_pinned_commit():
+    builder = _pe_lines_builder()
+    repo = Path(os.environ.get("FISCAL_LAB_COMPARISON", builder.DEFAULT_REPO))
+    present = (
+        repo.exists()
+        and subprocess.run(
+            ["git", "-C", str(repo), "cat-file", "-e", builder.COMMIT + "^{commit}"],
+            capture_output=True,
+            check=False,
+        ).returncode
+        == 0
+    )
+    if not present:
+        pytest.skip(
+            "no PolicyEngine/fiscal-lab-comparison checkout with the pinned "
+            "commit; set FISCAL_LAB_COMPARISON to check pe_lines.json locally"
+        )
+    assert builder.render(builder.build(repo)) == mod.PE_LINES_PATH.read_text()
+
+
+_NOTE = (
+    "no: Fiscal Lab's coverage model puts $12.5 billion on restoring "
+    "immigrants' credits, and more. If that sum is inside this line, "
+    "PolicyEngine is about 60 percent above Fiscal Lab on the rest (inferred)"
+)
+
+
+def test_pe_lines_rewords_each_quoted_figure_and_holds_none_itself():
+    builder = _pe_lines_builder()
+    verdict, text = builder.annotation("hr4849_coverage", "Premium tax credits", _NOTE)
+    assert verdict == "no"
+    assert text == (
+        "Same policy input as Fiscal Lab's line: no. Fiscal Lab's coverage model "
+        "puts part of its figure on restoring immigrants' credits, and more. If "
+        "that part is inside this line, PolicyEngine is well above Fiscal Lab "
+        "on the rest (inferred)."
+    )
+    with pytest.raises(ValueError, match="matched 0 times"):
+        builder.annotation("hr4849_coverage", "Premium tax credits", "no: other")
+    with pytest.raises(ValueError, match="not well above"):
+        builder.annotation(
+            "hr4849_coverage",
+            "Premium tax credits",
+            _NOTE.replace("about 60 percent", "about 7 percent"),
+        )
+    with pytest.raises(ValueError, match="quotes a Fiscal Lab figure"):
+        builder.annotation("hr1428_poverty_line", "SNAP", "partly: $3 billion")
+    with pytest.raises(ValueError, match="same_input"):
+        builder.annotation("hr1428_poverty_line", "SNAP", "maybe: a note")
+    source = (mod.SOURCE_DIR / "pe_lines.py").read_text()
+    assert not re.search(r"\d+\.\d+ billion|\d+ percent above|about \d", source)
+
+
+def test_pe_lines_rewords_only_a_lower_medicare_savings_factor():
+    builder = _pe_lines_builder()
+    sim = "hr1428_poverty_line"
+    line = "Medicare Savings Programs (federal Medicaid share)"
+    note = (
+        "no: Fiscal Lab's line for a Medicare couple averages about 1.50 times "
+        "today's line; PolicyEngine applies 1.97 to everyone"
+    )
+    assert (
+        "less than 1.97 times today's line; PolicyEngine applies 1.97"
+        in (builder.annotation(sim, line, note)[1])
+    )
+    for factor in ("1.97", "2.00"):
+        with pytest.raises(ValueError, match="below 1.97"):
+            builder.annotation(sim, line, note.replace("1.50", factor))
+    with pytest.raises(ValueError, match="matched 0 times"):
+        builder.annotation(sim, line, note.replace("applies 1.97", "applies 1.98"))
+
+
+def test_pe_lines_allows_only_the_statutory_dollar_literals():
+    builder = _pe_lines_builder()
+    note = "An annual income of $6,960, or $580-a-month"
+    assert (
+        note in builder.annotation("hr1428_poverty_line", "SNAP", f"partly: {note}")[1]
+    )
+    for amount in ("$1.2B", "$42", "$580M", "$6,960 M", "$580.00"):
+        with pytest.raises(ValueError, match="quotes a Fiscal Lab figure"):
+            builder.annotation("hr1428_poverty_line", "SNAP", f"partly: Costs {amount}")
+
+
+def test_pe_lines_reads_literal_assignments_but_rejects_calls():
+    builder = _pe_lines_builder()
+    constants = "\n".join(
+        f"{name} = 'note'" for name in sorted(builder._CONSTANTS - {"LINES"})
+    )
+    script = constants + "\nLINES = {'test': [(MEDICAID_PRICE + ' text', None)]}"
+    assert builder.read_lines(script.encode()) == {"test": [("note text", None)]}
+    with pytest.raises(TypeError, match="LINES.*Call"):
+        builder.read_lines(script.replace("' text'", "' TEXT'.lower()").encode())
+
+
+def _line_bill(slug, rows, ranged):
+    t2 = [
+        {
+            "label": label,
+            "low": (central - 1) if ranged else None,
+            "central": central,
+            "high": (central + 1) if ranged else None,
+            "total": False,
+        }
+        for label, central, _ in rows
+    ]
+    return {
+        "slug": slug,
+        "t2": {"rows": t2},
+        "t1": {"rows": [{"label": label, "values": years} for label, _, years in rows]},
+    }
+
+
+def _line_data():
+    four = [("A", 10.0, [1.0] * 10), ("B", 5.0, [0.5] * 10)]
+    one = [("C", 2.0, [0.2] * 10), ("D", -1.0, [-0.1] * 10), ("E", 3.0, [0.3] * 10)]
+    data = {
+        "bills": [
+            _line_bill("H_R_4849", four, True),
+            _line_bill("H_R_1428", one, False),
+        ]
+    }
+    spec = {
+        "lines": [
+            {"slug": "H_R_4849", "line": "a", "fiscal_lab_lines": ["A"]},
+            {"slug": "H_R_1428", "line": "cd", "fiscal_lab_lines": ["C", "D"]},
+        ]
+    }
+    return data, spec
+
+
+def test_qc_lines_sums_the_named_score_table_lines():
+    adapter = _adapter()
+    data, spec = _line_data()
+    assert adapter.extract_lines(data, spec) == [
+        {
+            "slug": "H_R_4849",
+            "line": "a",
+            "fiscal_lab_lines": ["A"],
+            "central": "10.000",
+            "low": "9.000",
+            "high": "11.000",
+        },
+        {
+            "slug": "H_R_1428",
+            "line": "cd",
+            "fiscal_lab_lines": ["C", "D"],
+            "central": "1.000",
+            "low": None,
+            "high": None,
+        },
+    ]
+
+    def broken(fn, message):
+        d, s = _line_data()
+        fn(d, s)
+        with pytest.raises(ValueError, match=message):
+            adapter.extract_lines(d, s)
+
+    broken(lambda d, s: s["lines"][0].update(fiscal_lab_lines=["Z"]), "no line 'Z'")
+    broken(lambda d, s: s["lines"][0].update(slug="H_R_1"), "line 'a' on H_R_1")
+    broken(
+        lambda d, s: d["bills"][0]["t1"]["rows"][0]["values"].__setitem__(0, 1.5),
+        "years do not add up",
+    )
+    broken(
+        lambda d, s: d["bills"][1]["t2"]["rows"][0].update(low=1.0, high=3.0),
+        "line ranges",
+    )
+    broken(lambda d, s: d["bills"][0]["t1"]["rows"].pop(), "not unique")
+
+
+def test_qc_lines_rejects_duplicate_annual_labels():
+    data, spec = _line_data()
+    annual = data["bills"][0]["t1"]["rows"]
+    annual.insert(0, {"label": "A", "values": [0.0] * 10})
+    with pytest.raises(ValueError, match="not unique"):
+        _adapter().extract_lines(data, spec)
+
+
+@pytest.mark.parametrize("endpoint", ["low", "high"])
+def test_qc_lines_rejects_zero_range_endpoints_on_unranged_lines(endpoint):
+    data, spec = _line_data()
+    data["bills"][1]["t2"]["rows"][0][endpoint] = 0.0
+    with pytest.raises(ValueError, match="line ranges"):
+        _adapter().extract_lines(data, spec)

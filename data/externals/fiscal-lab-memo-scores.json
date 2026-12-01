@@ -3335,5 +3335,101 @@
    "url": "https://fiscallab.org/score/healthcare-working-group-memo-scores/dashboard.html#H_R_2881",
    "bill_url": "https://www.congress.gov/117/bills/hr2881/BILLS-117hr2881ih.htm"
   }
+ ],
+ "lines": [
+  {
+   "slug": "H_R_4849",
+   "line": "Federal Medicaid and CHIP spending",
+   "fiscal_lab_lines": [
+    "Federal Medicaid and CHIP spending"
+   ],
+   "central": "565.925",
+   "low": "467.875",
+   "high": "622.300"
+  },
+  {
+   "slug": "H_R_4849",
+   "line": "Premium tax credits",
+   "fiscal_lab_lines": [
+    "Premium tax credits for marketplace coverage"
+   ],
+   "central": "507.675",
+   "low": "507.675",
+   "high": "507.675"
+  },
+  {
+   "slug": "H_R_4849",
+   "line": "Basic Health Program",
+   "fiscal_lab_lines": [
+    "Basic Health Program"
+   ],
+   "central": "4.175",
+   "low": "4.175",
+   "high": "4.175"
+  },
+  {
+   "slug": "H_R_1428",
+   "line": "Federal Medicaid and CHIP spending",
+   "fiscal_lab_lines": [
+    "Federal Medicaid and CHIP spending"
+   ],
+   "central": "1077.600",
+   "low": null,
+   "high": null
+  },
+  {
+   "slug": "H_R_1428",
+   "line": "Premium tax credits",
+   "fiscal_lab_lines": [
+    "Premium tax credits for marketplace coverage"
+   ],
+   "central": "-49.275",
+   "low": null,
+   "high": null
+  },
+  {
+   "slug": "H_R_1428",
+   "line": "Basic Health Program",
+   "fiscal_lab_lines": [
+    "Basic Health Program"
+   ],
+   "central": "-5.300",
+   "low": null,
+   "high": null
+  },
+  {
+   "slug": "H_R_1428",
+   "line": "Medicare Savings Programs (federal Medicaid share)",
+   "fiscal_lab_lines": [
+    "Medicaid: Part B premiums for new Qualified Medicare Beneficiary and other Medicare Savings Program enrollees, federal share",
+    "Medicaid: cost sharing for new Qualified Medicare Beneficiaries, federal share",
+    "Less: premiums and cost sharing of people 65+ already in Fiscal Lab’s coverage model’s Medicaid run of the bill"
+   ],
+   "central": "54.606",
+   "low": null,
+   "high": null
+  },
+  {
+   "slug": "H_R_1428",
+   "line": "SNAP",
+   "fiscal_lab_lines": [
+    "SNAP: current participants, standard deduction at 8.31 percent of the household’s own line (no ramp)",
+    "SNAP: newly eligible households, with take-up ramp"
+   ],
+   "central": "71.306",
+   "low": null,
+   "high": null
+  },
+  {
+   "slug": "H_R_1428",
+   "line": "School meals",
+   "fiscal_lab_lines": [
+    "School meals, children outside community eligibility schools: category and meal-taking under the household’s line",
+    "School meals, CEP schools: free claim rises with the identified-student percentage"
+   ],
+   "central": "47.543",
+   "low": null,
+   "high": null
+  }
  ]
 }

@@ -137,7 +137,7 @@
    "status": "not_computed",
    "scope": "partial",
    "gap_class": "other_esi_coverage_transitions",
-   "reason": "Held at not_computed by instruction while PolicyEngine/fiscal-lab-comparison computes its named provisions. The poverty guideline is a parameter, set only for the contiguous states, Alaska and Hawaii, so a county-based guideline needs an override. Missing: moves from employer coverage to Medicaid and the exclusion revenue they change, the Part D low-income subsidy, CSR cost, Medicare's added use by new QMBs, school meals in community eligibility schools, Summer EBT and CACFP.",
+   "reason": "Held at not_computed: PolicyEngine/fiscal-lab-comparison computes only its named provisions, and its results sit on the bill's line claims. The poverty guideline is a parameter, set only for the contiguous states, Alaska and Hawaii, so a county-based guideline needs an override. Missing: moves from employer coverage to Medicaid and the exclusion revenue they change, the Part D low-income subsidy, CSR cost, Medicare's added use by new QMBs, school meals in community eligibility schools, Summer EBT and CACFP.",
    "pe_paths": [
     "policyengine_us/parameters/gov/hhs/fpg.yaml",
     "policyengine_us/variables/gov/hhs/tax_unit_fpg.py",
@@ -153,7 +153,7 @@
     "policyengine_us/variables/gov/aca/ptc/aca_ptc.py",
     "policyengine_us/variables/gov/hhs/basic_health_program/basic_health_program.py"
    ],
-   "counterpart": "PolicyEngine/fiscal-lab-comparison (https://github.com/PolicyEngine/fiscal-lab-comparison) is computing H.R. 1428's poverty guideline at 1.97 times the current guideline from 2030 and its SNAP deduction from FY2031. Its results attach here only once they pass review, and they cover those provisions, not the whole bill."
+   "counterpart": "PolicyEngine/fiscal-lab-comparison (https://github.com/PolicyEngine/fiscal-lab-comparison) computes H.R. 1428's poverty guideline at 1.97 times the current guideline from 2030 and its SNAP deduction from FY2031. Its results sit on the bill's six line claims (Medicaid and CHIP, premium tax credits, Basic Health Program, Medicare Savings Programs, SNAP and school meals), not on the whole bill."
   },
   "H_R_1589": {
    "status": "not_computed",
@@ -472,7 +472,7 @@
    "status": "not_computed",
    "scope": "partial",
    "gap_class": "medicaid_financing",
-   "reason": "Held at not_computed by instruction while PolicyEngine/fiscal-lab-comparison computes its coverage provisions. The credit schedule, work requirement, immigrant limits and home-equity cap are parameters; PolicyEngine has no provider taxes, directed payments, emergency-Medicaid match, renewals, retroactive coverage, CSR cost, repayment caps, employer-coverage offset or Medicare sections.",
+   "reason": "Held at not_computed: PolicyEngine/fiscal-lab-comparison computes only its coverage provisions, and its results sit on the bill's line claims. The credit schedule, work requirement, immigrant limits and home-equity cap are parameters; PolicyEngine has no provider taxes, directed payments, emergency-Medicaid match, renewals, retroactive coverage, CSR cost, repayment caps, employer-coverage offset or Medicare sections.",
    "pe_paths": [
     "policyengine_us/parameters/gov/aca/ptc_income_eligibility.yaml",
     "policyengine_us/parameters/gov/aca/required_contribution_percentage/initial.yaml",
@@ -487,7 +487,7 @@
     "policyengine_us/variables/gov/hhs/medicaid/costs/medicaid_federal_cost.py",
     "policyengine_us/variables/gov/hhs/chip/chip_federal_cost.py"
    ],
-   "counterpart": "PolicyEngine/fiscal-lab-comparison (https://github.com/PolicyEngine/fiscal-lab-comparison) is computing H.R. 4849's coverage provisions over 2027-2036. Its results attach here only once they pass review, and they cover those provisions, not the whole bill."
+   "counterpart": "PolicyEngine/fiscal-lab-comparison (https://github.com/PolicyEngine/fiscal-lab-comparison) computes H.R. 4849's coverage provisions over 2027-2036. Its results sit on nine line claims, one for each of the low, central and high cases for Medicaid and CHIP, premium tax credits, and the Basic Health Program."
   },
   "H_R_4958": {
    "status": "pe_gap",

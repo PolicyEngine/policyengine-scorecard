@@ -1,0 +1,274 @@
+{
+ "schema_version": 1,
+ "registry": "fiscal_lab_memo_scores",
+ "repository": "https://github.com/PolicyEngine/fiscal-lab-comparison",
+ "commit": "3894b8ca314ba57d49d8ab8bfff2f1c28147bb73",
+ "committed_at": "2026-11-27T00:16:32+00:00",
+ "table": {
+  "path": "tables/policyengine_by_fiscal_year.csv",
+  "sha256": "a1da7e0e5bb13e95472ed31b35e99c98c8233c9e7546ebb2c20afbdac03b2caa"
+ },
+ "script": {
+  "path": "scripts/compare.py",
+  "sha256": "5b6d214fd48793192c0c9e429ad068df12a4e8d385629b06a25b0e72e2d092f7"
+ },
+ "runs": {
+  "commit": "9f854e659ad8fe4f12bbd7d4cf65ecaecb12af41",
+  "policyengine": "6.20.3",
+  "policyengine-us": "2.2.2",
+  "policyengine-core": "3.34.10",
+  "data_build": "populace-us-2024-spm-20260915"
+ },
+ "sign_convention": "positive = cost (adds to federal deficits)",
+ "lines": [
+  {
+   "slug": "H_R_4849",
+   "simulation": "hr4849_coverage",
+   "line": "Federal Medicaid and CHIP spending",
+   "fiscal_lab_lines": [
+    "Federal Medicaid and CHIP spending"
+   ],
+   "policyengine_variables": [
+    "medicaid_federal_cost",
+    "chip_federal_cost"
+   ],
+   "fiscal_year_rule": "coverage",
+   "same_input": "no",
+   "annotation": "Same policy input as Fiscal Lab's line: no. PolicyEngine's change is the work-requirement repeal alone. Its baseline requirement is an annual test (survey hours, exemptions, or household MAGI of at least $6,960 a year, PolicyEngine's annual version of the $580-a-month income test in 42 CFR 435.552(f)) with no reporting or verification loss, in full from January 2027, so the repeal restores about 1.0 to 1.1 million people a year; Fiscal Lab's line also covers six-month redeterminations and immigrant limits. PolicyEngine does not encode the redeterminations or OBBBA's CHIP immigrant limit, and Microcosm codes non-citizens only as permanent residents, undocumented immigrants, Cuban/Haitian entrants or DACA recipients and records no entry year, so the immigrant repeals reach no one. PolicyEngine holds each state's Medicaid spending at its 2023 total and shares it among enrollees by a benchmark-premium index (age-rated, except family tiers in New York and Vermont) over the baseline's index-weighted enrollment, so the average price per enrollee has no medical-cost growth and rises only as baseline enrollment falls, and no price varies by eligibility group or other coverage; it prices the restored adults about a quarter to a third above its average enrollee, Fiscal Lab below its average. PolicyEngine's CHIP change is zero.",
+   "policyengine_cost_bn": {
+    "FY2027": "12.297",
+    "FY2028": "16.482",
+    "FY2029": "16.832",
+    "FY2030": "17.18",
+    "FY2031": "17.52",
+    "FY2032": "17.848",
+    "FY2033": "17.996",
+    "FY2034": "18.417",
+    "FY2035": "18.936",
+    "FY2036": "19.231"
+   },
+   "total_bn": "172.739"
+  },
+  {
+   "slug": "H_R_4849",
+   "simulation": "hr4849_coverage",
+   "line": "Premium tax credits",
+   "fiscal_lab_lines": [
+    "Premium tax credits for marketplace coverage"
+   ],
+   "policyengine_variables": [
+    "used_aca_ptc"
+   ],
+   "fiscal_year_rule": "coverage",
+   "same_input": "no",
+   "annotation": "Same policy input as Fiscal Lab's line: no, though the totals are close. Fiscal Lab's coverage model puts part of its figure on restoring immigrants' credits, and Microcosm codes non-citizens only as permanent residents, undocumented immigrants, Cuban/Haitian entrants or DACA recipients and records no entry year, so the immigrant repeals reach no one. If that part is inside this line, PolicyEngine is well above Fiscal Lab on the rest (inferred), although PolicyEngine's baseline holds the 2026 applicable percentages fixed for 2027-2036, while current law indexes them (2.15 to 10.22 percent in 2027), so it understates the gain below 400 percent of the line; the source of the gap is not identified. PolicyEngine's line is the credit tax units use (used_aca_ptc), which only units carrying Microcosm's takes_up_aca_if_eligible flag and paying a premium receive.",
+   "policyengine_cost_bn": {
+    "FY2027": "30.296",
+    "FY2028": "42.575",
+    "FY2029": "46.108",
+    "FY2030": "49.369",
+    "FY2031": "52.26",
+    "FY2032": "55.773",
+    "FY2033": "59.414",
+    "FY2034": "63.179",
+    "FY2035": "66.932",
+    "FY2036": "70.448"
+   },
+   "total_bn": "536.354"
+  },
+  {
+   "slug": "H_R_4849",
+   "simulation": "hr4849_coverage",
+   "line": "Basic Health Program",
+   "fiscal_lab_lines": [
+    "Basic Health Program"
+   ],
+   "policyengine_variables": [
+    "basic_health_program"
+   ],
+   "fiscal_year_rule": "coverage",
+   "same_input": "partly",
+   "annotation": "Same policy input as Fiscal Lab's line: partly. The same frozen baseline applicable percentages. BHP eligibility excludes DACA recipients and undocumented immigrants in both runs, and Microcosm has no refugee, asylee, parolee or TPS records, so the Medicaid immigrant repeal moves no one into or out of BHP; PolicyEngine's BHP payment does not apply the credit's immigrant test, so the credit's immigrant repeal moves no BHP dollar. PolicyEngine's BHP enrollment is unchanged in every year. It models BHP in MN, NY (the Essential Plan), OR and DC and counts every eligible person as enrolled; Fiscal Lab does not publish its BHP base.",
+   "policyengine_cost_bn": {
+    "FY2027": "0.988",
+    "FY2028": "1.346",
+    "FY2029": "1.441",
+    "FY2030": "1.481",
+    "FY2031": "1.537",
+    "FY2032": "1.566",
+    "FY2033": "1.592",
+    "FY2034": "1.586",
+    "FY2035": "1.732",
+    "FY2036": "1.787"
+   },
+   "total_bn": "15.056"
+  },
+  {
+   "slug": "H_R_1428",
+   "simulation": "hr1428_poverty_line",
+   "line": "Federal Medicaid and CHIP spending",
+   "fiscal_lab_lines": [
+    "Federal Medicaid and CHIP spending"
+   ],
+   "policyengine_variables": [
+    "medicaid_federal_cost",
+    "chip_federal_cost"
+   ],
+   "fiscal_year_rule": "coverage",
+   "same_input": "no",
+   "annotation": "Same policy input as Fiscal Lab's line: no. PolicyEngine holds each state's Medicaid spending at its 2023 total and shares it among enrollees by a benchmark-premium index (age-rated, except family tiers in New York and Vermont) over the baseline's index-weighted enrollment, so the average price per enrollee has no medical-cost growth and rises only as baseline enrollment falls, and no price varies by eligibility group or other coverage, so it prices every new enrollee at the state's average for their index even when they keep employer coverage or Medicare, which pay first (42 U.S.C. 1396a(a)(25)). Microcosm's Medicaid take-up flag (takes_up_medicaid_if_eligible) is set for about 91 percent of people the file does not mark as having Medicaid (2024 weights; 51 to 100 percent by state), including people with employer coverage, who keep it. Fiscal Lab's coverage model applies one factor by state (averaging 1.97) to every household; PolicyEngine applies 1.97 everywhere, in every year, so PolicyEngine's enrollment gain stays flat; Fiscal Lab's declines, for reasons it does not publish. Fiscal Lab applies a 120 percent limit to people 65 and older in every state, PolicyEngine each state's own aged and disabled limit times 1.97. PolicyEngine counts every CHIP-eligible person as enrolled.",
+   "policyengine_cost_bn": {
+    "FY2027": "0.0",
+    "FY2028": "0.0",
+    "FY2029": "0.0",
+    "FY2030": "379.315",
+    "FY2031": "512.886",
+    "FY2032": "521.32",
+    "FY2033": "539.264",
+    "FY2034": "552.524",
+    "FY2035": "567.45",
+    "FY2036": "572.553"
+   },
+   "total_bn": "3645.312"
+  },
+  {
+   "slug": "H_R_1428",
+   "simulation": "hr1428_poverty_line",
+   "line": "Premium tax credits",
+   "fiscal_lab_lines": [
+    "Premium tax credits for marketplace coverage"
+   ],
+   "policyengine_variables": [
+    "used_aca_ptc"
+   ],
+   "fiscal_year_rule": "coverage",
+   "same_input": "partly",
+   "annotation": "Same policy input as Fiscal Lab's line: partly. Fiscal Lab's coverage model applies one factor by state (averaging 1.97) to every household; PolicyEngine applies 1.97 everywhere, in every year. The credit's own income test reads the prior year's guideline, so it changes from 2031. In 2030 the credit falls because people become eligible for Medicaid, CHIP or (in MN, NY, OR and DC) the Basic Health Program, whose tests read the current year's line; eligibility alone ends the credit, so newly eligible people who do not take up Medicaid lose it too. From 2031 the new line lowers applicable percentages and moves the 400 percent limit to 7.9 times today's line, and units that take up the credit claim more, so PolicyEngine's line rises while Fiscal Lab's falls (the credit summed over every eligible unit, aca_ptc, falls). PolicyEngine's line is the credit tax units use (used_aca_ptc), which only units carrying Microcosm's takes_up_aca_if_eligible flag and paying a premium receive.",
+   "policyengine_cost_bn": {
+    "FY2027": "0.0",
+    "FY2028": "0.0",
+    "FY2029": "0.0",
+    "FY2030": "-16.695",
+    "FY2031": "-0.645",
+    "FY2032": "8.183",
+    "FY2033": "10.507",
+    "FY2034": "12.425",
+    "FY2035": "14.547",
+    "FY2036": "15.766"
+   },
+   "total_bn": "44.088"
+  },
+  {
+   "slug": "H_R_1428",
+   "simulation": "hr1428_poverty_line",
+   "line": "Basic Health Program",
+   "fiscal_lab_lines": [
+    "Basic Health Program"
+   ],
+   "policyengine_variables": [
+    "basic_health_program"
+   ],
+   "fiscal_year_rule": "coverage",
+   "same_input": "partly",
+   "annotation": "Same policy input as Fiscal Lab's line: partly. Fiscal Lab's coverage model applies one factor by state (averaging 1.97) to every household; PolicyEngine applies 1.97 everywhere, in every year. PolicyEngine models BHP in MN, NY (the Essential Plan), OR and DC. Every baseline enrollee's income falls under the new Medicaid limit, while BHP's own band moves up with the current year's line, so BHP enrollment falls on net. PolicyEngine counts every eligible person as enrolled; Fiscal Lab does not publish its BHP base.",
+   "policyengine_cost_bn": {
+    "FY2027": "0.0",
+    "FY2028": "0.0",
+    "FY2029": "0.0",
+    "FY2030": "-5.433",
+    "FY2031": "-6.112",
+    "FY2032": "-5.93",
+    "FY2033": "-6.496",
+    "FY2034": "-6.681",
+    "FY2035": "-8.674",
+    "FY2036": "-9.018"
+   },
+   "total_bn": "-48.344"
+  },
+  {
+   "slug": "H_R_1428",
+   "simulation": "hr1428_poverty_line",
+   "line": "Medicare Savings Programs (federal Medicaid share)",
+   "fiscal_lab_lines": [
+    "Medicaid: Part B premiums for new Qualified Medicare Beneficiary and other Medicare Savings Program enrollees, federal share",
+    "Medicaid: cost sharing for new Qualified Medicare Beneficiaries, federal share",
+    "Less: premiums and cost sharing of people 65+ already in Fiscal Lab’s coverage model’s Medicaid run of the bill"
+   ],
+   "policyengine_variables": [
+    "msp_federal_cost"
+   ],
+   "fiscal_year_rule": "coverage",
+   "same_input": "no",
+   "annotation": "Same policy input as Fiscal Lab's line: no. Fiscal Lab's line for a Medicare couple averages less than 1.97 times today's line; PolicyEngine applies 1.97 to everyone and counts every eligible person as enrolled (no take-up step). PolicyEngine's MSP cost is zero for anyone in full Medicaid, so people H.R. 1428 moves into Medicaid count in the Medicaid line, much as Fiscal Lab's line nets out people its coverage model puts in Medicaid. PolicyEngine's fiscal-year rule puts three quarters of calendar 2030 in FY2030; Fiscal Lab's Medicare lines appear to start about April 2030 (inferred).",
+   "policyengine_cost_bn": {
+    "FY2027": "0.0",
+    "FY2028": "0.0",
+    "FY2029": "0.0",
+    "FY2030": "7.978",
+    "FY2031": "10.489",
+    "FY2032": "10.793",
+    "FY2033": "10.333",
+    "FY2034": "9.714",
+    "FY2035": "9.333",
+    "FY2036": "8.887"
+   },
+   "total_bn": "67.527"
+  },
+  {
+   "slug": "H_R_1428",
+   "simulation": "hr1428_poverty_line",
+   "line": "SNAP",
+   "fiscal_lab_lines": [
+    "SNAP: current participants, standard deduction at 8.31 percent of the household’s own line (no ramp)",
+    "SNAP: newly eligible households, with take-up ramp"
+   ],
+   "policyengine_variables": [
+    "snap"
+   ],
+   "fiscal_year_rule": "october",
+   "same_input": "partly",
+   "annotation": "Same policy input as Fiscal Lab's line: partly. Fiscal Lab uses each household's own line; PolicyEngine applies 1.97 everywhere. Fiscal Lab ramps take-up for newly eligible households; PolicyEngine fixes take-up at Microcosm's flags (takes_up_snap_if_eligible), with no ramp. PolicyEngine counts the change mostly from October 2030 (earlier for broad-based categorical eligibility in four states; the split was not computed); Fiscal Lab's yearly figures appear to start in January 2031 (inferred).",
+   "policyengine_cost_bn": {
+    "FY2027": "0.0",
+    "FY2028": "0.0",
+    "FY2029": "0.0",
+    "FY2030": "0.0",
+    "FY2031": "15.691",
+    "FY2032": "16.031",
+    "FY2033": "16.32",
+    "FY2034": "16.446",
+    "FY2035": "16.731",
+    "FY2036": "17.065"
+   },
+   "total_bn": "98.284"
+  },
+  {
+   "slug": "H_R_1428",
+   "simulation": "hr1428_poverty_line",
+   "line": "School meals",
+   "fiscal_lab_lines": [
+    "School meals, children outside community eligibility schools: category and meal-taking under the household’s line",
+    "School meals, CEP schools: free claim rises with the identified-student percentage"
+   ],
+   "policyengine_variables": [
+    "school_meal_net_subsidy"
+   ],
+   "fiscal_year_rule": "school_year",
+   "same_input": "partly",
+   "annotation": "Same policy input as Fiscal Lab's line: partly. Fiscal Lab uses each household's own line; PolicyEngine applies 1.97 everywhere. In the nine states with universal free school meals (CA, CO, MA, ME, MI, MN, NM, NY, VT), about a quarter of people aged 5-17 (2024 weights), PolicyEngine puts every student on the free tier, so H.R. 1428 changes no school-meal dollar there. PolicyEngine does not model community eligibility schools and counts everyone aged 5 to 17 as a student eating breakfast and lunch on all 180 school days (no meal-taking step).",
+   "policyengine_cost_bn": {
+    "FY2027": "0.0",
+    "FY2028": "0.0",
+    "FY2029": "0.0",
+    "FY2030": "2.184",
+    "FY2031": "13.181",
+    "FY2032": "13.595",
+    "FY2033": "13.843",
+    "FY2034": "14.013",
+    "FY2035": "14.194",
+    "FY2036": "14.415"
+   },
+   "total_bn": "85.425"
+  }
+ ]
+}
