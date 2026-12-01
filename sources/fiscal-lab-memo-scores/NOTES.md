@@ -54,9 +54,9 @@ as well.
 
 ## What is committed and what is not
 
-Fiscal Lab's Terms of Use (section 5, effective 2026-11-16) allow sharing
-links to its public pages and quoting short excerpts with attribution. They
-reserve its publications and ask anyone republishing to contact it first.
+Fiscal Lab's Terms of Use are at https://fiscallab.org/terms/ (section 5,
+Intellectual Property, effective 2026-11-16). Which of its figures this
+repository publishes is Max's call; his decisions are listed below.
 
 Nothing raw is committed: not the page, not the CSV, not the announcement
 and not the terms. Of Fiscal Lab's text, the repository holds:
@@ -66,8 +66,8 @@ and not the terms. Of Fiscal Lab's text, the repository holds:
   the page's bill notes to read each bill's version and Congress;
 - the labels of the score-table lines the 15 line figures come from, in the
   extract and `pe_lines.json` (see Line claims);
-- the titles of the memo, the page and the announcement, and the short terms
-  quote, in `source.json`.
+- the titles of the memo, the page, the announcement and the terms, in
+  `source.json`.
 
 The CSV ends with a source line, which the adapter reads from the fetched
 page's own code at build time, so the line is not in this repository. The
@@ -111,8 +111,7 @@ The extract carries no other component line, and no coverage tables, State
 tables, interest, debt or CBO comparison runs. Where a line figure adds
 several score-table lines, only the sum is written.
 
-Publishing these figures is a judgment call against the terms, and the
-call is Max's:
+Publishing these figures is Max's call:
 - On 2026-11-26 (decision d3450) he chose to publish the 251 totals in this
   public repository.
 - On 2026-11-29 he asked for the scorecard to carry more detail than the

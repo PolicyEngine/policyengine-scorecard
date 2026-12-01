@@ -8,10 +8,10 @@ page, which embeds its data as ``const DATA = {...}`` and builds its
 "Download table (CSV)" in the browser from that data. The CSV therefore has
 no URL of its own.
 
-Terms. Fiscal Lab's Terms of Use (effective 2026-11-16, section 5) say its
-publications are its own, allow links and short excerpts with attribution,
-and ask anyone republishing to contact it first. So this repository commits
-no Fiscal Lab file: not the page and not the CSV. ``fetch`` saves the live
+Terms. Which Fiscal Lab figures this repository publishes is Max's call,
+recorded in source.json (terms.handling); the Terms of Use are section 5 of
+https://fiscallab.org/terms/. This repository commits no Fiscal Lab file:
+not the page and not the CSV. ``fetch`` saves the live
 page to raw/ (git-ignored), replacing the pinned copy only when the page
 matches its pinned hash. ``build`` checks the page against the sha256
 pinned in source.json, rebuilds the CSV byte for byte as the page's own

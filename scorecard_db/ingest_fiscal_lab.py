@@ -12,10 +12,10 @@ PolicyEngine/fiscal-lab-comparison computes: each the score-table line the
 comparison matches, or the sum of the lines it matches, with H.R. 4849's
 low and high cases. That makes 1,363 claims in all.
 
-Nothing from Fiscal Lab is committed raw. Its Terms of Use allow links and
-short excerpts with attribution, so sources/fiscal-lab-memo-scores/adapter.py
-reads the fetched page (hash-checked against source.json, git-ignored) and
-writes only per-bill identifiers and titles, model and effect labels, the
+Nothing from Fiscal Lab is committed raw:
+sources/fiscal-lab-memo-scores/adapter.py reads the fetched page
+(hash-checked against source.json, git-ignored) and writes only per-bill
+identifiers and titles, model and effect labels, the
 CSV's printed values (the ten fiscal years, the total and the range, plus
 H.R. 4849's superseded totals from the November 21 build), a link to the
 bill's dashboard page and its congress.gov link, to

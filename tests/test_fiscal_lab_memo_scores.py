@@ -135,8 +135,8 @@ def test_pinned_hashes_and_census(payload, status):
 
 
 def test_no_raw_fiscal_lab_file_is_tracked():
-    """The terms allow links and short excerpts: the page, the CSV and the
-    announcement are recorded by hash in source.json and never committed."""
+    """No raw Fiscal Lab file is committed: the page, the CSV, the
+    announcement and the terms are recorded by hash in source.json."""
     try:
         tracked = subprocess.run(
             ["git", "ls-files", "--", str(mod.SOURCE_DIR)],
