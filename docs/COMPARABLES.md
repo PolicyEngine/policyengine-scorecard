@@ -104,7 +104,8 @@ results file prints it the other way round (a cost as a positive number), the es
 `sign: -1` and a `sign_basis`.
 
 An estimate that a rerun replaced moves to `superseded_estimates` with `superseded_on`, and stays
-on the scorecard as history.
+on the scorecard as history. The old and new estimates for that key must measure the same
+quantity, including any multi-year window and its aggregation.
 
 A household calculator, which computes figures for the household a reader describes and
 publishes no fixed estimate, is still searched: it declares `"calculator": {"reason": "..."}`
@@ -176,8 +177,11 @@ mechanically where they can be:
   beside an estimate, never compared with one. A multi-year figure carries its full
   `conditions.window` (for example `2026-2035`) and its `conditions.window_kind` (`total` or
   `annual_average`). A claim for a window total uses `value_kind: cumulative`. The final year
-  stays in `period` for sorting, and the database and feeds carry both window bounds. An
-  `FY` prefix requires `time_basis: fiscal_year`.
+  stays in `period` for sorting, and the database and feeds carry both window bounds. Multi-year
+  figures use `time_basis: annual` or `time_basis: fiscal_year`. An `FY` prefix requires the
+  fiscal-year basis. Reserve `conditions.fy` for a single fiscal year. The scorecard claim ID
+  uses the normalized window and the time basis. Publication metadata retains the window as
+  written.
 
 ### The comparison
 

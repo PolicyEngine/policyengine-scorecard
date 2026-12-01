@@ -743,8 +743,16 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
         errors.append(f"{where}: conditions.prices must be one of {allowed_prices}")
     window = conditions.get("window")
     kind = conditions.get("window_kind")
+    fy = conditions.get("fy")
     value_kind = row.get("value_kind")
     if window is not None or kind is not None or value_kind == "cumulative":
+        time_basis = row.get("time_basis")
+        if time_basis not in (TimeBasis.ANNUAL.value, TimeBasis.FISCAL_YEAR.value):
+            errors.append(
+                f"{where}: a multi-year window has annual or fiscal_year time_basis"
+            )
+        if fy is not None:
+            errors.append(f"{where}: conditions.fy cannot describe a multi-year window")
         try:
             _, end = parse_window(window or "")
         except ValueError:
@@ -754,7 +762,7 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
                 errors.append(f"{where}: period must equal the window end year {end}")
             if (
                 window.strip().startswith("FY")
-                and row.get("time_basis") != TimeBasis.FISCAL_YEAR.value
+                and time_basis != TimeBasis.FISCAL_YEAR.value
             ):
                 errors.append(f"{where}: an FY window has time_basis fiscal_year")
         if kind not in ("total", "annual_average"):
@@ -767,7 +775,6 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
             )
         if kind == "total" and value_kind not in (None, "cumulative"):
             errors.append(f"{where}: a window total has value_kind cumulative")
-    fy = conditions.get("fy")
     if fy is not None:
         match = _FY.match(fy)
         if not match or (int(match.group(1)) + 1) % 100 != int(match.group(2)):
@@ -967,8 +974,17 @@ def validate(
     superseded_pins = set()
     for i, e in enumerate(a.get("superseded_estimates") or []):
         where = f"{name}: superseded_estimates[{i}]"
-        if e.get("key") not in estimates:
+        current = estimates.get(e.get("key"))
+        if current is None:
             errors.append(f"{where}: key {e.get('key')!r} is not a current estimate's")
+        elif (
+            _string_map(e.get("conditions"))
+            and _string_map(current.get("conditions"))
+            and not _same_quantity(e, current)
+        ):
+            errors.append(
+                f"{where}: must measure the same quantity as the current estimate"
+            )
         if not (_is_date(e.get("superseded_on")) and e["superseded_on"] <= today):
             errors.append(
                 f"{where}: superseded_on must be a real date no later than today"

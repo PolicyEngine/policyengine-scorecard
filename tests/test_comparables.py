@@ -490,14 +490,54 @@ def test_multi_year_average_uses_the_window_in_both_output_paths(tmp_path):
     (score,) = scores
     assert (score.period_start, score.period, score.period_end) == (2026, 2028, 2028)
     assert score.publication["window"] == "FY2026-2028"
+    assert score.conditions["window"] == "2026-2028"
     (exported,) = cmp.index_entry(record, POLICY)["comparisons"]
     assert (exported["period_start"], exported["period_end"]) == (2026, 2028)
     assert exported["time_basis"] == "fiscal_year"
     assert exported["window_kind"] == "annual_average"
 
+    for window in ("2026-28", "FY2026–2028"):
+        claim["conditions"]["window"] = window
+        (directory / "claims_staged.jsonl").write_text(json.dumps(claim) + "\n")
+        reformatted, _, _ = ingest_analysis_comparables.stage(tmp_path)
+        assert reformatted[0].claim_id() == score.claim_id()
+        assert reformatted[0].publication["window"] == window
+
+    claim["conditions"]["window"] = "FY2026-2028"
     claim["time_basis"] = estimate["time_basis"] = "annual"
     assert any(
         "FY window has time_basis fiscal_year" in error for error in errors_of(record)
+    )
+
+
+@pytest.mark.parametrize("time_basis", ["average_month", "point_in_time"])
+def test_multi_year_averages_require_a_year_based_time_basis(time_basis):
+    record = synthetic(-100.0, -105.0)
+    for figure in (claim0(record), record.analysis["pe_estimates"][0]):
+        figure["conditions"].pop("fy")
+        figure["conditions"].update(window="2026-2028", window_kind="annual_average")
+        figure["time_basis"] = time_basis
+
+    assert (
+        sum(
+            "a multi-year window has annual or fiscal_year time_basis" in error
+            for error in errors_of(record)
+        )
+        == 2
+    )
+
+
+def test_multi_year_averages_cannot_also_declare_a_single_fiscal_year():
+    record = synthetic(-100.0, -105.0)
+    for figure in (claim0(record), record.analysis["pe_estimates"][0]):
+        figure["conditions"].update(window="FY2026-2028", window_kind="annual_average")
+
+    assert (
+        sum(
+            "conditions.fy cannot describe a multi-year window" in error
+            for error in errors_of(record)
+        )
+        == 2
     )
 
 
@@ -849,6 +889,37 @@ def test_a_superseded_estimate_stays_as_history():
         f"PolicyEngine/test@{'c' * 40}:{SHA}"
     ]
     assert errors_of(record) == []
+
+
+@pytest.mark.parametrize(
+    ("old_period", "is_same_quantity"),
+    [
+        ({"fy": "2027-28"}, False),
+        ({"window": "FY2027-2028", "window_kind": "annual_average"}, False),
+        ({"window": "FY2026-2028", "window_kind": "total"}, False),
+        ({"window": "FY2026-28", "window_kind": "annual_average"}, True),
+    ],
+)
+def test_superseded_estimate_covers_the_same_window_and_aggregation(
+    old_period, is_same_quantity
+):
+    record = synthetic(-100.0, -105.0)
+    current = record.analysis["pe_estimates"][0]
+    old = copy.deepcopy(current)
+    old.update(superseded_on="2026-10-21")
+    old["conditions"].pop("fy")
+    old["conditions"].update(old_period)
+    record.analysis["superseded_estimates"] = [old]
+    for figure in (claim0(record), current):
+        figure["conditions"].pop("fy")
+        figure["conditions"].update(window="FY2026-2028", window_kind="annual_average")
+
+    errors = errors_of(record)
+    if is_same_quantity:
+        assert errors == []
+    else:
+        assert len(errors) == 1
+        assert "superseded_estimates[0]: must measure the same quantity" in errors[0]
 
 
 def test_the_first_search_is_never_a_later_kind():
