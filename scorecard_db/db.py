@@ -13,8 +13,9 @@ One file (`scorecard.db`), five tables:
                    citable known issue in action_link)
 - lanes          — live mission-control status per (source × area) lane
 
-`comparisons` is a VIEW joining each claim to its latest PE result (newest
-data bundle first; within it the canonical platform grid). Common
+`comparisons` is a VIEW joining each claim to its latest PE result (a
+local-area result first, then the newest data bundle; within it the
+canonical platform grid). Common
 conditions (geography, program) are extracted into indexed columns; the full
 conditions mapping stays canonical JSON queryable via json_extract.
 """
@@ -38,6 +39,21 @@ from .models import (
 # The null world's key, injected into the view SQL so the guard works on
 # fresh files before the registry is seeded.
 CURRENT_LAW_KEY = _baseline_key(CURRENT_LAW_DESCRIPTOR)
+
+# A US ACS local-area release names itself in its build id
+# (populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z). It is the
+# dataset policyengine.py runs a state region on, so only state claims
+# carry results on one (ingest_reform_validation admits only State reform
+# rows from such a release), and a claim's latest result is its newest
+# local-area one whenever it has one, whatever national release came
+# later. The view below spells the same mark as a LIKE pattern.
+LOCAL_AREA_BUNDLE_MARK = "-acs-local-"
+
+
+def is_local_area_bundle(bundle: Optional[str]) -> bool:
+    """Whether a data bundle is a US ACS local-area release."""
+    return bool(bundle) and LOCAL_AREA_BUNDLE_MARK in bundle
+
 
 DDL = """
 CREATE TABLE IF NOT EXISTS external_scores (
@@ -191,15 +207,18 @@ SELECT
     d.rationale AS diagnosis_rationale,
     d.action_link
 FROM external_scores s
--- Latest result: the newest result's data bundle first; within that
--- bundle the canonical Urban grid (platform-grid-*, what the app ships in
--- data/comparison.json) beats any other run on the same data — e.g. the
+-- Latest result: a result on a US ACS local-area release first (only
+-- state claims have one: the dataset a state report runs on; see
+-- LOCAL_AREA_BUNDLE_MARK); then the newest result's data bundle; within
+-- that bundle the canonical Urban grid (platform-grid-*, what the app ships
+-- in data/comparison.json) beats any other run on the same data — e.g. the
 -- compute campaign's Urban subgroup rows, which overlap 44 claims — so the
 -- pick never depends on the hour each job happened to run; then newest.
 LEFT JOIN pe_results r ON r.id = (
     SELECT p.id FROM pe_results p
     WHERE p.claim_id = s.claim_id
     ORDER BY
+        p.data_bundle LIKE '%-acs-local-%' DESC,
         p.data_bundle = (
             SELECT q.data_bundle FROM pe_results q
             WHERE q.claim_id = p.claim_id

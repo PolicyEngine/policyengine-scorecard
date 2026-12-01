@@ -26,17 +26,20 @@ from scorecard_db.models import (
 
 L0 = "populace-us-2024-sparse-l0-refit-57k-71a0887-national-only-20260701"
 BUILDO = "populace-us-2024-buildo-sparse-rmloss100-22bd902-20260722T232627Z"
+ACS_LOCAL = "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z"
 
-# The six artifacts hold 882 rows total; the ingest must account for every
-# one: 108 scored OBBBA rows (x2 results, FY2026+FY2027), 706 other results,
+# The seven artifacts hold 896 rows total; the ingest must account for every
+# one: 108 scored OBBBA rows (x2 results, FY2026+FY2027), 720 other results,
 # 55 repeal constructions superseded by their direct-level twins, and 13
 # null-benchmark skips. (The sixth, populace-us-2024-spm-20260915, added 242
 # rows: 18 OBBBA, 11 superseded repeals, 2 skips, and 6 first-scored JCT
-# tax-expenditure claims among its results.)
-TOTAL_ROWS = 882
+# tax-expenditure claims among its results. The seventh, the ACS local-area
+# release, holds only the 14 State reform rows, each a result on a claim the
+# national releases already scored.)
+TOTAL_ROWS = 896
 EXPECTED = {
-    "releases": 6,
-    "results": 922,
+    "releases": 7,
+    "results": 936,
     "skipped": 13,
     "superseded_repeal_constructions": 55,
 }
@@ -390,13 +393,14 @@ def test_ut_ctc_is_a_concept_flag(conn):
 
 def test_approximate_windows_are_constructed(conn):
     # MI HB4170's fiscal note hedges its own window ("annual
-    # (approximate)") — never comparable.
+    # (approximate)") — never comparable, on any release (five national
+    # releases and the ACS local-area one).
     rows = conn.execute(
         """SELECT r.status FROM pe_results r
            JOIN external_scores s USING (claim_id)
            WHERE s.source_column = 'state.mi.hb4170'""",
     ).fetchall()
-    assert len(rows) == 5
+    assert len(rows) == 6
     assert all(r[0] == "constructed" for r in rows)
 
 
@@ -558,7 +562,7 @@ def test_results_carry_executed_baselines_per_mode(summary_and_db):
     )
     conn.close()
     assert by_key[_ISOLATED_KEY] == 36
-    assert by_key[_CURRENT_LAW_KEY] == 922 - 216
+    assert by_key[_CURRENT_LAW_KEY] == EXPECTED["results"] - 216
     # Stacked runs: one distinct executed world per (chain, provision) —
     # f0af251's chain carries 2 results per provision (both FYs), the
     # buildi+ producer chain 8 (4 releases x 2 FYs). Never a collapsed
@@ -1007,3 +1011,47 @@ def test_build_db_registers_the_uk_step():
     src = inspect.getsource(build_db)
     assert "ingest_reform_validation.ingest_uk" in src
     assert src.index("uk_deductions") < src.index("uk_reform_validation")
+
+
+def test_a_local_area_artifact_holds_only_state_reforms(tmp_path):
+    """The ACS local-area release is the dataset a state report runs on; a
+    national row scored there would mix datasets in a national claim's
+    history, so the ingest refuses the artifact."""
+    national = json.loads((RAW / "populace-us-2024-spm-20260915.json").read_text())
+    federal = next(r for r in national["reforms"] if r["category"] == "Federal reform")
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / f"{ACS_LOCAL}.json").write_text(
+        json.dumps({**national, "release_id": ACS_LOCAL, "reforms": [federal]})
+    )
+    with pytest.raises(SystemExit, match="holds only"):
+        ingest(tmp_path / "scorecard.db", raw_dir=raw)
+
+
+def test_state_reforms_carry_an_acs_local_result_that_is_latest(summary_and_db):
+    """Each State reform claim has one result on the ACS local-area release
+    (the dataset a state report runs on), at its engine pin, and the
+    comparisons view shows it although national releases also scored it."""
+    _, path = summary_and_db
+    db = ScorecardDB(path)
+    rows = db.conn.execute(
+        """SELECT s.source_column, r.engine_version, r.data_bundle
+           FROM pe_results r JOIN external_scores s USING (claim_id)
+           WHERE r.data_bundle = ?""",
+        (ACS_LOCAL,),
+    ).fetchall()
+    artifact = json.loads((RAW / f"{ACS_LOCAL}.json").read_text())
+    ids = [r["id"] for r in artifact["reforms"]]
+    assert len(ids) == 14
+    assert sorted(r["source_column"] for r in rows) == sorted(ids)
+    assert {r["engine_version"] for r in rows} == {"2.2.1"}
+    latest = {
+        r["source_column"]: r["data_bundle"]
+        for r in db.conn.execute(
+            "SELECT source_column, data_bundle FROM comparisons"
+            " WHERE source_column IN (%s)" % ",".join("?" * len(ids)),
+            ids,
+        )
+    }
+    assert latest == {spec_id: ACS_LOCAL for spec_id in ids}
+    db.close()

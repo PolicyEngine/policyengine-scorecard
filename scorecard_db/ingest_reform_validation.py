@@ -99,7 +99,13 @@ import json
 import re
 from pathlib import Path
 
-from .db import LANE_SQL, RESULTS_SQL, SCORES_SQL, ScorecardDB
+from .db import (
+    LANE_SQL,
+    RESULTS_SQL,
+    SCORES_SQL,
+    ScorecardDB,
+    is_local_area_bundle,
+)
 from .models import (
     BASELINE,
     ComparisonStatus,
@@ -121,6 +127,9 @@ JCX_35_25_STAGED = (
 )
 RUN_PREFIX = "populace-rv-"
 REGISTRY_MARK = "populace_reform_validation"
+# The rows a US ACS local-area release's artifact may carry: state reforms,
+# scored on the dataset a state report runs on (db.LOCAL_AREA_BUNDLE_MARK).
+LOCAL_AREA_CATEGORIES = frozenset({"State reform"})
 
 # Executed-baseline provenance (issue #13). Level / reform_delta /
 # repeal_delta rows run against current law. OBBBA rows differ by the
@@ -196,6 +205,11 @@ COUNTRIES = {
             # locally by microcosm's post-export probe — see the raw file's
             # provenance note.
             "populace-us-2024-spm-20260915": "2.2.1",
+            # The ACS local-area release policyengine.py 6.20.x runs state
+            # regions on; built with policyengine-us 2.2.1. Its artifact
+            # holds only the State reform rows, scored on each state's
+            # slice (pipeline/produce_acs_local_state_reforms.py).
+            "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z": "2.2.1",
         },
     },
     "UK": {
@@ -1092,9 +1106,25 @@ def ingest(db_path: Path, raw_dir: Path | None = None, country: str = "US") -> d
     releases = sorted(raw_dir.glob("*.json"), key=lambda p: _release_timestamp(p.stem))
     if not releases:
         raise SystemExit(f"no artifacts in {raw_dir}")
+    # OBBBA attachment is validated on the newest NATIONAL release: a
+    # local-area artifact carries no OBBBA rows.
+    national = [p for p in releases if not is_local_area_bundle(p.stem)]
+    last_national = national[-1] if national else None
     for path in releases:
         artifact = json.loads(path.read_text())
         release_id = artifact["release_id"]
+        if is_local_area_bundle(release_id):
+            # A local-area release is the dataset a state report runs on;
+            # national rows stay on the national releases, so an artifact
+            # carrying one would mix datasets in a national claim's history.
+            others = sorted(
+                {r["category"] for r in artifact["reforms"]} - LOCAL_AREA_CATEGORIES
+            )
+            if others:
+                raise SystemExit(
+                    f"{release_id}: a local-area artifact holds only "
+                    f"{sorted(LOCAL_AREA_CATEGORIES)} rows, not {others}"
+                )
         executed_key = (
             _CURRENT_LAW_KEY
             if country == "US"
@@ -1135,7 +1165,7 @@ def ingest(db_path: Path, raw_dir: Path | None = None, country: str = "US") -> d
                         computed_at,
                         claims,
                         tallies,
-                        validate=path == releases[-1],
+                        validate=path == last_national,
                         position=obbba_position,
                         country=country,
                         run_prefix=run_prefix,

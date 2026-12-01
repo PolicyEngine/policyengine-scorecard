@@ -61,7 +61,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from . import signs
-from .db import CURRENT_LAW_KEY, ScorecardDB
+from .db import CURRENT_LAW_KEY, ScorecardDB, is_local_area_bundle
 from .ingest_harvest import sync_lane_feed
 
 REPO = Path(__file__).resolve().parent.parent
@@ -159,6 +159,7 @@ def _counts(rows: list[dict]) -> dict:
 
 
 _RELEASE_TOKEN = (
+    "buildo-acs-local",
     "l0-refit",
     "buildi",
     "buildj",
@@ -240,6 +241,14 @@ def export(
                 "engine_version": r["engine_version"],
                 "data_bundle": r["data_bundle"],
                 "release": release_label(r["data_bundle"]),
+                # Only a result on a US ACS local-area release names its
+                # dataset; every other result ran on its release's national
+                # dataset.
+                **(
+                    {"dataset": "acs_local"}
+                    if is_local_area_bundle(r["data_bundle"])
+                    else {}
+                ),
                 "construction": r["pe_construction"],
                 "policyengine_variables": json.loads(r["policyengine_variables"]),
                 "computed_at": r["computed_at"],
@@ -258,8 +267,12 @@ def export(
                 (c["claim_id"],),
             )
         ]
+        # A state claim's latest result is its newest on a local-area
+        # release, the dataset a state report runs on (db.LOCAL_AREA_BUNDLE_MARK),
+        # even when a national release ran later.
+        local_area = [r for r in results if r.get("dataset") == "acs_local"]
         latest = (
-            results[-1]
+            (local_area or results)[-1]
             if results
             else {
                 "value": None,

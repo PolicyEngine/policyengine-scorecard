@@ -182,6 +182,8 @@ def test_export_shape_and_guards(tmp_path, small_db):
     }
     assert payload["summary"]["multi_release_claims"] == 1
     assert [r["release"] for r in m["results"]] == ["l0-refit", "buildo"]
+    # Only a result on an ACS local-area release names its dataset.
+    assert all("dataset" not in r for r in m["results"])
 
     # Zero external value -> ratio is None, delta still computed.
     z = by_col["zero_external"]
@@ -361,8 +363,42 @@ def test_lane_sync_merges_without_touching_other_lanes(tmp_path, small_db):
     assert json.loads(feed.read_text())["updated"] == "2026-08-05"
 
 
+def test_a_state_claims_latest_is_its_newest_acs_local_result(tmp_path):
+    """A state report runs on the ACS local-area release, so a state claim's
+    latest result is its newest local-area one, even when a national
+    release ran later; the history keeps every result in time order."""
+    db = ScorecardDB(tmp_path / "s.db")
+    ks = _claim(
+        "ks_fiscal_note", "state.ks.hb2620", -5e6, conditions={"geography": "KS"}
+    )
+    db.upsert_scores([ks])
+    local = "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z"
+    db.add_results(
+        [
+            _result(
+                ks.claim_id(), -4.8e6, "populace-us-2024-spm-20260915", "2026-09-15"
+            ),
+            _result(ks.claim_id(), -5.1e6, local, "2026-10-17T03:03:17"),
+            _result(ks.claim_id(), -4.9e6, "populace-us-2024-3b3de63-x", "2026-11-27"),
+        ]
+    )
+    db.close()
+    out = tmp_path / "populations.json"
+    export(tmp_path / "s.db", out_path=out, built="2026-12-01")
+    row = json.loads(out.read_text())["rows"][0]
+    assert [r.get("dataset") for r in row["results"]] == [None, "acs_local", None]
+    assert row["latest"]["value"] == -5.1e6
+    assert row["latest"]["data_bundle"] == local
+    assert row["latest"]["dataset"] == "acs_local"
+    assert row["latest"]["release"] == "buildo-acs-local"
+
+
 def test_release_label():
     assert release_label("populace-us-2024-buildo-sparse-x") == "buildo"
+    assert (
+        release_label("populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z")
+        == "buildo-acs-local"
+    )
     assert release_label("populace-us-2024-sparse-l0-refit-57k-x") == "l0-refit"
     assert release_label("populace-us-2024-f0af251-703bd81a565c-x") == "f0af251"
     assert release_label("populace-us-2024-spm-20260915") == "spm-20260915"

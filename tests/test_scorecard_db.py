@@ -164,6 +164,50 @@ class TestDB:
         )
         assert db.comparisons(source="urban_sotsn")[0]["pe_value"] == 990.0
 
+    def test_a_local_area_result_beats_a_later_national_one(self, db):
+        """A state claim's result on the ACS local-area release (the dataset a
+        state report runs on) stays its latest when a national release
+        runs later; a newer local-area release replaces it."""
+        s = score()
+        db.upsert_scores([s])
+        cid = s.claim_id()
+        mk = lambda v, bundle, t: PEResult(  # noqa: E731
+            claim_id=cid,
+            computed_value=v,
+            status="comparable",
+            engine_version="2.2.1",
+            data_bundle=bundle,
+            computed_at=t,
+        )
+        db.add_results(
+            [
+                mk(900.0, "populace-us-2024-spm-20260915", "2026-09-15T00:00:00"),
+                mk(
+                    950.0,
+                    "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+                    "2026-10-17T03:03:17",
+                ),
+                mk(990.0, "populace-us-2024-3b3de63-x", "2026-11-27T19:34:16"),
+            ]
+        )
+        assert db.comparisons(source="urban_sotsn")[0]["pe_value"] == 950.0
+        db.add_results(
+            [mk(970.0, "populace-us-2024-buildq-acs-local-x", "2026-12-15T00:00:00")]
+        )
+        assert db.comparisons(source="urban_sotsn")[0]["pe_value"] == 970.0
+
+    def test_local_area_mark_matches_the_view(self):
+        from scorecard_db.db import (
+            LOCAL_AREA_BUNDLE_MARK,
+            VIEW_DDL,
+            is_local_area_bundle,
+        )
+
+        assert f"LIKE '%{LOCAL_AREA_BUNDLE_MARK}%'" in VIEW_DDL
+        assert is_local_area_bundle("populace-us-2024-buildo-acs-local-766b7c7-x")
+        assert not is_local_area_bundle("populace-us-2024-spm-20260915")
+        assert not is_local_area_bundle("")
+
     def test_held_out_filter(self, db):
         consumed = score(
             conditions={"geography": "US", "program": "eitc"},

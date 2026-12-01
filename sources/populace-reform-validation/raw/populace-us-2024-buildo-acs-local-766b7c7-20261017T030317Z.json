@@ -1,0 +1,414 @@
+{
+ "schema_version": 1,
+ "baseline_period": 2024,
+ "scoring_window": "see per-reform jct.window",
+ "out_of_sample_simulated": true,
+ "release_id": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+ "reforms": [
+  {
+   "id": "state.ga.hb1001",
+   "name": "GA HB1001 \u2014 income tax rate cut (5.19% \u2192 4.99%)",
+   "category": "State reform",
+   "in_sample": false,
+   "period": 2026,
+   "description": "Georgia's 5.19%\u21924.99% flat-rate cut for 2026 (HB1001; enacted via HB463, so it is already in the policyengine-us baseline). Validated as a counterfactual revert to 5.19%. Benchmark is the DOAA fiscal note's individual-income-tax line, FY2028 -$680M (first year without withholding-refund timing; FY2029-31 grow -$712M\u2192-$780M). The often-quoted ~$778M OPB budget figure includes ~$108-117M of corporate income tax, which the simulation's ga_income_tax measure excludes. Baseline nuance: current law reaches 4.99% by TY2030 via conditional cuts, so out-year figures depend on baseline choice.",
+   "jct": {
+    "score": -680000000.0,
+    "score_fy2027": null,
+    "score_type": "fiscal_note",
+    "window": "FY2028 (first clean full-cut year, individual income tax only)",
+    "source": "Georgia DOAA/OPB revised fiscal note, HB1001 (LC 59 0226-EC), Feb 24 2026",
+    "source_url": "https://opb.georgia.gov/document/fiscal-notes-2026/lc-59-0226-ec-revised/download"
+   },
+   "microcosm": {
+    "budget_effect": -697798094.0121136,
+    "period": 2026,
+    "window": "FY2028 (first clean full-cut year, individual income tax only)",
+    "measure": "ga_income_tax",
+    "baseline_total": 16952351365.099627,
+    "reform_total": 17650149459.11174
+   }
+  },
+  {
+   "id": "state.md.hb411",
+   "name": "MD HB411 \u2014 standard deduction increase",
+   "category": "State reform",
+   "in_sample": false,
+   "period": 2027,
+   "description": "Raises Maryland's standard deduction to $4,100/$8,200 in TY2026 with COLA thereafter (one-shot increase, no phase-in). DLS: -$149.6M GF in FY2027, but that fiscal year reflects TY2026 plus a portion of TY2027 (catch-up); the annualized FY2028 figure -$115.2M is the like-for-like for a single-tax-year simulation. The separate -$88.2M FY2027 local income tax impact is excluded (md_income_tax is state-only, verified).",
+   "jct": {
+    "score": -115200000.0,
+    "score_fy2027": null,
+    "score_type": "fiscal_note",
+    "window": "FY2028 (annualized single tax year, state GF)",
+    "source": "Maryland DLS fiscal note (First Reader, Feb 11 2026)",
+    "source_url": "https://mgaleg.maryland.gov/2026RS/fnotes/bil_0001/hb0411.pdf"
+   },
+   "microcosm": {
+    "budget_effect": -92577000.62140465,
+    "period": 2027,
+    "window": "FY2028 (annualized single tax year, state GF)",
+    "measure": "md_income_tax",
+    "baseline_total": 16034874930.311714,
+    "reform_total": 15942297929.69031
+   }
+  },
+  {
+   "id": "state.co.hb1062",
+   "name": "CO HB1062 \u2014 retirement income deduction expansion",
+   "category": "State reform",
+   "in_sample": false,
+   "period": 2027,
+   "description": "Removes the cap on Colorado's pension/annuity subtraction. LCS: -$530M gross deduction impact TY2027 (-$565M steady state). Bill was postponed indefinitely; the fiscal note remains a valid benchmark.",
+   "jct": {
+    "score": -530000000.0,
+    "score_fy2027": null,
+    "score_type": "fiscal_note",
+    "window": "TY2027",
+    "source": "Colorado Legislative Council Staff fiscal note",
+    "source_url": "https://leg.colorado.gov/bill_files/111236/download"
+   },
+   "microcosm": {
+    "budget_effect": -701847730.2448559,
+    "period": 2027,
+    "window": "TY2027",
+    "measure": "co_income_tax",
+    "baseline_total": 12284875569.674656,
+    "reform_total": 11583027839.4298
+   }
+  },
+  {
+   "id": "state.nd.hb1388",
+   "name": "ND HB1388 \u2014 marriage penalty elimination",
+   "category": "State reform",
+   "in_sample": false,
+   "period": 2025,
+   "description": "Widens joint brackets to 2\u00d7 single and repeals the marriage-penalty credit. Fiscal note: -$40.557M per biennium (bracket widening -$55.0M, credit repeal +$16.5M).",
+   "jct": {
+    "score": -20278500.0,
+    "score_fy2027": null,
+    "score_type": "fiscal_note",
+    "window": "per year (2025-27 biennium \u00f7 2)",
+    "source": "ND Office of State Tax Commissioner fiscal note",
+    "source_url": "https://ndlegis.gov/assembly/69-2025/regular/fiscal-notes/25-1052-01000-fn.pdf"
+   },
+   "microcosm": {
+    "budget_effect": -23924906.22074014,
+    "period": 2025,
+    "window": "per year (2025-27 biennium \u00f7 2)",
+    "measure": "nd_income_tax",
+    "baseline_total": 286571854.8863847,
+    "reform_total": 262646948.6656446
+   }
+  },
+  {
+   "id": "state.ia.hf1020",
+   "name": "IA HF1020 \u2014 child and dependent care credit expansion",
+   "category": "State reform",
+   "in_sample": false,
+   "period": 2025,
+   "description": "Expands Iowa's CDCC fractions for higher income brackets. LSA: -$17.7M FY2026, -$16.2M FY2027; ~78,000 taxpayers affected, average decrease $228.",
+   "jct": {
+    "score": -17700000.0,
+    "score_fy2027": null,
+    "score_type": "fiscal_note",
+    "window": "FY2026",
+    "source": "Iowa LSA fiscal note",
+    "source_url": "https://www.legis.iowa.gov/docs/publications/FN/1526230.pdf"
+   },
+   "microcosm": {
+    "budget_effect": -2332147.996398449,
+    "period": 2025,
+    "window": "FY2026",
+    "measure": "ia_income_tax",
+    "baseline_total": 3474723490.432866,
+    "reform_total": 3472391342.4364676
+   }
+  },
+  {
+   "id": "state.ok.sb2156",
+   "name": "OK SB2156 \u2014 income tax elimination",
+   "category": "State reform",
+   "in_sample": false,
+   "period": 2026,
+   "description": "Eliminates Oklahoma's personal income tax rates in 2026. OTC tax-year table: TY2026 -$4.947B, TY2027 -$5.202B, TY2028 -$5.445B (fiscal-year rows -$7.03B FY2027 with withholding timing, -$5.30B FY2028). Benchmark is the TY2026 line, matching the simulation period. Scope: total individual income tax including off-the-top apportionments \u2014 correct all-funds comparison for ok_income_tax. Static.",
+   "jct": {
+    "score": -4947128000.0,
+    "score_fy2027": null,
+    "score_type": "fiscal_note",
+    "window": "TY2026 (note's tax-year table)",
+    "source": "Oklahoma Tax Commission revenue impact statement, Feb 10 2026",
+    "source_url": "https://www.oklegislature.gov/cf_pdf/2025-26%20SUPPORT%20DOCUMENTS/impact%20statements/fiscal/Senate/SB2156%20INT%20FI.PDF"
+   },
+   "microcosm": {
+    "budget_effect": -5390398140.838424,
+    "period": 2026,
+    "window": "TY2026 (note's tax-year table)",
+    "measure": "ok_income_tax",
+    "baseline_total": 5315050023.131224,
+    "reform_total": -75348117.70720041
+   }
+  },
+  {
+   "id": "state.mi.hb4170",
+   "name": "MI HB4170 \u2014 flat rate cut (4.25% \u2192 4.05%)",
+   "category": "State reform",
+   "in_sample": false,
+   "period": 2025,
+   "description": "Cuts Michigan's flat income tax rate by 0.20pp. HFA: ~$700M+/yr; 2023's actual revenue loss at 4.05% was ~$714M.",
+   "jct": {
+    "score": -700000000.0,
+    "score_fy2027": null,
+    "score_type": "fiscal_note",
+    "window": "annual (approximate)",
+    "source": "Michigan HFA fiscal note",
+    "source_url": "https://www.legislature.mi.gov/documents/2025-2026/billanalysis/House/pdf/2025-HLA-4170-LBQTY28X.pdf"
+   },
+   "microcosm": {
+    "budget_effect": -720443376.8673687,
+    "period": 2025,
+    "window": "annual (approximate)",
+    "measure": "mi_income_tax",
+    "baseline_total": 13692529938.503563,
+    "reform_total": 12972086561.636194
+   }
+  },
+  {
+   "id": "state.ca.ab2591",
+   "name": "CA AB2591 \u2014 standard deduction increase",
+   "category": "State reform",
+   "in_sample": false,
+   "period": 2027,
+   "description": "Raises California's standard deduction (contrib ab2591 module). FTB: -$7.0B/yr first full year, -$3.9B partial FY2026-27.",
+   "jct": {
+    "score": -7000000000.0,
+    "score_fy2027": null,
+    "score_type": "fiscal_note",
+    "window": "first full year (FY2027-28)",
+    "source": "CA FTB bill analysis (Feb 20 2026), explicitly static",
+    "source_url": "https://www.ftb.ca.gov/tax-pros/law/legislation/2025-2026/AB2591-022026.pdf"
+   },
+   "microcosm": {
+    "budget_effect": -6777675966.884125,
+    "period": 2027,
+    "window": "first full year (FY2027-28)",
+    "measure": "ca_income_tax",
+    "baseline_total": 148830734357.533,
+    "reform_total": 142053058390.64886
+   }
+  },
+  {
+   "id": "state.ks.hb2620",
+   "name": "KS HB2620 \u2014 EITC match 17% \u2192 18%",
+   "category": "State reform",
+   "in_sample": false,
+   "period": 2026,
+   "description": "One-point state EITC match increase (17%->18% of federal), TY2026. Fiscal note basis: $80.5M claimed at 17% in TY2024, scaled with IRS credit-amount growth; FY2027 -$5.0M SGF (captures TY2026), growing ~2.5%/yr. First match-change (not repeal) EITC validation row. Bill died in House Taxation without a hearing; the fiscal note stands regardless.",
+   "jct": {
+    "score": -5000000.0,
+    "score_fy2027": null,
+    "score_type": "fiscal_note",
+    "window": "FY2027",
+    "source": "Kansas Division of the Budget fiscal note on HB2620 (2/19/2026), incorporating KDOR estimate",
+    "source_url": "https://kslegislature.gov/b2025_26/bills/download/?apn=b2025_26/ds_docs_li/fisc_note_hb2620_00_0000/fisc_note_hb2620_00_0000.pdf"
+   },
+   "microcosm": {
+    "budget_effect": -4855184.1932582855,
+    "period": 2026,
+    "window": "FY2027",
+    "measure": "ks_income_tax",
+    "baseline_total": 5669570268.714407,
+    "reform_total": 5664715084.521149
+   }
+  },
+  {
+   "id": "state.ks.hb2629",
+   "name": "KS HB2629 \u2014 standard deduction base increase",
+   "category": "State reform",
+   "in_sample": false,
+   "period": 2026,
+   "description": "Raises the base standard deduction to $3,805 single / $8,640 joint / $6,480 HoH for TY2026. Benchmark is KDOR's single-tax-year liability simulation (-$10.4M on TY2024 data); the headline FY2027 figure (-$13.8M) blends TY2026 with 30% of TY2027 withholding and is NOT the comparator. SEPARATE/SURVIVING_SPOUSE amounts follow statutory ratios.",
+   "jct": {
+    "score": -10400000.0,
+    "score_fy2027": null,
+    "score_type": "fiscal_note",
+    "window": "TY2026",
+    "source": "Kansas Division of the Budget fiscal note on HB2629 (2/20/2026): KDOR simulation on TY2024 return data",
+    "source_url": "https://kslegislature.gov/b2025_26/bills/download/?apn=b2025_26/ds_docs_li/fisc_note_hb2629_00_0000/fisc_note_hb2629_00_0000.pdf"
+   },
+   "microcosm": {
+    "budget_effect": -11435400.561052322,
+    "period": 2026,
+    "window": "TY2026",
+    "measure": "ks_income_tax",
+    "baseline_total": 5669570268.714407,
+    "reform_total": 5658134868.153355
+   }
+  },
+  {
+   "id": "state.id.sb1450",
+   "name": "ID SB1450 \u2014 $205/child CTC made permanent",
+   "category": "State reform",
+   "in_sample": false,
+   "period": 2026,
+   "description": "Removes the 1/1/2026 sunset on Idaho's $205 nonrefundable per-child credit. The SOP frames it as no impact vs the DFM forecast (which assumed continuation) and puts the standalone cost at $63-65M/yr, with general-fund revenue rising ~$66M in FY2027 absent extension - the extension-cost benchmark used here. Sponsor-drafted range, not an independent fiscal-office point estimate.",
+   "jct": {
+    "score": -66000000.0,
+    "score_fy2027": null,
+    "score_type": "approximation",
+    "window": "FY2027",
+    "source": "Idaho S1450 Statement of Purpose / Fiscal Note RS33273 (sponsor-prepared under Joint Rule 18)",
+    "source_url": "https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2026/legislation/S1450SOP.pdf"
+   },
+   "microcosm": {
+    "budget_effect": -78699057.64266872,
+    "period": 2026,
+    "window": "FY2027",
+    "measure": "id_income_tax",
+    "baseline_total": 3015815611.5412664,
+    "reform_total": 2937116553.8985977
+   }
+  },
+  {
+   "id": "state.ct.sb69",
+   "name": "CT SB69 \u2014 EITC repeal (40% of federal)",
+   "category": "State reform",
+   "in_sample": false,
+   "period": 2026,
+   "description": "Eliminates the CT EITC (40% federal match + qualifying-child bonus). SB69 was a Proposed Bill with no fiscal note (OFA only scores bills reported out of committee); the benchmark is OFA's own tax-expenditure repeal figure - fiscal-year expenditure basis, static.",
+   "jct": {
+    "score": 240500000.0,
+    "score_fy2027": null,
+    "score_type": "fiscal_note",
+    "window": "FY2027",
+    "source": "CT OFA Connecticut Tax Expenditure Report, February 2026, summary table p.5 (detail p.37): EITC revenue gain in FY27 if repealed",
+    "source_url": "https://www.cga.ct.gov/ofa/Documents/year/TER/2026TER-20260202_%20Tax%20Expenditure%20Report%20FY%2026.pdf"
+   },
+   "microcosm": {
+    "budget_effect": 240072278.84195137,
+    "period": 2026,
+    "window": "FY2027",
+    "measure": "ct_income_tax",
+    "baseline_total": 14754680770.32929,
+    "reform_total": 14994753049.171242
+   }
+  },
+  {
+   "id": "state.ct.hb5134",
+   "name": "CT HB5134 \u2014 new $600/child refundable CTC",
+   "category": "State reform",
+   "in_sample": false,
+   "period": 2026,
+   "description": "Refundable $600/child CTC (max 3 children), AGI under $100k single / $200k joint. HB5134 itself (a Proposed Bill) has no fiscal note; OFA scored the same credit design in sSB-6 sec. 1 at -$316M/yr from FY27 (income-tax-only). Not enacted in the FY27 budget.",
+   "jct": {
+    "score": -316000000.0,
+    "score_fy2027": null,
+    "score_type": "fiscal_note",
+    "window": "FY2027",
+    "source": "CT OFA fiscal note on sSB-6 sec. 1 (File #705, 4/17/2026) - the identical $600/child, up-to-3-children refundable CTC",
+    "source_url": "https://www.cga.ct.gov/2026/FN/PDF/2026SB-00006-R010705-FN.PDF"
+   },
+   "microcosm": {
+    "budget_effect": -334834521.47395134,
+    "period": 2026,
+    "window": "FY2027",
+    "measure": "ct_income_tax",
+    "baseline_total": 14754680770.32929,
+    "reform_total": 14419846248.85534
+   }
+  },
+  {
+   "id": "state.ct.rebate2026",
+   "name": "CT 2026 one-time tax rebate ($200/$400)",
+   "category": "State reform",
+   "in_sample": false,
+   "period": 2026,
+   "description": "Gov. Lamont's proposed one-time $200/person ($400 joint) rebate for AGI under $200k/$400k (~1.6M taxpayers). OPM budgeted -$500.0M one-time in FY27. OPM's design includes a $320/$320k HoH tier and $200/$200k MFS tier - check the contrib parameterization covers them. Dropped from the adopted budget; the OPM estimate stands as the benchmark.",
+   "jct": {
+    "score": -500000000.0,
+    "score_fy2027": null,
+    "score_type": "fiscal_note",
+    "window": "FY2027 (one-time)",
+    "source": "CT OPM, Governor's FY2027 Midterm Adjustment Budget (2/4/2026), Refunds of Taxes line; corroborated by OFA's Synopsis of the Governor's Budget",
+    "source_url": "https://portal.ct.gov/-/media/opm/budget/2027-midterm/2027midterm_pp_final-2-4-26.pdf"
+   },
+   "microcosm": {
+    "budget_effect": -504776147.7737293,
+    "period": 2026,
+    "window": "FY2027 (one-time)",
+    "measure": "ct_income_tax",
+    "baseline_total": 14754680770.32929,
+    "reform_total": 14249904622.555561
+   }
+  }
+ ],
+ "_backfill_note": "State reform rows only, scored on the ACS local-area release populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z (the release policyengine.py 6.20.x runs state regions on), by policyengine-scorecard pipeline/produce_acs_local_state_reforms.py: PolicyEngine/microcosm@581b5699e reform_validation_payload, policyengine-us 2.2.1 and policyengine-core 3.32.5 (the release manifest's built_with pins), each state's rows on that state's slice of populace_us_2024_acs_local.h5 (Hub revision 28f355b8931d14fd9705ebe818554f578f1719d6, sha256 3ce781c4...838d6c), read from the cpid-populace-slices Modal Volume (/766b7c7, built by child-poverty-impact-dashboard scripts/build_populace_state_slices.py under policyengine-us 2.2.1, weights unchanged). The 51 slices were checked to partition the release (1586908 household rows, household weight 122,537,091.89). A state reform's measure is defined only for its state's residents, so its total on the slice is its total on the national-scope file. Legacy would_claim_wic mapped onto takes_up_wic_if_eligible as in produce_reform_validation.py.",
+ "_slices": {
+  "CA": {
+   "households": 162907,
+   "household_weight": 13857962.027970642,
+   "effective_sample_size": 1145.7926586188773,
+   "sha256": "1e4f06118b4a99a2ae05b1159e24b7b207f1a5a87fad2977971ac1695a4f44ef"
+  },
+  "CO": {
+   "households": 30033,
+   "household_weight": 2160542.4293909846,
+   "effective_sample_size": 233.46104018948168,
+   "sha256": "de47301b005023a431ca989b9fa5924ec2266f4ffccf20bc73e03b3d6c7a9603"
+  },
+  "CT": {
+   "households": 18356,
+   "household_weight": 1353740.8421714525,
+   "effective_sample_size": 233.62979455461632,
+   "sha256": "d685cace2e33c049ccdec0109cade2b627309c3a4a8f86de20db48631068a59a"
+  },
+  "GA": {
+   "households": 50222,
+   "household_weight": 3828609.8474950893,
+   "effective_sample_size": 299.3877995597597,
+   "sha256": "cc24db103ab85852faf46df38ca1e441e9424ff1bbecec0a729c46489fb5419a"
+  },
+  "IA": {
+   "households": 17103,
+   "household_weight": 1213155.3673486696,
+   "effective_sample_size": 202.55437337747287,
+   "sha256": "cf64018c121aa13b674340a269d8bb0ed1f9af4593e37b30bdeebc57b252eded"
+  },
+  "ID": {
+   "households": 9670,
+   "household_weight": 630860.4657887452,
+   "effective_sample_size": 287.7337803561012,
+   "sha256": "0b8b2096f047316ba7ee1ed284fc5256807aa84f72712bf51d5fbc6d0cee5912"
+  },
+  "KS": {
+   "households": 15107,
+   "household_weight": 1112637.2553042572,
+   "effective_sample_size": 245.36572798879612,
+   "sha256": "3b8e3524d16f4675c43bfcbd19e21938e42ab233acc9a7f7446a6aa2df608359"
+  },
+  "MD": {
+   "households": 28394,
+   "household_weight": 2293422.8833905384,
+   "effective_sample_size": 193.35489453190198,
+   "sha256": "e6d28d741a1bc79d89ad4e02ef8aca9d24523cc62f703b0c960301306baf411a"
+  },
+  "MI": {
+   "households": 48666,
+   "household_weight": 3762770.4220594,
+   "effective_sample_size": 349.8376709003794,
+   "sha256": "b13cec5c497e484fb4fff8ecc541576f8d9dba5aafd89b22179bab2e62113d76"
+  },
+  "ND": {
+   "households": 4718,
+   "household_weight": 300935.26444303757,
+   "effective_sample_size": 243.2073822736143,
+   "sha256": "3a763c898412c7883bfec1068d090e88eb72fe388b688ee3e69b9f1d92a88ef6"
+  },
+  "OK": {
+   "households": 18618,
+   "household_weight": 1500646.2992188379,
+   "effective_sample_size": 237.2825851033332,
+   "sha256": "dcd567cbea2efb77ce8cbc0c9039e171a89905f34dbc14845ada715dd6a6a050"
+  }
+ }
+}
