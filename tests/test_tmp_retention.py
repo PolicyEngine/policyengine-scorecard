@@ -4,8 +4,8 @@ Inner pytest sessions run under the repository's own pytest.ini and check
 what its comment says. A passing test's tmp_path goes when the test ends.
 A test whose body fails or skips keeps its folder. A test whose error is in
 setup or teardown keeps nothing. A successful session deletes its
-automatically chosen basetemp. Under pytest's default policy ("all"), every one of those
-folders would stay.
+automatically chosen basetemp. Under pytest's default policy ("all"), all of
+those folders would stay.
 """
 
 import sys
@@ -92,3 +92,16 @@ def test_a_passing_session_leaves_no_basetemp(pytester, monkeypatch):
     sessions = [p for p in root.glob("pytest-of-*/pytest-*") if p.is_dir()]
     assert sessions == [], sessions
     assert list(root.rglob("evidence")) == []
+
+
+def test_a_passing_session_keeps_an_explicit_basetemp(pytester):
+    pytester.makefile(".ini", pytest=INI.read_text())
+    pytester.makepyfile(
+        test_passing="def test_writes(tmp_path):\n"
+        "    (tmp_path / 'evidence').write_text('x')\n"
+    )
+    basetemp = pytester.path / "explicit-basetemp"
+    result = pytester.runpytest("-p", "no:cacheprovider", f"--basetemp={basetemp}")
+    result.assert_outcomes(passed=1)
+    assert basetemp.is_dir()
+    assert list(basetemp.rglob("evidence")) == []

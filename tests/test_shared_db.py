@@ -179,6 +179,17 @@ def test_the_session_check_catches_a_journal_left_beside_the_share(tmp_path):
         (share.parent / f"{share.name}-journal").write_bytes(b"")
 
 
+def test_the_session_check_catches_a_direct_reader_changing_only_mode(tmp_path):
+    source = _small_database(tmp_path / "source.db")
+    with (
+        pytest.raises(
+            shared_db.SharedDatabaseWritten, match="changed during the session"
+        ),
+        shared_db.read_only_share(source, _folder(tmp_path, "share")) as share,
+    ):
+        share.chmod(0o644)
+
+
 def test_the_per_test_check_names_the_test_that_wrote(tmp_path):
     source = _small_database(tmp_path / "source.db")
     with shared_db.read_only_share(source, _folder(tmp_path, "share")) as share:
@@ -213,6 +224,17 @@ def test_a_failed_reader_that_replaces_the_share_is_named(tmp_path):
         share.symlink_to(source)
         raise RuntimeError("reader failed")
     assert stat.S_IMODE(source.stat().st_mode) == 0o600
+
+
+def test_guard_restores_permissions_without_reopening_the_share(tmp_path):
+    source = _small_database(tmp_path / "source.db")
+    with shared_db.read_only_share(source, _folder(tmp_path, "share")) as share:
+        with (
+            pytest.raises(shared_db.SharedDatabaseWritten, match="test_locks"),
+            shared_db.unchanged_by(share, "tests/x.py::test_locks"),
+        ):
+            share.chmod(0o000)
+        assert stat.S_IMODE(share.stat().st_mode) == 0o444
 
 
 def test_only_the_reader_that_leaves_a_sidecar_is_named(tmp_path):

@@ -41,20 +41,28 @@ class StaleDatabaseWarning(UserWarning):
 
 
 def sha256(path) -> str:
-    digest = hashlib.sha256()
     with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+        return hashlib.file_digest(fh, "sha256").hexdigest()
 
 
-def signature(path) -> tuple | None:
-    """File metadata for detecting writes and replacements."""
+def _stat(path) -> os.stat_result | None:
     try:
-        st = os.lstat(path)
+        return os.lstat(path)
     except FileNotFoundError:
         return None
-    return (st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns, st.st_mode)
+
+
+def _signature(st: os.stat_result | None) -> tuple | None:
+    if st is None:
+        return None
+    return (
+        st.st_dev,
+        st.st_ino,
+        st.st_size,
+        st.st_mtime_ns,
+        st.st_ctime_ns,
+        st.st_mode,
+    )
 
 
 def siblings(path) -> list[str]:
@@ -110,62 +118,75 @@ def bring_up_to_date(path) -> bool:
     not the code's)."""
     from scorecard_db import ScorecardDB
 
-    before = signature(path)
+    before = _signature(_stat(path))
     ScorecardDB(path).close()
-    return signature(path) != before
+    return _signature(_stat(path)) != before
 
 
 @contextlib.contextmanager
 def read_only_share(source, directory, prepare=None):
-    """Yield a read-only snapshot of ``source`` in ``directory``, once
-    ``prepare(path)``, if given, has run on it while it is still writable.
-    On exit, raise SharedDatabaseWritten if its bytes changed or a sidecar
-    file appeared, after making it writable again so pytest can delete it."""
+    """Yield a read-only snapshot after any preparation has run.
+
+    Check the share's identity, mode, bytes and sidecars at session teardown.
+    Keep the original file open so cleanup acts on it even if the path changes.
+    """
     path = Path(directory) / Path(source).name
     snapshot(source, path)
     if prepare is not None:
         path.chmod(stat.S_IMODE(path.stat().st_mode) | stat.S_IWUSR)
         prepare(path)
     path.chmod(0o444)
-    inode = path.stat().st_ino
-    expected = sha256(path)
-    try:
-        yield path
-    finally:
-        found = None
-        current = signature(path)
-        if current is not None and current[0] == inode and stat.S_ISREG(current[-1]):
-            path.chmod(0o644)
-            found = sha256(path)
-        extra = siblings(path)
-        if found != expected or extra:
-            raise SharedDatabaseWritten(
-                f"the shared read-only database {path} changed during the "
-                f"session: sha256 {expected} -> {found}, files beside it {extra}"
-            )
+    with path.open("rb") as original:
+        before = os.fstat(original.fileno())
+        expected = hashlib.file_digest(original, "sha256").hexdigest()
+        try:
+            yield path
+        finally:
+            original.seek(0)
+            found = hashlib.file_digest(original, "sha256").hexdigest()
+            after = _stat(path)
+            extra = siblings(path)
+            os.fchmod(original.fileno(), 0o644)
+            if (
+                after is None
+                or not os.path.samestat(before, after)
+                or before.st_mode != after.st_mode
+                or found != expected
+                or extra
+            ):
+                raise SharedDatabaseWritten(
+                    f"the shared read-only database {path} changed during the "
+                    f"session: signature {_signature(before)} -> {_signature(after)}, "
+                    f"sha256 {expected} -> {found}, files beside it {extra}"
+                )
 
 
 @contextlib.contextmanager
 def unchanged_by(path, who: str):
-    """Raise SharedDatabaseWritten if ``path`` changes inside the block."""
-    before = signature(path)
+    """Raise SharedDatabaseWritten if the reader changes the share."""
+    before = _stat(path)
     before_extra = siblings(path)
-    try:
-        yield path
-    finally:
-        after = signature(path)
-        after_extra = siblings(path)
-        if after != before or after_extra != before_extra:
-            if (
-                before
-                and after
-                and after[0] == before[0]
-                and stat.S_ISREG(after[-1])
-                and after[-1] != before[-1]
-            ):
-                os.chmod(path, stat.S_IMODE(before[-1]))
-            raise SharedDatabaseWritten(
-                f"{who} changed the shared read-only database {path}: "
-                f"signature {before} -> {after}, "
-                f"files beside it {before_extra} -> {after_extra}"
-            )
+    with contextlib.ExitStack() as opened:
+        fd = None
+        if before is not None and stat.S_ISREG(before.st_mode):
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            opened.callback(os.close, fd)
+        try:
+            yield path
+        finally:
+            after = _stat(path)
+            after_extra = siblings(path)
+            if _signature(after) != _signature(before) or after_extra != before_extra:
+                if (
+                    fd is not None
+                    and after is not None
+                    and os.path.samestat(before, after)
+                    and before.st_mode != after.st_mode
+                    and os.path.samestat(before, os.fstat(fd))
+                ):
+                    os.fchmod(fd, stat.S_IMODE(before.st_mode))
+                raise SharedDatabaseWritten(
+                    f"{who} changed the shared read-only database {path}: "
+                    f"signature {_signature(before)} -> {_signature(after)}, "
+                    f"files beside it {before_extra} -> {after_extra}"
+                )

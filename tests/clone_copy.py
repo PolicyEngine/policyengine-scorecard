@@ -25,6 +25,8 @@ import os
 import shutil
 import stat
 import sys
+from pathlib import Path
+from uuid import uuid4
 
 __all__ = ["clone", "copy", "copy2", "copyfile", "copytree"]
 
@@ -55,12 +57,15 @@ def clone(src, dst) -> bool:
     return _clonefile(os.fsencode(src), os.fsencode(dst), _CLONE_NOOWNERCOPY) == 0
 
 
-def _umask() -> int:
-    """The process umask now. Only setting it reads it, so set it straight
-    back (the tests that use this module run one thread each)."""
-    mask = os.umask(0o022)
-    os.umask(mask)
-    return mask
+def _new_file_mode(dst) -> int:
+    """Let the filesystem apply the process umask to a new file."""
+    probe = Path(os.fsdecode(dst)).with_name(f".clone-mode-{uuid4().hex}")
+    fd = os.open(probe, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+    try:
+        return stat.S_IMODE(os.fstat(fd).st_mode)
+    finally:
+        os.close(fd)
+        probe.unlink()
 
 
 def _clear_flags(path) -> int:
@@ -84,7 +89,7 @@ def copyfile(src, dst, *, follow_symlinks=True):
     """shutil.copyfile: the bytes, a new file's mode and the current time."""
     if follow_symlinks and clone(src, dst):
         _clear_flags(dst)
-        os.chmod(dst, 0o666 & ~_umask())
+        os.chmod(dst, _new_file_mode(dst))
         os.utime(dst)
         return dst
     return shutil.copyfile(src, dst, follow_symlinks=follow_symlinks)
