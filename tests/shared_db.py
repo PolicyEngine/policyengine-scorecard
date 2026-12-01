@@ -23,14 +23,19 @@ code or another branch is migrated in the share, never in place.
 from __future__ import annotations
 
 import contextlib
+import errno
 import hashlib
+import json
 import os
 import sqlite3
 import stat
+import subprocess
+import sys
 from pathlib import Path
 from typing import BinaryIO
 
 import clone_copy
+from shared_db_paths import watch_directories
 
 
 class SharedDatabaseWritten(AssertionError):
@@ -75,41 +80,120 @@ def siblings(path) -> list[str] | None:
         return None
 
 
-def snapshot(source, dest, copy=clone_copy.copy2):
-    """Copy the SQLite database at ``source`` to the new path ``dest`` as
-    its readers see it, and return ``dest``.
+def snapshot(source, dest, *, metadata=True, before_copy=None):
+    """Copy the database to a new path as its readers see it.
 
-    A file copy alone can catch the database mid-write. A writer that died
-    inside a transaction (an interrupted build or ingest, which write
-    data/scorecard.db in place) leaves its uncommitted pages in the file and
-    the originals in a hot journal beside it, and a live writer can change
-    the file while the copy runs. So the copy runs inside a read
-    transaction on ``source``, as a reader's query would: SQLite first rolls
-    back a hot journal (in place, as every reader of the file would), and a
-    writer cannot change the file until the copy ends; one that holds it
-    makes this wait, for up to a minute. A database in WAL mode keeps
-    committed pages in its -wal file, which a file copy misses, so it goes
-    through SQLite's backup API instead, into a copy in rollback mode; when
-    this is the last connection to close, SQLite checkpoints the -wal file
-    into the source and removes it, as any reader's last close does.
+    A separate process owns the read transaction and the copy. Closing a
+    file descriptor in the caller therefore cannot release the copy's SQLite
+    locks. The optional hook lets tests pause the copy after the lock is held.
     """
-    uri = Path(source).resolve().as_uri() + "?mode=rw"  # never create it
-    conn = sqlite3.connect(uri, uri=True, timeout=60, isolation_level=None)
-    try:
-        conn.execute("BEGIN")
-        conn.execute("SELECT COUNT(*) FROM sqlite_master").fetchone()
-        if conn.execute("PRAGMA journal_mode").fetchone()[0] == "wal":
-            target = sqlite3.connect(dest)
-            try:
-                conn.backup(target)
-                target.execute("PRAGMA journal_mode=DELETE")
-            finally:
-                target.close()
-        else:
-            copy(source, dest)
-    finally:
-        conn.close()  # ends the read transaction
+    _snapshot_identity(source, dest, metadata=metadata, before_copy=before_copy)
     return Path(dest)
+
+
+def _snapshot_identity(source, dest, *, metadata=True, before_copy=None) -> tuple:
+    args = [
+        sys.executable,
+        "-B",
+        str(Path(__file__).resolve()),
+        str(Path(source).resolve()),
+        str(Path(dest).absolute()),
+        str(int(metadata)),
+        str(int(before_copy is not None)),
+    ]
+    with subprocess.Popen(
+        args,
+        stdin=subprocess.PIPE if before_copy is not None else subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    ) as worker:
+        first = ""
+        if before_copy is not None:
+            first = worker.stdout.readline()
+            if first == "locked\n":
+                first = ""
+                before_copy()
+                worker.stdin.write("copy\n")
+                worker.stdin.flush()
+        output, errors = worker.communicate()
+        if worker.returncode:
+            if first or output:
+                name, message, code, code_name = json.loads(first + output)
+                error = getattr(sqlite3, name)(message)
+                if code is not None:
+                    error.sqlite_errorcode = code
+                    error.sqlite_errorname = code_name
+                raise error
+            raise RuntimeError(
+                f"could not snapshot {source} to {dest}: {errors.strip()}"
+            )
+    return tuple(json.loads(output))
+
+
+def _open_descriptors() -> set[int]:
+    directory = "/dev/fd" if sys.platform == "darwin" else "/proc/self/fd"
+    return {int(name) for name in os.listdir(directory) if name.isdecimal()}
+
+
+def _descriptor_stat(fd):
+    try:
+        return os.fstat(fd)
+    except OSError as error:
+        # Listing /dev/fd can include the descriptor used for the listing.
+        if error.errno == errno.EBADF:
+            return None
+        raise
+
+
+def _is_same_open_file(fd, expected) -> bool:
+    observed = _descriptor_stat(fd)
+    return observed is not None and os.path.samestat(observed, expected)
+
+
+def _snapshot_worker(source: Path, dest: Path, metadata: bool, paused: bool):
+    try:
+        original = source.open("rb")
+    except FileNotFoundError as error:
+        raise sqlite3.OperationalError(
+            f"unable to open database file: {source}"
+        ) from error
+
+    with original:
+        descriptors = {
+            fd for fd in _open_descriptors() if _descriptor_stat(fd) is not None
+        }
+        uri = source.as_uri() + "?mode=rw"
+        with contextlib.closing(
+            sqlite3.connect(uri, uri=True, timeout=60, isolation_level=None)
+        ) as conn:
+            _copy_under_read_lock(conn, original, descriptors, dest, metadata, paused)
+
+
+def _copy_under_read_lock(conn, original, descriptors, dest, metadata, paused):
+    conn.execute("BEGIN")
+    conn.execute("SELECT COUNT(*) FROM sqlite_master").fetchone()
+    actual = os.fstat(original.fileno())
+    if not any(
+        _is_same_open_file(fd, actual) for fd in _open_descriptors() - descriptors
+    ):
+        raise sqlite3.OperationalError(
+            "SQLite did not lock the file pinned for the snapshot"
+        )
+    wal = conn.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+    if paused:
+        print("locked", flush=True)
+        if sys.stdin.readline() != "copy\n":
+            raise SystemExit(0)
+    if wal:
+        # The locked base file alone misses committed WAL pages. The backup
+        # reads the connection's snapshot and leaves a copy in rollback mode.
+        dest.touch(exist_ok=False)
+        with contextlib.closing(sqlite3.connect(dest)) as target:
+            conn.backup(target)
+            target.execute("PRAGMA journal_mode=DELETE")
+    else:
+        clone_copy.copy_from_file(original, dest, metadata=metadata)
 
 
 def bring_up_to_date(path) -> bool:
@@ -156,48 +240,58 @@ class ReadOnlyShare:
     @contextlib.contextmanager
     def unchanged_by(self, who: str):
         """Give a reader the sealed file and report changes at teardown."""
-        before = _stat(self.path)
-        before_extra = siblings(self.path)
-        if not self._can_read(before, before_extra):
-            raise SharedDatabaseWritten(
-                f"the shared read-only database {self.path} is unavailable to {who}: "
-                f"expected {_signature(self._sealed)}, found {_signature(before)}, "
-                f"files beside it {before_extra}"
-            )
-        try:
-            yield self.path
-        finally:
+        with contextlib.ExitStack() as watching:
             try:
-                after = _stat(self.path)
-                after_extra = siblings(self.path)
-            finally:
-                if os.fstat(self._fd).st_mode != self._sealed.st_mode:
-                    os.fchmod(self._fd, stat.S_IMODE(self._sealed.st_mode))
-            metadata_changed = (
-                _signature(after) != _signature(before) or after_extra != before_extra
-            )
-            if metadata_changed:
-                # A repaired mode or signature cannot establish that the
-                # original bytes will stay unchanged for later readers.
-                self._recheck_contents = True
-            contents_changed = (
-                self._recheck_contents and self._digest() != self._expected
-            )
-            if metadata_changed or contents_changed:
-                raise SharedDatabaseWritten(
-                    f"{who} changed the shared read-only database {self.path}: "
-                    f"signature {_signature(before)} -> {_signature(after)}, "
-                    f"files beside it {before_extra} -> {after_extra}, "
-                    f"contents changed: {contents_changed}"
+                directories_changed = watching.enter_context(
+                    watch_directories(self.path)
                 )
+            except OSError as error:
+                raise SharedDatabaseWritten(
+                    f"the shared read-only database {self.path} is unavailable to {who}"
+                ) from error
+            before = _stat(self.path)
+            before_extra = siblings(self.path)
+            if not self._can_read(before, before_extra):
+                raise SharedDatabaseWritten(
+                    f"the shared read-only database {self.path} is unavailable to {who}: "
+                    f"expected {_signature(self._sealed)}, found {_signature(before)}, "
+                    f"files beside it {before_extra}"
+                )
+            try:
+                yield self.path
+            finally:
+                try:
+                    after = _stat(self.path)
+                    after_extra = siblings(self.path)
+                finally:
+                    mode_changed = os.fstat(self._fd).st_mode != self._sealed.st_mode
+                    if mode_changed:
+                        os.fchmod(self._fd, stat.S_IMODE(self._sealed.st_mode))
+                path_changed = directories_changed()
+                metadata_changed = (
+                    mode_changed
+                    or path_changed
+                    or _signature(after) != _signature(before)
+                    or after_extra != before_extra
+                )
+                if metadata_changed:
+                    self._recheck_contents = True
+                contents_changed = (
+                    self._recheck_contents and self._digest() != self._expected
+                )
+                if metadata_changed or contents_changed:
+                    raise SharedDatabaseWritten(
+                        f"{who} changed the shared read-only database {self.path}: "
+                        f"signature {_signature(before)} -> {_signature(after)}, "
+                        f"files beside it {before_extra} -> {after_extra}, "
+                        f"directory entries changed: {path_changed}, "
+                        f"contents changed: {contents_changed}"
+                    )
 
     def finish(self):
-        try:
-            found = self._digest()
-            after = _stat(self.path)
-            extra = siblings(self.path)
-        finally:
-            os.fchmod(self._fd, 0o644)
+        found = self._digest()
+        after = _stat(self.path)
+        extra = siblings(self.path)
         if not self._is_sealed(after) or found != self._expected or extra != []:
             raise SharedDatabaseWritten(
                 f"the shared read-only database {self.path} changed during the "
@@ -213,15 +307,52 @@ def read_only_share(source, directory, prepare=None):
     Check the share's identity, mode, bytes and sidecars at session teardown.
     Keep the original file open so cleanup acts on it even if the path changes.
     """
-    path = Path(directory) / Path(source).name
-    snapshot(source, path)
-    if prepare is not None:
-        path.chmod(stat.S_IMODE(path.stat().st_mode) | stat.S_IWUSR)
-        prepare(path)
-    path.chmod(0o444)
-    with path.open("rb") as original:
-        share = ReadOnlyShare(path, original)
+    path = Path(directory).resolve(strict=True) / Path(source).name
+    copied = _snapshot_identity(source, path)
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as original:
+        fd = original.fileno()
+        if _signature(os.fstat(fd)) != copied:
+            raise SharedDatabaseWritten(
+                f"the database share {path} was replaced during setup"
+            )
+        if prepare is not None:
+            os.fchmod(fd, stat.S_IMODE(os.fstat(fd).st_mode) | stat.S_IWUSR)
+            prepare(path)
+        before_seal = os.fstat(fd)
+        current = _stat(path)
+        if current is None or not os.path.samestat(before_seal, current):
+            raise SharedDatabaseWritten(
+                f"the database share {path} was replaced during setup"
+            )
         try:
-            yield share
+            os.fchmod(fd, 0o444)
+            share = ReadOnlyShare(path, original)
+            if not share._is_sealed(_stat(path)):
+                raise SharedDatabaseWritten(
+                    f"the database share {path} was replaced during setup"
+                )
+            try:
+                yield share
+            finally:
+                share.finish()
         finally:
-            share.finish()
+            os.fchmod(fd, stat.S_IMODE(before_seal.st_mode))
+
+
+if __name__ == "__main__":
+    source, target, metadata, paused = sys.argv[1:]
+    try:
+        _snapshot_worker(Path(source), Path(target), metadata == "1", paused == "1")
+        print(json.dumps(_signature(Path(target).lstat())))
+    except sqlite3.Error as error:
+        print(
+            json.dumps(
+                (
+                    type(error).__name__,
+                    str(error),
+                    getattr(error, "sqlite_errorcode", None),
+                    getattr(error, "sqlite_errorname", None),
+                )
+            )
+        )
+        raise SystemExit(1)

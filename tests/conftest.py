@@ -16,7 +16,6 @@ import sys
 import warnings
 from pathlib import Path
 
-import clone_copy
 import pytest
 import shared_db
 
@@ -74,6 +73,6 @@ def readonly_scorecard_db(_shared_scorecard_db, request):
 def writable_scorecard_db(tmp_path):
     """A private copy of the built database for a test that writes to it:
     a clone on APFS, where unmodified blocks stay shared."""
-    path = shared_db.snapshot(_DB, tmp_path / "scorecard.db", clone_copy.copy)
+    path = shared_db.snapshot(_DB, tmp_path / "scorecard.db", metadata=False)
     path.chmod(stat.S_IMODE(path.stat().st_mode) | stat.S_IWUSR)
     return path

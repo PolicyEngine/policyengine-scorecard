@@ -152,6 +152,7 @@ def test_the_session_check_catches_any_byte_changed(tmp_path_factory, where, fli
     # One folder per example, deleted as the example ends.
     with tempfile.TemporaryDirectory(dir=tmp_path_factory.getbasetemp()) as d:
         source = _small_database(Path(d) / "source.db")
+        source.chmod(0o644)
         offset = int(where * source.stat().st_size)
         with (
             pytest.raises(shared_db.SharedDatabaseWritten) if flip else _passes(),
@@ -210,37 +211,50 @@ def test_the_per_test_check_names_the_test_that_wrote(tmp_path):
             assert conn.execute("SELECT COUNT(*) FROM t").fetchone() == (500,)
 
 
+@contextlib.contextmanager
+def _record_reader_error(errors):
+    try:
+        yield
+    except shared_db.SharedDatabaseWritten as error:
+        errors.append(str(error))
+
+
 def test_a_failed_reader_that_replaces_the_share_is_named(tmp_path):
     source = _small_database(tmp_path / "source.db")
     source.chmod(0o600)
+    errors = []
     with (
         pytest.raises(
             shared_db.SharedDatabaseWritten, match="changed during the session"
         ),
         shared_db.read_only_share(source, _folder(tmp_path, "share")) as share,
-        pytest.raises(shared_db.SharedDatabaseWritten, match="test_replaces"),
+        _record_reader_error(errors),
         share.unchanged_by("tests/x.py::test_replaces"),
     ):
         share.path.unlink()
         share.path.symlink_to(source)
         raise RuntimeError("reader failed")
+    assert len(errors) == 1 and "test_replaces changed" in errors[0]
     assert stat.S_IMODE(source.stat().st_mode) == 0o600
 
 
 def test_teardown_names_reader_even_if_share_directory_was_replaced(tmp_path):
     source = _small_database(tmp_path / "source.db")
+    source.chmod(0o644)
     directory = _folder(tmp_path, "share")
     parked = tmp_path / "parked"
+    errors = []
     with (
         pytest.raises(
             shared_db.SharedDatabaseWritten, match="changed during the session"
         ),
         shared_db.read_only_share(source, directory) as share,
-        pytest.raises(shared_db.SharedDatabaseWritten, match="test_replaces_parent"),
+        _record_reader_error(errors),
         share.unchanged_by("tests/x.py::test_replaces_parent"),
     ):
         directory.rename(parked)
         directory.touch()
+    assert len(errors) == 1 and "test_replaces_parent changed" in errors[0]
     assert stat.S_IMODE((parked / source.name).stat().st_mode) == 0o644
 
 
@@ -257,28 +271,32 @@ def test_guard_restores_permissions_without_reopening_the_share(tmp_path):
 
 def test_only_the_reader_that_leaves_a_sidecar_is_named(tmp_path):
     source = _small_database(tmp_path / "source.db")
+    errors = []
     with (
         pytest.raises(shared_db.SharedDatabaseWritten, match="-journal"),
         shared_db.read_only_share(source, _folder(tmp_path, "share")) as share,
     ):
         with (
-            pytest.raises(shared_db.SharedDatabaseWritten, match="test_leaves"),
+            _record_reader_error(errors),
             share.unchanged_by("tests/x.py::test_leaves"),
         ):
             share.path.with_name(f"{share.path.name}-journal").touch()
         assert share.path.is_file()
         with (
-            pytest.raises(shared_db.SharedDatabaseWritten, match="is unavailable to"),
+            _record_reader_error(errors),
             share.unchanged_by("tests/x.py::test_reads_after"),
         ):
-            pytest.fail("a reader got the share with a sidecar")
+            pass
+    assert len(errors) == 2
+    assert "test_leaves changed" in errors[0]
+    assert "is unavailable to tests/x.py::test_reads_after" in errors[1]
 
 
 def test_a_reader_cannot_hide_a_sidecar_by_making_the_share_unlistable(
     tmp_path, monkeypatch
 ):
     source = _small_database(tmp_path / "source.db")
-    directory = _folder(tmp_path, "share")
+    directory = _folder(tmp_path, "share").resolve()
     real_iterdir = Path.iterdir
 
     def deny_share_listing(path):
@@ -286,6 +304,7 @@ def test_a_reader_cannot_hide_a_sidecar_by_making_the_share_unlistable(
             raise PermissionError(path)
         return real_iterdir(path)
 
+    errors = []
     with (
         pytest.raises(
             shared_db.SharedDatabaseWritten, match="changed during the session"
@@ -293,17 +312,105 @@ def test_a_reader_cannot_hide_a_sidecar_by_making_the_share_unlistable(
         shared_db.read_only_share(source, directory) as share,
     ):
         with (
-            pytest.raises(shared_db.SharedDatabaseWritten, match="test_hides_sidecar"),
+            _record_reader_error(errors),
             share.unchanged_by("tests/x.py::test_hides_sidecar"),
         ):
             share.path.with_name(f"{share.path.name}-journal").touch()
             monkeypatch.setattr(Path, "iterdir", deny_share_listing)
-        assert share.path.is_file()  # Listing can fail while lookup still works.
+        assert share.path.is_file()  # Lookup still works when listing fails.
         with (
-            pytest.raises(shared_db.SharedDatabaseWritten, match="is unavailable to"),
+            _record_reader_error(errors),
             share.unchanged_by("tests/x.py::test_reads_after"),
         ):
-            pytest.fail("a reader got a share with a directory it could not list")
+            pass
+    assert len(errors) == 2
+    assert "test_hides_sidecar changed" in errors[0]
+    assert "is unavailable to tests/x.py::test_reads_after" in errors[1]
+
+
+@pytest.mark.parametrize("ancestor", [False, True], ids=["parent", "ancestor"])
+def test_reader_is_named_after_temporary_directory_replacement(tmp_path, ancestor):
+    source = _rows_database(tmp_path / "source.db", rows=5)
+    parent = _folder(tmp_path, "parent")
+    directory = _folder(parent, "share")
+    swapped = parent if ancestor else directory
+    parked = tmp_path / "parked"
+    replacement = _folder(tmp_path, "replacement")
+    replacement_dir = _folder(replacement, directory.name) if ancestor else replacement
+    _rows_database(replacement_dir / source.name, rows=1)
+    errors = []
+    with (
+        shared_db.read_only_share(source, directory) as share,
+        _record_reader_error(errors),
+        share.unchanged_by("tests/x.py::test_replaces_directory") as path,
+    ):
+        swapped.rename(parked)
+        replacement.rename(swapped)
+        try:
+            rows = _values(path)
+        finally:
+            swapped.rename(replacement)
+            parked.rename(swapped)
+    assert rows == {"committed": 5} or (
+        len(errors) == 1 and "test_replaces_directory changed" in errors[0]
+    ), (rows, errors)
+
+
+def test_reader_is_named_after_transient_wal(tmp_path):
+    source = _small_database(tmp_path / "source.db")
+    errors = []
+    with (
+        shared_db.read_only_share(source, _folder(tmp_path, "share")) as share,
+        _record_reader_error(errors),
+        share.unchanged_by("tests/x.py::test_transient_wal") as path,
+    ):
+        wal = path.with_name(f"{path.name}-wal")
+        wal.touch()
+        wal.unlink()
+    assert len(errors) == 1 and "test_transient_wal changed" in errors[0]
+
+
+def test_session_restores_the_mode_before_sealing(tmp_path):
+    source = _small_database(tmp_path / "source.db")
+    source.chmod(0o600)
+    with shared_db.read_only_share(source, _folder(tmp_path, "share")) as share:
+        path = share.path
+        assert stat.S_IMODE(path.stat().st_mode) == 0o444
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+
+
+def test_first_digest_failure_restores_the_mode_before_sealing(tmp_path, monkeypatch):
+    source = _small_database(tmp_path / "source.db")
+    source.chmod(0o600)
+    directory = _folder(tmp_path, "share")
+
+    def digest_failure(self):
+        raise OSError("first digest failed")
+
+    monkeypatch.setattr(shared_db.ReadOnlyShare, "_digest", digest_failure)
+    with (
+        pytest.raises(OSError, match="first digest failed"),
+        shared_db.read_only_share(source, directory),
+    ):
+        pytest.fail("a share was yielded without its first digest")
+    assert stat.S_IMODE((directory / source.name).stat().st_mode) == 0o600
+
+
+def test_setup_rejects_a_replacement_left_by_prepare(tmp_path):
+    source = _small_database(tmp_path / "source.db")
+    directory = _folder(tmp_path, "share")
+    parked = tmp_path / "original.db"
+
+    def replace(path):
+        path.rename(parked)
+        _small_database(path).chmod(0o640)
+
+    with (
+        pytest.raises(shared_db.SharedDatabaseWritten, match="replaced during setup"),
+        shared_db.read_only_share(source, directory, replace),
+    ):
+        pytest.fail("setup returned a replacement database")
+    assert stat.S_IMODE((directory / source.name).stat().st_mode) == 0o640
 
 
 def test_a_reader_cannot_open_a_share_changed_by_an_earlier_test(tmp_path):
@@ -331,6 +438,7 @@ def test_repaired_share_keeps_checking_bytes_when_metadata_stays_equal(
 ):
     source = _small_database(tmp_path / "source.db")
     with shared_db.read_only_share(source, _folder(tmp_path, "share")) as share:
+        sealed = share.path.lstat()
         original = share.path.read_bytes()[100:101]
         with (
             pytest.raises(shared_db.SharedDatabaseWritten, match="test_unlocks"),
@@ -341,25 +449,26 @@ def test_repaired_share_keeps_checking_bytes_when_metadata_stays_equal(
         with share.unchanged_by("tests/x.py::test_reads_repaired") as path:
             assert path.read_bytes()[100:101] == original
 
-        observed = share.path.lstat()
-        with monkeypatch.context() as mock:
-            mock.setattr(shared_db, "_stat", lambda _: observed)
-            with (
-                pytest.raises(
-                    shared_db.SharedDatabaseWritten,
-                    match="test_changes_bytes.*contents changed: True",
-                ),
-                share.unchanged_by("tests/x.py::test_changes_bytes"),
-            ):
-                _overwrite(share.path, 100, bytes([original[0] ^ 0xFF]))
-            with (
-                pytest.raises(
-                    shared_db.SharedDatabaseWritten, match="is unavailable to"
-                ),
-                share.unchanged_by("tests/x.py::test_reads_after"),
-            ):
-                pytest.fail("a reader got the modified share")
-        _overwrite(share.path, 100, original)
+        try:
+            with monkeypatch.context() as mock:
+                mock.setattr(shared_db, "_stat", lambda _: sealed)
+                with (
+                    pytest.raises(
+                        shared_db.SharedDatabaseWritten,
+                        match="test_changes_bytes.*contents changed: True",
+                    ),
+                    share.unchanged_by("tests/x.py::test_changes_bytes"),
+                ):
+                    _overwrite(share.path, 100, bytes([original[0] ^ 0xFF]))
+                with (
+                    pytest.raises(
+                        shared_db.SharedDatabaseWritten, match="is unavailable to"
+                    ),
+                    share.unchanged_by("tests/x.py::test_reads_after"),
+                ):
+                    pytest.fail("a reader got the modified share")
+        finally:
+            _overwrite(share.path, 100, original)
 
 
 # --- copying a database mid-write --------------------------------------------
@@ -409,7 +518,7 @@ def _snapshot_by(how: str, source: Path, scratch: Path) -> dict:
     if how == "share":
         with shared_db.read_only_share(source, _folder(scratch, "share")) as share:
             return _values(share.path)
-    copy = shared_db.snapshot(source, scratch / "private.db", clone_copy.copy)
+    copy = shared_db.snapshot(source, scratch / "private.db", metadata=False)
     return _values(copy)
 
 
@@ -491,23 +600,83 @@ def test_no_writer_commits_while_a_copy_runs(tmp_path):
     source = _rows_database(tmp_path / "source.db", rows=500)
     copy_called = False
 
-    def copy_while_a_writer_tries(src, dst):
+    def writer_tries_while_locked():
         nonlocal copy_called
         copy_called = True
-        writer = sqlite3.connect(src, timeout=0, isolation_level=None)
+        writer = sqlite3.connect(source, timeout=0, isolation_level=None)
         try:
             with pytest.raises(sqlite3.OperationalError, match="locked"):
                 writer.execute("UPDATE t SET s = 'during the copy'")
         finally:
             writer.close()
-        return clone_copy.copy2(src, dst)
 
-    copy = shared_db.snapshot(source, tmp_path / "copy.db", copy_while_a_writer_tries)
+    copy = shared_db.snapshot(
+        source, tmp_path / "copy.db", before_copy=writer_tries_while_locked
+    )
     assert copy_called
     assert _values(copy) == {"committed": 500}
     with contextlib.closing(sqlite3.connect(source, isolation_level=None)) as writer:
         writer.execute("UPDATE t SET s = 'after the copy'")
     assert _values(source) == {"after the copy": 500}
+
+
+_TRY_WRITER = """
+import sqlite3, sys
+conn = sqlite3.connect(sys.argv[1], timeout=0, isolation_level=None)
+try:
+    conn.execute("UPDATE t SET s = 'new value'")
+except sqlite3.OperationalError as error:
+    if error.sqlite_errorcode != sqlite3.SQLITE_BUSY:
+        raise
+    print("busy")
+else:
+    print("committed")
+finally:
+    conn.close()
+"""
+
+
+def test_snapshot_lock_outlives_a_second_snapshot_in_the_caller(tmp_path):
+    source = _rows_database(tmp_path / "source.db", rows=5)
+
+    def try_writer():
+        return subprocess.run(
+            [sys.executable, "-c", _TRY_WRITER, str(source)],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+
+    def raw_source_read():
+        with source.open("rb") as fh:
+            assert fh.read(16) == b"SQLite format 3\0"
+
+    during = []
+
+    def take_second_snapshot():
+        during.append(try_writer())
+        shared_db.snapshot(source, tmp_path / "second.db", before_copy=raw_source_read)
+        during.append(try_writer())
+
+    first = shared_db.snapshot(
+        source, tmp_path / "first.db", before_copy=take_second_snapshot
+    )
+    assert (during, _values(first)) == (["busy", "busy"], {"committed": 5})
+    assert try_writer() == "committed"
+    assert _values(source) == {"new value": 5}
+
+
+def test_snapshot_copies_the_locked_file_after_the_source_path_is_replaced(tmp_path):
+    source = _rows_database(tmp_path / "source.db", rows=5)
+    replacement = _rows_database(tmp_path / "replacement.db", rows=1)
+
+    def replace_path():
+        source.rename(tmp_path / "parked.db")
+        replacement.rename(source)
+
+    copy = shared_db.snapshot(source, tmp_path / "copy.db", before_copy=replace_path)
+    assert _values(source) == {"committed": 1}
+    assert _values(copy) == {"committed": 5}
 
 
 def test_a_copy_never_creates_a_missing_database(tmp_path):

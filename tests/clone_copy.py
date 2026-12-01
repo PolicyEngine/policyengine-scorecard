@@ -31,14 +31,30 @@ from uuid import uuid4
 __all__ = ["clone", "copy", "copy2", "copyfile", "copytree"]
 
 _clonefile = None
+_fclonefileat = None
 if sys.platform == "darwin":
+    libc = ctypes.CDLL(None, use_errno=True)
     try:
-        _clonefile = ctypes.CDLL(None, use_errno=True).clonefile
+        _clonefile = libc.clonefile
     except (OSError, AttributeError):  # pragma: no cover - macOS before 10.12
         _clonefile = None
     else:
         _clonefile.argtypes = (ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint32)
         _clonefile.restype = ctypes.c_int
+
+    try:
+        _fclonefileat = libc.fclonefileat
+    except AttributeError:  # pragma: no cover - macOS before 10.12
+        pass
+    else:
+        _fclonefileat.argtypes = (
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_char_p,
+            ctypes.c_uint32,
+        )
+        _fclonefileat.restype = ctypes.c_int
+
 
 # clonefile(2) flag: give the clone the caller's ownership, as a copy has.
 _CLONE_NOOWNERCOPY = 0x0002
@@ -123,6 +139,46 @@ def copy2(src, dst, *, follow_symlinks=True):
                 os.chflags(target, flags)
         return target
     return shutil.copy2(src, dst, follow_symlinks=follow_symlinks)
+
+
+def copy_from_file(source, dest: Path, *, metadata: bool) -> None:
+    """Copy a pinned file without opening or closing another source descriptor."""
+    fd = source.fileno()
+    cloned = False
+    if _fclonefileat is not None:
+        parent = os.open(dest.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            cloned = (
+                _fclonefileat(fd, parent, os.fsencode(dest.name), _CLONE_NOOWNERCOPY)
+                == 0
+            )
+        finally:
+            os.close(parent)
+
+    source_stat = os.fstat(fd)
+    mode = stat.S_IMODE(source_stat.st_mode)
+    if cloned:
+        if not metadata or stat.S_IMODE(dest.stat().st_mode) != mode:
+            flags = _clear_flags(dest)
+            dest.chmod(mode)
+            if not metadata:
+                os.utime(dest)
+            elif flags:
+                os.chflags(dest, flags)
+        return
+
+    with dest.open("xb") as target:
+        shutil.copyfileobj(source, target, length=1 << 20)
+    if metadata and sys.platform == "linux":
+        # copystat uses the descriptor alias for metadata calls, without
+        # opening another descriptor for the source.
+        shutil.copystat(f"/proc/self/fd/{fd}", dest)
+    else:
+        dest.chmod(mode)
+        if metadata:
+            os.utime(dest, ns=(source_stat.st_atime_ns, source_stat.st_mtime_ns))
+            if hasattr(source_stat, "st_flags"):
+                os.chflags(dest, source_stat.st_flags)
 
 
 def copytree(
