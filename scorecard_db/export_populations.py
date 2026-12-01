@@ -61,7 +61,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from . import signs
-from .db import CURRENT_LAW_KEY, ScorecardDB, superseded_result_sql
+from .db import CURRENT_LAW_KEY, ScorecardDB, historical_pin_sql
 from .ingest_harvest import sync_lane_feed
 
 REPO = Path(__file__).resolve().parent.parent
@@ -233,6 +233,7 @@ def export(
     by_sign: dict[str, int] = {}
     multi_release = 0
     archive_events: dict[str, tuple[str, str]] = {}
+    historical_pin = historical_pin_sql("r")
     for c in claims:
         publication = json.loads(c["publication"])
         conditions = json.loads(c["conditions"])
@@ -265,7 +266,8 @@ def export(
                           data_bundle, pe_construction, computed_at,
                           annotations, baseline_key, policyengine_variables
                    FROM pe_results r WHERE claim_id = ?
-                   ORDER BY {superseded_result_sql("r")} DESC, computed_at, id""",
+                   ORDER BY ({historical_pin}) IS NULL,
+                            computed_at, {historical_pin}, id""",
                 (c["claim_id"],),
             )
         ]

@@ -49,6 +49,7 @@ from hypothesis import strategies as st
 
 from scorecard_db import (
     ScorecardDB,
+    build_db,
     export_populations,
     ingest_analysis_comparables,
     signs,
@@ -906,7 +907,10 @@ def test_same_day_rerun_uses_the_current_estimate_in_sqlite_and_populations(
     old.update(value=-110.0, value_raw="110.0", superseded_on="2026-10-21")
     old["provenance"]["dataset"] = old_bundle
     current["provenance"]["commit"] = "c" * 40
-    record.analysis["superseded_estimates"] = [old]
+    older = copy.deepcopy(old)
+    older.update(value=-111.0, value_raw="111.0")
+    older["provenance"]["commit"] = "d" * 40
+    record.analysis["superseded_estimates"] = [older, old]
     record.search_log["searches"][0]["results_pins"] = [cmp.pin(current["provenance"])]
 
     directory = tmp_path / record.directory.name
@@ -930,6 +934,7 @@ def test_same_day_rerun_uses_the_current_estimate_in_sqlite_and_populations(
     db.add_results(results)
     stored = db.conn.execute("SELECT pe_value, data_bundle FROM comparisons").fetchone()
     db.close()
+    build_db._assert_deterministic_result_order(db_path)
 
     populations_path = tmp_path / "populations.json"
     export_populations.export(db_path, populations_path)
@@ -942,7 +947,18 @@ def test_same_day_rerun_uses_the_current_estimate_in_sqlite_and_populations(
         -100.0,
     )
     assert stored["data_bundle"] == exported["latest"]["data_bundle"] == "test-dataset"
-    assert [result["value"] for result in exported["results"]] == [-110.0, -100.0]
+    assert [result["value"] for result in exported["results"]] == [
+        -110.0,
+        -111.0,
+        -100.0,
+    ]
+
+    # The build still rejects timestamp ties between two superseded pins.
+    db = ScorecardDB(db_path)
+    db.add_results([results[-1]])
+    db.close()
+    with pytest.raises(SystemExit, match="pe_results ordering ties"):
+        build_db._assert_deterministic_result_order(db_path)
 
 
 @pytest.mark.parametrize(

@@ -154,12 +154,12 @@ _SIDE_BY_SIDE = """CASE
     END"""
 
 
-def superseded_result_sql(alias: str) -> str:
-    """Identify historical comparables results for both latest selectors."""
+def historical_pin_sql(alias: str) -> str:
+    """Return the canonical recipe for a superseded pin, null otherwise."""
     return f"""CASE
         WHEN {alias}.run_id LIKE 'analysis:%' AND json_valid({alias}.pe_construction)
-        THEN json_type({alias}.pe_construction, '$.superseded_on') IS 'text'
-        ELSE 0
+        THEN CASE WHEN json_type({alias}.pe_construction, '$.superseded_on') IS 'text'
+                  THEN {alias}.pe_construction END
     END"""
 
 
@@ -226,12 +226,14 @@ LEFT JOIN pe_results r ON r.id = (
         p.data_bundle = (
             SELECT q.data_bundle FROM pe_results q
             WHERE q.claim_id = p.claim_id
-            ORDER BY {superseded_result_sql("q")}, q.computed_at DESC, q.id DESC
+            ORDER BY ({historical_pin_sql("q")}) IS NOT NULL,
+                     q.computed_at DESC, {historical_pin_sql("q")} DESC, q.id DESC
             LIMIT 1
         ) DESC,
         p.run_id LIKE 'platform-grid-%' DESC,
-        {superseded_result_sql("p")},
+        ({historical_pin_sql("p")}) IS NOT NULL,
         p.computed_at DESC,
+        {historical_pin_sql("p")} DESC,
         p.id DESC
     LIMIT 1
 )
