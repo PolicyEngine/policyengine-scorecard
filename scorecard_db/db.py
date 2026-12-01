@@ -153,6 +153,16 @@ _SIDE_BY_SIDE = """CASE
              AND json_type(r.pe_construction, '$.compared') = 'false'
     END"""
 
+
+def superseded_result_sql(alias: str) -> str:
+    """Identify historical comparables results for both latest selectors."""
+    return f"""CASE
+        WHEN {alias}.run_id LIKE 'analysis:%' AND json_valid({alias}.pe_construction)
+        THEN json_type({alias}.pe_construction, '$.superseded_on') IS 'text'
+        ELSE 0
+    END"""
+
+
 # Everything below is (re)created after _migrate so it may reference
 # columns added by migration (baseline_key on pre-#13 files); DROP+CREATE
 # keeps the view definition current on old files.
@@ -202,7 +212,9 @@ SELECT
     d.rationale AS diagnosis_rationale,
     d.action_link
 FROM external_scores s
--- Latest result: the newest result's data bundle first; within that
+-- A current comparables pin takes precedence over superseded pins, even
+-- when they were computed on the same day.
+-- Latest result: the newest eligible result's data bundle first; within that
 -- bundle the canonical Urban grid (platform-grid-*, what the app ships in
 -- data/comparison.json) beats any other run on the same data — e.g. the
 -- compute campaign's Urban subgroup rows, which overlap 44 claims — so the
@@ -214,9 +226,11 @@ LEFT JOIN pe_results r ON r.id = (
         p.data_bundle = (
             SELECT q.data_bundle FROM pe_results q
             WHERE q.claim_id = p.claim_id
-            ORDER BY q.computed_at DESC, q.id DESC LIMIT 1
+            ORDER BY {superseded_result_sql("q")}, q.computed_at DESC, q.id DESC
+            LIMIT 1
         ) DESC,
         p.run_id LIKE 'platform-grid-%' DESC,
+        {superseded_result_sql("p")},
         p.computed_at DESC,
         p.id DESC
     LIMIT 1

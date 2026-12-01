@@ -61,7 +61,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from . import signs
-from .db import CURRENT_LAW_KEY, ScorecardDB
+from .db import CURRENT_LAW_KEY, ScorecardDB, superseded_result_sql
 from .ingest_harvest import sync_lane_feed
 
 REPO = Path(__file__).resolve().parent.parent
@@ -261,11 +261,11 @@ def export(
                 ),
             }
             for r in db.conn.execute(
-                """SELECT computed_value, status, engine_version,
+                f"""SELECT computed_value, status, engine_version,
                           data_bundle, pe_construction, computed_at,
                           annotations, baseline_key, policyengine_variables
-                   FROM pe_results WHERE claim_id = ?
-                   ORDER BY computed_at, id""",
+                   FROM pe_results r WHERE claim_id = ?
+                   ORDER BY {superseded_result_sql("r")} DESC, computed_at, id""",
                 (c["claim_id"],),
             )
         ]

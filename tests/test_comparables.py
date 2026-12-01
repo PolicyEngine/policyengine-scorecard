@@ -47,8 +47,13 @@ import pytest
 from hypothesis import assume, given, settings
 from hypothesis import strategies as st
 
+from scorecard_db import (
+    ScorecardDB,
+    export_populations,
+    ingest_analysis_comparables,
+    signs,
+)
 from scorecard_db import comparables as cmp
-from scorecard_db import ingest_analysis_comparables, signs
 
 REPO = Path(__file__).resolve().parent.parent
 COMMITTED_DB = REPO / "data" / "scorecard.db"
@@ -889,6 +894,55 @@ def test_a_superseded_estimate_stays_as_history():
         f"PolicyEngine/test@{'c' * 40}:{SHA}"
     ]
     assert errors_of(record) == []
+
+
+@pytest.mark.parametrize("old_bundle", ["test-dataset", "older-test-dataset"])
+def test_same_day_rerun_uses_the_current_estimate_in_sqlite_and_populations(
+    tmp_path, old_bundle
+):
+    record = synthetic(-100.0, -105.0)
+    current = record.analysis["pe_estimates"][0]
+    old = copy.deepcopy(current)
+    old.update(value=-110.0, value_raw="110.0", superseded_on="2026-10-21")
+    old["provenance"]["dataset"] = old_bundle
+    current["provenance"]["commit"] = "c" * 40
+    record.analysis["superseded_estimates"] = [old]
+    record.search_log["searches"][0]["results_pins"] = [cmp.pin(current["provenance"])]
+
+    directory = tmp_path / record.directory.name
+    directory.mkdir()
+    for name, data in (
+        ("analysis.json", record.analysis),
+        ("search_log.json", record.search_log),
+        ("annotations.json", record.annotations),
+    ):
+        (directory / name).write_text(json.dumps(data))
+    for name, data in (
+        ("manifest.jsonl", record.manifest),
+        ("claims_staged.jsonl", record.claims),
+    ):
+        (directory / name).write_text("".join(json.dumps(row) + "\n" for row in data))
+
+    scores, results, _ = ingest_analysis_comparables.stage(tmp_path)
+    db_path = tmp_path / "scorecard.db"
+    db = ScorecardDB(db_path)
+    db.upsert_scores(scores)
+    db.add_results(results)
+    stored = db.conn.execute("SELECT pe_value, data_bundle FROM comparisons").fetchone()
+    db.close()
+
+    populations_path = tmp_path / "populations.json"
+    export_populations.export(db_path, populations_path)
+    (exported,) = json.loads(populations_path.read_text())["rows"]
+    (indexed,) = cmp.index_entry(record, POLICY)["comparisons"]
+
+    assert (indexed["pe_value"], stored["pe_value"], exported["latest"]["value"]) == (
+        -100.0,
+        -100.0,
+        -100.0,
+    )
+    assert stored["data_bundle"] == exported["latest"]["data_bundle"] == "test-dataset"
+    assert [result["value"] for result in exported["results"]] == [-110.0, -100.0]
 
 
 @pytest.mark.parametrize(
