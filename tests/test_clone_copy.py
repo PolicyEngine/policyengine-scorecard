@@ -237,7 +237,7 @@ def test_copytree_copies_the_tree_shutil_copies(tmp_path):
     for symlinks in (False, True):
         ours = tmp_path / f"ours-{symlinks}"
         theirs = tmp_path / f"theirs-{symlinks}"
-        clone_copy.copytree(src, ours, ignore=ignore, symlinks=symlinks)
+        clone_copy.copytree(src, ours, symlinks, ignore)
         shutil.copytree(src, theirs, ignore=ignore, symlinks=symlinks)
 
         def listing(root):
@@ -254,6 +254,51 @@ def test_copytree_copies_the_tree_shutil_copies(tmp_path):
 
         assert listing(ours) == listing(theirs)
         assert "a/__pycache__" not in listing(ours)
+
+
+def test_copytree_accepts_a_custom_copier_and_existing_directory(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "file").write_bytes(b"original")
+    (src / "dangling").symlink_to(tmp_path / "missing")
+    dst = tmp_path / "dst"
+    dst.mkdir()
+    (dst / "keep").touch()
+
+    def custom_copy(source, destination):
+        Path(destination).write_bytes(Path(source).read_bytes().upper())
+
+    result = clone_copy.copytree(src, dst, False, None, custom_copy, True, True)
+    assert result == dst
+    assert (dst / "file").read_bytes() == b"ORIGINAL"
+    assert sorted(path.name for path in dst.iterdir()) == ["file", "keep"]
+
+
+def test_clone_copyfile_leaves_the_process_umask_alone(tmp_path, monkeypatch):
+    src, dst, expected = (tmp_path / name for name in ("src", "dst", "expected"))
+    src.write_bytes(b"data")
+    shutil.copyfile(src, expected)
+    src.chmod(stat.S_IMODE(expected.stat().st_mode) ^ stat.S_IXUSR)
+
+    def fake_clone(src, dst):
+        shutil.copy(src, dst)
+        return True
+
+    def unexpected_umask(mask):
+        pytest.fail("clone_copyfile changed the process umask")
+
+    monkeypatch.setattr(clone_copy, "clone", fake_clone)
+    monkeypatch.setattr(clone_copy, "_clear_flags", lambda path: 0)
+    with monkeypatch.context() as isolated:
+        isolated.setattr(os, "umask", unexpected_umask)
+        clone_copy.copyfile(src, dst)
+    assert dst.read_bytes() == src.read_bytes()
+    assert stat.S_IMODE(dst.stat().st_mode) == stat.S_IMODE(expected.stat().st_mode)
+    assert sorted(path.name for path in tmp_path.iterdir()) == [
+        "dst",
+        "expected",
+        "src",
+    ]
 
 
 def _write_synced(path, data, offset=None):

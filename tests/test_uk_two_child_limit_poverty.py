@@ -62,9 +62,9 @@ def artifact():
     return lane.load_artifact()[0]
 
 
-@pytest.fixture(scope="module")
-def conn(shared_scorecard_db):
-    c = sqlite3.connect(shared_scorecard_db)
+@pytest.fixture
+def conn(readonly_scorecard_db):
+    c = sqlite3.connect(readonly_scorecard_db)
     c.row_factory = sqlite3.Row
     yield c
     c.close()
