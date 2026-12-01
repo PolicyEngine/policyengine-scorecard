@@ -44,10 +44,17 @@ import sqlite3
 from pathlib import Path
 
 import pytest
-from hypothesis import assume, given, settings, strategies as st
+from hypothesis import assume, given, settings
+from hypothesis import strategies as st
 
+from scorecard_db import (
+    ScorecardDB,
+    build_db,
+    export_populations,
+    ingest_analysis_comparables,
+    signs,
+)
 from scorecard_db import comparables as cmp
-from scorecard_db import signs
 
 REPO = Path(__file__).resolve().parent.parent
 COMMITTED_DB = REPO / "data" / "scorecard.db"
@@ -332,6 +339,16 @@ def test_index_lists_every_record_and_only_records():
     assert index["promotion_window_days"] == WINDOW
 
 
+def test_backfill_index_reaches_direct_dashboard_links():
+    entries = json.loads(cmp.INDEX_PATH.read_text())["analyses"]
+    assert entries["analysis-uk-triple-lock"]["deployments"] == [
+        "https://uk-triple-lock.vercel.app/uk/triple-lock"
+    ]
+    assert entries["analysis-uk-marriage"]["deployments"] == [
+        "https://marriage-zeta-beryl.vercel.app/us/marriage?country=uk"
+    ]
+
+
 def test_the_index_publishes_the_entry_rules_the_validator_applies():
     rules = json.loads(cmp.INDEX_PATH.read_text())["entry_rules"]
     assert set(rules["analysis_tags"]) == cmp.ANALYSIS_TAGS
@@ -386,6 +403,175 @@ def test_state_fiscal_note_sources_belong_to_state_fiscal_note():
 # --- the motivating case -------------------------------------------------------------
 
 
+@pytest.mark.parametrize(
+    ("window", "kind", "message"),
+    [
+        (None, "total", "conditions.window must name a multi-year window"),
+        ("2026-2026", "total", "conditions.window must name a multi-year window"),
+        ("2026-2036", "total", "period must equal the window end year 2036"),
+        ("2026-2035", "annual_average", "conditions.window_kind total"),
+    ],
+)
+def test_cumulative_claim_requires_its_actual_window(window, kind, message):
+    directory = cmp.SOURCES / "analysis-us-futa-wage-base-dashboard"
+    record = cmp.load_analysis(directory)
+    claim = next(
+        c
+        for c in record.claims
+        if c["key"] == "budget_lab_baseline_futa_revenue_cy2026_2035"
+    )
+    if window is None:
+        claim["conditions"].pop("window")
+    else:
+        claim["conditions"]["window"] = window
+    claim["conditions"]["window_kind"] = kind
+    assert any(message in e for e in errors_of(record))
+
+
+def test_cumulative_claim_cannot_attach_an_estimate_for_the_final_year():
+    directory = cmp.SOURCES / "analysis-us-futa-wage-base-dashboard"
+    record = cmp.load_analysis(directory)
+    claim = next(
+        c
+        for c in record.claims
+        if c["key"] == "budget_lab_baseline_futa_revenue_cy2026_2035"
+    )
+    claim["nearest_estimate"] = "baseline_revenue_adjusted_cy2035"
+    assert any("is not near this claim" in e for e in errors_of(record))
+
+
+@pytest.mark.parametrize("difference", ["fiscal_year", "annual_average"])
+def test_matching_dates_alone_do_not_make_multi_year_figures_near(difference):
+    directory = cmp.SOURCES / "analysis-us-futa-wage-base-dashboard"
+    record = cmp.load_analysis(directory)
+    for estimate in record.analysis["pe_estimates"]:
+        if estimate["conditions"].get("window") != "2026-2035":
+            continue
+        if difference == "fiscal_year":
+            estimate["time_basis"] = difference
+        else:
+            estimate["conditions"]["window_kind"] = difference
+    assert any("is not near this claim" in e for e in errors_of(record))
+
+
+@pytest.mark.parametrize("window", ["2026-35", "2026 - 2035", "2026–2035"])
+def test_equivalent_window_spellings_keep_the_nearest_estimate(window):
+    directory = cmp.SOURCES / "analysis-us-futa-wage-base-dashboard"
+    record = cmp.load_analysis(directory)
+    claim = next(
+        c
+        for c in record.claims
+        if c["key"] == "budget_lab_base_14000_cpi_indexed_cy2026_2035"
+    )
+    claim["conditions"]["window"] = window
+    assert errors_of(record) == []
+    claim.pop("nearest_estimate")
+    assert any("name the nearest" in e for e in errors_of(record))
+
+
+def test_multi_year_average_uses_the_window_in_both_output_paths(tmp_path):
+    record = synthetic(-100.0, -105.0)
+    claim = claim0(record)
+    estimate = record.analysis["pe_estimates"][0]
+    for figure in (claim, estimate):
+        figure["conditions"].pop("fy", None)
+        figure["conditions"].update(window="FY2026-2028", window_kind="annual_average")
+
+    directory = tmp_path / record.directory.name
+    directory.mkdir()
+    for name, data in (
+        ("analysis.json", record.analysis),
+        ("search_log.json", record.search_log),
+        ("annotations.json", record.annotations),
+    ):
+        (directory / name).write_text(json.dumps(data))
+    for name, data in (
+        ("manifest.jsonl", record.manifest),
+        ("claims_staged.jsonl", record.claims),
+    ):
+        (directory / name).write_text("".join(json.dumps(row) + "\n" for row in data))
+
+    assert errors_of(record) == []
+    scores, _, _ = ingest_analysis_comparables.stage(tmp_path)
+    (score,) = scores
+    assert (score.period_start, score.period, score.period_end) == (2026, 2028, 2028)
+    assert score.publication["window"] == "FY2026-2028"
+    assert score.conditions["window"] == "2026-2028"
+    (exported,) = cmp.index_entry(record, POLICY)["comparisons"]
+    assert (exported["period_start"], exported["period_end"]) == (2026, 2028)
+    assert exported["time_basis"] == "fiscal_year"
+    assert exported["window_kind"] == "annual_average"
+
+    for window in ("2026-28", "FY2026–2028"):
+        claim["conditions"]["window"] = window
+        (directory / "claims_staged.jsonl").write_text(json.dumps(claim) + "\n")
+        reformatted, _, _ = ingest_analysis_comparables.stage(tmp_path)
+        assert reformatted[0].claim_id() == score.claim_id()
+        assert reformatted[0].publication["window"] == window
+
+    claim["conditions"]["window"] = "FY2026-2028"
+    claim["time_basis"] = estimate["time_basis"] = "annual"
+    assert any(
+        "FY window has time_basis fiscal_year" in error for error in errors_of(record)
+    )
+
+
+@pytest.mark.parametrize("time_basis", ["average_month", "point_in_time"])
+def test_multi_year_averages_require_a_year_based_time_basis(time_basis):
+    record = synthetic(-100.0, -105.0)
+    for figure in (claim0(record), record.analysis["pe_estimates"][0]):
+        figure["conditions"].pop("fy")
+        figure["conditions"].update(window="2026-2028", window_kind="annual_average")
+        figure["time_basis"] = time_basis
+
+    assert (
+        sum(
+            "a multi-year window has annual or fiscal_year time_basis" in error
+            for error in errors_of(record)
+        )
+        == 2
+    )
+
+
+def test_multi_year_averages_cannot_also_declare_a_single_fiscal_year():
+    record = synthetic(-100.0, -105.0)
+    for figure in (claim0(record), record.analysis["pe_estimates"][0]):
+        figure["conditions"].update(window="FY2026-2028", window_kind="annual_average")
+
+    assert (
+        sum(
+            "conditions.fy cannot describe a multi-year window" in error
+            for error in errors_of(record)
+        )
+        == 2
+    )
+
+
+def test_unmatched_dwp_scope_remains_pending_without_a_gap():
+    directory = cmp.SOURCES / "analysis-uk-triple-lock"
+    record = cmp.load_analysis(directory)
+    assert errors_of(record) == []
+    entry = cmp.index_entry(record, POLICY)
+    dwp = next(
+        c for c in entry["comparisons"] if c["claim"] == "dwp_ame_nominal_fy2039"
+    )
+    assert dwp["nearest_estimate"] == "ev_gross_fy2039"
+    assert dwp["estimate"] is None
+    assert dwp["gap"] is None
+    assert dwp["status"] == "pending"
+    assert entry["tracking_issues"] == [
+        "https://github.com/PolicyEngine/uk-triple-lock/issues/13"
+    ]
+    assert any(
+        "dwp_ame_nominal_fy2039" in reason
+        for reason in cmp.fresh(entry, "2026-10-21", WINDOW)
+    )
+
+    record.analysis["published"] = "2026-10-21"
+    record.search_log["searches"][0]["kind"] = "prepublish"
+    assert any("was found before publication" in e for e in errors_of(record))
+
+
 def test_childcare_gap_fails_the_gate_without_its_explanation():
     record = childcare()
     record.annotations = [
@@ -420,9 +606,8 @@ def test_childcare_figures_are_what_the_published_files_imply():
         == "both_schemes_dynamic_central_fy2027"
     )
     assert rows["centax_net_central_fy2027"]["status"] == "concept_mismatch"
-    assert rows["centax_net_central_fy2027"]["nearest_gap"] == pytest.approx(
-        -0.479 / -0.520 - 1
-    )
+    assert rows["centax_net_central_fy2027"]["gap"] is None
+    assert "nearest_gap" not in rows["centax_net_central_fy2027"]
     # CBP's net gain against the dashboard's net cost: compared, signs disagree
     assert (
         rows["cbp_net_table3_fy2027"]["estimate"]
@@ -710,6 +895,101 @@ def test_a_superseded_estimate_stays_as_history():
         f"PolicyEngine/test@{'c' * 40}:{SHA}"
     ]
     assert errors_of(record) == []
+
+
+@pytest.mark.parametrize("old_bundle", ["test-dataset", "older-test-dataset"])
+def test_same_day_rerun_uses_the_current_estimate_in_sqlite_and_populations(
+    tmp_path, old_bundle
+):
+    record = synthetic(-100.0, -105.0)
+    current = record.analysis["pe_estimates"][0]
+    old = copy.deepcopy(current)
+    old.update(value=-110.0, value_raw="110.0", superseded_on="2026-10-21")
+    old["provenance"]["dataset"] = old_bundle
+    current["provenance"]["commit"] = "c" * 40
+    older = copy.deepcopy(old)
+    older.update(value=-111.0, value_raw="111.0")
+    older["provenance"]["commit"] = "d" * 40
+    record.analysis["superseded_estimates"] = [older, old]
+    record.search_log["searches"][0]["results_pins"] = [cmp.pin(current["provenance"])]
+
+    directory = tmp_path / record.directory.name
+    directory.mkdir()
+    for name, data in (
+        ("analysis.json", record.analysis),
+        ("search_log.json", record.search_log),
+        ("annotations.json", record.annotations),
+    ):
+        (directory / name).write_text(json.dumps(data))
+    for name, data in (
+        ("manifest.jsonl", record.manifest),
+        ("claims_staged.jsonl", record.claims),
+    ):
+        (directory / name).write_text("".join(json.dumps(row) + "\n" for row in data))
+
+    scores, results, _ = ingest_analysis_comparables.stage(tmp_path)
+    db_path = tmp_path / "scorecard.db"
+    db = ScorecardDB(db_path)
+    db.upsert_scores(scores)
+    db.add_results(results)
+    stored = db.conn.execute("SELECT pe_value, data_bundle FROM comparisons").fetchone()
+    db.close()
+    build_db._assert_deterministic_result_order(db_path)
+
+    populations_path = tmp_path / "populations.json"
+    export_populations.export(db_path, populations_path)
+    (exported,) = json.loads(populations_path.read_text())["rows"]
+    (indexed,) = cmp.index_entry(record, POLICY)["comparisons"]
+
+    assert (indexed["pe_value"], stored["pe_value"], exported["latest"]["value"]) == (
+        -100.0,
+        -100.0,
+        -100.0,
+    )
+    assert stored["data_bundle"] == exported["latest"]["data_bundle"] == "test-dataset"
+    assert [result["value"] for result in exported["results"]] == [
+        -110.0,
+        -111.0,
+        -100.0,
+    ]
+
+    # The build still rejects timestamp ties between two superseded pins.
+    db = ScorecardDB(db_path)
+    db.add_results([results[-1]])
+    db.close()
+    with pytest.raises(SystemExit, match="pe_results ordering ties"):
+        build_db._assert_deterministic_result_order(db_path)
+
+
+@pytest.mark.parametrize(
+    ("old_period", "is_same_quantity"),
+    [
+        ({"fy": "2027-28"}, False),
+        ({"window": "FY2027-2028", "window_kind": "annual_average"}, False),
+        ({"window": "FY2026-2028", "window_kind": "total"}, False),
+        ({"window": "FY2026-28", "window_kind": "annual_average"}, True),
+    ],
+)
+def test_superseded_estimate_covers_the_same_window_and_aggregation(
+    old_period, is_same_quantity
+):
+    record = synthetic(-100.0, -105.0)
+    current = record.analysis["pe_estimates"][0]
+    old = copy.deepcopy(current)
+    old.update(superseded_on="2026-10-21")
+    old["conditions"].pop("fy")
+    old["conditions"].update(old_period)
+    record.analysis["superseded_estimates"] = [old]
+    for figure in (claim0(record), current):
+        figure["conditions"].pop("fy")
+        figure["conditions"].update(window="FY2026-2028", window_kind="annual_average")
+
+    errors = errors_of(record)
+    if is_same_quantity:
+        assert errors == []
+    else:
+        assert len(errors) == 1
+        assert "superseded_estimates[0]: must measure the same quantity" in errors[0]
 
 
 def test_the_first_search_is_never_a_later_kind():
@@ -1329,6 +1609,14 @@ def test_index_comparisons_are_every_staged_estimate(directory):
     for c in entry["comparisons"]:
         row = rows[c["claim"]]
         assert c["estimate"] == row["estimate"]
+        assert "nearest_gap" not in c
+        if c["nearest_estimate"] is not None:
+            assert c["gap"] is None
+            assert c["group_gap"] is None
+        assert c["status"] == (row["status"] or "concept_mismatch")
+        if row["status"] is None:
+            assert c["pe_missing"]
+            assert c["gap"] is None
         if row["gap"] is not None and not math.isinf(row["gap"]):
             assert c["gap"] == pytest.approx(row["gap"], abs=5e-5)
         assert (c["pe_value"] is None) == (row["estimate"] is None)
@@ -1643,7 +1931,7 @@ def test_db_holds_exactly_the_records_claims(db):
         cond = json.loads(r["conditions"])
         key = (cond["analysis"], cond["analysis_claim"])
         seen.add(key)
-        row, claim = expected[key]
+        row, _ = expected[key]
         results = db.execute(
             "SELECT status, computed_value FROM pe_results WHERE claim_id = ?",
             (r["claim_id"],),
@@ -1659,12 +1947,26 @@ def test_db_holds_exactly_the_records_claims(db):
             assert len(results) == history
             want = row["status"]
             if want == "pending":
-                want = "comparable"
+                want = "comparable" if row["estimate"] else "concept_mismatch"
             assert {res["status"] for res in results} == {want} or want == "comparable"
         else:
             assert results == []
             assert cond["pe_missing"]
     assert seen == set(expected)
+
+
+def test_database_exposes_gaps_only_for_compared_analysis_results(db):
+    rows = db.execute(
+        """SELECT pe_value, delta, ratio, json_type(pe_construction, '$.compared') AS compared
+           FROM comparisons
+           WHERE json_extract(publication, '$.registry') = 'analysis_comparables'
+           AND pe_value IS NOT NULL"""
+    ).fetchall()
+    assert {r["compared"] for r in rows} == {"false", "true"}
+    for row in rows:
+        assert (row["delta"] is None) == (row["compared"] == "false")
+        if row["compared"] == "false":
+            assert row["ratio"] is None
 
 
 def test_childcare_result_is_the_published_figure(db):

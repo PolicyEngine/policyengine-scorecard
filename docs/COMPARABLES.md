@@ -104,7 +104,8 @@ results file prints it the other way round (a cost as a positive number), the es
 `sign: -1` and a `sign_basis`.
 
 An estimate that a rerun replaced moves to `superseded_estimates` with `superseded_on`, and stays
-on the scorecard as history.
+on the scorecard as history. The old and new estimates for that key must measure the same
+quantity, including any multi-year window and its aggregation.
 
 A household calculator, which computes figures for the household a reader describes and
 publishes no fixed estimate, is still searched: it declares `"calculator": {"reason": "..."}`
@@ -173,7 +174,14 @@ mechanically where they can be:
 - **Ranges**: a printed range is two claims, `value_kind` `range_low` and `range_high`, sharing a
   `conditions.range_group`, the same identity and the same `compare_to`. A one-sided figure
   ("over £1 billion") is `lower_bound` or `upper_bound`, and like a `cumulative` total it is set
-  beside an estimate, never compared with one.
+  beside an estimate, never compared with one. A multi-year figure carries its full
+  `conditions.window` (for example `2026-2035`) and its `conditions.window_kind` (`total` or
+  `annual_average`). A claim for a window total uses `value_kind: cumulative`. The final year
+  stays in `period` for sorting, and the database and feeds carry both window bounds. Multi-year
+  figures use `time_basis: annual` or `time_basis: fiscal_year`. An `FY` prefix requires the
+  fiscal-year basis. Reserve `conditions.fy` for a single fiscal year. The scorecard claim ID
+  uses the normalized window and the time basis. Publication metadata retains the window as
+  written.
 
 ### The comparison
 
@@ -184,12 +192,12 @@ A claim either names the PolicyEngine estimate it is compared with (`compare_to`
   not cumulative. When the two score different policy worlds, `compare_to.across_worlds` gives
   the reason the quantities match and its basis, and the comparison is `constructed`, not
   `comparable`.
-- An uncompared claim that has an estimate near it (the same period, and the same metric and
-  unit where the claim names them) cannot be waved off with a sentence. It names that estimate
-  in `nearest_estimate`, and an annotation with status `concept_mismatch` (or `pe_gap`) and a
-  basis says why the two differ: a net-of-behaviour cost beside a static one, for example. On
-  the scorecard it then appears beside that estimate, labelled with the mismatch, rather than
-  blank. A claim that is the same quantity as its nearest estimate must be compared instead.
+- An uncompared claim that has an estimate near it names that estimate in `nearest_estimate`.
+  Near figures share a period and any named metric and unit. A multi-year figure also needs
+  the same window, time basis, and aggregation. An annotation with status `concept_mismatch`
+  (or `pe_gap`) explains the difference and cites its basis. The scorecard displays the two
+  figures beside each other with the mismatch label and without a calculated gap. A claim
+  that is the same quantity as its nearest estimate must be compared.
 
 The gap is PolicyEngine's value over the external value, minus one, with the external value in
 PolicyEngine's orientation (`signs.py`; an unsigned level compares absolute values). A
@@ -211,9 +219,10 @@ This is the scorecard's existing rule against fabricated mechanisms: a cause tha
 of those does not ship. A miss is allowed; an unexplained one is not.
 
 A comparable that a search after publication finds (`backfill`, `reharvest` or `prepromotion`)
-may instead carry a `pending` annotation naming the `tracking_issue` opened for the owner. The
-index counts it, and it blocks any push, until the cause is written. Nothing found before
-publication can be pending.
+may instead carry a `pending` annotation naming the `tracking_issue` opened for the owner.
+An unresolved difference in scope can also remain pending when the claim sits beside its nearest
+estimate. That pairing carries no calculated gap. The index counts the pending finding and blocks
+promotion until it is resolved. Nothing found before publication can be pending.
 
 ### The database
 
@@ -232,7 +241,9 @@ A superseded estimate adds a history result. Lanes `analysis-comparables-uk` and
 ## The index and the app-v2 record
 
 `python -m scorecard_db.comparables index` writes `data/comparables/index.json`, keyed by
-directory. policyengine-app-v2 reads it from this repository's main branch (the repository is
+directory. The index labels an unannotated claim with no PolicyEngine counterpart as
+`concept_mismatch`. Its `pe_missing` reason explains the absence of a gap or database result.
+policyengine-app-v2 reads the index from this repository's main branch (the repository is
 public, so a raw fetch needs no token). The block to paste into the analysis's apps.json or
 posts.json entry is printed by:
 

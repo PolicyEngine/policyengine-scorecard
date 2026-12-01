@@ -61,7 +61,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from . import signs
-from .db import CURRENT_LAW_KEY, ScorecardDB
+from .db import CURRENT_LAW_KEY, ScorecardDB, historical_pin_sql
 from .ingest_harvest import sync_lane_feed
 
 REPO = Path(__file__).resolve().parent.parent
@@ -233,14 +233,25 @@ def export(
     by_sign: dict[str, int] = {}
     multi_release = 0
     archive_events: dict[str, tuple[str, str]] = {}
+    historical_pin = historical_pin_sql("r")
     for c in claims:
+        publication = json.loads(c["publication"])
+        conditions = json.loads(c["conditions"])
+        is_comparables = publication.get("registry") == "analysis_comparables"
+        full_release = is_comparables and conditions.get("analysis") == (
+            "us/2025-supplemental-poverty-measure"
+        )
         results = [
             {
                 "value": r["computed_value"],
                 "status": r["status"],
                 "engine_version": r["engine_version"],
                 "data_bundle": r["data_bundle"],
-                "release": release_label(r["data_bundle"]),
+                "release": (
+                    r["data_bundle"]
+                    if full_release
+                    else release_label(r["data_bundle"])
+                ),
                 "construction": r["pe_construction"],
                 "policyengine_variables": json.loads(r["policyengine_variables"]),
                 "computed_at": r["computed_at"],
@@ -251,14 +262,18 @@ def export(
                 ),
             }
             for r in db.conn.execute(
-                """SELECT computed_value, status, engine_version,
+                f"""SELECT computed_value, status, engine_version,
                           data_bundle, pe_construction, computed_at,
                           annotations, baseline_key, policyengine_variables
-                   FROM pe_results WHERE claim_id = ?
-                   ORDER BY computed_at, id""",
+                   FROM pe_results r WHERE claim_id = ?
+                   ORDER BY ({historical_pin}) IS NULL,
+                            computed_at, {historical_pin}, id""",
                 (c["claim_id"],),
             )
         ]
+        if is_comparables:
+            for result in results:
+                result["compared"] = json.loads(result["construction"])["compared"]
         latest = (
             results[-1]
             if results
@@ -276,9 +291,16 @@ def export(
                 "status_effective": "not_computed",
             }
         )
-        publication = json.loads(c["publication"])
         reform = json.loads(c["reform_json"])
-        conditions = json.loads(c["conditions"])
+        if latest.get("compared") is not False:
+            pe, external = latest["value"], c["value"]
+            latest = {
+                **latest,
+                "ratio": _ratio(pe, external),
+                "delta": pe - external
+                if pe is not None and external is not None
+                else None,
+            }
         # A reason that depends on which PolicyEngine runs exist rides in
         # publication, outside the claim id (lane uk-childcare-100k); the
         # feed states it where every other lane's reason sits.
@@ -307,11 +329,7 @@ def export(
         # A comparables record re-stages a producer's figure for one analysis
         # (docs/COMPARABLES.md); counting it again per source would count the
         # producer-level claim twice, so those claims are tallied apart.
-        tally = (
-            by_analysis_source
-            if publication.get("registry") == "analysis_comparables"
-            else by_source
-        )
+        tally = by_analysis_source if is_comparables else by_source
         tally[c["source"]] = tally.get(c["source"], 0) + 1
         eff = latest["status_effective"]
         by_status[eff] = by_status.get(eff, 0) + 1
@@ -366,15 +384,7 @@ def export(
                 ),
                 "calibration_relationship": c["calibration_relationship"],
                 "claim_baseline": labels.get(c["baseline_key"]),
-                "latest": {
-                    **latest,
-                    "ratio": _ratio(latest["value"], c["value"]),
-                    "delta": (
-                        latest["value"] - c["value"]
-                        if latest["value"] is not None and c["value"] is not None
-                        else None
-                    ),
-                },
+                "latest": latest,
                 "results": results,
                 "diagnosis": (
                     {

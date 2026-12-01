@@ -145,10 +145,28 @@ CREATE TABLE IF NOT EXISTS lanes (
 
 """
 
+# Construction is free text for some older results. Check the JSON shape
+# before reading the comparables ingest's explicit comparison flag.
+_SIDE_BY_SIDE = """CASE
+        WHEN json_valid(s.publication) AND json_valid(r.pe_construction)
+        THEN json_extract(s.publication, '$.registry') = 'analysis_comparables'
+             AND json_type(r.pe_construction, '$.compared') = 'false'
+    END"""
+
+
+def historical_pin_sql(alias: str) -> str:
+    """Return the canonical recipe for a superseded pin, null otherwise."""
+    return f"""CASE
+        WHEN {alias}.run_id LIKE 'analysis:%' AND json_valid({alias}.pe_construction)
+        THEN CASE WHEN json_type({alias}.pe_construction, '$.superseded_on') IS 'text'
+                  THEN {alias}.pe_construction END
+    END"""
+
+
 # Everything below is (re)created after _migrate so it may reference
 # columns added by migration (baseline_key on pre-#13 files); DROP+CREATE
 # keeps the view definition current on old files.
-VIEW_DDL = """
+VIEW_DDL = f"""
 CREATE INDEX IF NOT EXISTS idx_scores_baseline
     ON external_scores(baseline_key);
 DROP VIEW IF EXISTS comparisons;
@@ -185,13 +203,18 @@ SELECT
         THEN 'baseline_unvalidated'
         ELSE r.status
     END AS pe_status_effective,
-    r.computed_value - s.value AS delta,
-    CASE WHEN s.value != 0 THEN r.computed_value / s.value END AS ratio,
+    CASE WHEN {_SIDE_BY_SIDE} THEN NULL ELSE r.computed_value - s.value END AS delta,
+    CASE
+        WHEN {_SIDE_BY_SIDE} THEN NULL
+        WHEN s.value != 0 THEN r.computed_value / s.value
+    END AS ratio,
     d.diagnosis_class,
     d.rationale AS diagnosis_rationale,
     d.action_link
 FROM external_scores s
--- Latest result: the newest result's data bundle first; within that
+-- A current comparables pin takes precedence over superseded pins, even
+-- when they were computed on the same day.
+-- Latest result: the newest eligible result's data bundle first; within that
 -- bundle the canonical Urban grid (platform-grid-*, what the app ships in
 -- data/comparison.json) beats any other run on the same data — e.g. the
 -- compute campaign's Urban subgroup rows, which overlap 44 claims — so the
@@ -203,10 +226,14 @@ LEFT JOIN pe_results r ON r.id = (
         p.data_bundle = (
             SELECT q.data_bundle FROM pe_results q
             WHERE q.claim_id = p.claim_id
-            ORDER BY q.computed_at DESC, q.id DESC LIMIT 1
+            ORDER BY ({historical_pin_sql("q")}) IS NOT NULL,
+                     q.computed_at DESC, {historical_pin_sql("q")} DESC, q.id DESC
+            LIMIT 1
         ) DESC,
         p.run_id LIKE 'platform-grid-%' DESC,
+        ({historical_pin_sql("p")}) IS NOT NULL,
         p.computed_at DESC,
+        {historical_pin_sql("p")} DESC,
         p.id DESC
     LIMIT 1
 )

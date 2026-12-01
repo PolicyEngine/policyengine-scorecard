@@ -5,7 +5,8 @@ import json
 from dataclasses import replace
 
 import pytest
-from hypothesis import given, strategies as st
+from hypothesis import given
+from hypothesis import strategies as st
 
 from scorecard_db import ScorecardDB
 from scorecard_db.export_populations import (
@@ -16,7 +17,6 @@ from scorecard_db.export_populations import (
     release_label,
     uk_measures,
 )
-
 from scorecard_db.models import (
     BASELINE,
     ComparisonStatus,
@@ -154,7 +154,7 @@ def small_db(tmp_path):
 
 
 def test_export_shape_and_guards(tmp_path, small_db):
-    db_path, multi_id = small_db
+    db_path, _ = small_db
     out = tmp_path / "populations.json"
     stats = export(db_path, out_path=out, built="2026-08-05")
     assert stats["rows"] == 3  # urban + unopted uncomputed claims excluded
@@ -371,6 +371,138 @@ def test_release_label():
     )
 
 
+@pytest.fixture(scope="module")
+def deployed_analysis_rows():
+    feed = json.loads((REPO / "app/public/data/populations.json").read_text())
+    return [row for row in feed["rows"] if "analysis_claim" in row["conditions"]]
+
+
+def test_only_compared_analysis_results_export_gaps(deployed_analysis_rows):
+    compared = side_by_side = 0
+    for row in deployed_analysis_rows:
+        if not row["results"]:
+            continue
+        latest = row["latest"]
+        for result in [*row["results"], latest]:
+            assert result["compared"] is json.loads(result["construction"])["compared"]
+        if latest["compared"]:
+            assert {"ratio", "delta"} <= latest.keys()
+            compared += 1
+        else:
+            assert not {"ratio", "delta"} & latest.keys()
+            side_by_side += 1
+    assert compared > 0
+    assert side_by_side > 0
+
+
+def test_futa_totals_keep_their_full_windows(deployed_analysis_rows):
+    totals = {
+        row["conditions"]["analysis_claim"]: row
+        for row in deployed_analysis_rows
+        if row["conditions"]["analysis"] == "us/futa-wage-base-dashboard"
+        and row["conditions"].get("estimate_kind") == "cumulative"
+    }
+    assert {
+        key: (row["window"], row["period_start"], row["period_end"], row["time_basis"])
+        for key, row in totals.items()
+    } == {
+        "budget_lab_base_14000_cpi_indexed_cy2026_2035": (
+            "2026-2035",
+            2026,
+            2035,
+            "annual",
+        ),
+        "budget_lab_base_14000_no_index_cy2026_2035": (
+            "2026-2035",
+            2026,
+            2035,
+            "annual",
+        ),
+        "budget_lab_base_14000_wage_indexed_cy2026_2035": (
+            "2026-2035",
+            2026,
+            2035,
+            "annual",
+        ),
+        "budget_lab_baseline_futa_revenue_cy2026_2035": (
+            "2026-2035",
+            2026,
+            2035,
+            "annual",
+        ),
+        "cbo_option_2016_futa_base_fy2017_2026": (
+            "2017-2026",
+            2017,
+            2026,
+            "fiscal_year",
+        ),
+        "cbo_option_2018_futa_base_fy2019_2028": (
+            "2019-2028",
+            2019,
+            2028,
+            "fiscal_year",
+        ),
+    }
+    for key, row in totals.items():
+        assert row["period"] == row["period_end"]
+        assert bool(row["results"]) == key.startswith("budget_lab_base_14000")
+        if row["results"]:
+            assert json.loads(row["latest"]["construction"])["estimate"] == (
+                "additional_revenue_adjusted_cy2026_2035"
+            )
+
+
+def test_futa_gross_proxy_only_sits_beside_cbo_net_collections(deployed_analysis_rows):
+    row = next(
+        row
+        for row in deployed_analysis_rows
+        if row["conditions"]["analysis_claim"] == "cbo_jan2025_futa_revenues_fy2025"
+    )
+    assert row["conditions"]["program"] == "futa_net_of_refunds"
+    assert row["latest"]["status"] == "concept_mismatch"
+    construction = json.loads(row["latest"]["construction"])
+    assert construction["estimate"] == "futa_collections_model_unadjusted_fy2025"
+    assert construction["compared"] is False
+    assert not {"ratio", "delta"} & row["latest"].keys()
+
+
+@pytest.mark.parametrize(
+    ("claim", "estimate"),
+    [
+        ("itep_wptra_cost_ca_2026", "wptra_cost_2026"),
+        ("dwp_ame_nominal_fy2039", "ev_gross_fy2039"),
+        ("rf_ted_share_fy2026", "rf_targeted_discount_share_fy2026"),
+        ("cbp_ro_fit_saving_fy2027", "remove_levies_avg_gain_fy2027"),
+    ],
+)
+def test_scope_mismatches_keep_existing_values_as_context(
+    deployed_analysis_rows, claim, estimate
+):
+    row = next(
+        row
+        for row in deployed_analysis_rows
+        if row["conditions"]["analysis_claim"] == claim
+    )
+    assert row["latest"]["status"] == "concept_mismatch"
+    assert row["latest"]["compared"] is False
+    assert row["latest"]["value"] is not None
+    assert json.loads(row["latest"]["construction"])["estimate"] == estimate
+
+
+def test_spm_releases_use_the_complete_bundle_identifier(deployed_analysis_rows):
+    rows = [
+        row
+        for row in deployed_analysis_rows
+        if row["conditions"]["analysis"] == "us/2025-supplemental-poverty-measure"
+    ]
+    assert len(rows) == 26
+    for row in rows:
+        assert row["results"]
+        for result in [*row["results"], row["latest"]]:
+            assert result["release"] == result["data_bundle"]
+            assert result["release"].startswith("2026 CPS ASEC public-use file")
+
+
 @pytest.mark.skipif(not COMMITTED_DB.exists(), reason="no committed DB")
 def test_integration_committed_db(tmp_path):
     stats = export(COMMITTED_DB, out_path=tmp_path / "p.json", built="2026-08-05")
@@ -416,11 +548,11 @@ def test_integration_committed_db(tmp_path):
     # CBP abolition cells), all opted into display; + 123 from
     # uk-two-child-limit-poverty: DWP's Budget 2025 two-child limit note
     # (Tables 1-4, the FYE 2026 figure, children in gaining households).
-    # Pre-publish comparables add every staged claim of each analysis
-    # record, with or without a result (docs/COMPARABLES.md).
+    # The eight backfills add 90 US and 146 UK rows to the base feed.
+    # The base already includes the 22 childcare comparables.
     assert dist == {
-        "US": 540,
-        "UK": 29355,
+        "US": 540 + 90,
+        "UK": 29355 + 146,
         "BE": 9,
         "NZ": 12,
     }
@@ -459,8 +591,8 @@ def test_integration_committed_db(tmp_path):
     assert committed["event_archives"] == payload["event_archives"]
     # Every event is reachable in the deployed copy, with bounded requests.
     # + 123 DWP two-child limit claims (uk-two-child-limit-poverty)
-    # Includes the pre-publish comparables records.
-    assert len(payload["rows"]) == 5918
+    # The backfills belong in the initial feed, outside the event archives.
+    assert len(payload["rows"]) == 5918 + 90 + 146
     for archive in payload["event_archives"]:
         relative = archive["path"].removeprefix("data/")
         freshly_exported = (tmp_path / relative).read_bytes()
