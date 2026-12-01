@@ -53,29 +53,20 @@ the then-current 0.8% net rate at $8.7 billion, with no year stated. It is logge
 - The Searchlight Institute's "north of $250 billion" (8 October 2026), which restates this
   dashboard.
 
-## The comparison
+## Side-by-side figures
 
-One claim is compared: CBO's January 2025 projection of FY2025 FUTA revenue, $8.461 billion.
-The dashboard's unadjusted fiscal-year figure for FY2025 is $8.493 billion, which puts the gap
-at +0.4%. The comparison is `constructed`, and its annotation states what differs:
+CBO's January 2025 FY2025 projection is for collections net of refunds. The dashboard's
+fiscal-year proxy is built for gross collections, so the two figures appear side by side
+as a concept mismatch without a calculated gap.
 
-- The dashboard builds its fiscal-year figure from calendar-year liability to sit beside gross
-  collections.
-- CBO's series matches collections net of refunds.
-- CBO's figure is a projection.
-- The adjusted fiscal-year figure is 13.7% below CBO.
-
-The other claims have no like-for-like counterpart:
-
-- The Budget Lab's $14,000 rows score a different policy. Each year sits beside the
-  dashboard's adjusted estimate for that year, and each budget window beside its adjusted
-  ten-year total, labelled `concept_mismatch`.
-- CBO's options score a different policy, on fiscal years.
-- CBO's FY2026-FY2035 baseline projections are fiscal-year collections. For those years the
-  dashboard publishes only calendar-year liability without surcharges.
-- The Budget Lab's baseline is a decade total.
-
-No gap is over the threshold.
+- The Budget Lab's $14,000 rows score a different policy. Each calendar year sits beside the
+  dashboard's adjusted estimate for that year. Its three calendar 2026–2035 policy totals
+  sit beside the dashboard's adjusted policy total for the same window.
+- The Budget Lab's baseline total has no pinned dashboard total for that window.
+- CBO scores a different policy on fiscal years. Its 2017–2026 and 2019–2028 totals have no
+  dashboard total for those windows.
+- CBO's FY2026–FY2035 baseline projections are fiscal-year collections. For those years the
+  dashboard publishes calendar-year liability without surcharges.
 
 ## Registry note
 

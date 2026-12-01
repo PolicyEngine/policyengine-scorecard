@@ -44,7 +44,7 @@ from pathlib import Path
 from . import comparables as cmp
 from .baselines import BASELINES
 from .db import LANE_SQL, RESULTS_SQL, SCORES_SQL, ScorecardDB
-from .harvest import REPO, finish, policy_ref, with_baseline_condition
+from .harvest import REPO, finish, parse_window, policy_ref, with_baseline_condition
 from .models import (
     CURRENT_LAW_DESCRIPTOR,
     ComparisonStatus,
@@ -194,11 +194,17 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
             }
             if not row["estimate"] and not row["nearest"]:
                 publication["publish_without_result"] = True
+            period_start = period_end = None
+            if c["value_kind"] == "cumulative":
+                publication["window"] = conditions["window"]
+                period_start, period_end = parse_window(conditions["window"])
             score = ExternalScore(
                 source=c["source"],
                 metric=Metric(c["metric"]),
                 unit_concept=UnitConcept(c["unit_concept"]),
                 period=c["period"],
+                period_start=period_start,
+                period_end=period_end,
                 time_basis=TimeBasis(c["time_basis"]),
                 value=float(c["value"]),
                 conditions=conditions,

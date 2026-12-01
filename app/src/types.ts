@@ -207,7 +207,7 @@ export interface PopulationRow {
   calibration_relationship: CalibrationRelationship;
   claim_baseline: string | null;
   /** Synthetic not_computed snapshot when results is empty. */
-  latest: ReleaseResult & { ratio: number | null; delta: number | null };
+  latest: ReleaseResult & { ratio?: number | null; delta?: number | null };
   results: ReleaseResult[];
   diagnosis: {
     class: string;

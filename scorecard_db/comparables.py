@@ -58,6 +58,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import signs
+from .harvest import parse_window
 from .models import ComparisonStatus, Metric, TimeBasis, UnitConcept
 
 REPO = Path(__file__).resolve().parent.parent
@@ -141,7 +142,7 @@ OPEN_FINDERS = ("open_search", "academic")
 BANNED_SOURCES = ("open_search", "academic", "policyengine")
 # Everything that makes a claim and an estimate the same quantity.
 IDENTITY_FIELDS = ("metric", "unit_concept", "period", "time_basis", "world")
-IDENTITY_CONDITIONS = ("basis", "program", "prices")
+IDENTITY_CONDITIONS = ("basis", "program", "prices", "window", "window_kind")
 # conditions.prices: the price base of a money figure. Absent means cash
 # (nominal); a figure in a base year's prices is "real", and a producer that
 # does not say is "unstated", which is never the same quantity as an estimate.
@@ -732,6 +733,22 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
     allowed_prices = PRICE_BASES if "unstated" in bases else ("cash", "real")
     if prices is not None and prices not in allowed_prices:
         errors.append(f"{where}: conditions.prices must be one of {allowed_prices}")
+    window = conditions.get("window")
+    if window is not None or row.get("value_kind") == "cumulative":
+        try:
+            _, end = parse_window(window or "")
+        except ValueError:
+            errors.append(f"{where}: conditions.window must name a multi-year window")
+        else:
+            if row.get("period") != end:
+                errors.append(f"{where}: period must equal the window end year {end}")
+        if (
+            row.get("value_kind") == "cumulative"
+            and conditions.get("window_kind") != "total"
+        ):
+            errors.append(
+                f"{where}: a cumulative claim has conditions.window_kind total"
+            )
     fy = conditions.get("fy")
     if fy is not None:
         match = _FY.match(fy)
@@ -796,10 +813,16 @@ def _same_quantity(claim: dict, estimate: dict) -> bool:
 
 
 def _near(claim: dict, estimate: dict) -> bool:
-    """An estimate is near a claim when it is for the same period and, where the
-    claim names them, the same metric and unit: a claim on a published
-    quantity is either compared or set beside it with a stated mismatch."""
-    if claim.get("period") != estimate.get("period"):
+    """Near figures share a period and any named metric and unit."""
+    window = _condition(claim, "window")
+    if claim.get("period") != estimate.get("period") or window != _condition(
+        estimate, "window"
+    ):
+        return False
+    if window is not None and (
+        claim.get("time_basis") != estimate.get("time_basis")
+        or _condition(claim, "window_kind") != _condition(estimate, "window_kind")
+    ):
         return False
     for f in ("metric", "unit_concept"):
         if claim.get(f) is not None and claim.get(f) != estimate.get(f):
@@ -1521,8 +1544,7 @@ def validate(
 
 
 def evaluate(record: AnalysisRecord, policy: dict | None = None) -> list[dict]:
-    """One row per staged claim: the comparison and its gap, or its nearest
-    estimate and that gap for information. Assumes a valid record."""
+    """One row per staged claim. Only a formal comparison has a gap."""
     policy = policy or load_policy()
     threshold = policy["gap_threshold"]
     country = record.analysis["country"]
@@ -1542,7 +1564,6 @@ def evaluate(record: AnalysisRecord, policy: dict | None = None) -> list[dict]:
             "nearest": c.get("nearest_estimate"),
             "relation": None,
             "gap": None,
-            "nearest_gap": None,
             "over": False,
             "sign_disagrees": False,
             "range_group": (c.get("conditions") or {}).get("range_group")
@@ -1577,9 +1598,6 @@ def evaluate(record: AnalysisRecord, policy: dict | None = None) -> list[dict]:
             )
         elif row["nearest"] and c.get("metric") is not None:
             row["relation"] = relation
-            row["nearest_gap"] = relative_gap(
-                estimates[row["nearest"]]["value"], c["value"], relation
-            )
         rows.append(row)
 
     # A range is over only when the estimate lies outside it by more than the
@@ -1685,6 +1703,15 @@ def _comparisons(record: AnalysisRecord, rows: list[dict]) -> list[dict]:
         c = claims[row["key"]]
         est = estimates.get(row["estimate"]) if row["estimate"] else None
         conditions = c.get("conditions") or {}
+        window = {}
+        if c["value_kind"] == "cumulative":
+            start, end = parse_window(conditions["window"])
+            window = {
+                "window": conditions["window"],
+                "period_start": start,
+                "period_end": end,
+                "time_basis": c["time_basis"],
+            }
         out.append(
             {
                 "claim": c["key"],
@@ -1698,6 +1725,7 @@ def _comparisons(record: AnalysisRecord, rows: list[dict]) -> list[dict]:
                 "basis": conditions.get("basis"),
                 "program": conditions.get("program"),
                 "period": c["period"],
+                **window,
                 "fy": conditions.get("fy"),
                 "value_kind": c["value_kind"],
                 "range_group": row["range_group"],
@@ -1716,7 +1744,6 @@ def _comparisons(record: AnalysisRecord, rows: list[dict]) -> list[dict]:
                 "nearest_pe_value": estimates[row["nearest"]]["value"]
                 if row["nearest"]
                 else None,
-                "nearest_gap": _round(row["nearest_gap"]),
                 "status": row["status"] or ComparisonStatus.CONCEPT_MISMATCH.value,
                 "cause": causes.get(row["annotation"]),
                 "pe_missing": c.get("pe_missing"),

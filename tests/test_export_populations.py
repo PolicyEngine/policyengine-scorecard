@@ -371,6 +371,113 @@ def test_release_label():
     )
 
 
+@pytest.fixture(scope="module")
+def deployed_analysis_rows():
+    feed = json.loads((REPO / "app/public/data/populations.json").read_text())
+    return [row for row in feed["rows"] if "analysis_claim" in row["conditions"]]
+
+
+def test_only_compared_analysis_results_export_gaps(deployed_analysis_rows):
+    compared = side_by_side = 0
+    for row in deployed_analysis_rows:
+        if not row["results"]:
+            continue
+        latest = row["latest"]
+        if json.loads(latest["construction"])["compared"]:
+            assert {"ratio", "delta"} <= latest.keys()
+            compared += 1
+        else:
+            assert not {"ratio", "delta"} & latest.keys()
+            side_by_side += 1
+    assert compared > 0
+    assert side_by_side > 0
+
+
+def test_futa_totals_keep_their_full_windows(deployed_analysis_rows):
+    totals = {
+        row["conditions"]["analysis_claim"]: row
+        for row in deployed_analysis_rows
+        if row["conditions"]["analysis"] == "us/futa-wage-base-dashboard"
+        and row["conditions"].get("estimate_kind") == "cumulative"
+    }
+    assert {
+        key: (row["window"], row["period_start"], row["period_end"], row["time_basis"])
+        for key, row in totals.items()
+    } == {
+        "budget_lab_base_14000_cpi_indexed_cy2026_2035": (
+            "2026-2035",
+            2026,
+            2035,
+            "annual",
+        ),
+        "budget_lab_base_14000_no_index_cy2026_2035": (
+            "2026-2035",
+            2026,
+            2035,
+            "annual",
+        ),
+        "budget_lab_base_14000_wage_indexed_cy2026_2035": (
+            "2026-2035",
+            2026,
+            2035,
+            "annual",
+        ),
+        "budget_lab_baseline_futa_revenue_cy2026_2035": (
+            "2026-2035",
+            2026,
+            2035,
+            "annual",
+        ),
+        "cbo_option_2016_futa_base_fy2017_2026": (
+            "2017-2026",
+            2017,
+            2026,
+            "fiscal_year",
+        ),
+        "cbo_option_2018_futa_base_fy2019_2028": (
+            "2019-2028",
+            2019,
+            2028,
+            "fiscal_year",
+        ),
+    }
+    for key, row in totals.items():
+        assert row["period"] == row["period_end"]
+        assert bool(row["results"]) == key.startswith("budget_lab_base_14000")
+        if row["results"]:
+            assert json.loads(row["latest"]["construction"])["estimate"] == (
+                "additional_revenue_adjusted_cy2026_2035"
+            )
+
+
+def test_futa_gross_proxy_only_sits_beside_cbo_net_collections(deployed_analysis_rows):
+    row = next(
+        row
+        for row in deployed_analysis_rows
+        if row["conditions"]["analysis_claim"] == "cbo_jan2025_futa_revenues_fy2025"
+    )
+    assert row["conditions"]["program"] == "futa_net_of_refunds"
+    assert row["latest"]["status"] == "concept_mismatch"
+    construction = json.loads(row["latest"]["construction"])
+    assert construction["estimate"] == "futa_collections_model_unadjusted_fy2025"
+    assert construction["compared"] is False
+    assert not {"ratio", "delta"} & row["latest"].keys()
+
+
+def test_spm_releases_use_the_complete_bundle_identifier(deployed_analysis_rows):
+    rows = [
+        row
+        for row in deployed_analysis_rows
+        if row["conditions"]["analysis"] == "us/2025-supplemental-poverty-measure"
+    ]
+    assert len(rows) == 26
+    for row in rows:
+        assert row["results"]
+        for result in [*row["results"], row["latest"]]:
+            assert result["release"] == result["data_bundle"]
+            assert result["release"].startswith("2026 CPS ASEC public-use file")
+
+
 @pytest.mark.skipif(not COMMITTED_DB.exists(), reason="no committed DB")
 def test_integration_committed_db(tmp_path):
     stats = export(COMMITTED_DB, out_path=tmp_path / "p.json", built="2026-08-05")

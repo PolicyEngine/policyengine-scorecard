@@ -397,6 +397,57 @@ def test_state_fiscal_note_sources_belong_to_state_fiscal_note():
 # --- the motivating case -------------------------------------------------------------
 
 
+@pytest.mark.parametrize(
+    ("window", "kind", "message"),
+    [
+        (None, "total", "conditions.window must name a multi-year window"),
+        ("2026-2026", "total", "conditions.window must name a multi-year window"),
+        ("2026-2036", "total", "period must equal the window end year 2036"),
+        ("2026-2035", "annual_average", "conditions.window_kind total"),
+    ],
+)
+def test_cumulative_claim_requires_its_actual_window(window, kind, message):
+    directory = cmp.SOURCES / "analysis-us-futa-wage-base-dashboard"
+    record = cmp.load_analysis(directory)
+    claim = next(
+        c
+        for c in record.claims
+        if c["key"] == "budget_lab_baseline_futa_revenue_cy2026_2035"
+    )
+    if window is None:
+        claim["conditions"].pop("window")
+    else:
+        claim["conditions"]["window"] = window
+    claim["conditions"]["window_kind"] = kind
+    assert any(message in e for e in errors_of(record))
+
+
+def test_cumulative_claim_cannot_attach_an_estimate_for_the_final_year():
+    directory = cmp.SOURCES / "analysis-us-futa-wage-base-dashboard"
+    record = cmp.load_analysis(directory)
+    claim = next(
+        c
+        for c in record.claims
+        if c["key"] == "budget_lab_baseline_futa_revenue_cy2026_2035"
+    )
+    claim["nearest_estimate"] = "baseline_revenue_adjusted_cy2035"
+    assert any("is not near this claim" in e for e in errors_of(record))
+
+
+@pytest.mark.parametrize("difference", ["fiscal_year", "annual_average"])
+def test_matching_dates_alone_do_not_make_multi_year_figures_near(difference):
+    directory = cmp.SOURCES / "analysis-us-futa-wage-base-dashboard"
+    record = cmp.load_analysis(directory)
+    for estimate in record.analysis["pe_estimates"]:
+        if estimate["conditions"].get("window") != "2026-2035":
+            continue
+        if difference == "fiscal_year":
+            estimate["time_basis"] = difference
+        else:
+            estimate["conditions"]["window_kind"] = difference
+    assert any("is not near this claim" in e for e in errors_of(record))
+
+
 def test_childcare_gap_fails_the_gate_without_its_explanation():
     record = childcare()
     record.annotations = [
@@ -431,9 +482,8 @@ def test_childcare_figures_are_what_the_published_files_imply():
         == "both_schemes_dynamic_central_fy2027"
     )
     assert rows["centax_net_central_fy2027"]["status"] == "concept_mismatch"
-    assert rows["centax_net_central_fy2027"]["nearest_gap"] == pytest.approx(
-        -0.479 / -0.520 - 1
-    )
+    assert rows["centax_net_central_fy2027"]["gap"] is None
+    assert "nearest_gap" not in rows["centax_net_central_fy2027"]
     # CBP's net gain against the dashboard's net cost: compared, signs disagree
     assert (
         rows["cbp_net_table3_fy2027"]["estimate"]
@@ -1340,6 +1390,10 @@ def test_index_comparisons_are_every_staged_estimate(directory):
     for c in entry["comparisons"]:
         row = rows[c["claim"]]
         assert c["estimate"] == row["estimate"]
+        assert "nearest_gap" not in c
+        if c["nearest_estimate"] is not None:
+            assert c["gap"] is None
+            assert c["group_gap"] is None
         assert c["status"] == (row["status"] or "concept_mismatch")
         if row["status"] is None:
             assert c["pe_missing"]

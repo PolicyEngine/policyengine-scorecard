@@ -173,7 +173,9 @@ mechanically where they can be:
 - **Ranges**: a printed range is two claims, `value_kind` `range_low` and `range_high`, sharing a
   `conditions.range_group`, the same identity and the same `compare_to`. A one-sided figure
   ("over £1 billion") is `lower_bound` or `upper_bound`, and like a `cumulative` total it is set
-  beside an estimate, never compared with one.
+  beside an estimate, never compared with one. A cumulative claim carries its full
+  `conditions.window` (for example `2026-2035`) and `conditions.window_kind: total`. The
+  final year stays in `period` for sorting. The database and feeds also carry both window bounds.
 
 ### The comparison
 
@@ -184,12 +186,12 @@ A claim either names the PolicyEngine estimate it is compared with (`compare_to`
   not cumulative. When the two score different policy worlds, `compare_to.across_worlds` gives
   the reason the quantities match and its basis, and the comparison is `constructed`, not
   `comparable`.
-- An uncompared claim that has an estimate near it (the same period, and the same metric and
-  unit where the claim names them) cannot be waved off with a sentence. It names that estimate
-  in `nearest_estimate`, and an annotation with status `concept_mismatch` (or `pe_gap`) and a
-  basis says why the two differ: a net-of-behaviour cost beside a static one, for example. On
-  the scorecard it then appears beside that estimate, labelled with the mismatch, rather than
-  blank. A claim that is the same quantity as its nearest estimate must be compared instead.
+- An uncompared claim that has an estimate near it names that estimate in `nearest_estimate`.
+  Near figures share a period and any named metric and unit. A multi-year figure also needs
+  the same window, time basis, and aggregation. An annotation with status `concept_mismatch`
+  (or `pe_gap`) explains the difference and cites its basis. The scorecard displays the two
+  figures beside each other with the mismatch label and without a calculated gap. A claim
+  that is the same quantity as its nearest estimate must be compared.
 
 The gap is PolicyEngine's value over the external value, minus one, with the external value in
 PolicyEngine's orientation (`signs.py`; an unsigned level compares absolute values). A
