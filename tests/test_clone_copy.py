@@ -278,9 +278,10 @@ def test_clone_copyfile_leaves_the_process_umask_alone(tmp_path, monkeypatch):
     src, dst, expected = (tmp_path / name for name in ("src", "dst", "expected"))
     src.write_bytes(b"data")
     shutil.copyfile(src, expected)
+    src.chmod(stat.S_IMODE(expected.stat().st_mode) ^ stat.S_IXUSR)
 
     def fake_clone(src, dst):
-        shutil.copyfile(src, dst)
+        shutil.copy(src, dst)
         return True
 
     def unexpected_umask(mask):

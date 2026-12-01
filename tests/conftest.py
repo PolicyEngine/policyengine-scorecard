@@ -51,20 +51,23 @@ def _bring_up_to_date(path):
 
 
 @pytest.fixture(scope="session")
-def shared_scorecard_db(tmp_path_factory):
-    """The built database as one read-only file per session (per xdist
-    worker). Its teardown fails the session if the file's bytes changed."""
+def _shared_scorecard_db(tmp_path_factory):
     directory = tmp_path_factory.mktemp("shared-db")
-    with shared_db.read_only_share(_DB, directory, _bring_up_to_date) as path:
-        yield path
+    with shared_db.read_only_share(_DB, directory, _bring_up_to_date) as share:
+        yield share
+
+
+@pytest.fixture(scope="session")
+def shared_scorecard_db(_shared_scorecard_db):
+    """Expose the session's path for tests of the database fixtures."""
+    return _shared_scorecard_db.path
 
 
 @pytest.fixture
-def readonly_scorecard_db(shared_scorecard_db, request):
-    """The shared read-only database, for a test that only reads it. The
-    test fails at teardown if it changed the file (shared_db)."""
-    with shared_db.unchanged_by(shared_scorecard_db, request.node.nodeid):
-        yield shared_scorecard_db
+def readonly_scorecard_db(_shared_scorecard_db, request):
+    """Give a reader the worker's shared snapshot and check its changes."""
+    with _shared_scorecard_db.unchanged_by(request.node.nodeid) as path:
+        yield path
 
 
 @pytest.fixture

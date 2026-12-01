@@ -27,6 +27,7 @@ import hashlib
 import os
 import sqlite3
 import stat
+from dataclasses import dataclass
 from pathlib import Path
 
 import clone_copy
@@ -48,7 +49,7 @@ def sha256(path) -> str:
 def _stat(path) -> os.stat_result | None:
     try:
         return os.lstat(path)
-    except FileNotFoundError:
+    except (FileNotFoundError, NotADirectoryError, PermissionError):
         return None
 
 
@@ -71,7 +72,7 @@ def siblings(path) -> list[str]:
     path = Path(path)
     try:
         return sorted(p.name for p in path.parent.iterdir() if p.name != path.name)
-    except FileNotFoundError:
+    except (FileNotFoundError, NotADirectoryError, PermissionError):
         return []
 
 
@@ -123,6 +124,46 @@ def bring_up_to_date(path) -> bool:
     return _signature(_stat(path)) != before
 
 
+@dataclass(frozen=True)
+class ReadOnlyShare:
+    path: Path
+    _fd: int
+    _sealed: os.stat_result
+
+    def is_sealed(self, current: os.stat_result | None) -> bool:
+        return (
+            current is not None
+            and os.path.samestat(self._sealed, current)
+            and current.st_mode == self._sealed.st_mode
+        )
+
+    @contextlib.contextmanager
+    def unchanged_by(self, who: str):
+        """Give a reader the sealed file and report changes at teardown."""
+        before = _stat(self.path)
+        if not self.is_sealed(before):
+            raise SharedDatabaseWritten(
+                f"the shared read-only database {self.path} is unavailable to {who}: "
+                f"expected {_signature(self._sealed)}, found {_signature(before)}"
+            )
+        before_extra = siblings(self.path)
+        try:
+            yield self.path
+        finally:
+            try:
+                after = _stat(self.path)
+                after_extra = siblings(self.path)
+            finally:
+                if os.fstat(self._fd).st_mode != self._sealed.st_mode:
+                    os.fchmod(self._fd, stat.S_IMODE(self._sealed.st_mode))
+            if _signature(after) != _signature(before) or after_extra != before_extra:
+                raise SharedDatabaseWritten(
+                    f"{who} changed the shared read-only database {self.path}: "
+                    f"signature {_signature(before)} -> {_signature(after)}, "
+                    f"files beside it {before_extra} -> {after_extra}"
+                )
+
+
 @contextlib.contextmanager
 def read_only_share(source, directory, prepare=None):
     """Yield a read-only snapshot after any preparation has run.
@@ -137,56 +178,21 @@ def read_only_share(source, directory, prepare=None):
         prepare(path)
     path.chmod(0o444)
     with path.open("rb") as original:
-        before = os.fstat(original.fileno())
+        share = ReadOnlyShare(path, original.fileno(), os.fstat(original.fileno()))
         expected = hashlib.file_digest(original, "sha256").hexdigest()
         try:
-            yield path
+            yield share
         finally:
-            original.seek(0)
-            found = hashlib.file_digest(original, "sha256").hexdigest()
-            after = _stat(path)
-            extra = siblings(path)
-            os.fchmod(original.fileno(), 0o644)
-            if (
-                after is None
-                or not os.path.samestat(before, after)
-                or before.st_mode != after.st_mode
-                or found != expected
-                or extra
-            ):
+            try:
+                original.seek(0)
+                found = hashlib.file_digest(original, "sha256").hexdigest()
+                after = _stat(path)
+                extra = siblings(path)
+            finally:
+                os.fchmod(original.fileno(), 0o644)
+            if not share.is_sealed(after) or found != expected or extra:
                 raise SharedDatabaseWritten(
                     f"the shared read-only database {path} changed during the "
-                    f"session: signature {_signature(before)} -> {_signature(after)}, "
+                    f"session: signature {_signature(share._sealed)} -> {_signature(after)}, "
                     f"sha256 {expected} -> {found}, files beside it {extra}"
-                )
-
-
-@contextlib.contextmanager
-def unchanged_by(path, who: str):
-    """Raise SharedDatabaseWritten if the reader changes the share."""
-    before = _stat(path)
-    before_extra = siblings(path)
-    with contextlib.ExitStack() as opened:
-        fd = None
-        if before is not None and stat.S_ISREG(before.st_mode):
-            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-            opened.callback(os.close, fd)
-        try:
-            yield path
-        finally:
-            after = _stat(path)
-            after_extra = siblings(path)
-            if _signature(after) != _signature(before) or after_extra != before_extra:
-                if (
-                    fd is not None
-                    and after is not None
-                    and os.path.samestat(before, after)
-                    and before.st_mode != after.st_mode
-                    and os.path.samestat(before, os.fstat(fd))
-                ):
-                    os.fchmod(fd, stat.S_IMODE(before.st_mode))
-                raise SharedDatabaseWritten(
-                    f"{who} changed the shared read-only database {path}: "
-                    f"signature {_signature(before)} -> {_signature(after)}, "
-                    f"files beside it {before_extra} -> {after_extra}"
                 )

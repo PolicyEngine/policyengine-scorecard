@@ -48,6 +48,7 @@ def test_the_share_is_the_built_database_and_read_only(shared_scorecard_db, tmp_
     # when this code built it, or the file migrated to the code's schema
     # when it predates it (conftest.py warns then).
     expected = Path(clone_copy.copy2(BUILT, tmp_path / BUILT.name))
+    expected.chmod(stat.S_IMODE(expected.stat().st_mode) | stat.S_IWUSR)
     stale = shared_db.bring_up_to_date(expected)
     assert shared_scorecard_db != BUILT
     assert shared_scorecard_db.name == BUILT.name
@@ -156,9 +157,9 @@ def test_the_session_check_catches_any_byte_changed(tmp_path_factory, where, fli
             pytest.raises(shared_db.SharedDatabaseWritten) if flip else _passes(),
             shared_db.read_only_share(source, _folder(d, "share")) as share,
         ):
-            original = share.read_bytes()[offset]
+            original = share.path.read_bytes()[offset]
             if flip:
-                _overwrite(share, offset, bytes([original ^ flip]))
+                _overwrite(share.path, offset, bytes([original ^ flip]))
         assert stat.S_IMODE(os.stat(Path(d) / "share" / source.name).st_mode) == 0o644
 
 
@@ -176,7 +177,7 @@ def test_the_session_check_catches_a_journal_left_beside_the_share(tmp_path):
         pytest.raises(shared_db.SharedDatabaseWritten, match="-journal"),
         shared_db.read_only_share(source, _folder(tmp_path, "share")) as share,
     ):
-        (share.parent / f"{share.name}-journal").write_bytes(b"")
+        (share.path.parent / f"{share.path.name}-journal").write_bytes(b"")
 
 
 def test_the_session_check_catches_a_direct_reader_changing_only_mode(tmp_path):
@@ -187,7 +188,7 @@ def test_the_session_check_catches_a_direct_reader_changing_only_mode(tmp_path):
         ),
         shared_db.read_only_share(source, _folder(tmp_path, "share")) as share,
     ):
-        share.chmod(0o644)
+        share.path.chmod(0o644)
 
 
 def test_the_per_test_check_names_the_test_that_wrote(tmp_path):
@@ -195,16 +196,16 @@ def test_the_per_test_check_names_the_test_that_wrote(tmp_path):
     with shared_db.read_only_share(source, _folder(tmp_path, "share")) as share:
         with (
             pytest.raises(shared_db.SharedDatabaseWritten, match="test_y"),
-            shared_db.unchanged_by(share, "tests/x.py::test_y"),
+            share.unchanged_by("tests/x.py::test_y"),
         ):
-            before = share.stat()
-            _overwrite(share, 100, b"\0")
-            os.utime(share, ns=(before.st_atime_ns, before.st_mtime_ns))
-        _overwrite(share, 100, source.read_bytes()[100:101])
+            before = share.path.stat()
+            _overwrite(share.path, 100, b"\0")
+            os.utime(share.path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        _overwrite(share.path, 100, source.read_bytes()[100:101])
         # Reads leave the signature as it was.
         with (
-            shared_db.unchanged_by(share, "tests/x.py::test_z"),
-            sqlite3.connect(share) as conn,
+            share.unchanged_by("tests/x.py::test_z"),
+            sqlite3.connect(share.path) as conn,
         ):
             assert conn.execute("SELECT COUNT(*) FROM t").fetchone() == (500,)
 
@@ -218,12 +219,29 @@ def test_a_failed_reader_that_replaces_the_share_is_named(tmp_path):
         ),
         shared_db.read_only_share(source, _folder(tmp_path, "share")) as share,
         pytest.raises(shared_db.SharedDatabaseWritten, match="test_replaces"),
-        shared_db.unchanged_by(share, "tests/x.py::test_replaces"),
+        share.unchanged_by("tests/x.py::test_replaces"),
     ):
-        share.unlink()
-        share.symlink_to(source)
+        share.path.unlink()
+        share.path.symlink_to(source)
         raise RuntimeError("reader failed")
     assert stat.S_IMODE(source.stat().st_mode) == 0o600
+
+
+def test_teardown_names_reader_even_if_share_directory_was_replaced(tmp_path):
+    source = _small_database(tmp_path / "source.db")
+    directory = _folder(tmp_path, "share")
+    parked = tmp_path / "parked"
+    with (
+        pytest.raises(
+            shared_db.SharedDatabaseWritten, match="changed during the session"
+        ),
+        shared_db.read_only_share(source, directory) as share,
+        pytest.raises(shared_db.SharedDatabaseWritten, match="test_replaces_parent"),
+        share.unchanged_by("tests/x.py::test_replaces_parent"),
+    ):
+        directory.rename(parked)
+        directory.touch()
+    assert stat.S_IMODE((parked / source.name).stat().st_mode) == 0o644
 
 
 def test_guard_restores_permissions_without_reopening_the_share(tmp_path):
@@ -231,10 +249,10 @@ def test_guard_restores_permissions_without_reopening_the_share(tmp_path):
     with shared_db.read_only_share(source, _folder(tmp_path, "share")) as share:
         with (
             pytest.raises(shared_db.SharedDatabaseWritten, match="test_locks"),
-            shared_db.unchanged_by(share, "tests/x.py::test_locks"),
+            share.unchanged_by("tests/x.py::test_locks"),
         ):
-            share.chmod(0o000)
-        assert stat.S_IMODE(share.stat().st_mode) == 0o444
+            share.path.chmod(0o000)
+        assert stat.S_IMODE(share.path.stat().st_mode) == 0o444
 
 
 def test_only_the_reader_that_leaves_a_sidecar_is_named(tmp_path):
@@ -245,11 +263,11 @@ def test_only_the_reader_that_leaves_a_sidecar_is_named(tmp_path):
     ):
         with (
             pytest.raises(shared_db.SharedDatabaseWritten, match="test_leaves"),
-            shared_db.unchanged_by(share, "tests/x.py::test_leaves"),
+            share.unchanged_by("tests/x.py::test_leaves"),
         ):
-            share.with_name(f"{share.name}-journal").touch()
-        with shared_db.unchanged_by(share, "tests/x.py::test_reads_after"):
-            assert share.is_file()
+            share.path.with_name(f"{share.path.name}-journal").touch()
+        with share.unchanged_by("tests/x.py::test_reads_after"):
+            assert share.path.is_file()
 
 
 # --- copying a database mid-write --------------------------------------------
@@ -298,7 +316,7 @@ def _snapshot_by(how: str, source: Path, scratch: Path) -> dict:
     """The values in a copy made the way the share or a private copy is."""
     if how == "share":
         with shared_db.read_only_share(source, _folder(scratch, "share")) as share:
-            return _values(share)
+            return _values(share.path)
     copy = shared_db.snapshot(source, scratch / "private.db", clone_copy.copy)
     return _values(copy)
 
@@ -368,8 +386,8 @@ def test_a_copy_of_a_wal_database_holds_the_pages_its_wal_file_holds(tmp_path):
         with pytest.raises(sqlite3.OperationalError, match="no such table"):
             _file_alone(source, tmp_path)
         with shared_db.read_only_share(source, _folder(tmp_path, "share")) as share:
-            assert _values(share) == {"committed": 500}
-            assert share.read_bytes()[18:20] == b"\x01\x01"  # rollback mode
+            assert _values(share.path) == {"committed": 500}
+            assert share.path.read_bytes()[18:20] == b"\x01\x01"  # rollback mode
     finally:
         holder.close()
 
@@ -419,6 +437,7 @@ real = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(real)
 # The real fixtures, pointed at a small database instead of the built one.
 real._DB = Path({source!r})
+_shared_scorecard_db = real._shared_scorecard_db
 shared_scorecard_db = real.shared_scorecard_db
 readonly_scorecard_db = real.readonly_scorecard_db
 writable_scorecard_db = real.writable_scorecard_db
@@ -557,6 +576,23 @@ def test_a_read_only_test_that_writes_around_the_mode_fails(inner):
     assert "test_inner.py::test_writes changed the shared read-only database" in out
     assert "changed during the session" in out
     assert source.stat().st_mode & 0o200, "the source itself stays untouched"
+    assert shared_db.sha256(source) == before
+
+
+def test_a_replaced_share_is_rejected_before_the_next_reader_runs(inner, tmp_path):
+    seed = str(tmp_path / "scorecard.db")
+    result, source, before = inner(
+        "def test_replaces(readonly_scorecard_db):\n"
+        "    readonly_scorecard_db.unlink()\n"
+        f"    os.symlink({seed!r}, readonly_scorecard_db)\n"
+        "def test_next_reader(readonly_scorecard_db):\n"
+        "    with sqlite3.connect(readonly_scorecard_db) as conn:\n"
+        "        conn.execute('DELETE FROM t')\n"
+    )
+    out = result.stdout.str()
+    assert result.parseoutcomes()["passed"] == 1
+    assert "test_inner.py::test_replaces changed the shared read-only database" in out
+    assert "is unavailable to test_inner.py::test_next_reader" in out
     assert shared_db.sha256(source) == before
 
 
