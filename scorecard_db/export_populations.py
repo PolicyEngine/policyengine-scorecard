@@ -438,7 +438,7 @@ def export(
     payload = {
         "built": built or date.today().isoformat(),
         "note": (
-            "Non-Urban populations exported from scorecard.db: the populace"
+            "Non-Urban populations exported from scorecard.db: the Microcosm"
             " reform-validation registry (issue #20) plus the compute"
             " campaign's attached comparisons (US: TPC/CPSP/PWBM/CBO/JCT;"
             " UK: the HMRC ready-reckoner family and the complete OBR Policy"
@@ -447,7 +447,8 @@ def export(
             " with demo-grade Axiom concept-mismatch attachments and the"
             " 2026 PIT-reform scorekeeper claims; NZ: official budget"
             " scores). Claims explicitly opted into pre-result display remain"
-            " in the feed with latest status not_computed and empty history."
+            " in the feed even without a PolicyEngine value. Claims without a"
+            " recorded result show status not_computed and empty history."
             " Recorded result statuses and calibration relationships are"
             " verbatim; nothing here is a pass/fail grade."
         ),
@@ -478,7 +479,7 @@ def export(
             payload["built"],
             lanes={
                 "populace-reform-validation": {
-                    "source": "Populace releases",
+                    "source": "Microcosm releases",
                     "area": "reform-validation registry (per-release)",
                     "mode": 2,
                     "country": "US",
@@ -489,7 +490,7 @@ def export(
                 # listed the US lane, so both the tracked-feed count and
                 # the UK page silently lost it.
                 "populace-uk-reform-validation": {
-                    "source": "Populace releases",
+                    "source": "Microcosm releases",
                     "area": "reform-validation registry (per-release)",
                     "mode": 2,
                     "country": "UK",

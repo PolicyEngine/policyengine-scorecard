@@ -5,7 +5,8 @@ import json
 from dataclasses import replace
 
 import pytest
-from hypothesis import given, strategies as st
+from hypothesis import given
+from hypothesis import strategies as st
 
 from scorecard_db import ScorecardDB
 from scorecard_db.export_populations import (
@@ -16,7 +17,6 @@ from scorecard_db.export_populations import (
     release_label,
     uk_measures,
 )
-
 from scorecard_db.models import (
     BASELINE,
     ComparisonStatus,
@@ -154,7 +154,7 @@ def small_db(tmp_path):
 
 
 def test_export_shape_and_guards(tmp_path, small_db):
-    db_path, multi_id = small_db
+    db_path, _ = small_db
     out = tmp_path / "populations.json"
     stats = export(db_path, out_path=out, built="2026-08-05")
     assert stats["rows"] == 3  # urban + unopted uncomputed claims excluded
@@ -342,7 +342,7 @@ def test_lane_sync_merges_without_touching_other_lanes(tmp_path, small_db):
     assert lanes["other-lane"]["note"] == "untouched"
     rv = lanes["populace-reform-validation"]
     assert rv["stage"] == "ingested"
-    assert rv["source"] == "Populace releases"
+    assert rv["source"] == "Microcosm releases"
     assert out["updated"] == "2026-08-05"
     # The UK lane reaches mission control too, filed under UK — the feed
     # used to list only the US lane, so both the tracked-feed count and
@@ -416,11 +416,14 @@ def test_integration_committed_db(tmp_path):
     # CBP abolition cells), all opted into display; + 123 from
     # uk-two-child-limit-poverty: DWP's Budget 2025 two-child limit note
     # (Tables 1-4, the FYE 2026 figure, children in gaining households).
-    # Pre-publish comparables add every staged claim of each analysis
-    # record, with or without a result (docs/COMPARABLES.md).
+    # + 1,348 US rows from fiscal-lab-memo-scores: Fiscal Lab's 110 FY2027-2036
+    # health-bill totals and 69 low-high ranges, plus each bill's central case
+    # for each of the ten fiscal years (1,100), opted into display before any
+    # PolicyEngine result.
+    # + 22 UK childcare comparables, with or without a result.
     assert dist == {
-        "US": 540,
-        "UK": 29355,
+        "US": 540 + 1348,
+        "UK": 5163 + 23_752 + 246 + 13 + 36 + 123 + 22,
         "BE": 9,
         "NZ": 12,
     }
@@ -459,8 +462,10 @@ def test_integration_committed_db(tmp_path):
     assert committed["event_archives"] == payload["event_archives"]
     # Every event is reachable in the deployed copy, with bounded requests.
     # + 123 DWP two-child limit claims (uk-two-child-limit-poverty)
-    # Includes the pre-publish comparables records.
-    assert len(payload["rows"]) == 5918
+    # + 1,348 Fiscal Lab Memo Bill Scores claims (fiscal-lab-memo-scores):
+    # 248 totals and 1,100 single years
+    # + 22 UK childcare comparables.
+    assert len(payload["rows"]) == 5737 + 36 + 123 + 1348 + 22
     for archive in payload["event_archives"]:
         relative = archive["path"].removeprefix("data/")
         freshly_exported = (tmp_path / relative).read_bytes()

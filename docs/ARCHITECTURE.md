@@ -93,7 +93,7 @@ Two standing rulings (Max, 2026-08-02), enforced in
    margins; admin preferred for the same cell — CD income binds from SOI);
    survey tax-benefit quantities (total SNAP from the CPS) and their
    derivatives (SPM/OPM poverty above all; other models' survey-based
-   estimates) = never. Populace replaces the survey's tax-benefit
+   estimates) = never. Microcosm replaces the survey's tax-benefit
    measurement — fitting the survey-derived version launders its error
    back in and destroys the validation signal. Release gates may fail a
    certification on a held-out regression (doctrine point 3); fitting the
@@ -238,7 +238,7 @@ Operating rules for the agent stage:
   appendix (net of behaviour, 2026-27 to 2031-32). PDF adapters read a
   vendored page extract that a test re-extracts from the PDF. Counterparts
   come from `pipeline/compute_uk_childcare_100k.py` on the certified
-  populace-uk pair: static, the three free-hours entitlements (plus
+  Microcosm UK 2023 pair: static, the three free-hours entitlements (plus
   Tax-Free Childcare for CBP) summed for people in English households.
   Each certified variant's or certified pair's
   (`data/uk/certified_pairs.json`) artifact keeps its run in the history, and a
@@ -274,15 +274,11 @@ Operating rules for the agent stage:
 
 - **Pre-publish comparables** (`sources/analysis-<country>-<slug>/`,
   lanes `analysis-comparables-uk` and `-us`; docs/COMPARABLES.md): one
-  directory per PolicyEngine analysis, holding every external estimate its
-  searches of every listed producer found (before publication, or in a
-  backfill, re-harvest or pre-promotion search after it), the analysis's own
-  pinned figures, and the cause of every gap over the threshold.
-  `scorecard_db/comparables.py` is the gate (an incomplete record fails CI
-  and the build) and writes `data/comparables/index.json`, which
-  policyengine-app-v2's CI (#1380 there) reads before a research entry can
-  merge and PolicyEngine/newsletters' CI (#29 there) reads before an edition
-  promotes an analysis.
+  directory per recorded UK or US analysis. It holds search logs, staged
+  external figures, the analysis's own pinned figures, and explanations or
+  tracking issues for gaps over the threshold. `scorecard_db/comparables.py`
+  validates the records and writes `data/comparables/index.json` for the
+  proposed app-v2 (#1380 there) and newsletter (#29 there) gates.
 
 ### Staged for Chronicle, not claims
 

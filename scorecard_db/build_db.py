@@ -12,7 +12,7 @@ so consumers can fetch instead of rebuilding.
 Chain order is dependency order and is part of the contract:
     urban        Urban SotSN claims + platform-era results (tidy CSV)
     harvest      seven 2026-08-02 US source adapters + registry + lanes
-    reform_validation  populace RV registry (committed raw artifacts)
+    reform_validation  Microcosm RV registry (committed raw artifacts)
     platform     full comparison grid results (data/comparison.json)
     solo         solo-counterfactual results + exhibits
     diagnoses    curated diagnosis rows
@@ -43,6 +43,8 @@ Chain order is dependency order and is part of the contract:
                 read-backs (also on the HMT and RF uprating claims)
     uk_childcare_100k  CenTax + CBP costings of removing the £100,000
                   childcare limit, certified-pair counterparts
+    fiscal_lab  Fiscal Lab Memo Bill Scores (110 health bills, FY2027-2036
+                totals and each year; pe_gap verdicts, no PolicyEngine values)
     nz_budget_scores New Zealand Treasury Budget score tables (official-only)
     analysis_comparables  pre-publish comparables records (sources/analysis-*)
     be_pit_reform Belgian PIT-reform claims + Axiom result attachments
@@ -72,30 +74,31 @@ from . import (
     ingest_campaign,
     ingest_census_stc,
     ingest_diagnoses,
+    ingest_dwp_pensions,
+    ingest_fiscal_lab,
     ingest_fns_snap_rates,
     ingest_harvest,
     ingest_hmt_distributional,
     ingest_irs_eitc_participation,
-    ingest_obr_divergence,
+    ingest_lpc_minimum_wage,
     ingest_obr_costings,
+    ingest_obr_divergence,
     ingest_obr_pmd,
     ingest_obr_pmd_march2026,
     ingest_obr_policy_effects,
+    ingest_ons_etb,
     ingest_platform,
     ingest_reform_validation,
     ingest_solo,
-    ingest_uk_deductions,
-    ingest_uk_externals,
-    ingest_dwp_pensions,
-    ingest_lpc_minimum_wage,
     ingest_uk_ab2025,
     ingest_uk_benefit_uprating,
     ingest_uk_childcare_100k,
+    ingest_uk_deductions,
+    ingest_uk_externals,
     ingest_uk_thinktanks,
     ingest_uk_two_child_limit_poverty,
-    ingest_us_admin_outturns,
-    ingest_ons_etb,
     ingest_urban,
+    ingest_us_admin_outturns,
     produce_campaign_uk,
     produce_obr_costings,
 )
@@ -314,12 +317,11 @@ def build(db_path: Path) -> dict:
             "uk_two_child_limit_poverty",
             lambda: ingest_uk_two_child_limit_poverty.ingest(db_path),
         ),
+        ("fiscal_lab", lambda: ingest_fiscal_lab.ingest(db_path)),
         ("nz_budget_scores", lambda: ingest_official_budget_scores.ingest(db_path)),
-        # Pre-publish comparables (docs/COMPARABLES.md): every external
-        # estimate found for each PolicyEngine analysis, held out, with the
-        # analysis's own published figure as its result. Validates every
-        # sources/analysis-* directory first, so an incomplete record fails
-        # the build.
+        # Pre-publish comparables (docs/COMPARABLES.md): held-out claims from
+        # logged searches, with the analysis's figure where one is attached.
+        # Incomplete sources/analysis-* records fail the build.
         (
             "analysis_comparables",
             lambda: ingest_analysis_comparables.ingest(db_path),

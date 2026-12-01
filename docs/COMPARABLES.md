@@ -17,20 +17,25 @@ validator below fails it on seven rows.
 
 ## How it is enforced
 
+This repository validates submitted UK and US records. Authors and reviewers verify that
+the searches were run, that they cover the analysis, and that the quotes and pinned figures
+match their sources. The validator checks the entries, pin references and gap explanations
+in the record. An index listing certifies that those checks passed.
+
 1. **The search** runs before publishing, as the `policyengine-comparables-review` skill
    (PolicyEngine/policyengine-skills#100), or as a research job built from that skill's brief. It
    writes a directory here and opens a scorecard PR.
 2. **This repository's CI** validates every directory (`tests/test_comparables.py`, and the build,
    which refuses an incomplete record) and checks that `data/comparables/index.json` is exactly
    what the directories build. So everything on main is a complete record.
-3. **policyengine-app-v2's CI** (PolicyEngine/policyengine-app-v2#1380) checks every research
+3. **The proposed policyengine-app-v2 CI gate** (PolicyEngine/policyengine-app-v2#1380) checks each research
    entry that is not on its list of entries published before the cutover. The entry's
    `comparables` block must name a directory that the index on this repository's main lists,
    with the same search date, kind, producers and count. The scorecard PR therefore lands before
    the registry entry can.
-4. **After publishing**, a weekly scheduled job searches again for every analysis published in the
-   last `reharvest_window_days` (183). A new comparable becomes a row here; a new gap over the
-   threshold also opens an issue for the analysis's owner.
+4. **After publishing**, a separately scheduled weekly job can use `due` and `report` to
+   re-search analyses published in the last `reharvest_window_days` (183), stage new
+   comparables, and open an issue for the analysis's owner when it finds a large gap.
 
 ## Before a push
 
@@ -53,7 +58,7 @@ fresh comp review before big pushes like newsletters"). The UK newsletter dated 
     cause is written.
 - `python -m scorecard_db.comparables fresh analysis-<country>-<slug> --on <date>` says yes or why
   not.
-- PolicyEngine/newsletters' CI (PolicyEngine/newsletters#29) applies the same rule to every
+- The proposed PolicyEngine/newsletters CI gate (PolicyEngine/newsletters#29) applies the same rule to every
   policyengine.org analysis an edition links, for editions dated on or after its cutover.
   `tests/fixtures/comparables_fresh_cases.json` holds cases both implementations are tested
   against. The index publishes the window, each search's pins and when each claim was found, so
@@ -97,14 +102,19 @@ Each estimate in `pe_estimates` names its `world`, `metric`, `unit_concept`, `pe
   figure counts (`thirty_hours`, `both_schemes`, or `ny_dependent_exemption_ny_state_income_tax`
   for a state tax expenditure beside a net budget effect).
 
-A money figure in a base year's prices has `conditions.prices: real`; absent means cash.
+A money figure in a base year's prices has `conditions.prices: real` and `conditions.price_base`
+naming the calendar year (`2025`) or financial year (`2025-26`). If a source leaves the
+base year unstated, use `prices: unstated` on the claim. Absent `prices` means cash.
 When `conditions.fy` names a fiscal year, `period` is its end year and `time_basis` is
 `fiscal_year`. Each estimate is stated in PolicyEngine's own orientation for its metric; when the
 results file prints it the other way round (a cost as a positive number), the estimate carries
 `sign: -1` and a `sign_basis`.
 
 An estimate that a rerun replaced moves to `superseded_estimates` with `superseded_on`, and stays
-on the scorecard as history.
+on the scorecard as history. History keeps the same quantity and uses distinct `computed_at`
+instants earlier than the current estimate's timestamp. `superseded_on` must be on or after
+the date the old result was computed in UTC. Ingest stores timestamps in UTC so results
+sort chronologically.
 
 A household calculator, which computes figures for the household a reader describes and
 publishes no fixed estimate, is still searched: it declares `"calculator": {"reason": "..."}`
@@ -135,11 +145,13 @@ no earlier than the country's producer list. Their kinds follow the analysis's l
 
 Each search records `results_pins`, the results files it compared (`repo@commit:sha256`; `python
 -m scorecard_db.comparables pins <source>` prints them). The latest search's pins are the
-estimates' current pins: a new results file needs a new search.
+estimates' current pins: a new results file needs a new search. A search may cite only results
+computed by its date in UTC.
 
-`open_search` and `academic` are on every list: a comparable from a producer not on the list is
-found under them and keeps its producer's own slug as `source`. A claim from a listed producer is
-logged under that producer's entry. `source` is never `open_search`, `academic` or
+`open_search` and `academic` are on every list: a comparable from a producer not on the list
+when the search ran is found under them and keeps its producer's own slug as `source`. A claim
+from a producer listed on that date is logged under that producer's entry.
+`source` is never `open_search`, `academic` or
 `policyengine`. When an open search keeps finding one producer, add it to the list with a `why`
 (the first search added DfE this way).
 
@@ -157,7 +169,8 @@ mechanically where they can be:
   needs a convention that starts `positive =` and says one thing.
 - **The same identity as an estimate**: `metric`, `unit_concept`, `period`, `time_basis`,
   `conditions.basis`, `conditions.program` and `conditions.prices` (`cash` when absent, `real`,
-  or `unstated` when the producer does not say), with the same `conditions.fy` rule. The basis is
+  or `unstated` when the producer does not say), with matching `conditions.price_base` for
+  real prices and the same `conditions.fy` rule. The basis is
   one word; a fuller account of it goes in `conditions.basis_note`. A claim whose producer does
   not say whether it allows for behaviour has basis `unstated`: it is never the same quantity as
   an estimate, so it can only sit beside one with a stated mismatch.
@@ -171,7 +184,8 @@ mechanically where they can be:
 - **Primaries, hashed**: `publication.primary_sha256` is a line in `manifest.jsonl`, and
   `publication.date` is no later than the day the claim was found.
 - **Ranges**: a printed range is two claims, `value_kind` `range_low` and `range_high`, sharing a
-  `conditions.range_group`, the same identity and the same `compare_to`. A one-sided figure
+  `conditions.range_group`, the same identity, orientation and `compare_to`. A pair of named
+  scenarios may also define an envelope if that is how the comparison is interpreted. A one-sided figure
   ("over £1 billion") is `lower_bound` or `upper_bound`, and like a `cumulative` total it is set
   beside an estimate, never compared with one.
 
@@ -189,7 +203,7 @@ A claim either names the PolicyEngine estimate it is compared with (`compare_to`
   in `nearest_estimate`, and an annotation with status `concept_mismatch` (or `pe_gap`) and a
   basis says why the two differ: a net-of-behaviour cost beside a static one, for example. On
   the scorecard it then appears beside that estimate, labelled with the mismatch, rather than
-  blank. A claim that is the same quantity as its nearest estimate must be compared instead.
+  blank. A claim that measures the same quantity as any estimate must be compared with it.
 
 The gap is PolicyEngine's value over the external value, minus one, with the external value in
 PolicyEngine's orientation (`signs.py`; an unsigned level compares absolute values). A
@@ -232,8 +246,8 @@ A superseded estimate adds a history result. Lanes `analysis-comparables-uk` and
 ## The index and the app-v2 record
 
 `python -m scorecard_db.comparables index` writes `data/comparables/index.json`, keyed by
-directory. policyengine-app-v2 reads it from this repository's main branch (the repository is
-public, so a raw fetch needs no token). The block to paste into the analysis's apps.json or
+directory. The app-v2 gate is designed to read it from this repository's public main branch.
+The block to paste into the analysis's apps.json or
 posts.json entry is printed by:
 
 ```bash
@@ -263,11 +277,12 @@ no analysis tag; an app never declares it.
 ## Re-harvest support
 
 ```bash
-# analyses published in the window, and whether each has a record
+# analyses in supported countries published in the window, and whether each has a record
 PYTHONPATH=. python -m scorecard_db.comparables due --apps apps.json --posts posts.json
 # what a re-harvest found since a date, and its gaps over the threshold
 PYTHONPATH=. python -m scorecard_db.comparables report analysis-uk-<slug> --since 2026-10-26
 ```
 
 `report` runs on a record whose only errors are gaps not yet explained, listing those errors on
-stderr; any other error refuses the record.
+stderr; any other error refuses the record. An unbounded gap appears as `null` in the numeric
+field and sets `gap_unbounded` or `group_gap_unbounded` in the JSON output.

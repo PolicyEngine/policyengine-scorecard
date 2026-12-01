@@ -1,6 +1,4 @@
-"""Comparables: every PolicyEngine analysis is searched against every external
-producer before it is published and again before it is promoted
-(docs/COMPARABLES.md).
+"""Validate and publish records of UK and US comparables searches.
 
 One directory per analysis, ``sources/analysis-<country>-<slug>/``:
 
@@ -23,10 +21,10 @@ One directory per analysis, ``sources/analysis-<country>-<slug>/``:
     annotations.json      the status and cause of anything that is not a plain
                           comparison within the threshold, each citing a basis
 
-The validator below is the gate: a directory that fails it fails CI and the
-database build, so everything on main is a complete record. ``build_index``
-writes data/comparables/index.json, which policyengine-app-v2's and
-PolicyEngine/newsletters' CI read. Nothing in this module reads the network.
+CI and the database build validate submitted records. ``build_index`` writes
+data/comparables/index.json for the proposed app-v2 and newsletters gates.
+Authors and reviewers verify source fidelity and search coverage separately
+(docs/COMPARABLES.md). This module works with local files.
 
     PYTHONPATH=. python -m scorecard_db.comparables check
     PYTHONPATH=. python -m scorecard_db.comparables index [--check]
@@ -141,7 +139,7 @@ OPEN_FINDERS = ("open_search", "academic")
 BANNED_SOURCES = ("open_search", "academic", "policyengine")
 # Everything that makes a claim and an estimate the same quantity.
 IDENTITY_FIELDS = ("metric", "unit_concept", "period", "time_basis", "world")
-IDENTITY_CONDITIONS = ("basis", "program", "prices")
+IDENTITY_CONDITIONS = ("basis", "program", "prices", "price_base")
 # conditions.prices: the price base of a money figure. Absent means cash
 # (nominal); a figure in a base year's prices is "real", and a producer that
 # does not say is "unstated", which is never the same quantity as an estimate.
@@ -183,9 +181,11 @@ COUNTRY_TAGS = ("uk", "us", "ca", "ng", "il")
 DEFAULT_COUNTRY = "us"  # the website files a post with no country tag under us
 
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_YEAR = re.compile(r"(?!0000)[0-9]{4}")
 _FY = re.compile(r"^(\d{4})-(\d{2})$")
 _DATETIME = re.compile(
-    r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:\d{2})?)?$"
+    r"\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?"
+    r"(?:Z|[+-]\d{2}:[0-5][0-9])?)?"
 )
 _SLUG = re.compile(r"^[a-z0-9]+(?:[-_][a-z0-9]+)*$")
 _KEY = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)*$")
@@ -229,12 +229,14 @@ NORMALIZATIONS = {
     "USD tn x 1e12 -> USD": (1e12, "tn"),
 }
 _SCALE_WORDS = (
-    (re.compile(r"^\s*(?:bn|billion)\b", re.I), "bn"),
-    (re.compile(r"^\s*(?:tn|trillion)\b", re.I), "tn"),
-    (re.compile(r"^\s*(?:m|mn|million)\b", re.I), "m"),
-    (re.compile(r"^\s*(?:k|thousand)\b", re.I), "k"),
+    (re.compile(r"^\s*(?:bn|billion)\b", re.IGNORECASE), "bn"),
+    (re.compile(r"^\s*(?:tn|trillion)\b", re.IGNORECASE), "tn"),
+    (re.compile(r"^\s*(?:m|mn|million)\b", re.IGNORECASE), "m"),
+    (re.compile(r"^\s*(?:k|thousand)\b", re.IGNORECASE), "k"),
     (
-        re.compile(r"^\s*(?:%|per\s?cent\b|percent\b|pp\b|percentage points?\b)", re.I),
+        re.compile(
+            r"^\s*(?:%|per\s?cent\b|percent\b|pp\b|percentage points?\b)", re.IGNORECASE
+        ),
         "pct",
     ),
 )
@@ -242,10 +244,11 @@ _SCALE_WORDS = (
 _NUMBER = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?|\.\d+")
 _MINUS = "-−–‒－"
 _SIGN_BEFORE = re.compile(r"[" + _MINUS + r"]\s*[£$€]?\s*$")
-_MINUS_WORD_BEFORE = re.compile(r"\bminus\s*[£$€]?\s*$", re.I)
+_MINUS_WORD_BEFORE = re.compile(r"\bminus\s*[£$€]?\s*$", re.IGNORECASE)
 _PAREN_BEFORE = re.compile(r"\(\s*[£$€]?\s*$")
 _PAREN_AFTER = re.compile(
-    r"^\s*(?:bn|billion|mn|m|million|k|thousand|tn|trillion|%)?\s*\)", re.I
+    r"^\s*(?:bn|billion|mn|m|million|k|thousand|tn|trillion|%|per\s?cent|percent|pp|percentage points?)?\s*\)",
+    re.IGNORECASE,
 )
 
 
@@ -275,16 +278,28 @@ def parse_printed(value_raw: str) -> float:
     text = value_raw.strip()
     magnitude = float(match.group().replace(",", ""))
     before, after = text[: match.start()], text[match.end() :]
-    negative = bool(_SIGN_BEFORE.search(before) or _MINUS_WORD_BEFORE.search(before))
-    if _PAREN_BEFORE.search(before) and _PAREN_AFTER.match(after):
-        negative = True
-    return -magnitude if negative else magnitude
+    return -magnitude if _printed_negative(before, after) else magnitude
+
+
+def _printed_negative(before: str, after: str) -> bool:
+    return bool(
+        _SIGN_BEFORE.search(before)
+        or _MINUS_WORD_BEFORE.search(before)
+        or (_PAREN_BEFORE.search(before) and _PAREN_AFTER.match(after))
+    )
 
 
 def printed_scale(value_raw: str) -> str | None:
-    """The scale a printed value states right after its number, if any."""
+    """The scale next to the number, including outside an accounting parenthesis."""
     match = _number_match(value_raw)
-    after = value_raw.strip()[match.end() :]
+    text = value_raw.strip()
+    return _scale_after(text[: match.start()], text[match.end() :])
+
+
+def _scale_after(before: str, after: str) -> str | None:
+    suffix = after.lstrip()
+    if suffix.startswith(")") and _PAREN_BEFORE.search(before):
+        after = suffix[1:]
     for pattern, scale in _SCALE_WORDS:
         if pattern.match(after):
             return scale
@@ -292,26 +307,51 @@ def printed_scale(value_raw: str) -> str | None:
 
 
 _RANGE_DASH_BEFORE = re.compile(
-    r"\d\s*(?:bn|billion|mn|m|million|k|thousand|tn|trillion|%)?\s*"
-    r"[" + _MINUS + r"]\s*[£$€]?\s*$",
-    re.I,
+    rf"(?<![\d.,])(?<!\d[-–/])(?:{_NUMBER.pattern})"
+    r"(?:\s*(?:bn|billion|mn|m|million|k|thousand|tn|trillion|%))?"
+    r"(?:[-–]\s*|\s+[-–]\s+)[£$€]?\s*$",
+    re.IGNORECASE,
 )
+_FISCAL_YEAR_PREFIX = re.compile(
+    r"(?:\b(?:FY|(?:fiscal|financial|tax) year)|(?<!\d)[0-9]{4}\s*[-–/])\s*$",
+    re.IGNORECASE,
+)
+_RANGE_PREFIX = re.compile(r"\b(?:between|from)\s*[+−-]?\s*[£$€]?\s*$", re.IGNORECASE)
 
 
-def quote_contains(quote: str, value_raw: str) -> bool:
+def _range_dash(before: str, range_endpoint: bool) -> bool:
+    match = _RANGE_DASH_BEFORE.search(before)
+    if match is None:
+        return False
+    prefix = before[: match.start()]
+    return not _FISCAL_YEAR_PREFIX.search(prefix) and bool(
+        range_endpoint or _RANGE_PREFIX.search(prefix)
+    )
+
+
+def quote_contains(quote: str, value_raw: str, *, range_endpoint: bool = False) -> bool:
     """Whether the quote prints this value as a whole number, sign included:
     "0.07" is not in "10.07", and "800m" is not in "-800m". A dash between two
-    numbers is a range, not a sign: "3.4bn" is in "£3-3.4bn"."""
+    numbers can separate a range: "3.4bn" is in "£3-3.4bn" when staged as a
+    range endpoint. A fiscal-year label before a dash is never an endpoint."""
     q = " ".join(str(quote).split())
     raw = " ".join(str(value_raw).split())
-    if not raw:
+    try:
+        number = _number_match(raw)
+    except ValueError:
         return False
-    for match in re.finditer(rf"(?<![\d.,]){re.escape(raw)}(?![\d])", q):
-        before = q[: match.start()]
-        if raw[0] not in _MINUS and _SIGN_BEFORE.search(before):
-            if not _RANGE_DASH_BEFORE.search(before):
-                continue
-        return True
+    suffix = raw[number.end() :]
+    raw_before = raw[: number.start()]
+    negative = _printed_negative(raw_before, suffix)
+    scale = _scale_after(raw_before, suffix)
+    for match in re.finditer(rf"(?<![\d.,]){re.escape(raw)}(?!\d|[.,]\d)", q):
+        before = q[: match.start() + number.start()]
+        after = q[match.start() + number.end() :]
+        quote_negative = _printed_negative(before, after) and not _range_dash(
+            before, range_endpoint
+        )
+        if quote_negative == negative and _scale_after(before, after) == scale:
+            return True
     return False
 
 
@@ -398,7 +438,7 @@ def orientation(claim: dict, country: str) -> tuple[str, str]:
     if family is not None:
         if not text.startswith("positive ="):
             return signs.UNKNOWN, "convention must start 'positive = '"
-        unanswerable, opposite, same = signs._PHRASES[family]
+        _, opposite, same = signs._PHRASES[family]
         hits_opposite = any(p in text for p in opposite)
         hits_same = any(p in text for p in same)
         if hits_opposite and hits_same:
@@ -463,7 +503,7 @@ def sign_disagrees(pe_value: float, external_value: float | None) -> bool:
 
 
 def today_utc() -> str:
-    return dt.datetime.now(dt.timezone.utc).date().isoformat()
+    return dt.datetime.now(dt.UTC).date().isoformat()
 
 
 def _is_date(value) -> bool:
@@ -486,7 +526,13 @@ def _no_duplicate_keys(pairs):
 
 
 def _loads(text: str):
-    return json.loads(text, object_pairs_hook=_no_duplicate_keys)
+    return json.loads(
+        text, object_pairs_hook=_no_duplicate_keys, parse_constant=_invalid_constant
+    )
+
+
+def _invalid_constant(value: str):
+    raise ValueError(f"{value} is not a JSON number")
 
 
 def load_policy(path: Path = POLICY_PATH) -> dict:
@@ -549,10 +595,14 @@ def applies(producer: dict, scope: str) -> bool:
     return producer["applies_to"] == "all" or scope in producer["applies_to"]
 
 
-def producer_for_source(producers: dict, country: str, source: str) -> str | None:
+def producer_for_source(
+    producers: dict, country: str, source: str, *, on: str | None = None
+) -> str | None:
     """The producer slug a claim's ``source`` belongs to, or None when the
     source is not on the list (allowed only for open_search/academic finds)."""
     for p in producers["countries"][country]:
+        if on is not None and p["added"] > on:
+            continue
         if source == p["slug"] or source in p.get("aliases", []):
             return p["slug"]
         pattern = p.get("alias_pattern")
@@ -716,6 +766,17 @@ def _check_bases(bases, where: str) -> list[str]:
     return errors
 
 
+def _fiscal_end_year(label: str) -> int | None:
+    match = _FY.fullmatch(label)
+    if match is None:
+        return None
+    start_year = int(match[1])
+    end_year = start_year + 1
+    if 0 < start_year < 9999 and end_year % 100 == int(match[2]):
+        return end_year
+    return None
+
+
 def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
     """The conditions that, with metric, unit, period, time basis and world,
     say what quantity a figure is. A free-text account of the basis goes in
@@ -732,15 +793,23 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
     allowed_prices = PRICE_BASES if "unstated" in bases else ("cash", "real")
     if prices is not None and prices not in allowed_prices:
         errors.append(f"{where}: conditions.prices must be one of {allowed_prices}")
+    price_base = conditions.get("price_base")
+    if prices == "real" and not (
+        price_base and (_YEAR.fullmatch(price_base) or _fiscal_end_year(price_base))
+    ):
+        errors.append(
+            f"{where}: real prices need conditions.price_base in YYYY or YYYY-YY format"
+        )
+    elif prices != "real" and price_base is not None:
+        errors.append(f"{where}: conditions.price_base is only for real prices")
     fy = conditions.get("fy")
     if fy is not None:
-        match = _FY.match(fy)
-        if not match or (int(match.group(1)) + 1) % 100 != int(match.group(2)):
+        end = _fiscal_end_year(fy)
+        if end is None:
             errors.append(
                 f"{where}: conditions.fy {fy!r} is not a financial year like 2027-28"
             )
         else:
-            end = int(match.group(1)) + 1
             if row.get("period") != end:
                 errors.append(
                     f"{where}: period {row.get('period')!r} is not {fy}'s end year {end}"
@@ -748,6 +817,19 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
             if row.get("time_basis") != TimeBasis.FISCAL_YEAR.value:
                 errors.append(f"{where}: a figure for {fy} has time_basis fiscal_year")
     return errors
+
+
+def computed_at_utc(value) -> dt.datetime | None:
+    """Parse a provenance timestamp. Dates and unzoned times use UTC."""
+    if not isinstance(value, str) or not _DATETIME.fullmatch(value):
+        return None
+    try:
+        parsed = dt.datetime.fromisoformat(value)
+        if parsed.tzinfo is None:
+            return parsed.replace(tzinfo=dt.UTC)
+        return parsed.astimezone(dt.UTC)
+    except (ValueError, OverflowError):
+        return None
 
 
 def _check_estimate(e: dict, where: str, world_keys: set) -> list[str]:
@@ -778,10 +860,7 @@ def _check_estimate(e: dict, where: str, world_keys: set) -> list[str]:
     for f in ("path", "field", "dataset"):
         if not _nonempty_str(prov.get(f)):
             errors.append(f"{where}: provenance.{f} is empty")
-    if not (
-        isinstance(prov.get("computed_at"), str)
-        and _DATETIME.match(prov["computed_at"])
-    ):
+    if computed_at_utc(prov.get("computed_at")) is None:
         errors.append(f"{where}: provenance.computed_at must be an ISO date or time")
     engine = prov.get("engine")
     if not (_string_map(engine) and engine):
@@ -812,6 +891,8 @@ def validate(
     producers: dict | None = None,
     policy: dict | None = None,
     today: str | None = None,
+    *,
+    check_gaps: bool = True,
 ) -> list[str]:
     """Every reason this directory is not a complete comparables record."""
     producers = producers or load_producers()
@@ -923,23 +1004,49 @@ def validate(
             f"{name}: pe_estimates is empty; pin every figure the analysis publishes, "
             "or declare a household calculator that publishes none (`calculator`)"
         )
-    superseded_pins = set()
-    for i, e in enumerate(a.get("superseded_estimates") or []):
+    superseded_times: dict[str, set[dt.datetime]] = defaultdict(set)
+    superseded = a.get("superseded_estimates") or []
+    for i, e in enumerate(superseded):
         where = f"{name}: superseded_estimates[{i}]"
-        if e.get("key") not in estimates:
+        key = e.get("key")
+        current = estimates.get(key)
+        if current is None:
             errors.append(f"{where}: key {e.get('key')!r} is not a current estimate's")
-        if not (_is_date(e.get("superseded_on")) and e["superseded_on"] <= today):
+        elif not _same_quantity(e, current):
+            errors.append(
+                f"{where}: history must describe the current estimate's quantity"
+            )
+        superseded_on = e.get("superseded_on")
+        old_instant = computed_at_utc((e.get("provenance") or {}).get("computed_at"))
+        if not (_is_date(superseded_on) and superseded_on <= today):
             errors.append(
                 f"{where}: superseded_on must be a real date no later than today"
             )
+        elif old_instant is not None and superseded_on < old_instant.date().isoformat():
+            errors.append(f"{where}: superseded_on predates computed_at in UTC")
         errors.extend(_check_estimate(e, where, world_keys))
-        if not any(err.startswith(where) and "provenance" in err for err in errors):
-            superseded_pins.add(pin(e["provenance"]))
-    pins_now = (
-        set(current_pins(a))
-        if not any("provenance" in err for err in errors)
-        else set()
-    )
+        if current is not None:
+            new_instant = computed_at_utc(
+                (current.get("provenance") or {}).get("computed_at")
+            )
+            if old_instant is not None and new_instant is not None:
+                if old_instant >= new_instant or old_instant in superseded_times[key]:
+                    errors.append(
+                        f"{where}: computed_at must be distinct and sort before the current estimate"
+                    )
+                superseded_times[key].add(old_instant)
+    pins_now = set()
+    pin_computed_dates: dict[str, str] = {}
+    if not any("provenance" in err for err in errors):
+        pins_now = {pin(e["provenance"]) for e in estimates.values()}
+        for e in (*estimates.values(), *superseded):
+            provenance = e["provenance"]
+            instant = computed_at_utc(provenance["computed_at"])
+            assert instant is not None  # checked by _check_estimate
+            result_pin = pin(provenance)
+            pin_computed_dates[result_pin] = max(
+                pin_computed_dates.get(result_pin, ""), instant.date().isoformat()
+            )
 
     # manifest ----------------------------------------------------------------
     manifest: dict[str, dict] = {}
@@ -1035,9 +1142,13 @@ def validate(
                 f"{where}: results_pins must list the results files compared "
                 "(repo@commit:sha256; `comparables pins` prints them)"
             )
-        elif pins_now and not set(pins) <= pins_now | superseded_pins:
+        elif pins_now and not set(pins) <= pin_computed_dates.keys():
             errors.append(
                 f"{where}: results_pins name a results file no estimate is read from"
+            )
+        elif pins_now and any(pin_computed_dates[p] > date for p in pins):
+            errors.append(
+                f"{where}: results_pins includes a result computed after the search"
             )
         entries = s.get("producers")
         if not isinstance(entries, list):
@@ -1159,7 +1270,9 @@ def validate(
                 f"(not {source!r})"
             )
         else:
-            belongs = producer_for_source(producers, country, source)
+            belongs = producer_for_source(
+                producers, country, source, on=found[0] if found else today
+            )
             if belongs is not None and belongs != found_by:
                 errors.append(
                     f"{where}: {source!r} is on the list as {belongs}; its claims are "
@@ -1193,7 +1306,11 @@ def validate(
         if value_kind == "approx_chart_reading":
             if not _nonempty_str(c.get("note"), 10):
                 errors.append(f"{where}: a chart reading says how it was read in note")
-        elif not quote_contains(c.get("quote", ""), c.get("value_raw", "")):
+        elif not quote_contains(
+            c.get("quote", ""),
+            c.get("value_raw", ""),
+            range_endpoint=value_kind in RANGE_KINDS,
+        ):
             errors.append(
                 f"{where}: quote does not print the value {c.get('value_raw')!r} "
                 "(as a whole number, sign included)"
@@ -1297,17 +1414,17 @@ def validate(
                 )
             elif near:
                 must_annotate.append(key)
-                est = estimates[nearest]
-                if (
-                    _same_quantity(c, est)
-                    and c.get("attribution") == "own"
-                    and value_kind not in UNCOMPARED_KINDS
-                    and baseline == worlds.get(est.get("world"), {}).get("baseline")
-                ):
-                    errors.append(
-                        f"{where}: it is the same quantity as {nearest} (metric, unit, "
-                        "period, time basis, world, basis and programme); compare it"
-                    )
+                if c.get("attribution") == "own" and value_kind not in UNCOMPARED_KINDS:
+                    for candidate in near:
+                        est = estimates[candidate]
+                        if _same_quantity(c, est) and baseline == worlds.get(
+                            est.get("world"), {}
+                        ).get("baseline"):
+                            errors.append(
+                                f"{where}: it is the same quantity as {candidate} (metric, unit, "
+                                "period, time basis, world, basis and programme); compare it"
+                            )
+                            break
             continue
         if nearest is not None:
             errors.append(f"{where}: a compared claim has no nearest_estimate")
@@ -1417,6 +1534,14 @@ def validate(
             errors.append(
                 f"{name}: range_group {group}'s bounds measure different things"
             )
+        if (
+            not errors
+            and low.get("compare_to")
+            and (orientation(low, country)[0] != orientation(high, country)[0])
+        ):
+            errors.append(
+                f"{name}: range_group {group}'s bounds use different orientations"
+            )
 
     # annotations -------------------------------------------------------------------
     annotated: dict[str, dict] = {}
@@ -1470,12 +1595,13 @@ def validate(
                         f"{COMPARED_STATUSES}; a concept mismatch is not compared"
                     )
                 est = estimates[c["compare_to"]["pe_estimate"]]
-                if status == ComparisonStatus.COMPARABLE.value and c.get(
-                    "world"
-                ) != est.get("world"):
+                if c.get("world") != est.get("world") and status in (
+                    ComparisonStatus.COMPARABLE.value,
+                    ComparisonStatus.PE_GAP.value,
+                ):
                     errors.append(
                         f"{where}: {key} is compared across worlds, so it is constructed, "
-                        "not comparable"
+                        f"not {status}"
                     )
             elif status not in MISMATCH_STATUSES:
                 errors.append(
@@ -1498,24 +1624,28 @@ def validate(
             )
 
     # the gate ------------------------------------------------------------------------
-    if errors:
+    if errors or not check_gaps:
         return errors
+    return _gap_errors(record, policy)
+
+
+def _gap_errors(record: AnalysisRecord, policy: dict) -> list[str]:
+    errors = []
     for row in evaluate(record, policy):
         if not row["over"]:
             continue
-        note = annotated.get(row["key"])
         gap = row["group_gap"] if row["range_group"] else row["gap"]
         shown = "unbounded" if gap is None or math.isinf(gap) else f"{gap:+.1%}"
-        if note is None:
+        if row["annotation"] is None:
             errors.append(
-                f"{name}: claim {row['key']} is {shown} from {row['estimate']}"
+                f"{record.name}: claim {row['key']} is {shown} from {row['estimate']}"
                 f"{' (its sign disagrees)' if row['sign_disagrees'] else ''} "
                 f"(threshold {policy['gap_threshold']:.0%}) and {UNEXPLAINED}"
             )
-        elif note["status"] != "pending" and not note.get("explains_gap"):
+        elif row["status"] != "pending" and not row["explains_gap"]:
             errors.append(
-                f"{name}: claim {row['key']} is over the threshold; its annotation "
-                f"{note['id']} must explain the gap (explains_gap: true)"
+                f"{record.name}: claim {row['key']} is over the threshold; its annotation "
+                f"{row['annotation']} must explain the gap (explains_gap: true)"
             )
     return errors
 
@@ -1526,7 +1656,7 @@ def evaluate(record: AnalysisRecord, policy: dict | None = None) -> list[dict]:
     policy = policy or load_policy()
     threshold = policy["gap_threshold"]
     country = record.analysis["country"]
-    estimates = {e["key"]: e for e in record.analysis["pe_estimates"]}
+    estimates = {e["key"]: e for e in record.analysis.get("pe_estimates") or []}
     annotated = {}
     for n in record.annotations:
         for key in n["claims"]:
@@ -1592,10 +1722,14 @@ def evaluate(record: AnalysisRecord, policy: dict | None = None) -> list[dict]:
         if len(members) != 2:
             continue
         pe = estimates[members[0][0]["estimate"]]["value"]
-        bounds = [oriented(c["value"], r["relation"]) for r, c in members]
-        if None in bounds:
-            continue
-        lo, hi = min(bounds), max(bounds)
+        relation = members[0][0]["relation"]
+        if relation == signs.MAGNITUDE:
+            raw_lo, raw_hi = sorted(c["value"] for _, c in members)
+            lo = 0.0 if raw_lo <= 0 <= raw_hi else min(abs(raw_lo), abs(raw_hi))
+            hi = max(abs(raw_lo), abs(raw_hi))
+            pe = abs(pe)
+        else:
+            lo, hi = sorted(oriented(c["value"], relation) for _, c in members)
         if lo <= pe <= hi:
             group_gap, over = 0.0, False
         else:
@@ -1678,7 +1812,7 @@ def _comparisons(record: AnalysisRecord, rows: list[dict]) -> list[dict]:
     as printed, ours where one compares (or the nearest one), the gap and
     why. The data a "How we compare" section on the analysis's page reads."""
     claims = {c["key"]: c for c in record.claims}
-    estimates = {e["key"]: e for e in record.analysis["pe_estimates"]}
+    estimates = {e["key"]: e for e in record.analysis.get("pe_estimates") or []}
     causes = {n["id"]: n["cause"] for n in record.annotations}
     out = []
     for row in rows:
@@ -1748,8 +1882,8 @@ def build_index(
             "Every PolicyEngine analysis whose comparables search is recorded in "
             "this repository, keyed by its sources/ directory. Generated by "
             "`python -m scorecard_db.comparables index` from the directories "
-            "themselves; policyengine-app-v2 and PolicyEngine/newsletters read it "
-            "to check an entry's comparables. A listing means the record passed "
+            "themselves for the proposed policyengine-app-v2 and newsletters "
+            "gates. A listing means the record passed "
             "the gate."
         ),
         "schema": INDEX_SCHEMA,
@@ -1952,9 +2086,10 @@ def due(
     window_days: int,
     root: Path = SOURCES,
 ) -> list[dict]:
-    """Research entries published within the re-harvest window that publish an
-    estimate, with the directory that holds (or will hold) their record."""
+    """Recent research entries with estimates in countries with producer lists,
+    and the directory that holds (or will hold) each record."""
     start = (dt.date.fromisoformat(today) - dt.timedelta(days=window_days)).isoformat()
+    supported = {country.lower() for country in load_producers()["countries"]}
     rows = []
     sources: dict[str, str] = {}
     for e in research_entries(apps, posts):
@@ -1965,7 +2100,11 @@ def due(
         ):
             continue
         record = e.get("comparables") or {}
-        candidates = [f"{DIR_PREFIX}{c}-{e['slug']}" for c in e["country_ids"]]
+        candidates = [
+            f"{DIR_PREFIX}{c}-{e['slug']}" for c in e["country_ids"] if c in supported
+        ]
+        if not candidates:
+            continue
         name = (
             record.get("scorecardSource")
             if record.get("status") == "reviewed"
@@ -1994,7 +2133,11 @@ def due(
         a = record.analysis
         registry = a.get("registry") or {}
         published = a.get("published")
-        if registry.get("kind") != "tracker" or not published:
+        if (
+            registry.get("kind") != "tracker"
+            or registry.get("country_id") not in supported
+            or not published
+        ):
             continue
         if not (start <= published <= today):
             continue
@@ -2060,18 +2203,25 @@ def report(record: AnalysisRecord, since: str, policy: dict | None = None) -> di
         "new_claims": [r["key"] for r in rows],
         "over_threshold": [
             {
-                k: r[k]
-                for k in (
-                    "key",
-                    "source",
-                    "estimate",
-                    "gap",
-                    "group_gap",
-                    "sign_disagrees",
-                    "status",
-                    "annotation",
-                    "tracking_issue",
-                )
+                **{
+                    k: r[k]
+                    for k in (
+                        "key",
+                        "source",
+                        "estimate",
+                        "sign_disagrees",
+                        "status",
+                        "annotation",
+                        "tracking_issue",
+                    )
+                },
+                **{
+                    k: r[k] if r[k] is None or math.isfinite(r[k]) else None
+                    for k in ("gap", "group_gap")
+                },
+                "gap_unbounded": r["gap"] is not None and math.isinf(r["gap"]),
+                "group_gap_unbounded": r["group_gap"] is not None
+                and math.isinf(r["group_gap"]),
             }
             for r in rows
             if r["over"]
@@ -2159,13 +2309,7 @@ def _main(argv: list[str]) -> int:
     if args.cmd in ("record", "report", "fresh"):
         record = load_analysis(SOURCES / args.source)
         policy = load_policy()
-        errors = validate(record, policy=policy)
-        # a report is what a search found, gaps it has not yet explained
-        # included; any other error means the record cannot be read
-        unexplained = [e for e in errors if UNEXPLAINED in e]
-        if args.cmd == "report" and errors and len(unexplained) == len(errors):
-            print("\n".join(unexplained), file=sys.stderr)
-            errors = []
+        errors = validate(record, policy=policy, check_gaps=args.cmd != "report")
         if errors:
             print("\n".join(errors), file=sys.stderr)
             return 1
@@ -2179,12 +2323,15 @@ def _main(argv: list[str]) -> int:
             )
             return 0
         if args.cmd == "report":
+            unexplained = _gap_errors(record, policy)
+            if unexplained:
+                print("\n".join(unexplained), file=sys.stderr)
             print(
                 json.dumps(
                     report(record, args.since, policy),
                     indent=1,
                     ensure_ascii=False,
-                    default=str,
+                    allow_nan=False,
                 )
             )
             return 0
