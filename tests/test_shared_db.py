@@ -266,8 +266,64 @@ def test_only_the_reader_that_leaves_a_sidecar_is_named(tmp_path):
             share.unchanged_by("tests/x.py::test_leaves"),
         ):
             share.path.with_name(f"{share.path.name}-journal").touch()
-        with share.unchanged_by("tests/x.py::test_reads_after"):
-            assert share.path.is_file()
+        assert share.path.is_file()
+        with (
+            pytest.raises(shared_db.SharedDatabaseWritten, match="is unavailable to"),
+            share.unchanged_by("tests/x.py::test_reads_after"),
+        ):
+            pytest.fail("a reader got the share with a sidecar")
+
+
+def test_a_reader_cannot_hide_a_sidecar_by_making_the_share_unlistable(
+    tmp_path, monkeypatch
+):
+    source = _small_database(tmp_path / "source.db")
+    directory = _folder(tmp_path, "share")
+    real_iterdir = Path.iterdir
+
+    def deny_share_listing(path):
+        if path == directory:
+            raise PermissionError(path)
+        return real_iterdir(path)
+
+    with (
+        pytest.raises(
+            shared_db.SharedDatabaseWritten, match="changed during the session"
+        ),
+        shared_db.read_only_share(source, directory) as share,
+    ):
+        with (
+            pytest.raises(shared_db.SharedDatabaseWritten, match="test_hides_sidecar"),
+            share.unchanged_by("tests/x.py::test_hides_sidecar"),
+        ):
+            share.path.with_name(f"{share.path.name}-journal").touch()
+            monkeypatch.setattr(Path, "iterdir", deny_share_listing)
+        assert share.path.is_file()  # Listing can fail while lookup still works.
+        with (
+            pytest.raises(shared_db.SharedDatabaseWritten, match="is unavailable to"),
+            share.unchanged_by("tests/x.py::test_reads_after"),
+        ):
+            pytest.fail("a reader got a share with a directory it could not list")
+
+
+def test_a_reader_cannot_open_a_share_changed_by_an_earlier_test(tmp_path):
+    source = _small_database(tmp_path / "source.db")
+    with shared_db.read_only_share(source, _folder(tmp_path, "share")) as share:
+        original = share.path.read_bytes()[100:101]
+        with (
+            pytest.raises(shared_db.SharedDatabaseWritten, match="test_writes"),
+            share.unchanged_by("tests/x.py::test_writes"),
+        ):
+            _overwrite(share.path, 100, bytes([original[0] ^ 0xFF]))
+        with (
+            pytest.raises(shared_db.SharedDatabaseWritten, match="is unavailable to"),
+            share.unchanged_by("tests/x.py::test_reads_after"),
+        ):
+            pytest.fail("a reader got the modified share")
+
+        _overwrite(share.path, 100, original)
+        with share.unchanged_by("tests/x.py::test_reads_repaired") as path:
+            assert path.read_bytes()[100:101] == original
 
 
 # --- copying a database mid-write --------------------------------------------

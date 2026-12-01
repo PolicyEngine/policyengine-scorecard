@@ -27,8 +27,8 @@ import hashlib
 import os
 import sqlite3
 import stat
-from dataclasses import dataclass
 from pathlib import Path
+from typing import BinaryIO
 
 import clone_copy
 
@@ -66,14 +66,13 @@ def _signature(st: os.stat_result | None) -> tuple | None:
     )
 
 
-def siblings(path) -> list[str]:
-    """Files beside the share: SQLite's -journal, -wal or -shm would mean a
-    connection opened it for writing."""
+def siblings(path) -> list[str] | None:
+    """List files beside the share. Return None if listing is unavailable."""
     path = Path(path)
     try:
         return sorted(p.name for p in path.parent.iterdir() if p.name != path.name)
     except (FileNotFoundError, NotADirectoryError, PermissionError):
-        return []
+        return None
 
 
 def snapshot(source, dest, copy=clone_copy.copy2):
@@ -124,29 +123,51 @@ def bring_up_to_date(path) -> bool:
     return _signature(_stat(path)) != before
 
 
-@dataclass(frozen=True)
 class ReadOnlyShare:
-    path: Path
-    _fd: int
-    _sealed: os.stat_result
+    def __init__(self, path: Path, original: BinaryIO):
+        self.path = path
+        self._original = original
+        self._fd = original.fileno()
+        self._sealed = os.fstat(self._fd)
+        self._verified = _signature(self._sealed)
+        self._expected = self._digest()
 
-    def is_sealed(self, current: os.stat_result | None) -> bool:
+    def _digest(self) -> str:
+        self._original.seek(0)
+        return hashlib.file_digest(self._original, "sha256").hexdigest()
+
+    def _is_sealed(self, current: os.stat_result | None) -> bool:
         return (
             current is not None
             and os.path.samestat(self._sealed, current)
             and current.st_mode == self._sealed.st_mode
         )
 
+    def _can_read(
+        self, current: os.stat_result | None, extra: list[str] | None
+    ) -> bool:
+        if not self._is_sealed(current) or extra != []:
+            return False
+        signature = _signature(current)
+        if signature != self._verified:
+            # A permission-only repair also changes ctime. Verify the bytes
+            # once before accepting any new signature.
+            if self._digest() != self._expected:
+                return False
+            self._verified = signature
+        return True
+
     @contextlib.contextmanager
     def unchanged_by(self, who: str):
         """Give a reader the sealed file and report changes at teardown."""
         before = _stat(self.path)
-        if not self.is_sealed(before):
+        before_extra = siblings(self.path)
+        if not self._can_read(before, before_extra):
             raise SharedDatabaseWritten(
                 f"the shared read-only database {self.path} is unavailable to {who}: "
-                f"expected {_signature(self._sealed)}, found {_signature(before)}"
+                f"expected {_signature(self._sealed)}, found {_signature(before)}, "
+                f"files beside it {before_extra}"
             )
-        before_extra = siblings(self.path)
         try:
             yield self.path
         finally:
@@ -163,6 +184,20 @@ class ReadOnlyShare:
                     f"files beside it {before_extra} -> {after_extra}"
                 )
 
+    def finish(self):
+        try:
+            found = self._digest()
+            after = _stat(self.path)
+            extra = siblings(self.path)
+        finally:
+            os.fchmod(self._fd, 0o644)
+        if not self._is_sealed(after) or found != self._expected or extra != []:
+            raise SharedDatabaseWritten(
+                f"the shared read-only database {self.path} changed during the "
+                f"session: signature {_signature(self._sealed)} -> {_signature(after)}, "
+                f"sha256 {self._expected} -> {found}, files beside it {extra}"
+            )
+
 
 @contextlib.contextmanager
 def read_only_share(source, directory, prepare=None):
@@ -178,21 +213,8 @@ def read_only_share(source, directory, prepare=None):
         prepare(path)
     path.chmod(0o444)
     with path.open("rb") as original:
-        share = ReadOnlyShare(path, original.fileno(), os.fstat(original.fileno()))
-        expected = hashlib.file_digest(original, "sha256").hexdigest()
+        share = ReadOnlyShare(path, original)
         try:
             yield share
         finally:
-            try:
-                original.seek(0)
-                found = hashlib.file_digest(original, "sha256").hexdigest()
-                after = _stat(path)
-                extra = siblings(path)
-            finally:
-                os.fchmod(original.fileno(), 0o644)
-            if not share.is_sealed(after) or found != expected or extra:
-                raise SharedDatabaseWritten(
-                    f"the shared read-only database {path} changed during the "
-                    f"session: signature {_signature(share._sealed)} -> {_signature(after)}, "
-                    f"sha256 {expected} -> {found}, files beside it {extra}"
-                )
+            share.finish()
