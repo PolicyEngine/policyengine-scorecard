@@ -250,3 +250,33 @@ describe("comparison filter links", () => {
     });
   });
 });
+
+describe("explore measure links", () => {
+  test("a measure link opens that measure on the explore view", () => {
+    expect(parseUrlState("?view=explore&measure=receipt_aca_ptc")).toEqual({
+      country: "US",
+      tab: "explore",
+      measure: "receipt_aca_ptc",
+    });
+  });
+
+  test("the measure travels only with its own view", () => {
+    expect(parseUrlState("?view=gaps&measure=gini")).toEqual({
+      country: "US",
+      tab: "gaps",
+    });
+    expect(buildUrlQuery("?measure=gini", "US", "gaps")).toBe("view=gaps");
+  });
+
+  test("malformed measure ids are ignored", () => {
+    expect(parseUrlState("?view=explore&measure=%3Cscript%3E").measure).toBe(
+      undefined,
+    );
+  });
+
+  test("round-trips through buildUrlQuery", () => {
+    const query = buildUrlQuery("", "US", "explore", { measure: "gini" });
+    expect(query).toBe("view=explore&measure=gini");
+    expect(parseUrlState(`?${query}`).measure).toBe("gini");
+  });
+});

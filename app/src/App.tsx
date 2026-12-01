@@ -30,6 +30,8 @@ import { AboutView } from "./components/AboutView";
 import { Overview } from "./components/Overview";
 import { CountryEmptyState } from "./components/CountryEmptyState";
 import { ReformValidationView } from "./components/ReformValidationView";
+import { ExploreView } from "./components/ExploreView";
+import type { ExploreFeed } from "./explore";
 import {
   TABS,
   buildUrlQuery,
@@ -63,11 +65,13 @@ function writeUrlState(
   tab: TabId,
   filters: Filters,
   claim: string | null,
+  measure: string | null,
   mode: "push" | "replace",
 ) {
   const query = buildUrlQuery(window.location.search, country, tab, {
     claim,
     filters,
+    measure,
   });
   const url =
     (query ? `${window.location.pathname}?${query}` : window.location.pathname) +
@@ -99,28 +103,41 @@ export default function App() {
   const [claim, setClaim] = useState<string | null>(
     () => initialUrlState().claim ?? null,
   );
+  // The open Explore measure (?measure=); null on every other view.
+  const [measure, setMeasure] = useState<string | null>(
+    () => initialUrlState().measure ?? null,
+  );
+  const [explore, setExplore] = useState<ExploreFeed | null>(null);
 
   // The view last written to the address bar (null before the first write),
   // and whether the pending render must replace the current entry: a render
   // from the back/forward buttons must not push a new entry on top of the
   // one just restored, and a claim link moved to its claim's country
   // corrects the entry it landed on.
-  const written = useRef<{ country: Country; tab: TabId } | null>(null);
+  const written = useRef<{
+    country: Country;
+    tab: TabId;
+    measure: string | null;
+  } | null>(null);
   const replaceNext = useRef(false);
 
   useEffect(() => {
     const prev = written.current;
-    const sameView = prev?.country === country && prev?.tab === tab;
+    // Opening or leaving an Explore measure is a new entry too, so the
+    // back button returns from a measure to the list of measures.
+    const sameView =
+      prev?.country === country && prev?.tab === tab && prev?.measure === measure;
     writeUrlState(
       country,
       tab,
       filters,
       claim,
+      measure,
       prev === null || sameView || replaceNext.current ? "replace" : "push",
     );
-    written.current = { country, tab };
+    written.current = { country, tab, measure };
     replaceNext.current = false;
-  }, [country, tab, filters, claim]);
+  }, [country, tab, filters, claim, measure]);
 
   useEffect(() => {
     const onPopState = (e: PopStateEvent) => {
@@ -129,6 +146,7 @@ export default function App() {
       setFilters(entryFilters(e.state?.filters, next));
       setTab(next.tab);
       setClaim(next.claim ?? null);
+      setMeasure(next.measure ?? null);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -146,6 +164,10 @@ export default function App() {
       .then((r) => (r.ok ? r.json() : null))
       .then(setLanes)
       .catch(() => setLanes(null));
+    fetch(withBasePath("data/explore.json"))
+      .then((r) => (r.ok ? r.json() : null))
+      .then(setExplore)
+      .catch(() => setExplore(null));
     fetch(withBasePath("data/populations.json"))
       .then((r) => (r.ok ? r.json() : null))
       .then(setPopulations)
@@ -191,6 +213,7 @@ export default function App() {
         if (patch) setFilters((f) => ({ ...f, ...patch }));
         setTab(next);
         setClaim(null);
+        setMeasure(null);
         window.scrollTo({ top: 0 });
       },
     }),
@@ -320,6 +343,26 @@ export default function App() {
                   <p className="text-sm text-muted-foreground">
                     No populations feed — run scorecard_db.export_populations,
                     then copy data into app/public/data/.
+                  </p>
+                ))}
+              {tab === "explore" &&
+                (country !== "US" ? (
+                  <p className="text-sm text-muted-foreground">
+                    The Explore page is US only. Switch to the United States.
+                  </p>
+                ) : explore ? (
+                  <ExploreView
+                    feed={explore}
+                    measure={measure}
+                    onMeasureChange={(id) => {
+                      setMeasure(id);
+                      window.scrollTo({ top: 0 });
+                    }}
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    No Explore feed — run scorecard_db.export_explore, then copy
+                    data into app/public/data/.
                   </p>
                 ))}
               {tab === "gaps" &&

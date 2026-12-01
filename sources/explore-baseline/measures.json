@@ -1,0 +1,259 @@
+{
+ "note": "The Explore page's measures (policyengine-app-v2 app/src/libs/flagship/explore/exploreMetrics.ts at e6195e8, PR #1576) and the outside figures each is compared with. 'id' is Explore's own metric key and the stable URL key: /scorecard/?view=explore&measure=<id>. A comparison selects claims by source/program/metric/statistic (and subgroup); 'model' says how the Explore value is formed from sources/explore-baseline/pe/us-6.20.2.json (key, optional per-unit divisor, factor). 'attach' comparisons become PE results on this lane's claims; the rest are formed only in the Explore view (other lanes' claims, or sums of two claims). 'gaps' are copied from the app with their links. Measures with no outside figure stay listed with the reason.",
+ "app_commit": "e6195e80d8afa6c295976eed5b4a455585e039d0",
+ "scorecard_issue": "https://github.com/PolicyEngine/policyengine-scorecard/issues/275",
+ "measures": [
+  {
+   "id": "poverty",
+   "label": "SPM poverty rate, all people",
+   "theme": "poverty",
+   "format": "percent",
+   "comparisons": [
+    {"name": "Census SPM rate", "select": {"source": "census", "metric": "poverty_rate", "subgroup": null}, "model": {"key": "poverty"}, "status": "comparable", "attach": false}
+   ],
+   "gaps": [
+    {"text": "The national data gives 13.9%; the states combined give 11.8%, from another build of the data.", "links": [{"label": "microcosm#1816", "href": "https://github.com/PolicyEngine/microcosm/issues/1816"}]}
+   ]
+  },
+  {
+   "id": "child_poverty",
+   "label": "SPM poverty rate, children",
+   "theme": "poverty",
+   "format": "percent",
+   "comparisons": [
+    {"name": "Census SPM child rate", "select": {"source": "census", "metric": "poverty_rate", "subgroup": "children_under_18"}, "model": {"key": "child_poverty"}, "status": "comparable", "attach": false}
+   ],
+   "gaps": [
+    {"text": "Above the Census Bureau's child rate: by 2.4 points in 2024 and 4.6 points in 2026.", "links": [{"label": "microcosm#646", "href": "https://github.com/PolicyEngine/microcosm/issues/646"}]},
+    {"text": "The national data gives 10.9%; the states combined give 8.3%, from another build of the data.", "links": [{"label": "microcosm#1816", "href": "https://github.com/PolicyEngine/microcosm/issues/1816"}]}
+   ]
+  },
+  {
+   "id": "senior_poverty",
+   "label": "SPM poverty rate, seniors",
+   "theme": "poverty",
+   "format": "percent",
+   "comparisons": [],
+   "none_because": "Census publishes State SPM rates by age in P60-287's age table; no scorecard claim stages the 65+ rate yet.",
+   "gaps": [
+    {"text": "The data places Social Security on too few people, which changes who is poor among seniors.", "links": [{"label": "microcosm#1214", "href": "https://github.com/PolicyEngine/microcosm/issues/1214"}]}
+   ]
+  },
+  {
+   "id": "deep_poverty",
+   "label": "Deep poverty (below half the SPM line)",
+   "theme": "poverty",
+   "format": "percent",
+   "comparisons": [],
+   "none_because": "Census publishes deep SPM poverty for the nation only in P60 text and tables; not yet staged.",
+   "gaps": []
+  },
+  {
+   "id": "median_household_net_income",
+   "label": "Median household income after taxes and benefits",
+   "theme": "income",
+   "format": "dollars",
+   "comparisons": [
+    {"name": "ACS median household income", "select": {"source": "census_acs", "program": "household_income", "metric": "income_statistic", "statistic": "median_household_income"}, "model": {"key": "median_household_net_income"}, "status": "concept_mismatch", "attach": true}
+   ],
+   "gaps": []
+  },
+  {
+   "id": "median_household_market_income",
+   "label": "Median household income before taxes and benefits",
+   "theme": "income",
+   "format": "dollars",
+   "comparisons": [
+    {"name": "ACS median household income", "select": {"source": "census_acs", "program": "household_income", "metric": "income_statistic", "statistic": "median_household_income"}, "model": {"key": "median_household_market_income"}, "status": "concept_mismatch", "attach": false}
+   ],
+   "gaps": []
+  },
+  {
+   "id": "gini",
+   "label": "Gini index",
+   "theme": "inequality",
+   "format": "index",
+   "comparisons": [
+    {"name": "ACS Gini index of household income", "select": {"source": "census_acs", "program": "household_income", "metric": "gini", "statistic": "gini_household_income"}, "model": {"key": "gini"}, "status": "concept_mismatch", "attach": true}
+   ],
+   "gaps": []
+  },
+  {
+   "id": "top_10_share",
+   "label": "Top 10% income share",
+   "theme": "inequality",
+   "format": "percent",
+   "comparisons": [],
+   "none_because": "No outside source publishes after-tax top shares by State or district on Explore's income concept; not staged.",
+   "gaps": []
+  },
+  {
+   "id": "top_1_share",
+   "label": "Top 1% income share",
+   "theme": "inequality",
+   "format": "percent",
+   "comparisons": [],
+   "none_because": "CBO's national 14.4% (the app's gap text) is not yet a scorecard claim.",
+   "gaps": [
+    {"text": "The model gives 9.5% for the nation; the Congressional Budget Office gives 14.4%. The data lacks incomes above $5 million.", "links": [{"label": "microcosm#958", "href": "https://github.com/PolicyEngine/microcosm/issues/958"}]}
+   ]
+  },
+  {
+   "id": "state_income_tax_rate",
+   "label": "State income tax rate",
+   "theme": "taxes",
+   "format": "percent",
+   "comparisons": [],
+   "none_because": "The census-stc lane compares State income tax collections in dollars (#176); Explore shows a rate on income, which has no published counterpart.",
+   "gaps": [
+    {"text": "Maryland county tax and New York City tax count as state income tax here. The fix is merged and arrives with the next model version.", "links": [{"label": "policyengine-us#9694", "href": "https://github.com/PolicyEngine/policyengine-us/pull/9694"}]}
+   ]
+  },
+  {
+   "id": "receipt_snap",
+   "label": "SNAP",
+   "theme": "benefits",
+   "format": "count",
+   "comparisons": [
+    {"name": "SNAP units vs FNS QC households", "kind": "recipients", "select": {"source": "usda_fns", "program": "snap", "metric": "participant_count", "statistic": "qc_average_month_households"}, "model": {"key": "recipients_snap"}, "status": "constructed", "attach": true},
+    {"name": "SNAP units vs ACS households reporting SNAP", "kind": "recipients", "select": {"source": "census_acs", "program": "snap", "metric": "participant_count", "statistic": "acs_households_received_snap_past_12_months"}, "model": {"key": "recipients_snap"}, "status": "concept_mismatch", "attach": true},
+    {"name": "SNAP benefits vs FNS benefits paid", "kind": "total", "select": {"source": "usda_fns", "program": "snap", "metric": "benefit_cost", "statistic": "benefits_paid"}, "model": {"key": "total_snap"}, "status": "constructed", "attach": true}
+   ],
+   "gaps": []
+  },
+  {
+   "id": "receipt_tanf",
+   "label": "TANF",
+   "theme": "benefits",
+   "format": "count",
+   "comparisons": [
+    {"name": "TANF units vs ACF families", "kind": "recipients", "select": {"source": "hhs_acf", "program": "tanf", "metric": "participant_count", "statistic": "average_month"}, "model": {"key": "recipients_tanf"}, "status": "constructed", "attach": true},
+    {"name": "TANF benefits vs ACF basic assistance", "kind": "total", "select": {"source": "hhs_acf", "program": "tanf", "metric": "benefit_cost", "statistic": "basic_assistance_all_funds"}, "model": {"key": "total_tanf"}, "status": "constructed", "attach": true}
+   ],
+   "gaps": [
+    {"text": "Families by state are far from the agency counts: 13.6 times in Louisiana, 0.13 times in Montana.", "links": [{"label": "microcosm#643", "href": "https://github.com/PolicyEngine/microcosm/issues/643"}]},
+    {"text": "Summed over states, families are 62% above the national data.", "links": [{"label": "microcosm#1816", "href": "https://github.com/PolicyEngine/microcosm/issues/1816"}]}
+   ]
+  },
+  {
+   "id": "receipt_school_meals",
+   "label": "Free or reduced-price school meals",
+   "theme": "benefits",
+   "format": "count",
+   "comparisons": [
+    {"name": "Children vs NSLP free-or-reduced lunches a day", "kind": "recipients", "select": {"source": "usda_fns", "program": "school_meals", "metric": "participant_count", "statistic": "nslp_average_daily_free_reduced"}, "model": {"key": "recipients_school_meals"}, "status": "concept_mismatch", "attach": true},
+    {"name": "Children vs NSLP lunches a day, all prices", "kind": "recipients", "select": {"source": "usda_fns", "program": "school_meals", "metric": "participant_count", "statistic": "nslp_average_daily_all_prices"}, "model": {"key": "recipients_school_meals"}, "status": "concept_mismatch", "attach": true},
+    {"name": "Meal value vs federal school food cost", "kind": "total", "select": {"source": "usda_fns", "program": "school_meals", "metric": "benefit_cost", "statistic": "federal_cost_all_school_food"}, "model": {"key": "total_school_meals"}, "status": "concept_mismatch", "attach": true}
+   ],
+   "gaps": [
+    {"text": "The dollar value is 1.36 times the USDA cost: the model applies no attendance or participation rate.", "links": [{"label": "policyengine-us#278", "href": "https://github.com/PolicyEngine/policyengine-us/issues/278"}]}
+   ]
+  },
+  {
+   "id": "receipt_medicaid",
+   "label": "Medicaid",
+   "theme": "benefits",
+   "format": "count",
+   "comparisons": [
+    {"name": "Enrollees vs CMS Medicaid enrollment (excl. CHIP)", "kind": "recipients", "select": {"source": "cms_medicaid", "program": "medicaid", "metric": "enrollment", "statistic": "medicaid_excluding_chip"}, "model": {"key": "recipients_medicaid"}, "status": "constructed", "attach": true},
+    {"name": "Coverage value vs MACPAC spending", "kind": "total", "select": {"source": "macpac", "program": "medicaid", "metric": "benefit_cost", "statistic": "benefits_and_administration_all_funds"}, "model": {"key": "total_medicaid"}, "status": "concept_mismatch", "attach": true}
+   ],
+   "gaps": [],
+   "related": [{"label": "KFF Medicaid take-up (#69)", "href": "https://github.com/PolicyEngine/policyengine-scorecard/pull/69"}]
+  },
+  {
+   "id": "receipt_ssi",
+   "label": "SSI",
+   "theme": "benefits",
+   "format": "count",
+   "comparisons": [
+    {"name": "Recipients vs SSA, December", "kind": "recipients", "select": {"source": "ssa", "program": "ssi", "metric": "participant_count", "statistic": "december"}, "model": {"key": "recipients_ssi"}, "status": "constructed", "attach": true},
+    {"name": "Recipients vs SSA, any payment in the year", "kind": "recipients", "select": {"source": "ssa", "program": "ssi", "metric": "participant_count", "statistic": "any_month_in_year"}, "model": {"key": "recipients_ssi"}, "status": "constructed", "attach": true},
+    {"name": "Payments a month vs SSA, December", "kind": "total", "select": {"source": "ssa", "program": "ssi", "metric": "benefit_cost", "statistic": "december_payments"}, "model": {"key": "total_ssi", "factor": 0.08333333333333333}, "status": "constructed", "attach": true},
+    {"name": "Payments vs SSA, calendar year", "kind": "total", "select": {"source": "ssa", "program": "ssi", "metric": "benefit_cost", "statistic": "annual_payments"}, "model": {"key": "total_ssi"}, "status": "constructed", "attach": true}
+   ],
+   "gaps": [
+    {"text": "Recipients are 15% to 31% below the agency count; children on SSI are 82% below.", "links": [{"label": "microcosm#509", "href": "https://github.com/PolicyEngine/microcosm/pull/509"}]},
+    {"text": "Summed over states, recipients are 22% below the national data.", "links": [{"label": "microcosm#1816", "href": "https://github.com/PolicyEngine/microcosm/issues/1816"}]}
+   ]
+  },
+  {
+   "id": "receipt_wic",
+   "label": "WIC",
+   "theme": "benefits",
+   "format": "count",
+   "comparisons": [
+    {"name": "Recipients vs FNS average monthly participation", "kind": "recipients", "select": {"source": "usda_fns", "program": "wic", "metric": "participant_count", "statistic": "average_month"}, "model": {"key": "recipients_wic"}, "status": "constructed", "attach": true},
+    {"name": "Benefit value vs FNS food cost", "kind": "total", "select": {"source": "usda_fns", "program": "wic", "metric": "benefit_cost", "statistic": "food_cost"}, "model": {"key": "total_wic"}, "status": "constructed", "attach": true}
+   ],
+   "gaps": [
+    {"text": "In the state and district data, recipients are 1.43 times the national data.", "links": [{"label": "microcosm#1156", "href": "https://github.com/PolicyEngine/microcosm/pull/1156"}, {"label": "microcosm#1816", "href": "https://github.com/PolicyEngine/microcosm/issues/1816"}]}
+   ]
+  },
+  {
+   "id": "receipt_social_security",
+   "label": "Social Security",
+   "theme": "benefits",
+   "format": "count",
+   "comparisons": [
+    {"name": "Recipients vs SSA beneficiaries, December", "kind": "recipients", "select": {"source": "ssa", "program": "social_security", "metric": "participant_count", "statistic": "december"}, "model": {"key": "recipients_social_security"}, "status": "constructed", "attach": true},
+    {"name": "Benefits a month vs SSA, December", "kind": "total", "select": {"source": "ssa", "program": "social_security", "metric": "benefit_cost", "statistic": "december_payments"}, "model": {"key": "total_social_security", "factor": 0.08333333333333333}, "status": "constructed", "attach": true},
+    {"name": "Benefits vs Trustees Report", "kind": "total", "select": {"source": "ssa_trustees", "program": "social_security", "metric": "benefit_cost", "statistic": "annual_payments"}, "model": {"key": "total_social_security"}, "status": "constructed", "attach": true}
+   ],
+   "gaps": [
+    {"text": "Recipients are 17% to 26% below the agency count, while the dollars match.", "links": [{"label": "microcosm#1214", "href": "https://github.com/PolicyEngine/microcosm/issues/1214"}]},
+    {"text": "Summed over states, recipients are 18% below the national data.", "links": [{"label": "microcosm#1816", "href": "https://github.com/PolicyEngine/microcosm/issues/1816"}]}
+   ]
+  },
+  {
+   "id": "receipt_aca_ptc",
+   "label": "ACA premium tax credits",
+   "theme": "benefits",
+   "format": "count",
+   "comparisons": [
+    {"name": "Recipients vs CMS plan selections with APTC (PY2026)", "kind": "recipients", "select": {"source": "cms_marketplace", "program": "aca_ptc", "metric": "enrollment", "statistic": "oep_plan_selections_with_aptc"}, "model": {"key": "recipients_aca_ptc"}, "status": "constructed", "attach": true},
+    {"name": "Recipients vs CMS effectuated enrollees with APTC (CY2025)", "kind": "recipients", "select": {"source": "cms_marketplace", "program": "aca_ptc", "metric": "enrollment", "statistic": "effectuated_with_aptc_average_month"}, "model": {"key": "recipients_aca_ptc"}, "status": "constructed", "attach": true},
+    {"name": "Average credit a month vs CMS (PY2026)", "kind": "per_recipient", "select": {"source": "cms_marketplace", "program": "aca_ptc", "metric": "average_monthly_benefit", "statistic": "oep_average_monthly_aptc"}, "model": {"key": "total_aca_ptc", "per": "recipients_aca_ptc", "factor": 0.08333333333333333}, "status": "constructed", "attach": true},
+    {"name": "Average credit a month vs CMS (CY2025)", "kind": "per_recipient", "select": {"source": "cms_marketplace", "program": "aca_ptc", "metric": "average_monthly_benefit", "statistic": "effectuated_average_monthly_aptc"}, "model": {"key": "total_aca_ptc", "per": "recipients_aca_ptc", "factor": 0.08333333333333333}, "status": "constructed", "attach": true},
+    {"name": "Credits vs CMS PY2026 selections x average credit x 12 (derived)", "kind": "total", "derived": {"op": "product", "factor": 12, "parts": [{"source": "cms_marketplace", "program": "aca_ptc", "metric": "enrollment", "statistic": "oep_plan_selections_with_aptc"}, {"source": "cms_marketplace", "program": "aca_ptc", "metric": "average_monthly_benefit", "statistic": "oep_average_monthly_aptc"}]}, "model": {"key": "total_aca_ptc"}, "status": "constructed", "attach": false},
+    {"name": "Credits vs CMS CY2025 effectuated enrollees x average credit x 12 (derived)", "kind": "total", "derived": {"op": "product", "factor": 12, "parts": [{"source": "cms_marketplace", "program": "aca_ptc", "metric": "enrollment", "statistic": "effectuated_with_aptc_average_month"}, {"source": "cms_marketplace", "program": "aca_ptc", "metric": "average_monthly_benefit", "statistic": "effectuated_average_monthly_aptc"}]}, "model": {"key": "total_aca_ptc"}, "status": "constructed", "attach": false}
+   ],
+   "gaps": [
+    {"text": "The model gives 11.0M people and $46.4B; CMS counts 20.0M people and about $134B.", "links": [{"label": "microcosm#168", "href": "https://github.com/PolicyEngine/microcosm/issues/168"}, {"label": "microcosm#232", "href": "https://github.com/PolicyEngine/microcosm/issues/232"}]}
+   ]
+  },
+  {
+   "id": "receipt_eitc",
+   "label": "EITC",
+   "theme": "benefits",
+   "format": "count",
+   "comparisons": [
+    {"name": "Tax units vs SOI EITC returns", "kind": "recipients", "select": {"source": "irs_soi_state", "program": "eitc", "metric": "return_count", "statistic": "eitc"}, "model": {"key": "recipients_eitc"}, "status": "constructed", "attach": true},
+    {"name": "Credits vs SOI EITC amount", "kind": "total", "select": {"source": "irs_soi_state", "program": "eitc", "metric": "tax_credits_applied", "statistic": "eitc"}, "model": {"key": "total_eitc"}, "status": "constructed", "attach": true}
+   ],
+   "gaps": [],
+   "related": [{"label": "EITC participation lane (nta-eitc)", "href": "https://github.com/PolicyEngine/policyengine-scorecard/issues/2"}]
+  },
+  {
+   "id": "receipt_ctc",
+   "label": "Child Tax Credit",
+   "theme": "benefits",
+   "format": "count",
+   "comparisons": [
+    {"name": "Tax units vs SOI nonrefundable CTC/ODC returns (a lower bound)", "kind": "recipients", "select": {"source": "irs_soi_state", "program": "ctc", "metric": "return_count", "statistic": "ctc_odc_nonrefundable"}, "model": {"key": "recipients_ctc"}, "status": "concept_mismatch", "attach": true},
+    {"name": "Credits vs SOI nonrefundable CTC/ODC + ACTC (derived)", "kind": "total", "derived": {"op": "sum", "parts": [{"source": "irs_soi_state", "program": "ctc", "metric": "tax_credits_applied", "statistic": "ctc_odc_nonrefundable"}, {"source": "irs_soi_state", "program": "ctc", "metric": "tax_credits_applied", "statistic": "actc"}]}, "model": {"key": "total_ctc"}, "status": "concept_mismatch", "attach": false}
+   ],
+   "gaps": [],
+   "unattached_claims": "SOI ACTC returns and the two amount lines are claims without a single Explore counterpart: Explore does not split ctc_value into refundable and nonrefundable parts."
+  },
+  {
+   "id": "receipt_state_credits",
+   "label": "State refundable credits",
+   "theme": "benefits",
+   "format": "count",
+   "comparisons": [],
+   "none_because": "No outside source totals State refundable credits across States; State tax agencies publish each credit separately.",
+   "gaps": []
+  }
+ ]
+}

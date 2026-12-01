@@ -1,0 +1,95 @@
+{
+ "note": "Concept deltas between the Explore figures (us-6.20.2, model year 2026) and each outside figure. Every annotation names its basis: an engine or app file, a source file in raw/, a measured value, or a tracked issue.",
+ "annotations": [
+  {
+   "id": "vintage",
+   "applies_to": {},
+   "text": "PolicyEngine's value is for 2026 under current law; the outside figure is for {period_label}. Part of the difference is the year.",
+   "basis": "sources/explore-baseline/pe/us-6.20.2.json provenance.year; the claim's period_label"
+  },
+  {
+   "id": "local_build",
+   "applies_to": {"levels": ["state", "district"]},
+   "text": "State and district values come from the ACS-local data build, whose sum over States differs from the national build (microcosm#1816).",
+   "basis": "https://github.com/PolicyEngine/microcosm/issues/1816; precompute.py run_state reads populace_us_2024_acs_local"
+  },
+  {
+   "id": "acs_money_income",
+   "applies_to": {"publishers": ["census_acs"], "programs": ["household_income"]},
+   "text": "ACS measures household money income before taxes (cash benefits included, tax credits and in-kind benefits excluded). Explore's Gini and median use household net income after taxes and benefits, which is more equal and differently placed.",
+   "basis": "ACS subject definitions, 'Income in the past 12 months'; precompute.py figures(): gini(net, hw), weighted_quantile(net, hw, 0.5)"
+  },
+  {
+   "id": "acs_snap_reported",
+   "applies_to": {"publishers": ["census_acs"], "programs": ["snap"]},
+   "text": "ACS counts households that report SNAP at any time in the past 12 months; reported receipt is below administrative counts. Explore counts SPM units with SNAP in 2026.",
+   "basis": "ACS B22001 universe and question; precompute.py PROGRAMS['snap'] = ('snap', 'spm_unit')"
+  },
+  {
+   "id": "any_vs_average_month",
+   "applies_to": {"statistics": ["average_month", "qc_average_month_households", "december", "effectuated_with_aptc_average_month", "nslp_average_daily_all_prices", "nslp_average_daily_free_reduced", "medicaid_excluding_chip", "oep_plan_selections_with_aptc"]},
+   "text": "Explore counts units that receive the program at any time in the year; the agency counts an average month, a single month or an average school day, which is lower when people enter and leave.",
+   "basis": "app exploreMetrics.ts receipt definition ('receive ... in the year'); the claim's period_label"
+  },
+  {
+   "id": "spm_unit_vs_household",
+   "applies_to": {"programs": ["snap", "tanf"], "publishers": ["usda_fns", "hhs_acf"]},
+   "text": "Explore counts SPM units (people who share food and housing); the agency counts SNAP households or TANF families, which can be smaller units.",
+   "basis": "precompute.py PROGRAMS: snap and tanf counted per spm_unit"
+  },
+  {
+   "id": "school_meals_concept",
+   "applies_to": {"programs": ["school_meals"]},
+   "text": "Explore counts children aged 5 to 17 in a family that qualifies for free or reduced-price meals and values the meals with no attendance or participation rate; USDA counts lunches served on an average day and pays for paid-price meals as well.",
+   "basis": "app exploreMetrics.ts school meals gap (policyengine-us#278); precompute.py ADMIN_NOTES['school_meals']"
+  },
+  {
+   "id": "ctc_soi_lines",
+   "applies_to": {"programs": ["ctc"]},
+   "text": "Explore's CTC is ctc_value, the credit a tax unit receives (refundable and nonrefundable). SOI splits it: the nonrefundable line includes the credit for other dependents, and returns with only the refundable part are not in it, so the nonrefundable return count is a lower bound.",
+   "basis": "precompute.py PROGRAMS['ctc'] and ADMIN_LOWER_BOUNDS; IRS SOI Historic Table 2 line definitions"
+  },
+  {
+   "id": "aca_selections",
+   "applies_to": {"programs": ["aca_ptc"]},
+   "text": "Explore counts eligible people in a tax unit that takes up the credit and gets more than $0 (assigned_aca_ptc); CMS counts plan selections or effectuated enrollees with advance credits.",
+   "basis": "app exploreMetrics.ts aca_ptc definition; precompute.py PROGRAMS['aca_ptc']; microcosm#168, microcosm#232"
+  },
+  {
+   "id": "monthly_construction",
+   "applies_to": {"statistics": ["december_payments", "oep_average_monthly_aptc", "effectuated_average_monthly_aptc"]},
+   "text": "The outside figure is a monthly amount; PolicyEngine's value is the 2026 annual total divided by 12 (and, for the average APTC, by the recipient count).",
+   "basis": "ingest_explore_baseline.PE_MAP construction for this statistic"
+  },
+  {
+   "id": "medicaid_spending_scope",
+   "applies_to": {"programs": ["medicaid"], "publishers": ["macpac"]},
+   "text": "MACPAC's total is federal and State spending on benefits and administration in FY2024; Explore's total is the value of Medicaid coverage the model assigns to enrollees in 2026.",
+   "basis": "MACStats Exhibit 16 notes (admin_by_state.csv period text); policyengine-us medicaid variable"
+  },
+  {
+   "id": "wic_state_build",
+   "applies_to": {"programs": ["wic"], "levels": ["state", "district"]},
+   "text": "In the State and district data, WIC recipients are 1.43 times the national data.",
+   "basis": "app exploreMetrics.ts WIC gap; microcosm#1156, microcosm#1816"
+  },
+  {
+   "id": "tanf_state_spread",
+   "applies_to": {"programs": ["tanf"], "levels": ["state"]},
+   "text": "TANF families by State are far from the agency counts (13.6 times in Louisiana, 0.13 times in Montana).",
+   "basis": "app exploreMetrics.ts TANF gap; microcosm#643"
+  },
+  {
+   "id": "social_security_recipients",
+   "applies_to": {"programs": ["social_security"], "metrics": ["participant_count"]},
+   "text": "The data places Social Security on too few people: recipients are 17% to 26% below the agency count, while the dollars match.",
+   "basis": "app exploreMetrics.ts Social Security gap; microcosm#1214"
+  },
+  {
+   "id": "ssi_recipients",
+   "applies_to": {"programs": ["ssi"], "metrics": ["participant_count"]},
+   "text": "SSI recipients are 15% to 31% below the agency count; children on SSI are 82% below.",
+   "basis": "app exploreMetrics.ts SSI gap; microcosm#509"
+  }
+ ]
+}
