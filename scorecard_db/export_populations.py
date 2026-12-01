@@ -447,7 +447,8 @@ def export(
             " with demo-grade Axiom concept-mismatch attachments and the"
             " 2026 PIT-reform scorekeeper claims; NZ: official budget"
             " scores). Claims explicitly opted into pre-result display remain"
-            " in the feed with latest status not_computed and empty history."
+            " in the feed even without a PolicyEngine value. Claims without a"
+            " recorded result show status not_computed and empty history."
             " Recorded result statuses and calibration relationships are"
             " verbatim; nothing here is a pass/fail grade."
         ),

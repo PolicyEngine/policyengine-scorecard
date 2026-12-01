@@ -414,7 +414,12 @@ def test_feed_shows_every_claim_before_any_result(tmp_path, monkeypatch):
     revised = [r for r in feed["rows"] if "(revised build)" in r["window"]]
     assert {r["url"].rsplit("#", 1)[1] for r in revised} == set(mod.SUPERSEDED_SLUGS)
     assert all("revised after the release" in r["source_column"] for r in revised)
-    assert set(feed["summary"]["by_latest_status"]) <= {"not_computed", "pe_gap"}
+    assert set(feed["summary"]["by_latest_status"]) == {"not_computed", "pe_gap"}
+    assert "Claims without a recorded result" in feed["note"]
+    assert all(
+        bool(row["results"]) == (row["latest"]["status_effective"] == "pe_gap")
+        for row in feed["rows"]
+    )
     assert all(row["latest"]["value"] is None for row in feed["rows"])
     assert all(row["url"].startswith("https://fiscallab.org/") for row in feed["rows"])
 

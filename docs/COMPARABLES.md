@@ -112,8 +112,9 @@ results file prints it the other way round (a cost as a positive number), the es
 
 An estimate that a rerun replaced moves to `superseded_estimates` with `superseded_on`, and stays
 on the scorecard as history. History keeps the same quantity and uses distinct `computed_at`
-instants earlier than the current estimate's timestamp. Ingest stores the timestamps in UTC
-so results sort chronologically.
+instants earlier than the current estimate's timestamp. `superseded_on` must be on or after
+the date the old result was computed in UTC. Ingest stores timestamps in UTC so results
+sort chronologically.
 
 A household calculator, which computes figures for the household a reader describes and
 publishes no fixed estimate, is still searched: it declares `"calculator": {"reason": "..."}`

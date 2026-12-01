@@ -184,7 +184,8 @@ _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _YEAR = re.compile(r"(?!0000)[0-9]{4}")
 _FY = re.compile(r"^(\d{4})-(\d{2})$")
 _DATETIME = re.compile(
-    r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:\d{2})?)?$"
+    r"\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?"
+    r"(?:Z|[+-]\d{2}:[0-5][0-9])?)?"
 )
 _SLUG = re.compile(r"^[a-z0-9]+(?:[-_][a-z0-9]+)*$")
 _KEY = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)*$")
@@ -301,16 +302,32 @@ def _scale_after(after: str) -> str | None:
 
 
 _RANGE_DASH_BEFORE = re.compile(
-    r"\d(?:\s*(?:bn|billion|mn|m|million|k|thousand|tn|trillion|%))?"
+    rf"(?<![\d.,])(?<!\d[-–/])(?:{_NUMBER.pattern})"
+    r"(?:\s*(?:bn|billion|mn|m|million|k|thousand|tn|trillion|%))?"
     r"(?:[-–]\s*|\s+[-–]\s+)[£$€]?\s*$",
     re.IGNORECASE,
 )
+_FISCAL_YEAR_PREFIX = re.compile(
+    r"\b(?:FY|(?:fiscal|financial|tax) year)\s*$", re.IGNORECASE
+)
+_RANGE_PREFIX = re.compile(r"\b(?:between|from)\s*[+−-]?\s*[£$€]?\s*$", re.IGNORECASE)
 
 
-def quote_contains(quote: str, value_raw: str) -> bool:
+def _range_dash(before: str, range_endpoint: bool) -> bool:
+    match = _RANGE_DASH_BEFORE.search(before)
+    if match is None:
+        return False
+    prefix = before[: match.start()]
+    return not _FISCAL_YEAR_PREFIX.search(prefix) and bool(
+        range_endpoint or _RANGE_PREFIX.search(prefix)
+    )
+
+
+def quote_contains(quote: str, value_raw: str, *, range_endpoint: bool = False) -> bool:
     """Whether the quote prints this value as a whole number, sign included:
     "0.07" is not in "10.07", and "800m" is not in "-800m". A dash between two
-    numbers is a range, not a sign: "3.4bn" is in "£3-3.4bn"."""
+    numbers can separate a range: "3.4bn" is in "£3-3.4bn" when staged as a
+    range endpoint. A fiscal-year label before a dash is never an endpoint."""
     q = " ".join(str(quote).split())
     raw = " ".join(str(value_raw).split())
     try:
@@ -323,8 +340,8 @@ def quote_contains(quote: str, value_raw: str) -> bool:
     for match in re.finditer(rf"(?<![\d.,]){re.escape(raw)}(?!\d|[.,]\d)", q):
         before = q[: match.start() + number.start()]
         after = q[match.start() + number.end() :]
-        quote_negative = _printed_negative(before, after) and not (
-            _RANGE_DASH_BEFORE.search(before)
+        quote_negative = _printed_negative(before, after) and not _range_dash(
+            before, range_endpoint
         )
         if quote_negative == negative and _scale_after(after) == scale:
             return True
@@ -992,17 +1009,18 @@ def validate(
             errors.append(
                 f"{where}: history must describe the current estimate's quantity"
             )
-        if not (_is_date(e.get("superseded_on")) and e["superseded_on"] <= today):
+        superseded_on = e.get("superseded_on")
+        old_instant = computed_at_utc((e.get("provenance") or {}).get("computed_at"))
+        if not (_is_date(superseded_on) and superseded_on <= today):
             errors.append(
                 f"{where}: superseded_on must be a real date no later than today"
             )
+        elif old_instant is not None and superseded_on < old_instant.date().isoformat():
+            errors.append(f"{where}: superseded_on predates computed_at in UTC")
         errors.extend(_check_estimate(e, where, world_keys))
         if current is not None:
-            old_time = (e.get("provenance") or {}).get("computed_at")
-            new_time = (current.get("provenance") or {}).get("computed_at")
-            old_instant, new_instant = (
-                computed_at_utc(old_time),
-                computed_at_utc(new_time),
+            new_instant = computed_at_utc(
+                (current.get("provenance") or {}).get("computed_at")
             )
             if old_instant is not None and new_instant is not None:
                 if old_instant >= new_instant or old_instant in superseded_times[key]:
@@ -1272,7 +1290,11 @@ def validate(
         if value_kind == "approx_chart_reading":
             if not _nonempty_str(c.get("note"), 10):
                 errors.append(f"{where}: a chart reading says how it was read in note")
-        elif not quote_contains(c.get("quote", ""), c.get("value_raw", "")):
+        elif not quote_contains(
+            c.get("quote", ""),
+            c.get("value_raw", ""),
+            range_endpoint=value_kind in RANGE_KINDS,
+        ):
             errors.append(
                 f"{where}: quote does not print the value {c.get('value_raw')!r} "
                 "(as a whole number, sign included)"

@@ -732,6 +732,11 @@ def test_estimate_history_is_ordered_across_time_zones():
     current["provenance"]["computed_at"] = "2026-10-20T04:00Z"
     assert errors_of(record) == []
 
+    old["superseded_on"] = "2026-10-19"
+    assert any(
+        "superseded_on predates computed_at in UTC" in e for e in errors_of(record)
+    )
+
     old["provenance"]["computed_at"] = "2026-02-30"
     assert any("must be an ISO date or time" in e for e in errors_of(record))
 
@@ -755,6 +760,11 @@ def test_ingest_normalizes_history_for_database_timestamp_order(tmp_path, monkey
         "2026-10-20T02:00:00+00:00",
         "2026-10-20T01:00:00+00:00",
     ]
+
+
+@pytest.mark.parametrize("timestamp", ["2026-10-20T04:30.5Z", "2026-10-20T04:30+00:60"])
+def test_computed_at_refuses_misinterpreted_iso_times(timestamp):
+    assert cmp.computed_at_utc(timestamp) is None
 
 
 def test_the_first_search_is_never_a_later_kind():
@@ -932,12 +942,19 @@ def test_a_quote_must_print_the_whole_number_with_its_sign():
     assert cmp.quote_contains("Cost -800m and more", "-800m")
     assert cmp.quote_contains("Abolish Cliff 0.070 0.077 0.091", "0.077")
     # a dash between two numbers is a range, not a sign
-    assert cmp.quote_contains("a net cost of ~£3-3.4bn compared", "3.4bn")
+    assert cmp.quote_contains(
+        "a net cost of ~£3-3.4bn compared", "3.4bn", range_endpoint=True
+    )
     assert cmp.quote_contains("between £3bn – £3.4bn", "£3.4bn")
     assert not cmp.quote_contains("between £3bn – £3.4bn", "– £3.4bn")
     assert cmp.quote_contains("from −£4bn – −£3.4bn", "−£3.4bn")
     assert cmp.quote_contains("2026 − £800m", "− £800m")
     assert not cmp.quote_contains("2026 − £800m", "£800m")
+    for label in ("FY 2027-28", "2027/28", "fiscal year 2027"):
+        quote = f"{label} - £800m"
+        assert cmp.quote_contains(quote, "- £800m")
+        assert not cmp.quote_contains(quote, "£800m")
+        assert not cmp.quote_contains(quote, "£800m", range_endpoint=True)
     assert not cmp.quote_contains("a saving of -3.4bn", "3.4bn")
     assert not cmp.quote_contains("costs £-3.4bn", "3.4bn")
     assert not cmp.quote_contains("Cost 800.4", "800")
