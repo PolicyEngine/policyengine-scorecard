@@ -48,7 +48,7 @@ from hypothesis import assume, given, settings
 from hypothesis import strategies as st
 
 from scorecard_db import comparables as cmp
-from scorecard_db import signs
+from scorecard_db import ingest_analysis_comparables, signs
 
 REPO = Path(__file__).resolve().parent.parent
 COMMITTED_DB = REPO / "data" / "scorecard.db"
@@ -736,6 +736,27 @@ def test_estimate_history_is_ordered_across_time_zones():
     assert any("must be an ISO date or time" in e for e in errors_of(record))
 
 
+def test_ingest_normalizes_history_for_database_timestamp_order(tmp_path, monkeypatch):
+    record = synthetic(-100.0, -105.0)
+    current = record.analysis["pe_estimates"][0]
+    current["provenance"]["computed_at"] = "2026-10-20T04:00Z"
+    history = record.analysis["superseded_estimates"] = []
+    for timestamp in ("2026-10-19T23:00-03:00", "2026-10-20T01:00Z"):
+        old = copy.deepcopy(current)
+        old["superseded_on"] = "2026-10-21"
+        old["provenance"]["computed_at"] = timestamp
+        history.append(old)
+    (tmp_path / record.name).mkdir()
+    monkeypatch.setattr(cmp, "load_analysis", lambda _: record)
+
+    _, results, _ = ingest_analysis_comparables.stage(tmp_path)
+    assert [r.computed_at for r in results] == [
+        "2026-10-20T04:00:00+00:00",
+        "2026-10-20T02:00:00+00:00",
+        "2026-10-20T01:00:00+00:00",
+    ]
+
+
 def test_the_first_search_is_never_a_later_kind():
     for kind in cmp.LATER_KINDS:
         errors = mutate(lambda r, k=kind: r.search_log["searches"][0].update(kind=k))
@@ -915,6 +936,8 @@ def test_a_quote_must_print_the_whole_number_with_its_sign():
     assert cmp.quote_contains("between £3bn – £3.4bn", "£3.4bn")
     assert not cmp.quote_contains("between £3bn – £3.4bn", "– £3.4bn")
     assert cmp.quote_contains("from −£4bn – −£3.4bn", "−£3.4bn")
+    assert cmp.quote_contains("2026 − £800m", "− £800m")
+    assert not cmp.quote_contains("2026 − £800m", "£800m")
     assert not cmp.quote_contains("a saving of -3.4bn", "3.4bn")
     assert not cmp.quote_contains("costs £-3.4bn", "3.4bn")
     assert not cmp.quote_contains("Cost 800.4", "800")
@@ -1155,6 +1178,13 @@ def test_a_price_base_is_part_of_a_figures_identity():
     assert errors_of(record) == []
     del conditions["price_base"]
     assert any("real prices need conditions.price_base" in e for e in errors_of(record))
+    for invalid in ("unknown", "2025-29"):
+        conditions["price_base"] = claim0(record)["conditions"]["price_base"] = invalid
+        assert any(
+            "real prices need conditions.price_base" in e for e in errors_of(record)
+        )
+    conditions["price_base"] = claim0(record)["conditions"]["price_base"] = "2025"
+    assert errors_of(record) == []
 
 
 def test_an_unstated_basis_is_never_the_same_quantity():

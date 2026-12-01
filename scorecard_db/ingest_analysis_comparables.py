@@ -244,6 +244,8 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
             ]
             for version in [est, *history]:
                 prov = version["provenance"]
+                computed_at = cmp.computed_at_utc(prov["computed_at"])
+                assert computed_at is not None  # validated before staging
                 results.append(
                     PEResult(
                         claim_id=score.claim_id(),
@@ -267,7 +269,7 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
                             sort_keys=True,
                         ),
                         run_id=f"analysis:{a['id']}@{prov['commit'][:7]}",
-                        computed_at=prov["computed_at"],
+                        computed_at=computed_at.isoformat(),
                         annotations=annotations,
                         baseline_key=baseline_key(executed),
                     )

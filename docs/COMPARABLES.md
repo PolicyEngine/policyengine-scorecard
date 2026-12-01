@@ -103,15 +103,17 @@ Each estimate in `pe_estimates` names its `world`, `metric`, `unit_concept`, `pe
   for a state tax expenditure beside a net budget effect).
 
 A money figure in a base year's prices has `conditions.prices: real` and `conditions.price_base`
-naming the base year, such as `2025-26`. Absent `prices` means cash.
+naming the calendar year (`2025`) or financial year (`2025-26`). If a source leaves the
+base year unstated, use `prices: unstated` on the claim. Absent `prices` means cash.
 When `conditions.fy` names a fiscal year, `period` is its end year and `time_basis` is
 `fiscal_year`. Each estimate is stated in PolicyEngine's own orientation for its metric; when the
 results file prints it the other way round (a cost as a positive number), the estimate carries
 `sign: -1` and a `sign_basis`.
 
 An estimate that a rerun replaced moves to `superseded_estimates` with `superseded_on`, and stays
-on the scorecard as history. History keeps the same quantity and uses distinct, sortable
-`computed_at` timestamps earlier than the current estimate's timestamp.
+on the scorecard as history. History keeps the same quantity and uses distinct `computed_at`
+instants earlier than the current estimate's timestamp. Ingest stores the timestamps in UTC
+so results sort chronologically.
 
 A household calculator, which computes figures for the household a reader describes and
 publishes no fixed estimate, is still searched: it declares `"calculator": {"reason": "..."}`

@@ -181,6 +181,7 @@ COUNTRY_TAGS = ("uk", "us", "ca", "ng", "il")
 DEFAULT_COUNTRY = "us"  # the website files a post with no country tag under us
 
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_YEAR = re.compile(r"(?!0000)[0-9]{4}")
 _FY = re.compile(r"^(\d{4})-(\d{2})$")
 _DATETIME = re.compile(
     r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:\d{2})?)?$"
@@ -300,8 +301,8 @@ def _scale_after(after: str) -> str | None:
 
 
 _RANGE_DASH_BEFORE = re.compile(
-    rf"\d(?:\s*(?:bn|billion|mn|m|million|k|thousand|tn|trillion|%))?"
-    rf"(?:[{_MINUS}]\s*|\s+[{_MINUS}]\s+)[£$€]?\s*$",
+    r"\d(?:\s*(?:bn|billion|mn|m|million|k|thousand|tn|trillion|%))?"
+    r"(?:[-–]\s*|\s+[-–]\s+)[£$€]?\s*$",
     re.IGNORECASE,
 )
 
@@ -741,6 +742,17 @@ def _check_bases(bases, where: str) -> list[str]:
     return errors
 
 
+def _fiscal_end_year(label: str) -> int | None:
+    match = _FY.fullmatch(label)
+    if match is None:
+        return None
+    start_year = int(match[1])
+    end_year = start_year + 1
+    if 0 < start_year < 9999 and end_year % 100 == int(match[2]):
+        return end_year
+    return None
+
+
 def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
     """The conditions that, with metric, unit, period, time basis and world,
     say what quantity a figure is. A free-text account of the basis goes in
@@ -758,19 +770,22 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
     if prices is not None and prices not in allowed_prices:
         errors.append(f"{where}: conditions.prices must be one of {allowed_prices}")
     price_base = conditions.get("price_base")
-    if prices == "real" and not _nonempty_str(price_base):
-        errors.append(f"{where}: real prices need conditions.price_base")
+    if prices == "real" and not (
+        price_base and (_YEAR.fullmatch(price_base) or _fiscal_end_year(price_base))
+    ):
+        errors.append(
+            f"{where}: real prices need conditions.price_base in YYYY or YYYY-YY format"
+        )
     elif prices != "real" and price_base is not None:
         errors.append(f"{where}: conditions.price_base is only for real prices")
     fy = conditions.get("fy")
     if fy is not None:
-        match = _FY.match(fy)
-        if not match or (int(match.group(1)) + 1) % 100 != int(match.group(2)):
+        end = _fiscal_end_year(fy)
+        if end is None:
             errors.append(
                 f"{where}: conditions.fy {fy!r} is not a financial year like 2027-28"
             )
         else:
-            end = int(match.group(1)) + 1
             if row.get("period") != end:
                 errors.append(
                     f"{where}: period {row.get('period')!r} is not {fy}'s end year {end}"
@@ -780,7 +795,8 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
     return errors
 
 
-def _computed_at(value) -> dt.datetime | None:
+def computed_at_utc(value) -> dt.datetime | None:
+    """Parse a provenance timestamp. Dates and unzoned times use UTC."""
     if not isinstance(value, str) or not _DATETIME.fullmatch(value):
         return None
     try:
@@ -820,7 +836,7 @@ def _check_estimate(e: dict, where: str, world_keys: set) -> list[str]:
     for f in ("path", "field", "dataset"):
         if not _nonempty_str(prov.get(f)):
             errors.append(f"{where}: provenance.{f} is empty")
-    if _computed_at(prov.get("computed_at")) is None:
+    if computed_at_utc(prov.get("computed_at")) is None:
         errors.append(f"{where}: provenance.computed_at must be an ISO date or time")
     engine = prov.get("engine")
     if not (_string_map(engine) and engine):
@@ -984,14 +1000,12 @@ def validate(
         if current is not None:
             old_time = (e.get("provenance") or {}).get("computed_at")
             new_time = (current.get("provenance") or {}).get("computed_at")
-            old_instant, new_instant = _computed_at(old_time), _computed_at(new_time)
+            old_instant, new_instant = (
+                computed_at_utc(old_time),
+                computed_at_utc(new_time),
+            )
             if old_instant is not None and new_instant is not None:
-                # The database also sorts the stored timestamp strings.
-                if (
-                    old_instant >= new_instant
-                    or old_time >= new_time
-                    or old_instant in superseded_times[key]
-                ):
+                if old_instant >= new_instant or old_instant in superseded_times[key]:
                     errors.append(
                         f"{where}: computed_at must be distinct and sort before the current estimate"
                     )
