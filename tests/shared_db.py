@@ -129,7 +129,7 @@ class ReadOnlyShare:
         self._original = original
         self._fd = original.fileno()
         self._sealed = os.fstat(self._fd)
-        self._verified = _signature(self._sealed)
+        self._recheck_contents = False
         self._expected = self._digest()
 
     def _digest(self) -> str:
@@ -147,15 +147,11 @@ class ReadOnlyShare:
         self, current: os.stat_result | None, extra: list[str] | None
     ) -> bool:
         if not self._is_sealed(current) or extra != []:
+            self._recheck_contents = True
             return False
-        signature = _signature(current)
-        if signature != self._verified:
-            # A permission-only repair also changes ctime. Verify the bytes
-            # once before accepting any new signature.
-            if self._digest() != self._expected:
-                return False
-            self._verified = signature
-        return True
+        if _signature(current) != _signature(self._sealed):
+            self._recheck_contents = True
+        return not self._recheck_contents or self._digest() == self._expected
 
     @contextlib.contextmanager
     def unchanged_by(self, who: str):
@@ -177,11 +173,22 @@ class ReadOnlyShare:
             finally:
                 if os.fstat(self._fd).st_mode != self._sealed.st_mode:
                     os.fchmod(self._fd, stat.S_IMODE(self._sealed.st_mode))
-            if _signature(after) != _signature(before) or after_extra != before_extra:
+            metadata_changed = (
+                _signature(after) != _signature(before) or after_extra != before_extra
+            )
+            if metadata_changed:
+                # A repaired mode or signature cannot establish that the
+                # original bytes will stay unchanged for later readers.
+                self._recheck_contents = True
+            contents_changed = (
+                self._recheck_contents and self._digest() != self._expected
+            )
+            if metadata_changed or contents_changed:
                 raise SharedDatabaseWritten(
                     f"{who} changed the shared read-only database {self.path}: "
                     f"signature {_signature(before)} -> {_signature(after)}, "
-                    f"files beside it {before_extra} -> {after_extra}"
+                    f"files beside it {before_extra} -> {after_extra}, "
+                    f"contents changed: {contents_changed}"
                 )
 
     def finish(self):

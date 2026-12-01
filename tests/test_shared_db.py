@@ -326,6 +326,42 @@ def test_a_reader_cannot_open_a_share_changed_by_an_earlier_test(tmp_path):
             assert path.read_bytes()[100:101] == original
 
 
+def test_repaired_share_keeps_checking_bytes_when_metadata_stays_equal(
+    tmp_path, monkeypatch
+):
+    source = _small_database(tmp_path / "source.db")
+    with shared_db.read_only_share(source, _folder(tmp_path, "share")) as share:
+        original = share.path.read_bytes()[100:101]
+        with (
+            pytest.raises(shared_db.SharedDatabaseWritten, match="test_unlocks"),
+            share.unchanged_by("tests/x.py::test_unlocks"),
+        ):
+            share.path.chmod(0o644)
+
+        with share.unchanged_by("tests/x.py::test_reads_repaired") as path:
+            assert path.read_bytes()[100:101] == original
+
+        observed = share.path.lstat()
+        with monkeypatch.context() as mock:
+            mock.setattr(shared_db, "_stat", lambda _: observed)
+            with (
+                pytest.raises(
+                    shared_db.SharedDatabaseWritten,
+                    match="test_changes_bytes.*contents changed: True",
+                ),
+                share.unchanged_by("tests/x.py::test_changes_bytes"),
+            ):
+                _overwrite(share.path, 100, bytes([original[0] ^ 0xFF]))
+            with (
+                pytest.raises(
+                    shared_db.SharedDatabaseWritten, match="is unavailable to"
+                ),
+                share.unchanged_by("tests/x.py::test_reads_after"),
+            ):
+                pytest.fail("a reader got the modified share")
+        _overwrite(share.path, 100, original)
+
+
 # --- copying a database mid-write --------------------------------------------
 
 ROWS = 20_000
