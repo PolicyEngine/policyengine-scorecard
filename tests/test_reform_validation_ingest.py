@@ -10,10 +10,12 @@ import pytest
 
 from scorecard_db import ScorecardDB
 from scorecard_db.ingest_reform_validation import (
+    COUNTRIES,
     OBBBA_PROVISIONS,
     RAW,
     RUN_PREFIX,
     SOI_HELD_OUT,
+    _stale_local_area_rows,
     ingest,
 )
 from scorecard_db.models import (
@@ -1054,4 +1056,119 @@ def test_state_reforms_carry_an_acs_local_result_that_is_latest(summary_and_db):
         )
     }
     assert latest == {spec_id: ACS_LOCAL for spec_id in ids}
+    datasets = {
+        r["data_bundle"] == ACS_LOCAL: r["dataset"]
+        for r in db.conn.execute(
+            "SELECT DISTINCT data_bundle, dataset FROM pe_results WHERE run_id LIKE ?",
+            (f"{RUN_PREFIX}%",),
+        )
+    }
+    assert datasets == {True: "acs_local", False: None}
     db.close()
+
+
+SPM = "populace-us-2024-spm-20260915"
+LATER = "populace-us-2024-spm-20261201"  # a national release after ACS_LOCAL
+
+
+def _artifacts():
+    local = json.loads((RAW / f"{ACS_LOCAL}.json").read_text())
+    national = json.loads((RAW / f"{SPM}.json").read_text())
+    return local, national
+
+
+def test_the_committed_local_area_artifact_matches_its_national_registry():
+    local, national = _artifacts()
+    engines = COUNTRIES["US"]["engine_versions"]
+    assert _stale_local_area_rows(local, national, engines) == []
+
+
+def test_a_later_national_rescore_with_a_new_benchmark_is_caught():
+    local, national = _artifacts()
+    later = json.loads(json.dumps({**national, "release_id": LATER}))
+    row = next(r for r in later["reforms"] if r["id"] == "state.co.hb1062")
+    row["jct"]["score"] = row["jct"]["score"] * 1.1
+    row["microcosm"]["budget_effect"] = 1.0  # a result: never compared
+    engines = {**COUNTRIES["US"]["engine_versions"], LATER: "2.2.1"}
+    assert _stale_local_area_rows(local, later, engines) == [
+        "state.co.hb1062: jct changed"
+    ]
+
+
+def test_a_later_national_rescore_on_a_new_engine_or_registry_is_caught():
+    local, national = _artifacts()
+    later = json.loads(json.dumps({**national, "release_id": LATER}))
+    row = next(r for r in later["reforms"] if r["id"] == "state.ks.hb2620")
+    row["microcosm"]["measure"] = "household_net_income"
+    later["reforms"].append({**row, "id": "state.ks.hb9999"})
+    engines = {**COUNTRIES["US"]["engine_versions"], LATER: "2.9.0"}
+    problems = _stale_local_area_rows(local, later, engines)
+    assert "state.ks.hb2620: microcosm changed" in problems
+    assert "state.ks.hb9999: no local-area row" in problems
+    assert "state.ga.hb1001: engine 2.2.1 here, 2.9.0 nationally" in problems
+
+
+def _raw(base, national_id, national):
+    raw = base / "raw"
+    raw.mkdir(parents=True)
+    local, _ = _artifacts()
+    (raw / f"{ACS_LOCAL}.json").write_text(json.dumps(local))
+    (raw / f"{national_id}.json").write_text(
+        json.dumps({**national, "release_id": national_id})
+    )
+    return raw
+
+
+def _without_obbba(national):
+    # OBBBA rows need per-release scoring modes; the guard ignores them.
+    return {
+        **national,
+        "reforms": [r for r in national["reforms"] if r["category"] != "OBBBA"],
+    }
+
+
+def test_ingest_refuses_a_local_area_result_a_later_national_release_overtook(
+    tmp_path, monkeypatch
+):
+    """The guard runs before anything is written: a stale local-area value
+    would otherwise stay the headline while the rescore sits in history."""
+    _, national = _artifacts()
+    monkeypatch.setitem(COUNTRIES["US"]["engine_versions"], LATER, "2.9.0")
+    raw = _raw(tmp_path, LATER, _without_obbba(national))
+    with pytest.raises(SystemExit, match="Rescore them"):
+        ingest(tmp_path / "scorecard.db", raw_dir=raw)
+    db = ScorecardDB(tmp_path / "scorecard.db")
+    assert db.conn.execute("SELECT COUNT(*) FROM pe_results").fetchone()[0] == 0
+    db.close()
+
+
+def test_an_unchanged_or_older_national_release_passes_the_guard(tmp_path, monkeypatch):
+    """Only a national release after the local-area one that scores a row
+    differently trips the guard. A later one that changes nothing passes,
+    and so does an earlier one, which the local-area result supersedes."""
+    _, national = _artifacts()
+    national = _without_obbba(national)
+    engines = COUNTRIES["US"]["engine_versions"]
+    monkeypatch.setitem(engines, LATER, "2.2.1")
+    summary = ingest(tmp_path / "a.db", raw_dir=_raw(tmp_path / "a", LATER, national))
+    assert summary["releases"] == 2
+
+    older = "populace-us-2024-spm-20260901"
+    changed = json.loads(json.dumps(national))
+    row = next(r for r in changed["reforms"] if r["id"] == "state.co.hb1062")
+    row["jct"]["score"] = row["jct"]["score"] * 1.1
+    monkeypatch.setitem(engines, older, "2.9.0")
+    summary = ingest(tmp_path / "b.db", raw_dir=_raw(tmp_path / "b", older, changed))
+    assert summary["releases"] == 2
+
+
+def test_an_unlisted_local_looking_artifact_is_refused(tmp_path):
+    """A local-area release is recognized by its listing, never its name:
+    an artifact with only State reform rows that is not listed fails."""
+    local, _ = _artifacts()
+    renamed = "populace-us-2024-buildq-local-abc1234-20261215T000000Z"
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / f"{renamed}.json").write_text(json.dumps({**local, "release_id": renamed}))
+    with pytest.raises(SystemExit, match="local_area_releases"):
+        ingest(tmp_path / "scorecard.db", raw_dir=raw)

@@ -166,6 +166,11 @@ export interface ReleaseResult {
   engine_version: string;
   data_bundle: string;
   release: string;
+  /** Set only when the run used a dataset other than the release's
+   * national one: "acs_local" is a state's slice of the ACS local-area
+   * release a state report runs on. A claim's latest result is its newest
+   * such result, when it has one. */
+  dataset?: "acs_local";
   construction: string;
   computed_at: string;
   annotations: string[];

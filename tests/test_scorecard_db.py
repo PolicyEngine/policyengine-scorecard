@@ -1,4 +1,5 @@
 import json
+import sqlite3
 from dataclasses import replace
 import pytest
 
@@ -165,19 +166,21 @@ class TestDB:
         assert db.comparisons(source="urban_sotsn")[0]["pe_value"] == 990.0
 
     def test_a_local_area_result_beats_a_later_national_one(self, db):
-        """A state claim's result on the ACS local-area release (the dataset a
-        state report runs on) stays its latest when a national release
-        runs later; a newer local-area release replaces it."""
+        """A state claim's result on the ACS local-area dataset (the dataset
+        a state report runs on) stays its latest when a national release
+        runs later; a newer local-area result replaces it. The stored
+        dataset decides, not the bundle's name."""
         s = score()
         db.upsert_scores([s])
         cid = s.claim_id()
-        mk = lambda v, bundle, t: PEResult(  # noqa: E731
+        mk = lambda v, bundle, t, dataset=None: PEResult(  # noqa: E731
             claim_id=cid,
             computed_value=v,
             status="comparable",
             engine_version="2.2.1",
             data_bundle=bundle,
             computed_at=t,
+            dataset=dataset,
         )
         db.add_results(
             [
@@ -186,27 +189,42 @@ class TestDB:
                     950.0,
                     "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
                     "2026-10-17T03:03:17",
+                    "acs_local",
                 ),
                 mk(990.0, "populace-us-2024-3b3de63-x", "2026-11-27T19:34:16"),
             ]
         )
         assert db.comparisons(source="urban_sotsn")[0]["pe_value"] == 950.0
         db.add_results(
-            [mk(970.0, "populace-us-2024-buildq-acs-local-x", "2026-12-15T00:00:00")]
+            [mk(970.0, "populace-us-2024-buildq-x", "2026-12-15T00:00:00", "acs_local")]
+        )
+        assert db.comparisons(source="urban_sotsn")[0]["pe_value"] == 970.0
+        # A bundle whose name says local but whose result names no dataset
+        # is a national result.
+        db.add_results(
+            [mk(999.0, "populace-us-2024-acs-local-y", "2026-12-20T00:00:00")]
         )
         assert db.comparisons(source="urban_sotsn")[0]["pe_value"] == 970.0
 
-    def test_local_area_mark_matches_the_view(self):
-        from scorecard_db.db import (
-            LOCAL_AREA_BUNDLE_MARK,
-            VIEW_DDL,
-            is_local_area_bundle,
-        )
+    def test_local_area_dataset_matches_the_view(self):
+        from scorecard_db.db import LOCAL_AREA_DATASET, VIEW_DDL
 
-        assert f"LIKE '%{LOCAL_AREA_BUNDLE_MARK}%'" in VIEW_DDL
-        assert is_local_area_bundle("populace-us-2024-buildo-acs-local-766b7c7-x")
-        assert not is_local_area_bundle("populace-us-2024-spm-20260915")
-        assert not is_local_area_bundle("")
+        assert f"(p.dataset IS '{LOCAL_AREA_DATASET}') DESC" in VIEW_DDL
+
+    def test_a_pre_dataset_file_gains_the_column(self, tmp_path):
+        """A file built before pe_results.dataset existed is migrated, and
+        its results read as national."""
+        path = tmp_path / "old.db"
+        ScorecardDB(path).close()
+        conn = sqlite3.connect(path)
+        conn.execute("DROP VIEW comparisons")
+        conn.execute("ALTER TABLE pe_results DROP COLUMN dataset")
+        conn.commit()
+        conn.close()
+        db = ScorecardDB(path)
+        cols = {r["name"] for r in db.conn.execute("PRAGMA table_info(pe_results)")}
+        assert "dataset" in cols
+        db.close()
 
     def test_held_out_filter(self, db):
         consumed = score(

@@ -266,7 +266,17 @@ def score(expected_ids: list[str]) -> dict:
             "slice is its total on the national-scope file. Legacy would_claim_wic "
             "mapped onto takes_up_wic_if_eligible as in produce_reform_validation.py."
         ),
-        "_slices": {state: slice_report[state] for state in states},
+        # Every slice the run checked, not only the scored states, so the
+        # artifact itself shows the partition the note states.
+        "_slice_check": {
+            "slices": len(slice_report),
+            "households": sum(r["households"] for r in slice_report.values()),
+            "household_weight": sum(
+                r["household_weight"] for r in slice_report.values()
+            ),
+            "scored_states": states,
+        },
+        "_slices": slice_report,
     }
     Path("/out", f"{RELEASE_ID}.json").write_text(json.dumps(artifact, indent=1) + "\n")
     output.commit()

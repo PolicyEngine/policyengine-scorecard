@@ -14,8 +14,8 @@ One file (`scorecard.db`), five tables:
 - lanes          — live mission-control status per (source × area) lane
 
 `comparisons` is a VIEW joining each claim to its latest PE result (a
-local-area result first, then the newest data bundle; within it the
-canonical platform grid). Common
+result on a local-area dataset first, then the newest data bundle; within
+it the canonical platform grid). Common
 conditions (geography, program) are extracted into indexed columns; the full
 conditions mapping stays canonical JSON queryable via json_extract.
 """
@@ -40,19 +40,15 @@ from .models import (
 # fresh files before the registry is seeded.
 CURRENT_LAW_KEY = _baseline_key(CURRENT_LAW_DESCRIPTOR)
 
-# A US ACS local-area release names itself in its build id
-# (populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z). It is the
-# dataset policyengine.py runs a state region on, so only state claims
-# carry results on one (ingest_reform_validation admits only State reform
-# rows from such a release), and a claim's latest result is its newest
-# local-area one whenever it has one, whatever national release came
-# later. The view below spells the same mark as a LIKE pattern.
-LOCAL_AREA_BUNDLE_MARK = "-acs-local-"
-
-
-def is_local_area_bundle(bundle: Optional[str]) -> bool:
-    """Whether a data bundle is a US ACS local-area release."""
-    return bool(bundle) and LOCAL_AREA_BUNDLE_MARK in bundle
+# pe_results.dataset of a result scored on a US ACS local-area release:
+# the dataset policyengine.py runs a state region on. NULL means the
+# release's national dataset. ingest_reform_validation sets it for the
+# releases listed in COUNTRIES["US"]["local_area_releases"] (never by
+# name), admits only State reform rows from them, and refuses a local-area
+# result that a newer national release has overtaken. A claim's latest
+# result is then its newest local-area one whenever it has one; the view
+# below spells the same value.
+LOCAL_AREA_DATASET = "acs_local"
 
 
 DDL = """
@@ -102,7 +98,8 @@ CREATE TABLE IF NOT EXISTS pe_results (
     computed_at TEXT NOT NULL DEFAULT '',
     annotations TEXT NOT NULL DEFAULT '[]',
     baseline_key TEXT,
-    policyengine_variables TEXT NOT NULL DEFAULT '[]'
+    policyengine_variables TEXT NOT NULL DEFAULT '[]',
+    dataset TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_results_claim ON pe_results(claim_id);
 
@@ -207,9 +204,9 @@ SELECT
     d.rationale AS diagnosis_rationale,
     d.action_link
 FROM external_scores s
--- Latest result: a result on a US ACS local-area release first (only
+-- Latest result: a result on the US ACS local-area dataset first (only
 -- state claims have one: the dataset a state report runs on; see
--- LOCAL_AREA_BUNDLE_MARK); then the newest result's data bundle; within
+-- LOCAL_AREA_DATASET); then the newest result's data bundle; within
 -- that bundle the canonical Urban grid (platform-grid-*, what the app ships
 -- in data/comparison.json) beats any other run on the same data — e.g. the
 -- compute campaign's Urban subgroup rows, which overlap 44 claims — so the
@@ -218,7 +215,7 @@ LEFT JOIN pe_results r ON r.id = (
     SELECT p.id FROM pe_results p
     WHERE p.claim_id = s.claim_id
     ORDER BY
-        p.data_bundle LIKE '%-acs-local-%' DESC,
+        (p.dataset IS 'acs_local') DESC,
         p.data_bundle = (
             SELECT q.data_bundle FROM pe_results q
             WHERE q.claim_id = p.claim_id
@@ -260,8 +257,9 @@ SCORES_SQL = (
 RESULTS_SQL = (
     "INSERT INTO pe_results (claim_id, computed_value, status,"
     " engine_version, data_bundle, pe_construction, run_id,"
-    " computed_at, annotations, baseline_key, policyengine_variables)"
-    " VALUES (?,?,?,?,?,?,?,?,?,?,?)"
+    " computed_at, annotations, baseline_key, policyengine_variables,"
+    " dataset)"
+    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)"
 )
 EXHIBITS_SQL = (
     "INSERT INTO pe_exhibits (exhibit, reform_key, reform_json,"
@@ -371,6 +369,8 @@ class ScorecardDB:
                     "ALTER TABLE pe_results ADD COLUMN policyengine_variables"
                     " TEXT NOT NULL DEFAULT '[]'"
                 )
+            if "dataset" not in cols("pe_results"):
+                self.conn.execute("ALTER TABLE pe_results ADD COLUMN dataset TEXT")
             diag_sql = self.conn.execute(
                 "SELECT sql FROM sqlite_master WHERE type='table' AND name='diagnoses'"
             ).fetchone()
@@ -462,6 +462,7 @@ class ScorecardDB:
             json.dumps(r.annotations),
             r.baseline_key,
             json.dumps(list(r.policyengine_variables)),
+            r.dataset,
         )
 
     def upsert_scores(self, scores: Iterable[ExternalScore]) -> int:

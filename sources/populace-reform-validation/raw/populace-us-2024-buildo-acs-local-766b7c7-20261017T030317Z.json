@@ -343,7 +343,49 @@
   }
  ],
  "_backfill_note": "State reform rows only, scored on the ACS local-area release populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z (the release policyengine.py 6.20.x runs state regions on), by policyengine-scorecard pipeline/produce_acs_local_state_reforms.py: PolicyEngine/microcosm@581b5699e reform_validation_payload, policyengine-us 2.2.1 and policyengine-core 3.32.5 (the release manifest's built_with pins), each state's rows on that state's slice of populace_us_2024_acs_local.h5 (Hub revision 28f355b8931d14fd9705ebe818554f578f1719d6, sha256 3ce781c4...838d6c), read from the cpid-populace-slices Modal Volume (/766b7c7, built by child-poverty-impact-dashboard scripts/build_populace_state_slices.py under policyengine-us 2.2.1, weights unchanged). The 51 slices were checked to partition the release (1586908 household rows, household weight 122,537,091.89). A state reform's measure is defined only for its state's residents, so its total on the slice is its total on the national-scope file. Legacy would_claim_wic mapped onto takes_up_wic_if_eligible as in produce_reform_validation.py.",
+ "_slice_check": {
+  "slices": 51,
+  "households": 1586908,
+  "household_weight": 122537091.8856833,
+  "scored_states": [
+   "CA",
+   "CO",
+   "CT",
+   "GA",
+   "IA",
+   "ID",
+   "KS",
+   "MD",
+   "MI",
+   "ND",
+   "OK"
+  ]
+ },
  "_slices": {
+  "AL": {
+   "households": 26511,
+   "household_weight": 1885638.0171699745,
+   "effective_sample_size": 301.06996635624733,
+   "sha256": "c52818253b566b67eb52cce2ab0e69d47cd6458fe2582314fcc114c097a68c79"
+  },
+  "AK": {
+   "households": 3899,
+   "household_weight": 254201.4172386758,
+   "effective_sample_size": 279.5035874193542,
+   "sha256": "5661a894f5d63956f6737be3d2b5dfda4e40da2d4e1655ea704ef2d4799f0769"
+  },
+  "AZ": {
+   "households": 35022,
+   "household_weight": 2509809.9188652663,
+   "effective_sample_size": 262.9414991236324,
+   "sha256": "3288d66c6a5610069e894c5eb3118b416256d1d1ad1925b9aaa7c3b964b06bc2"
+  },
+  "AR": {
+   "households": 15887,
+   "household_weight": 1081095.6096317293,
+   "effective_sample_size": 319.0109805555055,
+   "sha256": "13def20c26faacbd519014eac01fd7f53c1fe7a05d61a9500fbb36bd3066f4ea"
+  },
   "CA": {
    "households": 162907,
    "household_weight": 13857962.027970642,
@@ -362,17 +404,35 @@
    "effective_sample_size": 233.62979455461632,
    "sha256": "d685cace2e33c049ccdec0109cade2b627309c3a4a8f86de20db48631068a59a"
   },
+  "DE": {
+   "households": 5587,
+   "household_weight": 370426.16918097646,
+   "effective_sample_size": 254.3520618921668,
+   "sha256": "49be35d465d511fa4d70638f87e99367bfc196a37371812e501b9e5c3421e226"
+  },
+  "DC": {
+   "households": 4221,
+   "household_weight": 296308.7957943167,
+   "effective_sample_size": 231.75437656035126,
+   "sha256": "d74185f144b3284c88fa7ad8d5f3a9f641a6ff8ae9d88cc0b61398e9c5d5dbd0"
+  },
+  "FL": {
+   "households": 99746,
+   "household_weight": 8368548.192513522,
+   "effective_sample_size": 559.4696867556416,
+   "sha256": "8a3a3a3ff458f357ce07ccf835dfd2464e92e13afb5d612d2b4e74f684a0be6a"
+  },
   "GA": {
    "households": 50222,
    "household_weight": 3828609.8474950893,
    "effective_sample_size": 299.3877995597597,
    "sha256": "cc24db103ab85852faf46df38ca1e441e9424ff1bbecec0a729c46489fb5419a"
   },
-  "IA": {
-   "households": 17103,
-   "household_weight": 1213155.3673486696,
-   "effective_sample_size": 202.55437337747287,
-   "sha256": "cf64018c121aa13b674340a269d8bb0ed1f9af4593e37b30bdeebc57b252eded"
+  "HI": {
+   "households": 6787,
+   "household_weight": 504056.4873813337,
+   "effective_sample_size": 274.3920761613343,
+   "sha256": "5e0632a86409a2763067aaa332a0471f3d9b4b565a0a4281a18cc3462b578d91"
   },
   "ID": {
    "households": 9670,
@@ -380,11 +440,47 @@
    "effective_sample_size": 287.7337803561012,
    "sha256": "0b8b2096f047316ba7ee1ed284fc5256807aa84f72712bf51d5fbc6d0cee5912"
   },
+  "IL": {
+   "households": 59543,
+   "household_weight": 4862209.791306351,
+   "effective_sample_size": 370.91268306465514,
+   "sha256": "be69c9147d56c607bce4bde6f9af35ac9deb9755506f2e88a89ec5f093356b25"
+  },
+  "IN": {
+   "households": 33205,
+   "household_weight": 2475841.0057964316,
+   "effective_sample_size": 289.2074247962948,
+   "sha256": "423fe7c37079d16446e934702c3b203eea0d08e122a5ee4adf67124f3598415c"
+  },
+  "IA": {
+   "households": 17103,
+   "household_weight": 1213155.3673486696,
+   "effective_sample_size": 202.55437337747287,
+   "sha256": "cf64018c121aa13b674340a269d8bb0ed1f9af4593e37b30bdeebc57b252eded"
+  },
   "KS": {
    "households": 15107,
    "household_weight": 1112637.2553042572,
    "effective_sample_size": 245.36572798879612,
    "sha256": "3b8e3524d16f4675c43bfcbd19e21938e42ab233acc9a7f7446a6aa2df608359"
+  },
+  "KY": {
+   "households": 22675,
+   "household_weight": 1644190.5200738348,
+   "effective_sample_size": 199.30270334124828,
+   "sha256": "f897709e8937a0c96b0fe066303ae9d4598ea589be28737da221660c528113bd"
+  },
+  "LA": {
+   "households": 22440,
+   "household_weight": 1782438.2344805812,
+   "effective_sample_size": 322.7560378807623,
+   "sha256": "7259c0fd06ff8e0514964b9a67521c9091b14715ab43237875be749f795c9f02"
+  },
+  "ME": {
+   "households": 8205,
+   "household_weight": 555919.7004361412,
+   "effective_sample_size": 197.90404325920017,
+   "sha256": "4353bbe056dc04c6ce4421da0228062080da5bca8bfc1a02785b7196330830a9"
   },
   "MD": {
    "households": 28394,
@@ -392,11 +488,83 @@
    "effective_sample_size": 193.35489453190198,
    "sha256": "e6d28d741a1bc79d89ad4e02ef8aca9d24523cc62f703b0c960301306baf411a"
   },
+  "MA": {
+   "households": 36491,
+   "household_weight": 2707720.4820173997,
+   "effective_sample_size": 395.48166443900243,
+   "sha256": "08c424765ef01391d7645898da7b199f3d74878fc8ef391a84ab19e9b38552cd"
+  },
   "MI": {
    "households": 48666,
    "household_weight": 3762770.4220594,
    "effective_sample_size": 349.8376709003794,
    "sha256": "b13cec5c497e484fb4fff8ecc541576f8d9dba5aafd89b22179bab2e62113d76"
+  },
+  "MN": {
+   "households": 28293,
+   "household_weight": 2240171.552750049,
+   "effective_sample_size": 259.0326469276491,
+   "sha256": "1fcf4b3f04e36f5eb9ba3c1f50d4136a1f3e7a917824b2cb5254a251df987cfc"
+  },
+  "MS": {
+   "households": 14888,
+   "household_weight": 1100483.6359568723,
+   "effective_sample_size": 308.35744261188654,
+   "sha256": "328ba8099ee963091aebf72597b4884a5b7d60cace4b85584b4b0d6df2f9236d"
+  },
+  "MO": {
+   "households": 31207,
+   "household_weight": 2300539.217909739,
+   "effective_sample_size": 263.16306995246504,
+   "sha256": "26fccff1db7c9b727c168b1e0a4a0b4af9e3fcb96b2d7464267f5146e660b287"
+  },
+  "MT": {
+   "households": 6039,
+   "household_weight": 414772.6204809303,
+   "effective_sample_size": 315.1155446865849,
+   "sha256": "4052c1583b25402ec2162c58c0a5a61ed2d58be869b9b0c115549203c09fdc11"
+  },
+  "NE": {
+   "households": 10177,
+   "household_weight": 703301.2881408386,
+   "effective_sample_size": 247.9668808548512,
+   "sha256": "2e472f635b65694eb16fc13948e22e2951a11e743d1f13f6c4b0b29b3409afbb"
+  },
+  "NV": {
+   "households": 14334,
+   "household_weight": 1133142.575452287,
+   "effective_sample_size": 245.19717556075997,
+   "sha256": "9e796c0f9f678e4645e09cba196bb1efcc35c5254bee2511b37e364b8b20040c"
+  },
+  "NH": {
+   "households": 7603,
+   "household_weight": 558860.3077864903,
+   "effective_sample_size": 216.9642801725588,
+   "sha256": "7ebc2ee7d8d1c5d9331938a9afe0c7e43c1e3efbbf03de459d53c5f72d4ae161"
+  },
+  "NJ": {
+   "households": 40989,
+   "household_weight": 3428361.8681097394,
+   "effective_sample_size": 278.1681122746534,
+   "sha256": "cb1cfa179457982f9f7eed777e0c731237c4c698962256eb67a382f8c5d574e1"
+  },
+  "NM": {
+   "households": 10436,
+   "household_weight": 799391.2900347783,
+   "effective_sample_size": 302.87445503554255,
+   "sha256": "48687542132ca99275d744f9cb36603f468cc8e15bbc218b3da96ce2269076d0"
+  },
+  "NY": {
+   "households": 98348,
+   "household_weight": 7548621.202695195,
+   "effective_sample_size": 508.07641103378586,
+   "sha256": "b3ae7467cccf661b6a192d5c9d6a2359f56fb8823da274938f1da6e07c9d604a"
+  },
+  "NC": {
+   "households": 55284,
+   "household_weight": 3924961.0769100524,
+   "effective_sample_size": 386.33715495342597,
+   "sha256": "977fcca174c56fc0419b60f18105e803e6bc1572518cb6abf2a10b23db66080b"
   },
   "ND": {
    "households": 4718,
@@ -404,11 +572,101 @@
    "effective_sample_size": 243.2073822736143,
    "sha256": "3a763c898412c7883bfec1068d090e88eb72fe388b688ee3e69b9f1d92a88ef6"
   },
+  "OH": {
+   "households": 57871,
+   "household_weight": 4429392.758099724,
+   "effective_sample_size": 387.1320643973209,
+   "sha256": "c407f64e4cee0b435c9093f4ea29bfd4f4d81f8bae78ce0c9a30bea156c157fd"
+  },
   "OK": {
    "households": 18618,
    "household_weight": 1500646.2992188379,
    "effective_sample_size": 237.2825851033332,
    "sha256": "dcd567cbea2efb77ce8cbc0c9039e171a89905f34dbc14845ada715dd6a6a050"
+  },
+  "OR": {
+   "households": 21722,
+   "household_weight": 1657475.97626123,
+   "effective_sample_size": 289.25758939461156,
+   "sha256": "d05484b820eb41ef11d0ab7fc3acdab986be667b3b25693c1abd6e26e3d446d4"
+  },
+  "PA": {
+   "households": 64981,
+   "household_weight": 4945508.840621253,
+   "effective_sample_size": 482.74719475491446,
+   "sha256": "5e693948f11429273e9c369963ec41756bc640441574785d355a7944352af5cc"
+  },
+  "RI": {
+   "households": 5812,
+   "household_weight": 444369.2190869446,
+   "effective_sample_size": 198.95879205404438,
+   "sha256": "646568531c07674f0e064d21aa883c028a306430cf68ae4c2e6b83343acb00a7"
+  },
+  "SC": {
+   "households": 27573,
+   "household_weight": 1953566.8126806815,
+   "effective_sample_size": 330.35466413241244,
+   "sha256": "ecc0e0d4ca242e31768cec2703c5e2c1a2c17d8bbf59c1e4af06a7d365c0b126"
+  },
+  "SD": {
+   "households": 5270,
+   "household_weight": 361780.70149298816,
+   "effective_sample_size": 214.4990329885618,
+   "sha256": "33c29524da529f2912a23c499c475e4bb56a28a533551ddced53928d695d6de5"
+  },
+  "TN": {
+   "households": 34709,
+   "household_weight": 2621578.047952341,
+   "effective_sample_size": 287.922058576603,
+   "sha256": "28c3c16428b74cfe45b11416390293cb2658a8e073dd78ae269da032c632df67"
+  },
+  "TX": {
+   "households": 125775,
+   "household_weight": 10078333.789514164,
+   "effective_sample_size": 788.2417523247932,
+   "sha256": "2f57f4ddf79c8ea69e9da2fa13b01bec4f91f4921d442d15bb6f963b1729646f"
+  },
+  "UT": {
+   "households": 14524,
+   "household_weight": 1068988.8436074876,
+   "effective_sample_size": 260.4524421052902,
+   "sha256": "b8cf6cd06fafe6e4db98236f21b35abb4d0ca66ae7b21847b4d505e850a5582a"
+  },
+  "VT": {
+   "households": 3888,
+   "household_weight": 272127.9482549196,
+   "effective_sample_size": 242.8746991880005,
+   "sha256": "3f63697f796fc62bcb5093688c08241a68c6dd8ec10ff25dad67906ef156a896"
+  },
+  "VA": {
+   "households": 41704,
+   "household_weight": 3153527.1391535345,
+   "effective_sample_size": 296.03310969213965,
+   "sha256": "af226721b0ff08a5dd16697efe3e1f1b979c7c571fa58ecac64b8fc6b81ee1b4"
+  },
+  "WA": {
+   "households": 37934,
+   "household_weight": 2805994.6244334592,
+   "effective_sample_size": 409.3985022261015,
+   "sha256": "7d070115150bc8f7b8bc20eb983090560598ea386f09c58a213471cb313b6295"
+  },
+  "WV": {
+   "households": 9612,
+   "household_weight": 627199.1737080002,
+   "effective_sample_size": 347.1415326399411,
+   "sha256": "56d2352aacfc4a9021ea349c270ecb9ef9d6bd982d55e0b7fd2a9dcafa4219e2"
+  },
+  "WI": {
+   "households": 30565,
+   "household_weight": 2417937.015640781,
+   "effective_sample_size": 252.84197563837657,
+   "sha256": "c29c00d4c6575a441c15446405224aaf194b58e876f757066a809520c1c1c3f7"
+  },
+  "WY": {
+   "households": 3357,
+   "household_weight": 233016.91248062885,
+   "effective_sample_size": 222.66302027756277,
+   "sha256": "edb8a61a07c8faf516e43111ade9dc719b93ee12523459ae28f60ff3cfd18aee"
   }
  }
 }

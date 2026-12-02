@@ -106,6 +106,7 @@ def _result(
     at,
     status=ComparisonStatus.CONSTRUCTED,
     annotations=(),
+    dataset=None,
 ):
     return PEResult(
         claim_id=cid,
@@ -117,6 +118,7 @@ def _result(
         run_id="test-run",
         computed_at=at,
         annotations=list(annotations),
+        dataset=dataset,
     )
 
 
@@ -378,7 +380,9 @@ def test_a_state_claims_latest_is_its_newest_acs_local_result(tmp_path):
             _result(
                 ks.claim_id(), -4.8e6, "populace-us-2024-spm-20260915", "2026-09-15"
             ),
-            _result(ks.claim_id(), -5.1e6, local, "2026-10-17T03:03:17"),
+            _result(
+                ks.claim_id(), -5.1e6, local, "2026-10-17T03:03:17", dataset="acs_local"
+            ),
             _result(ks.claim_id(), -4.9e6, "populace-us-2024-3b3de63-x", "2026-11-27"),
         ]
     )
