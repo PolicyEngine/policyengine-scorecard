@@ -824,6 +824,10 @@ class PEResult:
     # Model variables the value was computed from: the join key for
     # matching a reform (traced to the variables it moves) to this claim.
     policyengine_variables: list = field(default_factory=list)
+    # The dataset within data_bundle the run used, when it is not the
+    # release's national one: db.LOCAL_AREA_DATASET for a US ACS
+    # local-area release. None means the national dataset.
+    dataset: Optional[str] = None
 
     def __post_init__(self):
         self.status = ComparisonStatus(self.status)

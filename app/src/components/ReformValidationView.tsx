@@ -1,6 +1,11 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Label, Switch } from "@policyengine/ui-kit/primitives";
-import type { Country, PopulationRow, PopulationsFeed } from "../types";
+import type {
+  Country,
+  PopulationRow,
+  PopulationsFeed,
+  ReleaseResult,
+} from "../types";
 import {
   COUNTRY_LABELS,
   METRIC_LABELS,
@@ -9,6 +14,7 @@ import {
   comparabilityFigure,
   countryOf,
 } from "../types";
+import { datasetLabel } from "../datasetLabels";
 import { sourceLabel } from "../sourceLabels";
 import {
   comparablePair,
@@ -49,6 +55,21 @@ const SCOPE_COPY: Record<Country, string> = {
 
 /** Distinct values of one condition key across rows, sorted; rows that
  *  lack the key are counted under "" so a filter can still select them. */
+function DatasetTag({
+  res,
+  className = "",
+}: {
+  res: Pick<ReleaseResult, "dataset">;
+  className?: string;
+}) {
+  const d = datasetLabel(res);
+  return d ? (
+    <Tag tone="outline" title={d.title} className={className}>
+      {d.label}
+    </Tag>
+  ) : null;
+}
+
 export function conditionValues(
   rows: PopulationRow[],
   key: string,
@@ -490,6 +511,7 @@ export function ReformValidationView({
                   </td>
                   <td className="fig whitespace-nowrap px-3 py-2 text-right">
                     {fmtV(r.latest.value, r.value_kind)}
+                    <DatasetTag res={r.latest} className="mt-1 block w-fit ml-auto" />
                   </td>
                   <td className="fig whitespace-nowrap px-3 py-2 text-right">
                     {r.results.length === 0
@@ -568,7 +590,10 @@ function RowDetail({
                   ) : (
                     row.results.map((res) => (
                       <tr key={res.data_bundle} className="border-t border-border">
-                        <td className="fig py-1 pr-3">{res.release}</td>
+                        <td className="fig py-1 pr-3">
+                          {res.release}
+                          <DatasetTag res={res} className="ml-1.5" />
+                        </td>
                         <td className="fig break-all py-1 pr-3">
                           {res.engine_version}
                           {res.status_effective !== res.status && (
@@ -616,6 +641,8 @@ function RowDetail({
                 A construction change between releases (e.g. an OBBBA scoring
                 mode) is part of the label above — compare values only within
                 the same construction.
+                {row.results.some((res) => res.dataset) &&
+                  " A result tagged with a dataset ran on that dataset, not on its release's national one, so its value can differ from the national results by sampling as well as by data."}
               </p>
             )}
           </div>
