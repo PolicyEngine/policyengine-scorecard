@@ -1,4 +1,5 @@
 import type { Country } from "./types";
+import { MEASURE_ID } from "./explore";
 import { COUNTRY_LABELS } from "./types";
 import {
   METRIC_ORDER,
@@ -22,6 +23,9 @@ import {
  * ?view=scorecard&program=snap&metric=…&geography=VT sets the comparison
  * filters. Values outside their closed vocabularies are ignored, so a
  * malformed link lands on the defaults rather than a broken table.
+ * ?view=explore&measure=<id> opens one Explore measure (issue #275); the
+ * id is Explore's own metric key, the stable link the app's "Known gaps"
+ * point to.
  */
 export const TABS = [
   {
@@ -43,6 +47,11 @@ export const TABS = [
     id: "validation",
     label: "Reform validation",
     blurb: "Reform scores and references with per-release history",
+  },
+  {
+    id: "explore",
+    label: "Explore baseline",
+    blurb: "The app's Explore figures beside outside estimates, by measure",
   },
   {
     id: "gaps",
@@ -79,6 +88,8 @@ export interface UrlState {
   claim?: string;
   /** With view=scorecard only: the comparison filters the link sets. */
   filters?: UrlFilters;
+  /** With view=explore only: the Explore measure that opens. */
+  measure?: string;
 }
 
 export function parseUrlState(search: string): UrlState {
@@ -92,6 +103,10 @@ export function parseUrlState(search: string): UrlState {
   if (state.tab === "validation") {
     const claim = (params.get("claim") ?? "").toLowerCase();
     if (CLAIM_ID.test(claim)) state.claim = claim;
+  }
+  if (state.tab === "explore") {
+    const measure = (params.get("measure") ?? "").toLowerCase();
+    if (MEASURE_ID.test(measure)) state.measure = measure;
   }
   if (state.tab === "scorecard") {
     const filters = parseFilters(params);
@@ -125,7 +140,12 @@ export function buildUrlQuery(
   {
     claim = null,
     filters,
-  }: { claim?: string | null; filters?: UrlFilters } = {},
+    measure = null,
+  }: {
+    claim?: string | null;
+    filters?: UrlFilters;
+    measure?: string | null;
+  } = {},
 ): string {
   const params = new URLSearchParams(search);
   if (country === "US") params.delete("country");
@@ -134,6 +154,8 @@ export function buildUrlQuery(
   else params.set("view", tab);
   if (tab === "validation" && claim) params.set("claim", claim);
   else params.delete("claim");
+  if (tab === "explore" && measure) params.set("measure", measure);
+  else params.delete("measure");
   const defaults = defaultFilters(country);
   for (const key of FILTER_PARAMS) {
     const value = tab === "scorecard" ? filters?.[key] : undefined;

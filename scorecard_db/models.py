@@ -246,6 +246,10 @@ class UnitConcept(str, Enum):
     # (TPC publishes per tax unit; PWBM per household).
     USD_PER_TAX_UNIT = "usd_per_tax_unit"
     USD_PER_HOUSEHOLD = "usd_per_household"
+    # Explore baseline lane (#275): CMS publishes the average monthly APTC
+    # per enrollee with APTC — a per-person, per-month dollar statistic,
+    # never summable as an aggregate.
+    USD_PER_PERSON_PER_MONTH = "usd_per_person_per_month"
     SHARE = "share"
     # Values on the 0–100 scale (share × 100). Adapters normalize every
     # pct_change_after_tax_income / share_with_tax_cut row to PERCENT;

@@ -192,6 +192,219 @@ _CENSUS_STC_HELD = (
 )
 
 
+# Explore baseline lane (#275), read 2026-11-30 from the two datasets
+# us-6.20.2 serves Explore: the national build populace-us-2024-spm-20260915
+# (calibration_diagnostics.json sha256 870449b4…, 5,659 targets; the
+# nation's figures) and the ACS-local build
+# populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z (sha256
+# 1f7e609a…, 4,765 targets; States and districts). A claim is
+# consumed_as_target only when its own series AND year is a target of the
+# dataset its PE value comes from; a later or earlier year of a targeted
+# series is held_out with that note (the census-stc precedent). Keys:
+# (source, program, metric, statistic) -> {period: (relationship, basis)}
+# for consumed years, plus the held-out basis for every other year.
+_EXPLORE_TARGETED = {
+    ("usda_fns", "snap", "benefit_cost", "benefits_paid"): (
+        {2024},
+        "usda_snap.fy2024.state_benefits.<st> and national_benefits are "
+        "targets in both datasets",
+    ),
+    ("usda_fns", "snap", "participant_count", "qc_average_month_households"): (
+        set(),
+        "FY2024 Program Operations households "
+        "(usda_snap.fy2024.state_average_monthly_households) are targets in "
+        "both datasets; this FY2023 QC series is the same class one year back",
+    ),
+    ("irs_soi_state", "eitc", "return_count", "eitc"): (
+        {2023},
+        "SOI Historic Table 2 TY2022 State EITC claims are targets in both "
+        "datasets; TY2023 national EITC returns (Table 2.5) are a national "
+        "target, so the TY2023 US row is consumed and the State rows are "
+        "the targeted class one year on",
+    ),
+    ("irs_soi_state", "eitc", "tax_credits_applied", "eitc"): (
+        {2023},
+        "SOI TY2022 State EITC amounts are targets; the TY2023 national "
+        "amount (Table 2.5) is a national target",
+    ),
+    ("irs_soi_state", "ctc", "return_count", "ctc_odc_nonrefundable"): (
+        set(),
+        "SOI Historic Table 2 TY2022 CTC claims (State and US) are targets "
+        "in both datasets; TY2023 is the targeted class one year on",
+    ),
+    ("irs_soi_state", "ctc", "tax_credits_applied", "ctc_odc_nonrefundable"): (
+        set(),
+        "SOI TY2022 CTC amounts are targets; TY2023 is one year on",
+    ),
+    ("irs_soi_state", "ctc", "return_count", "actc"): (
+        set(),
+        "SOI TY2022 ACTC claims are targets; TY2023 is one year on",
+    ),
+    ("irs_soi_state", "ctc", "tax_credits_applied", "actc"): (
+        set(),
+        "SOI TY2022 ACTC amounts are targets; TY2023 is one year on",
+    ),
+    ("cms_marketplace", "aca_ptc", "enrollment", "oep_plan_selections_with_aptc"): (
+        set(),
+        "OEP 2024 State APTC recipients (cms_aca.oep2024.state_marketplace."
+        "<st>.aptc_recipients) are national-build targets; PY2026 is two "
+        "open enrollments on; the ACS-local build has no ACA target",
+    ),
+    (
+        "cms_marketplace",
+        "aca_ptc",
+        "enrollment",
+        "effectuated_with_aptc_average_month",
+    ): (
+        set(),
+        "effectuated enrollment is not a target; OEP 2024 APTC plan "
+        "selections are (national build)",
+    ),
+    (
+        "cms_marketplace",
+        "aca_ptc",
+        "average_monthly_benefit",
+        "oep_average_monthly_aptc",
+    ): (
+        set(),
+        "no APTC amount target in either dataset",
+    ),
+    (
+        "cms_marketplace",
+        "aca_ptc",
+        "average_monthly_benefit",
+        "effectuated_average_monthly_aptc",
+    ): (
+        set(),
+        "no APTC amount target in either dataset",
+    ),
+    ("cms_medicaid", "medicaid", "enrollment", "medicaid_excluding_chip"): (
+        set(),
+        "December 2024 State Medicaid enrollment (cms_medicaid.month2024_12."
+        "state_enrollment.<st>.total_medicaid_enrollment) is a target in "
+        "both datasets; July 2026 is the same class 19 months on",
+    ),
+    ("macpac", "medicaid", "benefit_cost", "benefits_and_administration_all_funds"): (
+        set(),
+        "no Medicaid spending target in either dataset",
+    ),
+    ("ssa", "ssi", "participant_count", "december"): (
+        set(),
+        "CY2024 State SSI recipients (ssa_supplement.cy2024.ssi_recipients) "
+        "are national-build targets; December 2025 is one year on",
+    ),
+    ("ssa", "ssi", "participant_count", "any_month_in_year"): (
+        set(),
+        "not a target; SSI recipient counts by area and age are",
+    ),
+    ("ssa", "ssi", "benefit_cost", "december_payments"): (
+        set(),
+        "CY2024 State SSI payments are national-build targets; December "
+        "2025 is one month a year on",
+    ),
+    ("ssa", "ssi", "benefit_cost", "annual_payments"): (
+        {2024},
+        "ssa_supplement.cy2024.oasdi_ssi_payments.ssi_payments is a "
+        "national-build target",
+    ),
+    ("ssa", "social_security", "participant_count", "december"): (
+        set(),
+        "no Social Security beneficiary-count target in either dataset",
+    ),
+    ("ssa", "social_security", "benefit_cost", "december_payments"): (
+        set(),
+        "CY2024 Social Security payments by type are national-build "
+        "targets; December 2025 is one month a year on",
+    ),
+    ("ssa_trustees", "social_security", "benefit_cost", "annual_payments"): (
+        {2024},
+        "ssa_supplement.cy2024.oasdi_ssi_payments.social_security_benefits "
+        "is a national-build target (the same CY2024 quantity, another "
+        "SSA publication)",
+    ),
+    ("hhs_acf", "tanf", "participant_count", "average_month"): (
+        set(),
+        "no TANF caseload target; TANF take-up is seeded (ASPE/TRIM3)",
+    ),
+    ("hhs_acf", "tanf", "benefit_cost", "basic_assistance_all_funds"): (
+        {2024},
+        "hhs_acf_tanf.fy2024.cash_assistance.us.basic_assistance_"
+        "excluding_relative_foster_care_and_adoption_guardianship.all_funds "
+        "is a national-build target",
+    ),
+    ("usda_fns", "wic", "participant_count", "average_month"): (
+        set(),
+        "zero WIC targets in either dataset",
+    ),
+    ("usda_fns", "wic", "benefit_cost", "food_cost"): (
+        set(),
+        "zero WIC targets in either dataset",
+    ),
+    (
+        "usda_fns",
+        "school_meals",
+        "participant_count",
+        "nslp_average_daily_all_prices",
+    ): (
+        set(),
+        "zero school meal targets in either dataset",
+    ),
+    (
+        "usda_fns",
+        "school_meals",
+        "participant_count",
+        "nslp_average_daily_free_reduced",
+    ): (
+        set(),
+        "zero school meal targets in either dataset",
+    ),
+    ("usda_fns", "school_meals", "benefit_cost", "federal_cost_all_school_food"): (
+        set(),
+        "zero school meal targets in either dataset",
+    ),
+    ("census_acs", "household_income", "gini", "gini_household_income"): (
+        set(),
+        "not a target: neither dataset targets an income-distribution "
+        "statistic; ACS income margins enter only as raw survey inputs",
+    ),
+    ("census_acs", "household_income", "income_statistic", "median_household_income"): (
+        set(),
+        "not a target in either dataset",
+    ),
+}
+# Series whose consumed year is a NATIONAL target only: the State rows of
+# that year stay held out (the State series is targeted one year back).
+_EXPLORE_NATIONAL_ONLY = frozenset(
+    {
+        ("irs_soi_state", "eitc", "return_count", "eitc"),
+        ("irs_soi_state", "eitc", "tax_credits_applied", "eitc"),
+    }
+)
+_ACS_SNAP = (
+    CR.HELD_OUT,
+    PERMANENT_HOLDOUT_BASIS
+    + " ACS SNAP receipt is survey-reported, a tax-benefit quantity from a "
+    "survey.",
+)
+
+
+def explore_baseline_relationship(
+    source, program, metric, statistic, period, geography
+):
+    """(CalibrationRelationship, basis) for an explore-baseline claim.
+    Unknown series raise: each needs a deliberate reading of the targets."""
+    if source == "census_acs" and program == "snap":
+        return _ACS_SNAP
+    key = (source, program, Metric(metric).value, statistic)
+    if key not in _EXPLORE_TARGETED:
+        raise ValueError(f"explore_baseline {key} needs a deliberate relationship")
+    years, basis = _EXPLORE_TARGETED[key]
+    consumed = period in years and (
+        key not in _EXPLORE_NATIONAL_ONLY or geography == "US"
+    )
+    return (CR.CONSUMED_AS_TARGET if consumed else CR.HELD_OUT), basis
+
+
 def us_source_relationship(source, program, metric, period=None):
     """(CalibrationRelationship, basis) for a US claim whose source has a
     source-keyed rule; every other source takes effective_relationship.

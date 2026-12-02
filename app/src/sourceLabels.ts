@@ -31,6 +31,16 @@ const SOURCE_SPECIAL: Record<string, string> = {
   cour_des_comptes: "Cour des comptes",
   nz_treasury: "New Zealand Treasury",
   fiscal_lab: "Fiscal Lab",
+  // Explore baseline lane (#275): the agency series beside the Explore page
+  usda_fns: "USDA FNS",
+  cms_marketplace: "CMS Marketplace",
+  cms_medicaid: "CMS Medicaid",
+  macpac: "MACPAC",
+  ssa: "SSA",
+  ssa_trustees: "SSA Trustees",
+  irs_soi_state: "IRS SOI (State)",
+  hhs_acf: "HHS ACF",
+  census_acs: "Census ACS",
   policyengine: "PolicyEngine",
   obr_policy_effects: "OBR policy effects",
   // Autumn Budget 2025 port (#136): every producer that scored the Budget

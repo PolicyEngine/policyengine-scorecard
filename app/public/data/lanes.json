@@ -4,7 +4,7 @@
   "country": "US | UK | BE | NZ \u2014 the model instance the lane feeds (issue #42)",
   "note": "Repo-committed status feed (issue #7); graduate to Supabase when lane count makes commits noisy. Every lane writes its transition here."
  },
- "updated": "2026-11-26",
+ "updated": "2026-12-01",
  "lanes": [
   {
    "id": "urban-sotsn",
@@ -632,6 +632,17 @@
    "running": false,
    "updated": "2026-11-26",
    "note": "1348 claims on 110 bills (FY2027-2036 totals, 69 with low-high ranges, and each bill's central case by fiscal year); none computed: 9 bills not computed, 101 mostly or wholly outside the household model (pe_gap)"
+  },
+  {
+   "id": "explore-baseline",
+   "source": "Explore baseline",
+   "area": "Agency counts, ACS income and SNAP beside the app's Explore page",
+   "mode": 1,
+   "country": "US",
+   "stage": "computed",
+   "running": false,
+   "updated": "2026-11-30",
+   "note": "2516 of 2672 claims computed \u2014 the outside figures beside the app's Explore page (#275): FNS, CMS, SSA, IRS SOI, ACF and MACPAC counts and totals, ACS 2024 Gini, median household income and SNAP households (38 national, 1326 State, 1308 district claims), against Explore's 2026 values on us-6.20.2; admin outturns staged as claims by exception (#275, after #176)"
   }
  ]
 }

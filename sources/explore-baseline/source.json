@@ -1,0 +1,37 @@
+{
+  "id": "explore-baseline",
+  "name": "Outside figures beside the app's Explore page (agency counts and totals; ACS 2024 income and SNAP)",
+  "organization": "USDA FNS, CMS, SSA, IRS SOI, HHS ACF, MACPAC, SSA Trustees (as staged by policyengine-app-v2); U.S. Census Bureau (ACS)",
+  "country": "US",
+  "issue": "https://github.com/PolicyEngine/policyengine-scorecard/issues/275",
+  "explore_page": "https://www.policyengine.org/us/explore",
+  "app_pull_request": "https://github.com/PolicyEngine/policyengine-app-v2/pull/1576",
+  "admin_file": {
+    "path_in_app": "analysis/explore-baseline/admin_by_state.csv",
+    "app_commit": "e6195e80d8afa6c295976eed5b4a455585e039d0",
+    "git_blob": "8bbdf93c3baae1b1722b1fbe1c9b0a0b92620561",
+    "note": "The app's own copy of each agency figure, with source, period and download link per row. The scorecard vendors it unchanged so the claims and the page cite the same numbers."
+  },
+  "acs_files": {
+    "url_pattern": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/1YRData/acsdt1y2024-<table>.dat",
+    "full_file_sha256": {
+      "acsdt1y2024-b19083.dat": "dc8a2b21190b808d732d9271ec2613edbfe101fd47f29c8051de16d439a16dc4",
+      "acsdt1y2024-b19013.dat": "f78748dc0221551890494e08d8239d7aecbfff9777e96a18d24f5df6a570cd86",
+      "acsdt1y2024-b22001.dat": "3371c88c67d6344edc78575503058481c22d2340de7ac93302cf555ac215fac5"
+    },
+    "cut": "header line plus rows whose GEO_ID starts 0100000US, 0400000US or 5001900US (grep -E '^(0100000US|0400000US|5001900US)'); the 119th Congress districts",
+    "fetched": "2026-11-30",
+    "note": "api.census.gov now requires a key; the table-based summary file on www2.census.gov does not."
+  },
+  "raw_sha256": {
+    "admin_by_state.csv": "c5abc45893602dfce956f70711ffae07474a0c37a3692e9ce3df2aae6a7a1382",
+    "acs/acsdt1y2024-b19083.us_state_cd119.dat": "534b9c98d5d252b3403e301ed64723fc22f3a267f2f486688031df82d5e2d267",
+    "acs/acsdt1y2024-b19013.us_state_cd119.dat": "b30b1b597bf0246b8c9db6c552a0761dd99bdc60a1b951bf479c3d1a35d1d228",
+    "acs/acsdt1y2024-b22001.us_state_cd119.dat": "f74eae757f37573c8bfb33d474b08fb4974180116a1a9bdea53bd29fd1bbe280"
+  },
+  "explore_file_sha256": "06e2988725e839b7b0389c96fd0317b0cd3a1de62b6d1e1b5e038d0ee0726695",
+  "boundary_note": "The admin figures are administrative outturns, which the 2026-08-02 boundary ruling (issue #6) routes to Chronicle. They are staged as claims by exception, as Census STC is (#176), so the Explore page can show an outside figure beside each value. #275 asks for confirmation.",
+  "calibration_note": "Relationships read from both datasets' calibration_diagnostics.json (national build sha256 870449b44e86b13b25bcea1a57f0e7af37f4d4db18be815eea3acdf9fe6eb40e; ACS-local build 1f7e609ae5c574010bbb99b7d41b3cab4aade4f520533395ce4b350e55799bdd); see scorecard_db/relationships.py explore_baseline_relationship.",
+  "pe_note": "PE values are Explore's own 2026 figures on us-6.20.2 (sources/explore-baseline/pe/us-6.20.2.json, staged by pipeline/campaign_us/explore_baseline.py from the app's 2026.json). The nation comes from the national build; States and districts from the ACS-local build.",
+  "diagnosis_upstream": "Data gaps route to PolicyEngine/microcosm (the issues each measure lists); rule gaps to policyengine-us."
+}

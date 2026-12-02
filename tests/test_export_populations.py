@@ -460,8 +460,10 @@ def test_integration_committed_db(tmp_path):
     # health-bill totals and 69 low-high ranges, plus each bill's central case
     # for each of the ten fiscal years (1,100), opted into display before any
     # PolicyEngine result.
+    # + 2,516 US rows from explore-baseline (#275): the agency and ACS
+    # figures beside the app's Explore page that carry an Explore value.
     assert dist == {
-        "US": 540 + 1348,
+        "US": 540 + 1348 + 2516,
         "UK": 5163 + 23_752 + 246 + 13 + 36 + 123,
         "BE": 9,
         "NZ": 12,
@@ -503,7 +505,8 @@ def test_integration_committed_db(tmp_path):
     # + 123 DWP two-child limit claims (uk-two-child-limit-poverty)
     # + 1,348 Fiscal Lab Memo Bill Scores claims (fiscal-lab-memo-scores):
     # 248 totals and 1,100 single years
-    assert len(payload["rows"]) == 5737 + 36 + 123 + 1348
+    # + 2,516 explore-baseline claims with an Explore value (#275)
+    assert len(payload["rows"]) == 5737 + 36 + 123 + 1348 + 2516
     for archive in payload["event_archives"]:
         relative = archive["path"].removeprefix("data/")
         freshly_exported = (tmp_path / relative).read_bytes()

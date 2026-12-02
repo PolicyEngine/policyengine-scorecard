@@ -23,6 +23,8 @@ Chain order is dependency order and is part of the contract:
     irs_eitc_participation  IRS/Census EITC participation + PE counterparts
     aspe_welfare_indicators  ASPE Indicator 4 (TRIM3/FNS) + PE counterparts
     census_stc  Census STC State income tax collections + PE counterparts
+    explore_baseline  agency and ACS figures beside the app's Explore page
+                + the page's us-6.20.2 values (#275)
     ca_fiscal_notes  CA FTB fiscal notes (YCTC bills) + PE counterparts
     diagnoses_batch3  diagnosis batch 3 on the FNS, EITC and ASPE lanes
     us_admin_outturns  US admin outturns -> data/ledger (Chronicle; no claims)
@@ -72,6 +74,7 @@ from . import (
     ingest_campaign,
     ingest_census_stc,
     ingest_diagnoses,
+    ingest_explore_baseline,
     ingest_fiscal_lab,
     ingest_fns_snap_rates,
     ingest_harvest,
@@ -204,6 +207,9 @@ def build(db_path: Path) -> dict:
             lambda: ingest_aspe_welfare_indicators.ingest(db_path),
         ),
         ("census_stc", lambda: ingest_census_stc.ingest(db_path)),
+        # The outside figures beside the app's Explore page (#275) and the
+        # page's own us-6.20.2 values as their results.
+        ("explore_baseline", lambda: ingest_explore_baseline.ingest(db_path)),
         ("ca_fiscal_notes", lambda: ingest_ca_fiscal_notes.ingest(db_path)),
         # Diagnosis batch 3 (FNS, EITC, ASPE lanes): after their claims exist.
         ("diagnoses_batch3", lambda: ingest_diagnoses.ingest_batch3(db_path)),

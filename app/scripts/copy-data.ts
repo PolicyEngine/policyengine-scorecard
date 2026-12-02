@@ -1,7 +1,13 @@
 import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 
 mkdirSync("public/data", { recursive: true });
-for (const name of ["comparison.json", "lanes.json", "exhibits.json", "populations.json"])
+for (const name of [
+  "comparison.json",
+  "lanes.json",
+  "exhibits.json",
+  "populations.json",
+  "explore.json",
+])
   cpSync(`../data/${name}`, `public/data/${name}`);
 
 const directory = "populations-pmd";

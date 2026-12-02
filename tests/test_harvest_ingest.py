@@ -926,7 +926,13 @@ def test_app_data_copies_match_committed_data():
     copies must stay in step so a repo checkout never shows stale feeds
     (#50 review follow-up — the copies had drifted to a 270-row
     populations.json while data/ carried 284)."""
-    for name in ("lanes.json", "populations.json", "comparison.json", "exhibits.json"):
+    for name in (
+        "lanes.json",
+        "populations.json",
+        "comparison.json",
+        "exhibits.json",
+        "explore.json",
+    ):
         src = REPO / "data" / name
         dst = REPO / "app" / "public" / "data" / name
         assert dst.exists(), name

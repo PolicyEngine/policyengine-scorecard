@@ -272,6 +272,24 @@ Operating rules for the agent stage:
   grid to measure how the September 2026 estimate became October's, and
   splits the engine step by policyengine-uk release.
 
+- **Explore baseline** (`sources/explore-baseline/`, lane `explore-baseline`,
+  issue #275): the outside figures beside the app's Explore page
+  (policyengine-app-v2 #1576, `/us/explore`). Agency counts and totals from
+  the app's own `admin_by_state.csv` (USDA FNS, CMS, SSA, IRS SOI, HHS ACF,
+  MACPAC, SSA Trustees), staged as claims by exception to the boundary rule
+  (the census-stc precedent), and ACS 2024 1-year Gini, median household
+  income and SNAP households for the nation, States and the 436 districts of
+  the 119th Congress — the first district claims. Every CSV measure is a
+  claim family or a stated drop. The QC checks at-large districts against
+  their State in all three ACS tables, B22001's total against its parts, and
+  four cross-table identities in the agency file, and that SNAP QC
+  households equal the `snap-qc` lane's extract. The PE results are the
+  Explore page's own us-6.20.2 values (`pe/us-6.20.2.json`, staged with the
+  file's receipt and sha256), 2026 against each source's year.
+  `measures.json` maps each Explore measure to its comparisons; the ingest
+  and `scorecard_db/export_explore.py` (-> `data/explore.json`, the app's
+  Explore baseline view, `?view=explore&measure=<id>`) share its arithmetic.
+
 ### Staged for Chronicle, not claims
 
 Administrative outturn tables (caseloads, units, spending) are calibration
