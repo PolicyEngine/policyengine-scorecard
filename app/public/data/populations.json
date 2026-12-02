@@ -3838,19 +3838,20 @@
    "calibration_relationship": "held_out",
    "claim_baseline": "current_law",
    "latest": {
-    "value": -6472662333.456696,
+    "value": -6777675966.884125,
     "status": "constructed",
     "engine_version": "2.2.1",
-    "data_bundle": "populace-us-2024-spm-20260915",
-    "release": "spm-20260915",
+    "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+    "release": "buildo-acs-local",
+    "dataset": "acs_local",
     "construction": "reform_delta:ca_income_tax",
     "policyengine_variables": [],
-    "computed_at": "2026-09-15T00:00:00",
+    "computed_at": "2026-10-17T03:03:17",
     "annotations": [],
     "baseline": "current_law",
     "status_effective": "constructed",
-    "ratio": 0.9246660476366708,
-    "delta": 527337666.54330444
+    "ratio": 0.9682394238405893,
+    "delta": 222324033.11587524
    },
    "results": [
     {
@@ -3914,6 +3915,20 @@
      "construction": "reform_delta:ca_income_tax",
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00",
+     "annotations": [],
+     "baseline": "current_law",
+     "status_effective": "constructed"
+    },
+    {
+     "value": -6777675966.884125,
+     "status": "constructed",
+     "engine_version": "2.2.1",
+     "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+     "release": "buildo-acs-local",
+     "dataset": "acs_local",
+     "construction": "reform_delta:ca_income_tax",
+     "policyengine_variables": [],
+     "computed_at": "2026-10-17T03:03:17",
      "annotations": [],
      "baseline": "current_law",
      "status_effective": "constructed"
@@ -31393,19 +31408,20 @@
    "calibration_relationship": "held_out",
    "claim_baseline": "current_law",
    "latest": {
-    "value": -602193491.0999298,
+    "value": -701847730.2448559,
     "status": "comparable",
     "engine_version": "2.2.1",
-    "data_bundle": "populace-us-2024-spm-20260915",
-    "release": "spm-20260915",
+    "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+    "release": "buildo-acs-local",
+    "dataset": "acs_local",
     "construction": "reform_delta:co_income_tax",
     "policyengine_variables": [],
-    "computed_at": "2026-09-15T00:00:00",
+    "computed_at": "2026-10-17T03:03:17",
     "annotations": [],
     "baseline": "current_law",
     "status_effective": "comparable",
-    "ratio": 1.136214134150811,
-    "delta": -72193491.09992981
+    "ratio": 1.3242410004619922,
+    "delta": -171847730.24485588
    },
    "results": [
     {
@@ -31469,6 +31485,20 @@
      "construction": "reform_delta:co_income_tax",
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00",
+     "annotations": [],
+     "baseline": "current_law",
+     "status_effective": "comparable"
+    },
+    {
+     "value": -701847730.2448559,
+     "status": "comparable",
+     "engine_version": "2.2.1",
+     "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+     "release": "buildo-acs-local",
+     "dataset": "acs_local",
+     "construction": "reform_delta:co_income_tax",
+     "policyengine_variables": [],
+     "computed_at": "2026-10-17T03:03:17",
      "annotations": [],
      "baseline": "current_law",
      "status_effective": "comparable"
@@ -34385,19 +34415,20 @@
    "calibration_relationship": "held_out",
    "claim_baseline": "current_law",
    "latest": {
-    "value": -305847431.1238518,
+    "value": -334834521.47395134,
     "status": "constructed",
     "engine_version": "2.2.1",
-    "data_bundle": "populace-us-2024-spm-20260915",
-    "release": "spm-20260915",
+    "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+    "release": "buildo-acs-local",
+    "dataset": "acs_local",
     "construction": "reform_delta:ct_income_tax",
     "policyengine_variables": [],
-    "computed_at": "2026-09-15T00:00:00",
+    "computed_at": "2026-10-17T03:03:17",
     "annotations": [],
     "baseline": "current_law",
     "status_effective": "constructed",
-    "ratio": 0.9678716174805436,
-    "delta": 10152568.876148224
+    "ratio": 1.0596029160568081,
+    "delta": -18834521.47395134
    },
    "results": [
     {
@@ -34422,6 +34453,20 @@
      "construction": "reform_delta:ct_income_tax",
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00",
+     "annotations": [],
+     "baseline": "current_law",
+     "status_effective": "constructed"
+    },
+    {
+     "value": -334834521.47395134,
+     "status": "constructed",
+     "engine_version": "2.2.1",
+     "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+     "release": "buildo-acs-local",
+     "dataset": "acs_local",
+     "construction": "reform_delta:ct_income_tax",
+     "policyengine_variables": [],
+     "computed_at": "2026-10-17T03:03:17",
      "annotations": [],
      "baseline": "current_law",
      "status_effective": "constructed"
@@ -34460,19 +34505,20 @@
    "calibration_relationship": "held_out",
    "claim_baseline": "current_law",
    "latest": {
-    "value": -515521705.58488655,
+    "value": -504776147.7737293,
     "status": "constructed",
     "engine_version": "2.2.1",
-    "data_bundle": "populace-us-2024-spm-20260915",
-    "release": "spm-20260915",
+    "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+    "release": "buildo-acs-local",
+    "dataset": "acs_local",
     "construction": "reform_delta:ct_income_tax",
     "policyengine_variables": [],
-    "computed_at": "2026-09-15T00:00:00",
+    "computed_at": "2026-10-17T03:03:17",
     "annotations": [],
     "baseline": "current_law",
     "status_effective": "constructed",
-    "ratio": 1.031043411169773,
-    "delta": -15521705.58488655
+    "ratio": 1.0095522955474587,
+    "delta": -4776147.773729324
    },
    "results": [
     {
@@ -34497,6 +34543,20 @@
      "construction": "reform_delta:ct_income_tax",
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00",
+     "annotations": [],
+     "baseline": "current_law",
+     "status_effective": "constructed"
+    },
+    {
+     "value": -504776147.7737293,
+     "status": "constructed",
+     "engine_version": "2.2.1",
+     "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+     "release": "buildo-acs-local",
+     "dataset": "acs_local",
+     "construction": "reform_delta:ct_income_tax",
+     "policyengine_variables": [],
+     "computed_at": "2026-10-17T03:03:17",
      "annotations": [],
      "baseline": "current_law",
      "status_effective": "constructed"
@@ -34535,19 +34595,20 @@
    "calibration_relationship": "held_out",
    "claim_baseline": "current_law",
    "latest": {
-    "value": 238573021.4027691,
+    "value": 240072278.84195137,
     "status": "constructed",
     "engine_version": "2.2.1",
-    "data_bundle": "populace-us-2024-spm-20260915",
-    "release": "spm-20260915",
+    "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+    "release": "buildo-acs-local",
+    "dataset": "acs_local",
     "construction": "reform_delta:ct_income_tax",
     "policyengine_variables": [],
-    "computed_at": "2026-09-15T00:00:00",
+    "computed_at": "2026-10-17T03:03:17",
     "annotations": [],
     "baseline": "current_law",
     "status_effective": "constructed",
-    "ratio": 0.9919876149803288,
-    "delta": -1926978.5972309113
+    "ratio": 0.9982215336463675,
+    "delta": -427721.15804862976
    },
    "results": [
     {
@@ -34572,6 +34633,20 @@
      "construction": "reform_delta:ct_income_tax",
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00",
+     "annotations": [],
+     "baseline": "current_law",
+     "status_effective": "constructed"
+    },
+    {
+     "value": 240072278.84195137,
+     "status": "constructed",
+     "engine_version": "2.2.1",
+     "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+     "release": "buildo-acs-local",
+     "dataset": "acs_local",
+     "construction": "reform_delta:ct_income_tax",
+     "policyengine_variables": [],
+     "computed_at": "2026-10-17T03:03:17",
      "annotations": [],
      "baseline": "current_law",
      "status_effective": "constructed"
@@ -160126,19 +160201,20 @@
    "calibration_relationship": "held_out",
    "claim_baseline": "current_law",
    "latest": {
-    "value": -706474629.4721394,
+    "value": -697798094.0121136,
     "status": "constructed",
     "engine_version": "2.2.1",
-    "data_bundle": "populace-us-2024-spm-20260915",
-    "release": "spm-20260915",
+    "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+    "release": "buildo-acs-local",
+    "dataset": "acs_local",
     "construction": "reform_delta:ga_income_tax",
     "policyengine_variables": [],
-    "computed_at": "2026-09-15T00:00:00",
+    "computed_at": "2026-10-17T03:03:17",
     "annotations": [],
     "baseline": "current_law",
     "status_effective": "constructed",
-    "ratio": 1.038933278635499,
-    "delta": -26474629.47213936
+    "ratio": 1.026173667664873,
+    "delta": -17798094.01211357
    },
    "results": [
     {
@@ -160202,6 +160278,20 @@
      "construction": "reform_delta:ga_income_tax",
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00",
+     "annotations": [],
+     "baseline": "current_law",
+     "status_effective": "constructed"
+    },
+    {
+     "value": -697798094.0121136,
+     "status": "constructed",
+     "engine_version": "2.2.1",
+     "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+     "release": "buildo-acs-local",
+     "dataset": "acs_local",
+     "construction": "reform_delta:ga_income_tax",
+     "policyengine_variables": [],
+     "computed_at": "2026-10-17T03:03:17",
      "annotations": [],
      "baseline": "current_law",
      "status_effective": "constructed"
@@ -225973,19 +226063,20 @@
    "calibration_relationship": "held_out",
    "claim_baseline": "current_law",
    "latest": {
-    "value": -1835913.0087537766,
+    "value": -2332147.996398449,
     "status": "constructed",
     "engine_version": "2.2.1",
-    "data_bundle": "populace-us-2024-spm-20260915",
-    "release": "spm-20260915",
+    "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+    "release": "buildo-acs-local",
+    "dataset": "acs_local",
     "construction": "reform_delta:ia_income_tax",
     "policyengine_variables": [],
-    "computed_at": "2026-09-15T00:00:00",
+    "computed_at": "2026-10-17T03:03:17",
     "annotations": [],
     "baseline": "current_law",
     "status_effective": "constructed",
-    "ratio": 0.1037238987996484,
-    "delta": 15864086.991246223
+    "ratio": 0.13175977380782197,
+    "delta": 15367852.003601551
    },
    "results": [
     {
@@ -226049,6 +226140,20 @@
      "construction": "reform_delta:ia_income_tax",
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00",
+     "annotations": [],
+     "baseline": "current_law",
+     "status_effective": "constructed"
+    },
+    {
+     "value": -2332147.996398449,
+     "status": "constructed",
+     "engine_version": "2.2.1",
+     "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+     "release": "buildo-acs-local",
+     "dataset": "acs_local",
+     "construction": "reform_delta:ia_income_tax",
+     "policyengine_variables": [],
+     "computed_at": "2026-10-17T03:03:17",
      "annotations": [],
      "baseline": "current_law",
      "status_effective": "constructed"
@@ -226325,19 +226430,20 @@
    "calibration_relationship": "held_out",
    "claim_baseline": "current_law",
    "latest": {
-    "value": -73996717.71551275,
+    "value": -78699057.64266872,
     "status": "constructed",
     "engine_version": "2.2.1",
-    "data_bundle": "populace-us-2024-spm-20260915",
-    "release": "spm-20260915",
+    "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+    "release": "buildo-acs-local",
+    "dataset": "acs_local",
     "construction": "reform_delta:id_income_tax",
     "policyengine_variables": [],
-    "computed_at": "2026-09-15T00:00:00",
+    "computed_at": "2026-10-17T03:03:17",
     "annotations": [],
     "baseline": "current_law",
     "status_effective": "constructed",
-    "ratio": 1.121162389628981,
-    "delta": -7996717.7155127525
+    "ratio": 1.1924099642828594,
+    "delta": -12699057.642668724
    },
    "results": [
     {
@@ -226362,6 +226468,20 @@
      "construction": "reform_delta:id_income_tax",
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00",
+     "annotations": [],
+     "baseline": "current_law",
+     "status_effective": "constructed"
+    },
+    {
+     "value": -78699057.64266872,
+     "status": "constructed",
+     "engine_version": "2.2.1",
+     "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+     "release": "buildo-acs-local",
+     "dataset": "acs_local",
+     "construction": "reform_delta:id_income_tax",
+     "policyengine_variables": [],
+     "computed_at": "2026-10-17T03:03:17",
      "annotations": [],
      "baseline": "current_law",
      "status_effective": "constructed"
@@ -316367,19 +316487,20 @@
    "calibration_relationship": "held_out",
    "claim_baseline": "current_law",
    "latest": {
-    "value": -12042083.985401154,
+    "value": -11435400.561052322,
     "status": "comparable",
     "engine_version": "2.2.1",
-    "data_bundle": "populace-us-2024-spm-20260915",
-    "release": "spm-20260915",
+    "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+    "release": "buildo-acs-local",
+    "dataset": "acs_local",
     "construction": "reform_delta:ks_income_tax",
     "policyengine_variables": [],
-    "computed_at": "2026-09-15T00:00:00",
+    "computed_at": "2026-10-17T03:03:17",
     "annotations": [],
     "baseline": "current_law",
     "status_effective": "comparable",
-    "ratio": 1.157892690903957,
-    "delta": -1642083.9854011536
+    "ratio": 1.099557746255031,
+    "delta": -1035400.5610523224
    },
    "results": [
     {
@@ -316404,6 +316525,20 @@
      "construction": "reform_delta:ks_income_tax",
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00",
+     "annotations": [],
+     "baseline": "current_law",
+     "status_effective": "comparable"
+    },
+    {
+     "value": -11435400.561052322,
+     "status": "comparable",
+     "engine_version": "2.2.1",
+     "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+     "release": "buildo-acs-local",
+     "dataset": "acs_local",
+     "construction": "reform_delta:ks_income_tax",
+     "policyengine_variables": [],
+     "computed_at": "2026-10-17T03:03:17",
      "annotations": [],
      "baseline": "current_law",
      "status_effective": "comparable"
@@ -316442,19 +316577,20 @@
    "calibration_relationship": "held_out",
    "claim_baseline": "current_law",
    "latest": {
-    "value": -4834698.497053146,
+    "value": -4855184.1932582855,
     "status": "constructed",
     "engine_version": "2.2.1",
-    "data_bundle": "populace-us-2024-spm-20260915",
-    "release": "spm-20260915",
+    "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+    "release": "buildo-acs-local",
+    "dataset": "acs_local",
     "construction": "reform_delta:ks_income_tax",
     "policyengine_variables": [],
-    "computed_at": "2026-09-15T00:00:00",
+    "computed_at": "2026-10-17T03:03:17",
     "annotations": [],
     "baseline": "current_law",
     "status_effective": "constructed",
-    "ratio": 0.9669396994106293,
-    "delta": 165301.50294685364
+    "ratio": 0.9710368386516571,
+    "delta": 144815.80674171448
    },
    "results": [
     {
@@ -316479,6 +316615,20 @@
      "construction": "reform_delta:ks_income_tax",
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00",
+     "annotations": [],
+     "baseline": "current_law",
+     "status_effective": "constructed"
+    },
+    {
+     "value": -4855184.1932582855,
+     "status": "constructed",
+     "engine_version": "2.2.1",
+     "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+     "release": "buildo-acs-local",
+     "dataset": "acs_local",
+     "construction": "reform_delta:ks_income_tax",
+     "policyengine_variables": [],
+     "computed_at": "2026-10-17T03:03:17",
      "annotations": [],
      "baseline": "current_law",
      "status_effective": "constructed"
@@ -317096,19 +317246,20 @@
    "calibration_relationship": "held_out",
    "claim_baseline": "current_law",
    "latest": {
-    "value": -94943934.1716156,
+    "value": -92577000.62140465,
     "status": "constructed",
     "engine_version": "2.2.1",
-    "data_bundle": "populace-us-2024-spm-20260915",
-    "release": "spm-20260915",
+    "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+    "release": "buildo-acs-local",
+    "dataset": "acs_local",
     "construction": "reform_delta:md_income_tax",
     "policyengine_variables": [],
-    "computed_at": "2026-09-15T00:00:00",
+    "computed_at": "2026-10-17T03:03:17",
     "annotations": [],
     "baseline": "current_law",
     "status_effective": "constructed",
-    "ratio": 0.8241660952397187,
-    "delta": 20256065.8283844
+    "ratio": 0.8036197970608042,
+    "delta": 22622999.378595352
    },
    "results": [
     {
@@ -317172,6 +317323,20 @@
      "construction": "reform_delta:md_income_tax",
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00",
+     "annotations": [],
+     "baseline": "current_law",
+     "status_effective": "constructed"
+    },
+    {
+     "value": -92577000.62140465,
+     "status": "constructed",
+     "engine_version": "2.2.1",
+     "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+     "release": "buildo-acs-local",
+     "dataset": "acs_local",
+     "construction": "reform_delta:md_income_tax",
+     "policyengine_variables": [],
+     "computed_at": "2026-10-17T03:03:17",
      "annotations": [],
      "baseline": "current_law",
      "status_effective": "constructed"
@@ -317440,19 +317605,20 @@
    "calibration_relationship": "held_out",
    "claim_baseline": "current_law",
    "latest": {
-    "value": -728993719.7134933,
+    "value": -720443376.8673687,
     "status": "constructed",
     "engine_version": "2.2.1",
-    "data_bundle": "populace-us-2024-spm-20260915",
-    "release": "spm-20260915",
+    "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+    "release": "buildo-acs-local",
+    "dataset": "acs_local",
     "construction": "reform_delta:mi_income_tax",
     "policyengine_variables": [],
-    "computed_at": "2026-09-15T00:00:00",
+    "computed_at": "2026-10-17T03:03:17",
     "annotations": [],
     "baseline": "current_law",
     "status_effective": "constructed",
-    "ratio": 1.0414195995907047,
-    "delta": -28993719.713493347
+    "ratio": 1.029204824096241,
+    "delta": -20443376.867368698
    },
    "results": [
     {
@@ -317516,6 +317682,20 @@
      "construction": "reform_delta:mi_income_tax",
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00",
+     "annotations": [],
+     "baseline": "current_law",
+     "status_effective": "constructed"
+    },
+    {
+     "value": -720443376.8673687,
+     "status": "constructed",
+     "engine_version": "2.2.1",
+     "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+     "release": "buildo-acs-local",
+     "dataset": "acs_local",
+     "construction": "reform_delta:mi_income_tax",
+     "policyengine_variables": [],
+     "computed_at": "2026-10-17T03:03:17",
      "annotations": [],
      "baseline": "current_law",
      "status_effective": "constructed"
@@ -318019,19 +318199,20 @@
    "calibration_relationship": "held_out",
    "claim_baseline": "current_law",
    "latest": {
-    "value": -26576274.151608467,
+    "value": -23924906.22074014,
     "status": "constructed",
     "engine_version": "2.2.1",
-    "data_bundle": "populace-us-2024-spm-20260915",
-    "release": "spm-20260915",
+    "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+    "release": "buildo-acs-local",
+    "dataset": "acs_local",
     "construction": "reform_delta:nd_income_tax",
     "policyengine_variables": [],
-    "computed_at": "2026-09-15T00:00:00",
+    "computed_at": "2026-10-17T03:03:17",
     "annotations": [],
     "baseline": "current_law",
     "status_effective": "constructed",
-    "ratio": 1.3105641024537549,
-    "delta": -6297774.151608467
+    "ratio": 1.1798163681110605,
+    "delta": -3646406.2207401395
    },
    "results": [
     {
@@ -318095,6 +318276,20 @@
      "construction": "reform_delta:nd_income_tax",
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00",
+     "annotations": [],
+     "baseline": "current_law",
+     "status_effective": "constructed"
+    },
+    {
+     "value": -23924906.22074014,
+     "status": "constructed",
+     "engine_version": "2.2.1",
+     "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+     "release": "buildo-acs-local",
+     "dataset": "acs_local",
+     "construction": "reform_delta:nd_income_tax",
+     "policyengine_variables": [],
+     "computed_at": "2026-10-17T03:03:17",
      "annotations": [],
      "baseline": "current_law",
      "status_effective": "constructed"
@@ -437070,19 +437265,20 @@
    "calibration_relationship": "held_out",
    "claim_baseline": "current_law",
    "latest": {
-    "value": -5444802677.953814,
+    "value": -5390398140.838424,
     "status": "comparable",
     "engine_version": "2.2.1",
-    "data_bundle": "populace-us-2024-spm-20260915",
-    "release": "spm-20260915",
+    "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+    "release": "buildo-acs-local",
+    "dataset": "acs_local",
     "construction": "reform_delta:ok_income_tax",
     "policyengine_variables": [],
-    "computed_at": "2026-09-15T00:00:00",
+    "computed_at": "2026-10-17T03:03:17",
     "annotations": [],
     "baseline": "current_law",
     "status_effective": "comparable",
-    "ratio": 1.1005987065533402,
-    "delta": -497674677.95381355
+    "ratio": 1.0896015103790369,
+    "delta": -443270140.8384237
    },
    "results": [
     {
@@ -437146,6 +437342,20 @@
      "construction": "reform_delta:ok_income_tax",
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00",
+     "annotations": [],
+     "baseline": "current_law",
+     "status_effective": "comparable"
+    },
+    {
+     "value": -5390398140.838424,
+     "status": "comparable",
+     "engine_version": "2.2.1",
+     "data_bundle": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+     "release": "buildo-acs-local",
+     "dataset": "acs_local",
+     "construction": "reform_delta:ok_income_tax",
+     "policyengine_variables": [],
+     "computed_at": "2026-10-17T03:03:17",
      "annotations": [],
      "baseline": "current_law",
      "status_effective": "comparable"
