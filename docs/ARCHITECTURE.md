@@ -197,6 +197,32 @@ Operating rules for the agent stage:
   encodes it. A fiscal year compares with the tax year filed in it. Claims
   use the registry's `ca_fiscal_note` source; the lane owns only its own
   rows (source model `ftb_revenue_estimate`).
+- **State legislative tracker, 2026 state bills** (`sources/tracker-state-bills/`,
+  lane `tracker-state-bills`): every state bill PolicyEngine's state
+  legislative tracker scored in 2026 (73: 45 published, 28 in review),
+  against each bill's fiscal note and outside analyses as the tracker
+  stores them. The raw file is a read-only snapshot of the tracker's
+  research, reform_impacts and validation_metadata rows; `curation.json`
+  reads every stored figure, staging 54 estimates (fiscal notes as
+  `<st>_fiscal_note`, governors' and revenue departments' figures as
+  `<st>_executive`, sponsors' and caucuses' as `<st>_legislature`, think
+  tanks by name) and giving each other figure its reason (the tracker's own
+  arithmetic, PolicyEngine's own estimate, an analog bill, a level). The
+  adapter checks every verbatim against its field and that every dollar
+  figure is accounted for. A bill whose fiscal note the tracker does not
+  store gets a fiscal-note claim without a value, so all 73 appear. Seven
+  fiscal notes were read against the linked documents (six match; South
+  Carolina's stored figure is not in its statement). Counterparts come from
+  `pipeline/campaign_us/tracker_state_bills.py`, run on Modal by
+  `modal_run.py`: each bill's stored reform against those of its stored
+  baseline_params that differ from current law, on policyengine-us 2.2.1
+  and the state's slice of the ACS local-area release #278 scores state
+  reforms on (slice digests checked against #278's; current law reproduces
+  its Georgia and Kansas totals). The tracker's own stored estimate stays as
+  an earlier result. Bills whose stored reform no longer scores the bill on
+  2.2.1 (Georgia's bracket-rate encodings, South Carolina's enacted H.4216,
+  an inert Rhode Island switch, two bills whose stored worlds contradict
+  their provisions) are `not_computed`, each with its reason.
 - **Tax Foundation CTC expansion options** (`sources/tax-foundation-ctc-expansion/`,
   lane `tax-foundation-scores`): the 4 December 2026 piece scoring six
   child tax credit options from 2027 (ARPA amounts, not indexed and
