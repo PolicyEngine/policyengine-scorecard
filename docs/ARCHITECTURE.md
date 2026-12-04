@@ -197,6 +197,23 @@ Operating rules for the agent stage:
   encodes it. A fiscal year compares with the tax year filed in it. Claims
   use the registry's `ca_fiscal_note` source; the lane owns only its own
   rows (source model `ftb_revenue_estimate`).
+- **Tax Foundation CTC expansion options** (`sources/tax-foundation-ctc-expansion/`,
+  lane `tax-foundation-scores`): the 4 December 2026 piece scoring six
+  child tax credit options from 2027 (ARPA amounts, not indexed and
+  indexed; current-law credit fully refundable; refundability from the
+  first dollar; no refundable cap; the last two combined). The adapter reads
+  Table 1 (conventional revenue, 2027-2036 and the total) and Table 3 (2036
+  percent change in after-tax income by quintile) into the harvest's own
+  Tax Foundation row schema, so `scorecard_db/ingest_tax_foundation.py`
+  stages them beside the harvest, one policy world per option; 21
+  distribution cells printed as "<+0.05%" bounds are staged suppressed.
+  Table 2 (GDP, wages, jobs) is macroeconomic and not staged. Counterparts
+  come from `pipeline/campaign_us/tf_ctc_expansion.py`, one simulation per
+  world and year, run on Modal by `pipeline/campaign_us/modal_run.py` on
+  us-6.2.1, staged in `sources/campaign-20261204/us/` and attached by
+  `ingest_campaign` (family `tf`). A test checks the reforms encode the
+  page's Table 4, and the run checks PE's current law against Table 4's
+  reference column before writing a row.
 - **ASPE Welfare Indicators, Indicator 4** (`sources/aspe-welfare-indicators/`,
   lane `aspe-welfare-indicators`): TANF families and SSI adult units
   (TRIM3) and SNAP households (FNS series), participation among the

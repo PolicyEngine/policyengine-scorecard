@@ -442,7 +442,8 @@ def export(
         "note": (
             "Non-Urban populations exported from scorecard.db: the Microcosm"
             " reform-validation registry (issue #20) plus the compute"
-            " campaign's attached comparisons (US: TPC/CPSP/PWBM/CBO/JCT;"
+            " campaign's attached comparisons (US: TPC/CPSP/PWBM/CBO/JCT/Tax"
+            " Foundation;"
             " UK: the HMRC ready-reckoner family and the complete OBR Policy"
             " measures database, including historical HM Treasury scores;"
             " BE: JRC EUROMOD-BE claims"

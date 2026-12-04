@@ -12,3 +12,5 @@ docs/uk_replay/HISTORICAL_DECISIONS.md -text
 sources/*/raw/*.txt -text
 # GOV.UK content-API captures vendored as raw sources are SHA-256 pinned.
 sources/dwp-two-child-limit-poverty/raw/*.json -text
+# The Tax Foundation page is SHA-256 pinned; it carries a carriage return.
+sources/tax-foundation-ctc-expansion/raw/*.html -text

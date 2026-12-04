@@ -1,0 +1,139 @@
+{
+ "_schema": {
+  "applies_to": "options: the campaign's option keys (or \"all\"); metrics: revenue_change and/or pct_change_after_tax_income; rows: \"bound\" limits an annotation to the cells Tax Foundation prints as a bound",
+  "severity": "period | definitional | construction | caution | gap",
+  "basis": "traceability: the page in raw/, the policyengine-us 2.2.1 engine source named, or the run file pipeline/campaign_us/runs/tf_ctc_expansion__us-6.2.1.json",
+  "placeholders": "{name} fields are filled from the run by pipeline/campaign_us/tf_ctc_expansion.py"
+ },
+ "annotations": [
+  {
+   "id": "tf-year-basis",
+   "severity": "period",
+   "options": "all",
+   "metrics": ["revenue_change"],
+   "text": "PE calendar-year liability (income_tax, net of refundable credits) vs Tax Foundation's 2027-2036 columns, whose calendar or fiscal basis Table 1 does not state",
+   "basis": "Table 1 column header in raw/; sources/harvest-2026-08-02/tax_foundation/NOTES.md (year basis unstated on Tax Foundation revenue tables); pipeline/campaign_us/tf_ctc_expansion.py (module docstring)"
+  },
+  {
+   "id": "tf-static",
+   "severity": "construction",
+   "options": "all",
+   "metrics": ["revenue_change", "pct_change_after_tax_income"],
+   "text": "PE static, with no behavioural response; Tax Foundation labels its tables conventional and the page does not say whether its conventional estimates include any behavioural response",
+   "basis": "Table 1 and Table 3 captions and notes in raw/; policyengine-us 2.2.1 parameters gov.simulation.labor_supply_responses.elasticities (all 0)"
+  },
+  {
+   "id": "tf-takeup",
+   "severity": "construction",
+   "options": "all",
+   "metrics": ["revenue_change", "pct_change_after_tax_income"],
+   "text": "takeup: the CTC reaches every eligible tax unit (policyengine-us 2.2.1 gates neither ctc nor refundable_ctc on filing or take-up); EITC take-up and filing flags as stored in the data, not forced. Measured CY2027: the option changes refundable_ctc by {refundable_change}, of which {nonfiler_change} goes to tax units PE's data flag as non-filers (tax_unit_is_filer false). The page does not say how Tax Foundation's model treats non-filers",
+   "basis": "policyengine-us 2.2.1 variables/gov/irs/credits/ctc/ctc.py (defined_for identification only) and refundable/refundable_ctc.py; run file (refundable_ctc and refundable_ctc_nonfiler by job)"
+  },
+  {
+   "id": "tf-baseline",
+   "severity": "caution",
+   "options": "all",
+   "metrics": ["revenue_change", "pct_change_after_tax_income"],
+   "text": "baseline: PE current law (P.L. 119-21) equals Tax Foundation's Table 4 reference: $2,300 per child, $1,800 refundable cap, $2,500 earnings threshold, 15% phase-in and $200,000 / $400,000 phase-out thresholds in 2027; $2,700 per child in 2036",
+   "basis": "Table 4 'Current Law (for Reference)' column in raw/; run file (parameter read-backs of the current-law jobs, checked by assemble())"
+  },
+  {
+   "id": "tf-age-under-17",
+   "severity": "construction",
+   "options": ["arpa", "arpa_indexed"],
+   "metrics": ["revenue_change", "pct_change_after_tax_income"],
+   "text": "ages: Tax Foundation's construction mirrored: children under 17 (amount.base[1].threshold stays 17). ARPA's extension to 17-year-olds is not in Tax Foundation's estimate either ('These CTC proposals would likely cost more than our estimates indicate')",
+   "basis": "appendix sentence in raw/ ('ARPA expanded the eligibility ages for the CTC from 0-16 to 0-17. We currently do not model this age expansion'); run file (amount.base[1].threshold read-back)"
+  },
+  {
+   "id": "tf-no-advance",
+   "severity": "period",
+   "options": ["arpa", "arpa_indexed"],
+   "metrics": ["revenue_change"],
+   "text": "advance payments: none; PE scores annual liability, and Tax Foundation does not model ARPA's monthly advance payments ('most of the revenue effects from monthly payments would be timing shifts')",
+   "basis": "appendix sentence in raw/ ('We do not model the effects of advance delivery in our estimates')"
+  },
+  {
+   "id": "tf-itin",
+   "severity": "construction",
+   "options": ["arpa", "arpa_indexed"],
+   "metrics": ["revenue_change", "pct_change_after_tax_income"],
+   "text": "ITIN: Tax Foundation assumes an ITIN suffices for the child and the parents; PE sets child_ssn_requirement_applies and adult_ssn_requirement_applies to false, so each filer needs an SSN or ITIN (has_tin) and a child needs no identification number. Measured CY2027: the rule adds {children_added} CTC-qualifying children, and {children_no_tin} qualifying children have no TIN in PE's data",
+   "basis": "Table 4 'Eligibility Requirements' row and appendix in raw/; policyengine-us 2.2.1 meets_ctc_child_identification_requirements.py and filer_meets_ctc_identification_requirements.py; run file (qualifying_children_no_tin)"
+  },
+  {
+   "id": "tf-arpa-statuses",
+   "severity": "construction",
+   "options": ["arpa", "arpa_indexed"],
+   "metrics": ["revenue_change", "pct_change_after_tax_income"],
+   "text": "phase-out: the ARPA increase phases out at 5% above the first-tier threshold, down to the current-law amount, and the current-law phase-out applies above $200,000 / $400,000 (Table 4). Separate = single and surviving spouse = joint first-tier thresholds assumed; Table 4 states single and joint, and the appendix sets head of household at 1.5 x single",
+   "basis": "Table 4 'Phaseout Thresholds' rows and appendix in raw/; policyengine-us 2.2.1 ctc_arpa_phase_out_cap.py (the cap at the increase over the base amount)"
+  },
+  {
+   "id": "tf-indexing",
+   "severity": "construction",
+   "options": ["arpa_indexed"],
+   "metrics": ["revenue_change", "pct_change_after_tax_income"],
+   "text": "indexing: the ARPA amounts and first-tier thresholds are indexed from 2028 on PE's chained CPI-U path (gov.irs.uprating), scaled so the 2027-2036 factor turns $3,000 into Table 4's $3,590; rounding as the appendix states (each amount to the nearest $10, the single threshold to the nearest $5,000, head of household 1.5 x and joint 2 x single). PE's unscaled path gives ${engine_base_2036:,.0f} in 2036; the bonus (${bonus_2036:,.0f}) and the single threshold (${single_2036:,.0f}) are the same on either path. Engine-index variant: {variant}",
+   "basis": "Table 4 rows for 2036 and the appendix rounding sentences in raw/; run file (uprating values and both schedules)"
+  },
+  {
+   "id": "tf-fully-refundable",
+   "severity": "construction",
+   "options": ["fully_refundable"],
+   "metrics": ["revenue_change", "pct_change_after_tax_income"],
+   "text": "fully refundable: refundable.fully_refundable removes the earnings threshold, the phase-in and the per-child cap for qualifying children; the $500 credit for other dependents stays non-refundable (policyengine-us ctc_refundable_maximum). Tax Foundation describes the option by its per-child amounts",
+   "basis": "policyengine-us 2.2.1 variables/gov/irs/credits/ctc/refundable/ctc_refundable_maximum.py; appendix list in raw/ ('Eliminate the earnings threshold; Eliminate the phase-in; Eliminate the refundability cap')"
+  },
+  {
+   "id": "tf-first-dollar",
+   "severity": "construction",
+   "options": ["first_dollar", "first_dollar_cap_removed"],
+   "metrics": ["revenue_change", "pct_change_after_tax_income"],
+   "text": "phase-in threshold 2,500 -> 0: $1 of earnings earns 15 cents, as the appendix states ('the CTC phases in at a 15 percent rate once a taxpayer has $1 of earnings')",
+   "basis": "appendix sentence in raw/; policyengine-us 2.2.1 refundable/ctc_phase_in_relevant_earnings.py"
+  },
+  {
+   "id": "tf-cap-removed",
+   "severity": "construction",
+   "options": ["cap_removed", "first_dollar_cap_removed"],
+   "metrics": ["revenue_change", "pct_change_after_tax_income"],
+   "text": "refundable cap = the per-child credit each year: refundable.individual_max set to amount.base[0].amount ($2,300 in 2027 to $2,700 in 2036), as the appendix states ('the maximum refundable CTC and maximum CTC are the same: $2,300 per child in 2027')",
+   "basis": "appendix sentence in raw/; run file (individual_max and base amount read-backs)"
+  },
+  {
+   "id": "tf-ssn-kept",
+   "severity": "construction",
+   "options": ["fully_refundable", "first_dollar", "cap_removed", "first_dollar_cap_removed"],
+   "metrics": ["revenue_change", "pct_change_after_tax_income"],
+   "text": "identification: current SSN rules kept (the child's SSN, and at least one filer with an SSN), as Tax Foundation assumes for this option",
+   "basis": "appendix sentence in raw/ ('For the other CTC options, we assume the existing SSN restrictions remain in place')"
+  },
+  {
+   "id": "tf-quintiles",
+   "severity": "definitional",
+   "options": "all",
+   "metrics": ["pct_change_after_tax_income"],
+   "text": "quintiles: tax units ranked by a PE construction of Tax Foundation's market income: adjusted gross income + tax-exempt interest + non-taxable Social Security + employer Social Security and Medicare tax (Tax Foundation's imputed corporate tax, fringe benefits and imputed DC pension contributions have no PE counterpart here). Each quintile holds a fifth of weighted tax units (microdf quintile_rank); zero and negative incomes fall in the bottom quintile. This page does not state the ranking measure; Tax Foundation's other distribution tables state market income",
+   "basis": "sources/harvest-2026-08-02/tax_foundation/NOTES.md (Tax Foundation's market income definition, unit = tax units); pipeline/campaign_us/tf_ctc_expansion.py (measures); run file (quintile counts)"
+  },
+  {
+   "id": "tf-after-tax",
+   "severity": "definitional",
+   "options": "all",
+   "metrics": ["pct_change_after_tax_income"],
+   "text": "after-tax income: PE's denominator is that market income minus federal income tax (net of refundable credits), employee and employer Social Security and Medicare tax, and self-employment tax; the change is minus the change in federal income tax. The page does not define Tax Foundation's after-tax income",
+   "basis": "pipeline/campaign_us/tf_ctc_expansion.py (measures); Table 3 caption in raw/"
+  },
+  {
+   "id": "tf-bound",
+   "severity": "caution",
+   "options": "all",
+   "metrics": ["pct_change_after_tax_income"],
+   "rows": "bound",
+   "text": "Tax Foundation prints '{verbatim}' (no value published: a change of that sign, smaller than 0.05 percent); PE's value, {pe:+.3f}%, lies {inside} that bound",
+   "basis": "Table 3 cell in raw/; run file (distribution by quintile)"
+  }
+ ]
+}
