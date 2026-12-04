@@ -170,7 +170,8 @@ def stage_scores() -> list[ExternalScore]:
             metric = Metric.PCT_CHANGE_AFTER_TAX_INCOME
             unit = UnitConcept.PERCENT
             # null only for a cell the source prints as a bound
-            # ("<+0.05%"), staged suppressed with the bound verbatim
+            # ("<+0.05%" or "<-0.05%"), staged suppressed with the bound
+            # verbatim
             value = row["value"]
             value_kind = "share"
         else:

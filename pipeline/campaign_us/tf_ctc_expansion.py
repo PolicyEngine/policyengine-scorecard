@@ -516,13 +516,6 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
     def measured(option: str) -> dict:
         y = START
         return {
-            "refundable_change": _billions(
-                v(option, y, "refundable_ctc") - v("baseline", y, "refundable_ctc")
-            ),
-            "nonfiler_change": _billions(
-                v(option, y, "refundable_ctc_nonfiler")
-                - v("baseline", y, "refundable_ctc_nonfiler")
-            ),
             "children_no_tin": (
                 f"{v(option, y, 'qualifying_children_no_tin') / 1e3:,.0f} thousand"
             ),

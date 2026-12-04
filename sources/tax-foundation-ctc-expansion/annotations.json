@@ -27,8 +27,8 @@
    "severity": "construction",
    "options": "all",
    "metrics": ["revenue_change", "pct_change_after_tax_income"],
-   "text": "takeup: the CTC reaches every eligible tax unit (policyengine-us 2.2.1 gates neither ctc nor refundable_ctc on filing or take-up); EITC take-up and filing flags as stored in the data, not forced. Measured CY2027: the option changes refundable_ctc by {refundable_change}, of which {nonfiler_change} goes to tax units PE's data flag as non-filers (tax_unit_is_filer false). The page does not say how Tax Foundation's model treats non-filers",
-   "basis": "policyengine-us 2.2.1 variables/gov/irs/credits/ctc/ctc.py (defined_for identification only) and refundable/refundable_ctc.py; run file (refundable_ctc and refundable_ctc_nonfiler by job)"
+   "text": "takeup: the CTC reaches every eligible tax unit (policyengine-us 2.2.1 gates neither ctc nor refundable_ctc on filing or take-up); EITC take-up and filing flags as stored in the data, not forced. The page does not say how Tax Foundation's model treats non-filers",
+   "basis": "policyengine-us 2.2.1 variables/gov/irs/credits/ctc/ctc.py (defined_for identification only) and refundable/refundable_ctc.py"
   },
   {
    "id": "tf-baseline",
@@ -99,8 +99,8 @@
    "severity": "construction",
    "options": ["cap_removed", "first_dollar_cap_removed"],
    "metrics": ["revenue_change", "pct_change_after_tax_income"],
-   "text": "refundable cap = the per-child credit each year: refundable.individual_max set to amount.base[0].amount ($2,300 in 2027 to $2,700 in 2036), as the appendix states ('the maximum refundable CTC and maximum CTC are the same: $2,300 per child in 2027')",
-   "basis": "appendix sentence in raw/; run file (individual_max and base amount read-backs)"
+   "text": "refundable cap = the per-child credit each year: refundable.individual_max set to amount.base[0].amount ($2,300 in 2027 to $2,700 in 2036), as the appendix states ('the maximum refundable CTC and maximum CTC are the same: $2,300 per child in 2027'). PE's current-law refundable cap is still $2,100 in 2036 against the $2,700 credit, as in 2035: the cap moves in $100 steps on PE's inflation path, which runs below Tax Foundation's (it takes the indexed ARPA base to $3,580 in 2036 against Table 4's $3,590). The option therefore fills the same $600 gap per child in 2036 as in 2035, which accounts for PE's 2036 cost for this option staying near its 2035 level where Tax Foundation's falls",
+   "basis": "appendix sentence in raw/; run file (individual_max and base amount read-backs by year; the unscaled indexed schedule's 2036 base)"
   },
   {
    "id": "tf-ssn-kept",

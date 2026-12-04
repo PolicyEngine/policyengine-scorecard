@@ -206,7 +206,8 @@ Operating rules for the agent stage:
   percent change in after-tax income by quintile) into the harvest's own
   Tax Foundation row schema, so `scorecard_db/ingest_tax_foundation.py`
   stages them beside the harvest, one policy world per option; 21
-  distribution cells printed as "<+0.05%" bounds are staged suppressed.
+  distribution cells printed as "<+0.05%" or "<-0.05%" bounds are staged
+  suppressed.
   Table 2 (GDP, wages, jobs) is macroeconomic and not staged. Counterparts
   come from `pipeline/campaign_us/tf_ctc_expansion.py`, one simulation per
   world and year, run on Modal by `pipeline/campaign_us/modal_run.py` on
