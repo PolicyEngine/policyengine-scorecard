@@ -1,0 +1,22 @@
+{
+  "id": "tracker-state-bills",
+  "name": "PolicyEngine state legislative tracker, 2026 state bills: fiscal notes and outside analyses as the tracker stores them, with PolicyEngine re-scores",
+  "organization": "State fiscal offices, governors' offices and think tanks (estimates); PolicyEngine state legislative tracker (collection)",
+  "country": "US",
+  "url": "https://github.com/PolicyEngine/state-legislative-tracker",
+  "raw_sha256": {
+    "tracker-state-bills-20261204.json": "855ed24bf550fcfcc6b794cd4ca57a581de20bfd9896fce610ab6aa849591a31"
+  },
+  "fetched": "2026-12-04",
+  "access_note": "Read-only snapshot of the tracker's database (research, reform_impacts and validation_metadata rows for every state bill the tracker scored in 2026), queried with the Supabase CLI's --read-only mode. No credentials or database address are stored in this repository. The tracker records each bill's fiscal note and outside analyses as text in research.key_findings (and, for five bills, in validation_metadata); the lane stages them as the tracker stores them and does not re-research them, apart from the spot checks in NOTES.md.",
+  "model": {
+    "name": "mixed: state fiscal-note models, executive and legislative estimates, think-tank models",
+    "open_source": false,
+    "method": "The tracker rarely stores an estimate's method; static or behavioural, accrual or cash, and the estimate's year are recorded only where its text says so (curation.json, period.basis).",
+    "method_basis": "raw/tracker-state-bills-20261204.json key_findings and validation_metadata"
+  },
+  "period": "tax years and State fiscal years 2025-2035 (per claim)",
+  "bills": "73: 45 published, 28 in review; 15 with a stored fiscal-note figure, 30 with any stored estimate (curation.json)",
+  "scope_note": "Every state bill the tracker scored in 2026 appears, published or not. A bill whose fiscal note the tracker does not store gets a fiscal-note claim without a value (suppressed), carrying the tracker's own words when it says why. Fourteen of the bills are also reform-validation registry claims (state.<st>.<bill>, populace_reform_validation), scored there with Microcosm's own encodings; this lane re-scores the tracker's stored encodings and cross-references the registry claim in an annotation instead of attaching to it. AB 1690's FTB estimates stay in lane ca-fiscal-notes.",
+  "diagnosis_upstream": "A stored estimate the tracker misread becomes a correction in the tracker's validation_metadata; a stored reform that no longer runs (pe_override in curation.json) becomes a re-encoding there."
+}

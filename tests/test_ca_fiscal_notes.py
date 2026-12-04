@@ -106,4 +106,10 @@ def test_the_registry_claim_survives():
         "WHERE source = 'ca_fiscal_note' GROUP BY 1"
     ).fetchall()
     conn.close()
-    assert dict(rows) == {"": 1, "ftb_revenue_estimate": 5}
+    # + the state legislative tracker lane's AB 2591 (FY 2027-28 and the
+    # partial FY 2026-27) and its AB 1690 fiscal-note row without a value
+    assert dict(rows) == {
+        "": 1,
+        "ftb_revenue_estimate": 5,
+        "as_stored_by_state_legislative_tracker": 3,
+    }

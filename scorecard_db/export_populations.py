@@ -170,6 +170,9 @@ _RELEASE_TOKEN = (
     "microcosm_be_v02",
     "microcosm_be_v05h",
     "parameter-tree",
+    # the state legislative tracker's own stored estimates (lane
+    # tracker-state-bills), on its policyengine-us-data state files
+    "tracker-us-data",
 )
 
 
@@ -443,7 +446,7 @@ def export(
             "Non-Urban populations exported from scorecard.db: the Microcosm"
             " reform-validation registry (issue #20) plus the compute"
             " campaign's attached comparisons (US: TPC/CPSP/PWBM/CBO/JCT/Tax"
-            " Foundation;"
+            " Foundation, and the state legislative tracker's 2026 state bills;"
             " UK: the HMRC ready-reckoner family and the complete OBR Policy"
             " measures database, including historical HM Treasury scores;"
             " BE: JRC EUROMOD-BE claims"
