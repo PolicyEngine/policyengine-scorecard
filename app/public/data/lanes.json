@@ -4,7 +4,7 @@
   "country": "US | UK | BE | NZ \u2014 the model instance the lane feeds (issue #42)",
   "note": "Repo-committed status feed (issue #7); graduate to Supabase when lane count makes commits noisy. Every lane writes its transition here."
  },
- "updated": "2026-11-26",
+ "updated": "2026-12-04",
  "lanes": [
   {
    "id": "urban-sotsn",
@@ -320,10 +320,10 @@
    "source": "Tax Foundation",
    "area": "revenue + tariff scores",
    "mode": 2,
-   "stage": "ingested",
+   "stage": "computed",
    "running": false,
-   "updated": "2026-08-02",
-   "note": "663 claims: OBBBA conv/dyn revenue + provision-level TCJA permanence + tariff tracker (July-2026 vintage); state/district Datawrapper CSVs pending follow-up fetch"
+   "updated": "2026-12-04",
+   "note": "102 of 765 claims computed \u2014 765 claims: OBBBA conv/dyn revenue + provision-level TCJA permanence + tariff tracker (July-2026 vintage) + CTC expansion options (Dec. 2026 vintage: conventional revenue 2027-2036 and 2036 distribution); state/district Datawrapper CSVs pending follow-up fetch"
   },
   {
    "id": "budget-lab-scores",

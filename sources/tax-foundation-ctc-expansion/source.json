@@ -1,0 +1,44 @@
+{
+  "id": "tax-foundation-ctc-expansion",
+  "name": "Tax Foundation — Restoring the 2021 Child Tax Credit Expansion Could Cost Hundreds of Billions",
+  "organization": "Tax Foundation",
+  "country": "US",
+  "url": "https://taxfoundation.org/blog/child-tax-credit-expansion-cost/",
+  "data_urls": [
+    "https://taxfoundation.org/blog/child-tax-credit-expansion-cost/"
+  ],
+  "raw_sha256": {
+    "child-tax-credit-expansion-cost.html": "0dbd0fd9ca94ee7dd581b9a868a9cb59ea027d939539e983298688c29848aa5f"
+  },
+  "citation": "Andrew Lautz, \"Restoring the 2021 Child Tax Credit Expansion Could Cost Hundreds of Billions,\" Tax Foundation (blog), December 4, 2026, https://taxfoundation.org/blog/child-tax-credit-expansion-cost/. Page header title: \"Child Tax Credit Expansion Could Cost $553 Billion\".",
+  "published": "2026-12-04",
+  "fetched": "2026-12-04",
+  "fetch_route": "Direct fetch with an honest user agent naming the scorecard; robots.txt (fetched the same day) disallows only search, filter-pagination, /wp-json/ and ?rest_route paths, so /blog/ is allowed. Requests were spaced at least 5 seconds apart, the crawl delay the 2026-08-02 harvest observed.",
+  "license": "Tax Foundation's copyright notice (taxfoundation.org/copyright-notice, read 2026-12-04): work by the Tax Foundation is licensed under Creative Commons Attribution-NonCommercial 4.0 International unless otherwise noted, and may be reproduced and distributed for non-commercial purposes with attribution and a link to the page. The page is vendored in raw/ on that basis, with this attribution.",
+  "model": {
+    "name": "Tax Foundation General Equilibrium Model (Taxes and Growth, TAG)",
+    "vintage": "Tax Foundation General Equilibrium Model, Dec. 2026",
+    "source_model_slug": "taxes_and_growth",
+    "open_source": false,
+    "method": "Conventional revenue effects by year, 2027-2036, in billions (negative = revenue loss), and the 2036 percent change in after-tax income by quintile on a conventional basis. The page does not state whether the years are calendar or fiscal years, nor the quintiles' ranking measure.",
+    "method_basis": "Table 1 and Table 3 captions and notes; appendix 'Modeling Notes' (Table 4 and the sentences after it)"
+  },
+  "reforms": {
+    "ctc_arpa_2027_under17_not_indexed": "Table 1 row 1: $3,000 per child, $3,600 under 6, fully refundable, ARPA's two-step phase-out, ITIN sufficient for child and parents; not indexed. Tax Foundation's construction, not ARPA as enacted: children under 17 only, no advance payments.",
+    "ctc_arpa_2027_under17_indexed": "Table 1 row 2: as row 1, with the amounts and first-tier thresholds indexed after 2027 (2036: $3,590 base, $720 under-6 bonus, $90,000 single / $180,000 joint).",
+    "ctc_fully_refundable_2027": "Table 1 row 3: current-law amounts with no earnings threshold, phase-in or refundability cap; SSN rules kept.",
+    "ctc_refundable_from_first_dollar_2027": "Table 1 row 4: the 15% phase-in starts at $1 of earnings instead of $2,500; SSN rules kept.",
+    "ctc_refundable_cap_removed_2027": "Table 1 row 5: the maximum refundable credit equals the maximum credit ($2,300 per child in 2027); SSN rules kept.",
+    "ctc_first_dollar_and_cap_removed_2027": "Table 1 row 6: rows 4 and 5 together."
+  },
+  "counterfactual": "Current law (P.L. 119-21): Table 4's reference column is $2,300 per child in 2027 and $2,700 in 2036, a $1,800 refundability cap in 2027, a $2,500 earnings threshold, a 15% phase-in and $200,000 / $400,000 phase-out thresholds. The claims carry the null current-law baseline.",
+  "staged": "102 claims in data/externals/tax-foundation-ctc-expansion.json (adapter.py): Table 1, 66 conventional revenue claims (6 options x 10 years + the 2027-2036 totals); Table 3, 36 distribution claims for 2036 (6 options x 5 quintiles + total), 21 of them printed as signed bounds and staged suppressed. Ingested by scorecard_db/ingest_tax_foundation.py into the tax-foundation-scores lane.",
+  "not_staged": {
+    "Table 2": "Long-run GDP, GNP, capital stock, wage rate and full-time-equivalent jobs: macroeconomic outputs of Tax Foundation's general equilibrium model. PolicyEngine has no macroeconomic model, so no counterpart exists; the adapter still parses every cell so a changed page fails loudly.",
+    "debt-to-GDP sentence": "'Under the most expensive option modeled, the ARPA CTC indexed to inflation, debt-to-GDP is 181.4 percent in 2056 on a dynamic basis, 5.5 percentage points higher than the baseline': a dynamic, 30-year debt projection with no PolicyEngine counterpart.",
+    "JCT sentence": "'The Joint Committee on Taxation estimates the CTC costs about $130 billion per year' quotes another scorekeeper without a year or source table.",
+    "Table 4": "Modelling assumptions, not estimates. adapter.py parse_spec reads it so tests/test_tf_ctc_expansion.py can check the PolicyEngine reforms encode it."
+  },
+  "counterparts": "pipeline/campaign_us/tf_ctc_expansion.py on us-6.2.1, run on Modal (pipeline/campaign_us/modal_run.py); rows staged to sources/campaign-20261204/us/tf_ctc_expansion.jsonl and attached by scorecard_db/ingest_campaign.py.",
+  "diagnosis_upstream": "Tax Foundation's model is closed-source; a divergence classified as an external-model issue becomes a comparison memo, not an upstream PR."
+}

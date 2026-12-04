@@ -460,8 +460,11 @@ def test_integration_committed_db(tmp_path):
     # health-bill totals and 69 low-high ranges, plus each bill's central case
     # for each of the ten fiscal years (1,100), opted into display before any
     # PolicyEngine result.
+    # + 102 US rows from Tax Foundation's December 2026 CTC-expansion piece
+    # (tax-foundation-scores): 66 revenue and 36 distribution claims, each
+    # with a us-6.2.1 counterpart.
     assert dist == {
-        "US": 540 + 1348,
+        "US": 540 + 1348 + 102,
         "UK": 5163 + 23_752 + 246 + 13 + 36 + 123,
         "BE": 9,
         "NZ": 12,
@@ -503,7 +506,9 @@ def test_integration_committed_db(tmp_path):
     # + 123 DWP two-child limit claims (uk-two-child-limit-poverty)
     # + 1,348 Fiscal Lab Memo Bill Scores claims (fiscal-lab-memo-scores):
     # 248 totals and 1,100 single years
-    assert len(payload["rows"]) == 5737 + 36 + 123 + 1348
+    # + 102 Tax Foundation CTC-expansion claims (tax-foundation-scores),
+    # each with a us-6.2.1 counterpart
+    assert len(payload["rows"]) == 5737 + 36 + 123 + 1348 + 102
     for archive in payload["event_archives"]:
         relative = archive["path"].removeprefix("data/")
         freshly_exported = (tmp_path / relative).read_bytes()

@@ -10,7 +10,10 @@ family-vocabulary descriptor (translated below) or, for claims already in
 the DB (the Urban subgroup joins), the claim_id directly.
 
 US families attach from sources/campaign-20260802/us, and their us-6.2.1
-recompute from sources/campaign-20261006/us (pipeline/campaign_us/). UK families
+recompute from sources/campaign-20261006/us (pipeline/campaign_us/). Families
+added after that recompute stage in their own campaign directory on the same
+bundle: sources/campaign-20261204/us holds the Tax Foundation CTC-expansion
+counterparts (pipeline/campaign_us/tf_ctc_expansion.py). UK families
 attach from sources/campaign-20260802/uk_resolved — the DERIVED staging
 produce_campaign_uk builds from the frozen uk/ archive by resolving
 each row to a claim_id against the ingested UK claims (today:
@@ -51,6 +54,7 @@ import json
 from pathlib import Path
 
 from .db import EXHIBITS_SQL, RESULTS_SQL, ScorecardDB
+from .ingest_tax_foundation import CTC_EXPANSION_REFORMS
 from .models import BASELINE, ComparisonStatus, PEResult
 
 REPO = Path(__file__).resolve().parent.parent
@@ -62,6 +66,10 @@ STAGED_US = REPO / "sources" / "campaign-20260802" / "us"
 # new run_ids (campaign-20261006-*), so ingesting it adds a second
 # per-release result without touching the August ones.
 STAGED_US_20261006 = REPO / "sources" / "campaign-20261006" / "us"
+# Families first computed after the recompute, on the same us-6.2.1 bundle,
+# with no August original to reproduce: the Tax Foundation CTC-expansion
+# options of 2026-12-04 (pipeline/campaign_us/tf_ctc_expansion.py).
+STAGED_US_20261204 = REPO / "sources" / "campaign-20261204" / "us"
 
 _CURRENT_LAW_KEY = BASELINE.baseline_key()
 
@@ -112,6 +120,15 @@ def _normalize(family: str, match: dict) -> tuple[dict, str | None]:
             cond["variant"] = _CBO_OUTLAY_VARIANT
     elif family == "pwbm":
         pass
+    elif family == "tf":
+        # Tax Foundation's CTC-expansion options share their conditions
+        # (one table, six worlds): the descriptor names the option by Tax
+        # Foundation's row label, which ingest_tax_foundation keys each
+        # option's policy on.
+        label = cond.pop("option")
+        if label not in CTC_EXPANSION_REFORMS:
+            raise ValueError(f"tf: unknown option {label!r}")
+        reform_policy = CTC_EXPANSION_REFORMS[label]
     else:
         raise ValueError(f"no normalizer for family {family!r}")
     return cond, reform_policy
