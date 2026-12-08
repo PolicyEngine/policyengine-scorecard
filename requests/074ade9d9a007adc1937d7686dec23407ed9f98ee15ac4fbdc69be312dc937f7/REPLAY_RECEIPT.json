@@ -1,0 +1,24 @@
+{
+ "corpus": null,
+ "diff": null,
+ "execution": null,
+ "integrity": {
+  "failures": [],
+  "status": "not_run"
+ },
+ "receipt_sha256": "fb794c1934fe59f27a41844674d4cf1c901bc5009a3c45553bf778013cff2f88",
+ "rejection": {
+  "code": "artifact_hash_mismatch",
+  "detail": "a requested wheel is missing from PyPI"
+ },
+ "request_id": "074ade9d9a007adc1937d7686dec23407ed9f98ee15ac4fbdc69be312dc937f7",
+ "results": {
+  "path": "requests/074ade9d9a007adc1937d7686dec23407ed9f98ee15ac4fbdc69be312dc937f7/results/",
+  "ref": "replay-state",
+  "repository": "PolicyEngine/policyengine-scorecard"
+ },
+ "schema": "policyengine.uk-replay-receipt/v1",
+ "status": "rejected",
+ "variant_id": null,
+ "variant_identity_sha256": null
+}
