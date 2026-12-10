@@ -646,7 +646,12 @@ def _applies(a: dict, key: str, window: bool) -> bool:
 
 
 def _billions(x: float) -> str:
-    return f"{'-' if x < 0 else ''}${abs(x) / 1e9:,.1f} billion"
+    """Dollars for annotation text: billions, or millions below $1
+    billion so a small measured effect does not print as $0.0 billion."""
+    sign = "-" if x < 0 else ""
+    if abs(x) < 1e9:
+        return f"{sign}${abs(x) / 1e6:,.1f} million"
+    return f"{sign}${abs(x) / 1e9:,.1f} billion"
 
 
 def _millions(x: float) -> str:
@@ -800,11 +805,13 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
             for y in YEARS
         }
     # Payroll taxes must not move in an income-tax-only world, with one
-    # known exception: removing head-of-household status sends separated
-    # heads of household to married filing separately (filing_status falls
-    # through to SEPARATE for a separated head or spouse), whose Additional
-    # Medicare Tax exclusion is $125,000, not $200,000. That change is
-    # recorded (diagnostics, annotation construction-39a), not counted.
+    # known exception: remove_head_of_household only neutralizes
+    # head_of_household_eligible, so filing_status sends filers separated
+    # under section 7703(b) down its is_separated branch to SEPARATE, whose
+    # Additional Medicare Tax exclusion is $125,000, not $200,000; under
+    # 7703(b) they are not considered married and should file as single
+    # (policyengine-us#12245). That change is recorded (diagnostics,
+    # annotation construction-39a), not counted.
     stray = {
         (w, k): max(abs(delta(w, y, k)) for y in YEARS)
         for w in payroll_ty
