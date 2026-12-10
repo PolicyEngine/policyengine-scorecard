@@ -18,7 +18,8 @@ Chain order is dependency order and is part of the contract:
     diagnoses    curated diagnosis rows
     campaign_us  staged day-1/day-2 campaign results (claim matching), the
                 us-6.2.1 recompute, and families added after it (Tax
-                Foundation CTC expansion, 2026-12-04)
+                Foundation CTC expansion, 2026-12-04; CBO budget options,
+                2026-12-10)
     harvest_lane_stages  harvest lanes ingested -> computed where results
                 attached (derived from the DB, so the feed can't drift)
     fns_snap_rates  FNS state SNAP participation rates + PE counterparts
@@ -193,6 +194,13 @@ def build(db_path: Path) -> dict:
         (
             "campaign_us_20261204",
             lambda: ingest_campaign.ingest(db_path, ingest_campaign.STAGED_US_20261204),
+        ),
+        # CBO's budget options (publication 62259, 2026-12-10): counterparts
+        # on us-6.2.1 for the claims the harvest step staged from
+        # sources/cbo-budget-options-2026 (lane cbo-budget-options).
+        (
+            "campaign_us_20261210",
+            lambda: ingest_campaign.ingest(db_path, ingest_campaign.STAGED_US_20261210),
         ),
         (
             "harvest_lane_stages",

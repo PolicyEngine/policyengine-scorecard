@@ -1,5 +1,9 @@
 """Run all seven 2026-08-02 harvest adapters and sync the lane feed.
 
+The CBO budget options of December 2026 (ingest_cbo_budget_options, lane
+cbo-budget-options) run here too: a later CBO publication with claims in
+the same source and the same lane machinery.
+
 Each adapter sets its DB lane; this runner then mirrors those lanes into
 data/lanes.json (the repo-committed mission-control feed the app reads,
 which ingest_platform seeds the DB from on rebuild).
@@ -22,6 +26,7 @@ from tempfile import NamedTemporaryFile
 from . import (
     ingest_budget_lab,
     ingest_cbo,
+    ingest_cbo_budget_options,
     ingest_cpsp,
     ingest_jct,
     ingest_pwbm,
@@ -40,6 +45,7 @@ ADAPTERS = {
     "cbo": ingest_cbo,
     "pwbm": ingest_pwbm,
     "tax_foundation": ingest_tax_foundation,
+    "cbo_budget_options": ingest_cbo_budget_options,
 }
 
 # Lane feed metadata for the lanes each adapter writes (id -> feed entry
@@ -93,6 +99,12 @@ LANE_FEED = {
         "source": "Columbia CPSP",
         "area": "US poverty statistics",
         "mode": 1,
+        "country": "US",
+    },
+    "cbo-budget-options": {
+        "source": "CBO",
+        "area": "budget options (Dec. 2026)",
+        "mode": 2,
         "country": "US",
     },
 }
@@ -178,7 +190,8 @@ def sync_lane_feed(
 
 # Harvest source -> mission-control lane. CBO splits by the claim's world
 # (see advance_computed_lanes): baseline-framework claims are the outlook
-# workbooks, policy_ref claims are cost-estimate scores.
+# workbooks, the budget-option worlds (ingest_cbo_budget_options) are their
+# own lane, and other policy_ref claims are cost-estimate scores.
 _SOURCE_LANES = {
     "jct": "jct-reform-scores",
     "tpc": "tpc-distribution",
@@ -188,6 +201,7 @@ _SOURCE_LANES = {
     "budget_lab": "budget-lab-scores",
 }
 
+BUDGET_OPTION_PREFIX = "cbo_options_2026_"
 _COMPUTED_PREFIX = re.compile(r"^\d+ of \d+ claims computed — ")
 _HARVEST_SOURCES_SQL = "('jct','tpc','cpsp','pwbm','tax_foundation','budget_lab','cbo')"
 
@@ -195,8 +209,13 @@ _HARVEST_SOURCES_SQL = "('jct','tpc','cpsp','pwbm','tax_foundation','budget_lab'
 def _harvest_lane(source: str, reform_json: str) -> str:
     if source != "cbo":
         return _SOURCE_LANES[source]
-    framework = json.loads(reform_json)["framework"]
-    return "cbo-baseline" if framework == "baseline" else "cbo-cost-estimates"
+    reform = json.loads(reform_json)
+    if reform["framework"] == "baseline":
+        return "cbo-baseline"
+    policy = (reform.get("reform") or {}).get("policy") or ""
+    if policy.startswith(BUDGET_OPTION_PREFIX):
+        return "cbo-budget-options"
+    return "cbo-cost-estimates"
 
 
 def advance_computed_lanes(db_path: Path, feed_path: Path | None = None) -> dict:

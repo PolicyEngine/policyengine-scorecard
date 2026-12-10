@@ -587,7 +587,7 @@ class TestFullIngest:
             "tpc": 1057,
             "budget_lab": 1229,
             "cpsp": 1033,
-            "cbo": 1046,
+            "cbo": 1286,
             "pwbm": 717,
             "tax_foundation": 765,
         }
@@ -596,8 +596,9 @@ class TestFullIngest:
         # benefit-family drop. The CBO ingest also stages 115 period-window
         # claims from sources/cbo-pl119-21, and the Tax Foundation ingest
         # 102 CTC-expansion claims from sources/tax-foundation-ctc-expansion,
-        # which the harvest never staged.
-        assert sum(by_source.values()) - 115 - 102 + 2 + 48 + 18 + 468 == 12_937
+        # and the CBO budget-options ingest 240 claims from
+        # sources/cbo-budget-options-2026, which the harvest never staged.
+        assert sum(by_source.values()) - 115 - 102 - 240 + 2 + 48 + 18 + 468 == 12_937
 
     def test_lanes_ingested_and_feed_synced(self, ingested):
         db, _, feed = ingested
@@ -614,6 +615,7 @@ class TestFullIngest:
             "tax-foundation-scores",
             "budget-lab-scores",
             "cpsp-poverty",
+            "cbo-budget-options",
         }
         assert {k for k, v in lanes.items() if v == "ingested"} == expected
         feed_stages = {lane["id"]: lane["stage"] for lane in feed["lanes"]}
