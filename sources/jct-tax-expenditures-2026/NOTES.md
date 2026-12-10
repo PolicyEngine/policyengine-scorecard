@@ -77,14 +77,22 @@ TY2025-2030. The adapter's QC 5 checks the ratios stay between 0.2 and 0.3.
 
 Checked in the run, before any row is written:
 
-* The OBBBA deductions: PE carries them in both deduction lists for
-  TY2025-2028 and drops them from TY2029, as JCT does (hard stop if not).
+* The OBBBA deductions: PE-US 2.2.1 carries them in both deduction lists
+  for TY2025-2028 and drops them from TY2029, as JCT does (hard stop if
+  not). PE-US main keeps tips and overtime in the lists and ends them with
+  their own `in_effect` parameters (policyengine-us#10397), so this check
+  needs rewriting before the family runs on a newer release.
 * SALT: PE's cap is $40,400 (joint) in 2026 and $10,000 from 2030, which
   matches JCT's FY2030 drop (59.1 to 33.9 by FY2030).
-* The saver's credit: SECURE 2.0's Saver's Match replaces it from 2027, and
-  JCT shows none after TY2026. PolicyEngine-US 2.2.1 keeps the credit
-  (policyengine-us#5199), so rows whose fiscal year reaches TY2027 are
-  `pe_gap`.
+* The saver's credit: from 2027 section 25B covers only ABLE contributions
+  by the designated beneficiary (retirement savers get SECURE 2.0's Saver's
+  Match, section 6433), and JCT shows none after TY2026. This is a gap in
+  the pinned release, not in current PolicyEngine-US: policyengine-us#10590
+  (merge 3fb8e8f672, 2026-11-03) added the 2027 rule on main, after the
+  September 2026 PE-US 2.2.1 that us-6.2.1 pins. 2.2.1 keeps the full
+  credit, so rows whose fiscal year reaches TY2027 are `pe_gap` for this
+  release. policyengine-us#5199 stays open only for the Saver's Match,
+  which PE-US doesn't model.
 * The CDCC is non-refundable in PE (in `gov.irs.credits.non_refundable`),
   while JCT's line, which also covers the employer child care exclusion,
   reports an outlay part (footnote [2]).
@@ -105,7 +113,8 @@ Checked in the run, before any row is written:
   contributions and earnings), and the CDCC (combined with the employer
   child care exclusion, footnote [11]).
 * `pe_gap`: the three charitable lines (no donee split), the saver's
-  credit from FY2027, and the education credits. PE-US models the credits,
+  credit from FY2027 (a gap in the pinned release, fixed on PE-US main),
+  and the education credits. PE-US models the credits,
   but us-6.2.1 carries almost no qualified tuition expenses
   (microcosm#253), so its value is kept and not compared.
 

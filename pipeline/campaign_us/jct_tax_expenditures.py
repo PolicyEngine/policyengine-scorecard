@@ -292,8 +292,10 @@ STATUS = {
     "cdcc": "concept_mismatch",
     **{k: "pe_gap" for k in NO_WORLD},
 }
-# PE-US 2.2.1 keeps the saver's credit after TY2026; JCT has none
-# (policyengine-us#5199). Rows whose fiscal year reaches TY2027 are pe_gap.
+# PE-US 2.2.1, the us-6.2.1 pin, keeps the full saver's credit after TY2026;
+# JCT has none. PE-US main limits it to ABLE contributions from 2027
+# (policyengine-us#10590, merge 3fb8e8f672), so this is a gap in the pinned
+# release. Rows whose fiscal year reaches TY2027 are pe_gap.
 SAVERS_LAST_TAX_YEAR = 2026
 # The microcosm target id of each line us-6.2.1 calibrated at its CY2024
 # JCX-48-24 value (populace-us-2024-spm-20260915).
@@ -463,6 +465,9 @@ def _check(results: dict) -> dict:
             raise RuntimeError(f"ss TY{y}: taxable {taxable} != gross {gross}")
     current_law = {}
     for y in TAX_YEARS:
+        # List membership is how PE-US 2.2.1 ends the OBBBA deductions. On
+        # main, tips and overtime stay listed and their in_effect parameters
+        # end them (policyengine-us#10397): rewrite this for a newer release.
         want = 1.0 if y <= OBBBA_LAST_YEAR else 0.0
         for path in DEDUCTION_LISTS:
             for name in OBBBA_VARS:

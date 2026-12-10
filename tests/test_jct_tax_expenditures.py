@@ -387,7 +387,13 @@ def test_every_annotation_has_a_basis_and_a_home(campaign, extract):
     ids = [a["id"] for a in spec["annotations"]]
     assert len(ids) == len(set(ids))
     keys = {r["line_key"] for r in extract}
-    allowed = ("GitHub issue", "engine metadata", "measured", "sources/")
+    allowed = (
+        "GitHub issue",
+        "GitHub pull request",
+        "engine metadata",
+        "measured",
+        "sources/",
+    )
     for a in spec["annotations"]:
         assert a["lines"] == "all" or set(a["lines"]) <= keys, a["id"]
         assert a.get("rows", "all") in ("all", "computed", "annual", "total")

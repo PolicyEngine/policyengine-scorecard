@@ -310588,7 +310588,7 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "JCT shows no saver's credit after TY2026 ('---' from FY2028; FY2027 is a quarter of TY2026), as SECURE 2.0's Saver's Match replaces it from 2027. PE-US 2.2.1 keeps the credit ($1.6B in TY2027, $1.8B in TY2026, measured), so rows that reach TY2027 are pe_gap: policyengine-us#5199."
+     "JCT shows no saver's credit after TY2026 ('---' from FY2028; FY2027 is a quarter of TY2026): from 2027 the section 25B credit covers only ABLE contributions by the designated beneficiary, and retirement savers get SECURE 2.0's Saver's Match (section 6433) instead. This is a gap in the pinned release, not in current PE-US. PE-US main has the 2027 rule: policyengine-us#10590 (merge 3fb8e8f672, 2026-11-03) limits the credit base to ABLE contributions from 2027, with a $2,100 cap, and keeps ABLE contributions in the TY2026 base, which 2.2.1 drops. us-6.2.1 pins PE-US 2.2.1 (September 2026), which predates it and keeps the full credit ($1.6B in TY2027, $1.8B in TY2026, measured), so rows that reach TY2027 are pe_gap for this release. policyengine-us#5199 stays open only for the Saver's Match, which PE-US doesn't model."
     ],
     "baseline": "current_law",
     "status_effective": "comparable",
@@ -310607,7 +310607,7 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "JCT shows no saver's credit after TY2026 ('---' from FY2028; FY2027 is a quarter of TY2026), as SECURE 2.0's Saver's Match replaces it from 2027. PE-US 2.2.1 keeps the credit ($1.6B in TY2027, $1.8B in TY2026, measured), so rows that reach TY2027 are pe_gap: policyengine-us#5199."
+      "JCT shows no saver's credit after TY2026 ('---' from FY2028; FY2027 is a quarter of TY2026): from 2027 the section 25B credit covers only ABLE contributions by the designated beneficiary, and retirement savers get SECURE 2.0's Saver's Match (section 6433) instead. This is a gap in the pinned release, not in current PE-US. PE-US main has the 2027 rule: policyengine-us#10590 (merge 3fb8e8f672, 2026-11-03) limits the credit base to ABLE contributions from 2027, with a $2,100 cap, and keeps ABLE contributions in the TY2026 base, which 2.2.1 drops. us-6.2.1 pins PE-US 2.2.1 (September 2026), which predates it and keeps the full credit ($1.6B in TY2027, $1.8B in TY2026, measured), so rows that reach TY2027 are pe_gap for this release. policyengine-us#5199 stays open only for the Saver's Match, which PE-US doesn't model."
      ],
      "baseline": "current_law",
      "status_effective": "comparable"
@@ -310879,7 +310879,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
-     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
     ],
     "baseline": "current_law",
     "status_effective": "pe_gap",
@@ -310897,7 +310897,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
-      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
      ],
      "baseline": "current_law",
      "status_effective": "pe_gap"
@@ -310949,7 +310949,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
-     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
     ],
     "baseline": "current_law",
     "status_effective": "pe_gap",
@@ -310967,7 +310967,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
-      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
      ],
      "baseline": "current_law",
      "status_effective": "pe_gap"
@@ -311019,7 +311019,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
-     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
     ],
     "baseline": "current_law",
     "status_effective": "pe_gap",
@@ -311037,7 +311037,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
-      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
      ],
      "baseline": "current_law",
      "status_effective": "pe_gap"
@@ -311164,7 +311164,7 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
      "us-6.2.1's qualifying car-loan interest holds one year of new loans rather than every loan taken out since 2024, so current law deducts $10.8B in TY2026 (measured): microcosm#1117 (A3)."
     ],
@@ -311185,7 +311185,7 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
       "us-6.2.1's qualifying car-loan interest holds one year of new loans rather than every loan taken out since 2024, so current law deducts $10.8B in TY2026 (measured): microcosm#1117 (A3)."
      ],
@@ -311460,7 +311460,8 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
     ],
     "baseline": "current_law",
@@ -311480,7 +311481,8 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
      ],
      "baseline": "current_law",
@@ -311608,7 +311610,8 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
      "Tip income in us-6.2.1 is too rare inside tipped occupations, so current law deducts $16.9B of tips in TY2026 (measured): microcosm#1117 (A2)."
     ],
@@ -311629,7 +311632,8 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
       "Tip income in us-6.2.1 is too rare inside tipped occupations, so current law deducts $16.9B of tips in TY2026 (measured): microcosm#1117 (A2)."
      ],
@@ -311830,7 +311834,7 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
     ],
     "baseline": "current_law",
@@ -311850,7 +311854,7 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
      ],
      "baseline": "current_law",
@@ -312055,7 +312059,7 @@
      "Not a clean holdout: us-6.2.1 (populace-us-2024-spm-20260915) calibrates to this line's CY2024 value in JCX-48-24 (jct.tax_expenditures.cy2024.traditional_ira_deduction: JCT $16.0B, PE $3.1B after calibration, -80%). FY2026-30 is out of sample only through growth and law changes.",
      "The above-the-line deductions under-mass against JCT's lines (an ALD-stack repeal scored -53% of the JCX line sum on Build P): microcosm#579.",
      "Concept: JCT's line is the net exclusion of pension contributions and earnings. PE removes only the contribution deduction, so untaxed earnings and taxed distributions are outside PE's number.",
-     "traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions), so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number."
+     "In PE-US 2.2.1 traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions) in every year, so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number. On PE-US main the base is ABLE contributions only from 2027 (policyengine-us#10590), so from TY2027 this small part belongs to the pinned release."
     ],
     "baseline": "current_law",
     "status_effective": "concept_mismatch",
@@ -312077,7 +312081,7 @@
       "Not a clean holdout: us-6.2.1 (populace-us-2024-spm-20260915) calibrates to this line's CY2024 value in JCX-48-24 (jct.tax_expenditures.cy2024.traditional_ira_deduction: JCT $16.0B, PE $3.1B after calibration, -80%). FY2026-30 is out of sample only through growth and law changes.",
       "The above-the-line deductions under-mass against JCT's lines (an ALD-stack repeal scored -53% of the JCX line sum on Build P): microcosm#579.",
       "Concept: JCT's line is the net exclusion of pension contributions and earnings. PE removes only the contribution deduction, so untaxed earnings and taxed distributions are outside PE's number.",
-      "traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions), so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number."
+      "In PE-US 2.2.1 traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions) in every year, so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number. On PE-US main the base is ABLE contributions only from 2027 (policyengine-us#10590), so from TY2027 this small part belongs to the pinned release."
      ],
      "baseline": "current_law",
      "status_effective": "concept_mismatch"
@@ -312494,7 +312498,7 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "JCT shows no saver's credit after TY2026 ('---' from FY2028; FY2027 is a quarter of TY2026), as SECURE 2.0's Saver's Match replaces it from 2027. PE-US 2.2.1 keeps the credit ($1.6B in TY2027, $1.8B in TY2026, measured), so rows that reach TY2027 are pe_gap: policyengine-us#5199."
+     "JCT shows no saver's credit after TY2026 ('---' from FY2028; FY2027 is a quarter of TY2026): from 2027 the section 25B credit covers only ABLE contributions by the designated beneficiary, and retirement savers get SECURE 2.0's Saver's Match (section 6433) instead. This is a gap in the pinned release, not in current PE-US. PE-US main has the 2027 rule: policyengine-us#10590 (merge 3fb8e8f672, 2026-11-03) limits the credit base to ABLE contributions from 2027, with a $2,100 cap, and keeps ABLE contributions in the TY2026 base, which 2.2.1 drops. us-6.2.1 pins PE-US 2.2.1 (September 2026), which predates it and keeps the full credit ($1.6B in TY2027, $1.8B in TY2026, measured), so rows that reach TY2027 are pe_gap for this release. policyengine-us#5199 stays open only for the Saver's Match, which PE-US doesn't model."
     ],
     "baseline": "current_law",
     "status_effective": "pe_gap",
@@ -312513,7 +312517,7 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "JCT shows no saver's credit after TY2026 ('---' from FY2028; FY2027 is a quarter of TY2026), as SECURE 2.0's Saver's Match replaces it from 2027. PE-US 2.2.1 keeps the credit ($1.6B in TY2027, $1.8B in TY2026, measured), so rows that reach TY2027 are pe_gap: policyengine-us#5199."
+      "JCT shows no saver's credit after TY2026 ('---' from FY2028; FY2027 is a quarter of TY2026): from 2027 the section 25B credit covers only ABLE contributions by the designated beneficiary, and retirement savers get SECURE 2.0's Saver's Match (section 6433) instead. This is a gap in the pinned release, not in current PE-US. PE-US main has the 2027 rule: policyengine-us#10590 (merge 3fb8e8f672, 2026-11-03) limits the credit base to ABLE contributions from 2027, with a $2,100 cap, and keeps ABLE contributions in the TY2026 base, which 2.2.1 drops. us-6.2.1 pins PE-US 2.2.1 (September 2026), which predates it and keeps the full credit ($1.6B in TY2027, $1.8B in TY2026, measured), so rows that reach TY2027 are pe_gap for this release. policyengine-us#5199 stays open only for the Saver's Match, which PE-US doesn't model."
      ],
      "baseline": "current_law",
      "status_effective": "pe_gap"
@@ -312785,7 +312789,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
-     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
     ],
     "baseline": "current_law",
     "status_effective": "pe_gap",
@@ -312803,7 +312807,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
-      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
      ],
      "baseline": "current_law",
      "status_effective": "pe_gap"
@@ -312855,7 +312859,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
-     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
     ],
     "baseline": "current_law",
     "status_effective": "pe_gap",
@@ -312873,7 +312877,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
-      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
      ],
      "baseline": "current_law",
      "status_effective": "pe_gap"
@@ -312925,7 +312929,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
-     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
     ],
     "baseline": "current_law",
     "status_effective": "pe_gap",
@@ -312943,7 +312947,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
-      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
      ],
      "baseline": "current_law",
      "status_effective": "pe_gap"
@@ -313070,7 +313074,7 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
      "us-6.2.1's qualifying car-loan interest holds one year of new loans rather than every loan taken out since 2024, so current law deducts $10.8B in TY2026 (measured): microcosm#1117 (A3)."
     ],
@@ -313091,7 +313095,7 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
       "us-6.2.1's qualifying car-loan interest holds one year of new loans rather than every loan taken out since 2024, so current law deducts $10.8B in TY2026 (measured): microcosm#1117 (A3)."
      ],
@@ -313366,7 +313370,8 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
     ],
     "baseline": "current_law",
@@ -313386,7 +313391,8 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
      ],
      "baseline": "current_law",
@@ -313514,7 +313520,8 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
      "Tip income in us-6.2.1 is too rare inside tipped occupations, so current law deducts $16.9B of tips in TY2026 (measured): microcosm#1117 (A2)."
     ],
@@ -313535,7 +313542,8 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
       "Tip income in us-6.2.1 is too rare inside tipped occupations, so current law deducts $16.9B of tips in TY2026 (measured): microcosm#1117 (A2)."
      ],
@@ -313736,7 +313744,7 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
     ],
     "baseline": "current_law",
@@ -313756,7 +313764,7 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
      ],
      "baseline": "current_law",
@@ -313961,7 +313969,7 @@
      "Not a clean holdout: us-6.2.1 (populace-us-2024-spm-20260915) calibrates to this line's CY2024 value in JCX-48-24 (jct.tax_expenditures.cy2024.traditional_ira_deduction: JCT $16.0B, PE $3.1B after calibration, -80%). FY2026-30 is out of sample only through growth and law changes.",
      "The above-the-line deductions under-mass against JCT's lines (an ALD-stack repeal scored -53% of the JCX line sum on Build P): microcosm#579.",
      "Concept: JCT's line is the net exclusion of pension contributions and earnings. PE removes only the contribution deduction, so untaxed earnings and taxed distributions are outside PE's number.",
-     "traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions), so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number."
+     "In PE-US 2.2.1 traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions) in every year, so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number. On PE-US main the base is ABLE contributions only from 2027 (policyengine-us#10590), so from TY2027 this small part belongs to the pinned release."
     ],
     "baseline": "current_law",
     "status_effective": "concept_mismatch",
@@ -313983,7 +313991,7 @@
       "Not a clean holdout: us-6.2.1 (populace-us-2024-spm-20260915) calibrates to this line's CY2024 value in JCX-48-24 (jct.tax_expenditures.cy2024.traditional_ira_deduction: JCT $16.0B, PE $3.1B after calibration, -80%). FY2026-30 is out of sample only through growth and law changes.",
       "The above-the-line deductions under-mass against JCT's lines (an ALD-stack repeal scored -53% of the JCX line sum on Build P): microcosm#579.",
       "Concept: JCT's line is the net exclusion of pension contributions and earnings. PE removes only the contribution deduction, so untaxed earnings and taxed distributions are outside PE's number.",
-      "traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions), so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number."
+      "In PE-US 2.2.1 traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions) in every year, so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number. On PE-US main the base is ABLE contributions only from 2027 (policyengine-us#10590), so from TY2027 this small part belongs to the pinned release."
      ],
      "baseline": "current_law",
      "status_effective": "concept_mismatch"
@@ -314619,7 +314627,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
-     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
     ],
     "baseline": "current_law",
     "status_effective": "pe_gap",
@@ -314637,7 +314645,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
-      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
      ],
      "baseline": "current_law",
      "status_effective": "pe_gap"
@@ -314689,7 +314697,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
-     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
     ],
     "baseline": "current_law",
     "status_effective": "pe_gap",
@@ -314707,7 +314715,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
-      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
      ],
      "baseline": "current_law",
      "status_effective": "pe_gap"
@@ -314759,7 +314767,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
-     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
     ],
     "baseline": "current_law",
     "status_effective": "pe_gap",
@@ -314777,7 +314785,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
-      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
      ],
      "baseline": "current_law",
      "status_effective": "pe_gap"
@@ -314904,7 +314912,7 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
      "us-6.2.1's qualifying car-loan interest holds one year of new loans rather than every loan taken out since 2024, so current law deducts $10.8B in TY2026 (measured): microcosm#1117 (A3)."
     ],
@@ -314925,7 +314933,7 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
       "us-6.2.1's qualifying car-loan interest holds one year of new loans rather than every loan taken out since 2024, so current law deducts $10.8B in TY2026 (measured): microcosm#1117 (A3)."
      ],
@@ -315200,7 +315208,8 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
     ],
     "baseline": "current_law",
@@ -315220,7 +315229,8 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
      ],
      "baseline": "current_law",
@@ -315348,7 +315358,8 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
      "Tip income in us-6.2.1 is too rare inside tipped occupations, so current law deducts $16.9B of tips in TY2026 (measured): microcosm#1117 (A2)."
     ],
@@ -315369,7 +315380,8 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
       "Tip income in us-6.2.1 is too rare inside tipped occupations, so current law deducts $16.9B of tips in TY2026 (measured): microcosm#1117 (A2)."
      ],
@@ -315570,7 +315582,7 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
     ],
     "baseline": "current_law",
@@ -315590,7 +315602,7 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
      ],
      "baseline": "current_law",
@@ -315795,7 +315807,7 @@
      "Not a clean holdout: us-6.2.1 (populace-us-2024-spm-20260915) calibrates to this line's CY2024 value in JCX-48-24 (jct.tax_expenditures.cy2024.traditional_ira_deduction: JCT $16.0B, PE $3.1B after calibration, -80%). FY2026-30 is out of sample only through growth and law changes.",
      "The above-the-line deductions under-mass against JCT's lines (an ALD-stack repeal scored -53% of the JCX line sum on Build P): microcosm#579.",
      "Concept: JCT's line is the net exclusion of pension contributions and earnings. PE removes only the contribution deduction, so untaxed earnings and taxed distributions are outside PE's number.",
-     "traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions), so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number."
+     "In PE-US 2.2.1 traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions) in every year, so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number. On PE-US main the base is ABLE contributions only from 2027 (policyengine-us#10590), so from TY2027 this small part belongs to the pinned release."
     ],
     "baseline": "current_law",
     "status_effective": "concept_mismatch",
@@ -315817,7 +315829,7 @@
       "Not a clean holdout: us-6.2.1 (populace-us-2024-spm-20260915) calibrates to this line's CY2024 value in JCX-48-24 (jct.tax_expenditures.cy2024.traditional_ira_deduction: JCT $16.0B, PE $3.1B after calibration, -80%). FY2026-30 is out of sample only through growth and law changes.",
       "The above-the-line deductions under-mass against JCT's lines (an ALD-stack repeal scored -53% of the JCX line sum on Build P): microcosm#579.",
       "Concept: JCT's line is the net exclusion of pension contributions and earnings. PE removes only the contribution deduction, so untaxed earnings and taxed distributions are outside PE's number.",
-      "traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions), so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number."
+      "In PE-US 2.2.1 traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions) in every year, so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number. On PE-US main the base is ABLE contributions only from 2027 (policyengine-us#10590), so from TY2027 this small part belongs to the pinned release."
      ],
      "baseline": "current_law",
      "status_effective": "concept_mismatch"
@@ -316453,7 +316465,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
-     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
     ],
     "baseline": "current_law",
     "status_effective": "pe_gap",
@@ -316471,7 +316483,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
-      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
      ],
      "baseline": "current_law",
      "status_effective": "pe_gap"
@@ -316523,7 +316535,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
-     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
     ],
     "baseline": "current_law",
     "status_effective": "pe_gap",
@@ -316541,7 +316553,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
-      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
      ],
      "baseline": "current_law",
      "status_effective": "pe_gap"
@@ -316593,7 +316605,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
-     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
     ],
     "baseline": "current_law",
     "status_effective": "pe_gap",
@@ -316611,7 +316623,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
-      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
      ],
      "baseline": "current_law",
      "status_effective": "pe_gap"
@@ -316738,7 +316750,7 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
      "us-6.2.1's qualifying car-loan interest holds one year of new loans rather than every loan taken out since 2024, so current law deducts $10.8B in TY2026 (measured): microcosm#1117 (A3)."
     ],
@@ -316759,7 +316771,7 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
       "us-6.2.1's qualifying car-loan interest holds one year of new loans rather than every loan taken out since 2024, so current law deducts $10.8B in TY2026 (measured): microcosm#1117 (A3)."
      ],
@@ -317034,7 +317046,8 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
     ],
     "baseline": "current_law",
@@ -317054,7 +317067,8 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
      ],
      "baseline": "current_law",
@@ -317182,7 +317196,8 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
      "Tip income in us-6.2.1 is too rare inside tipped occupations, so current law deducts $16.9B of tips in TY2026 (measured): microcosm#1117 (A2)."
     ],
@@ -317203,7 +317218,8 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
       "Tip income in us-6.2.1 is too rare inside tipped occupations, so current law deducts $16.9B of tips in TY2026 (measured): microcosm#1117 (A2)."
      ],
@@ -317404,7 +317420,7 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
     ],
     "baseline": "current_law",
@@ -317424,7 +317440,7 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
      ],
      "baseline": "current_law",
@@ -317629,7 +317645,7 @@
      "Not a clean holdout: us-6.2.1 (populace-us-2024-spm-20260915) calibrates to this line's CY2024 value in JCX-48-24 (jct.tax_expenditures.cy2024.traditional_ira_deduction: JCT $16.0B, PE $3.1B after calibration, -80%). FY2026-30 is out of sample only through growth and law changes.",
      "The above-the-line deductions under-mass against JCT's lines (an ALD-stack repeal scored -53% of the JCX line sum on Build P): microcosm#579.",
      "Concept: JCT's line is the net exclusion of pension contributions and earnings. PE removes only the contribution deduction, so untaxed earnings and taxed distributions are outside PE's number.",
-     "traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions), so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number."
+     "In PE-US 2.2.1 traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions) in every year, so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number. On PE-US main the base is ABLE contributions only from 2027 (policyengine-us#10590), so from TY2027 this small part belongs to the pinned release."
     ],
     "baseline": "current_law",
     "status_effective": "concept_mismatch",
@@ -317651,7 +317667,7 @@
       "Not a clean holdout: us-6.2.1 (populace-us-2024-spm-20260915) calibrates to this line's CY2024 value in JCX-48-24 (jct.tax_expenditures.cy2024.traditional_ira_deduction: JCT $16.0B, PE $3.1B after calibration, -80%). FY2026-30 is out of sample only through growth and law changes.",
       "The above-the-line deductions under-mass against JCT's lines (an ALD-stack repeal scored -53% of the JCX line sum on Build P): microcosm#579.",
       "Concept: JCT's line is the net exclusion of pension contributions and earnings. PE removes only the contribution deduction, so untaxed earnings and taxed distributions are outside PE's number.",
-      "traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions), so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number."
+      "In PE-US 2.2.1 traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions) in every year, so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number. On PE-US main the base is ABLE contributions only from 2027 (policyengine-us#10590), so from TY2027 this small part belongs to the pinned release."
      ],
      "baseline": "current_law",
      "status_effective": "concept_mismatch"
@@ -318140,7 +318156,7 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "JCT shows no saver's credit after TY2026 ('---' from FY2028; FY2027 is a quarter of TY2026), as SECURE 2.0's Saver's Match replaces it from 2027. PE-US 2.2.1 keeps the credit ($1.6B in TY2027, $1.8B in TY2026, measured), so rows that reach TY2027 are pe_gap: policyengine-us#5199."
+     "JCT shows no saver's credit after TY2026 ('---' from FY2028; FY2027 is a quarter of TY2026): from 2027 the section 25B credit covers only ABLE contributions by the designated beneficiary, and retirement savers get SECURE 2.0's Saver's Match (section 6433) instead. This is a gap in the pinned release, not in current PE-US. PE-US main has the 2027 rule: policyengine-us#10590 (merge 3fb8e8f672, 2026-11-03) limits the credit base to ABLE contributions from 2027, with a $2,100 cap, and keeps ABLE contributions in the TY2026 base, which 2.2.1 drops. us-6.2.1 pins PE-US 2.2.1 (September 2026), which predates it and keeps the full credit ($1.6B in TY2027, $1.8B in TY2026, measured), so rows that reach TY2027 are pe_gap for this release. policyengine-us#5199 stays open only for the Saver's Match, which PE-US doesn't model."
     ],
     "baseline": "current_law",
     "status_effective": "pe_gap",
@@ -318159,7 +318175,7 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "JCT shows no saver's credit after TY2026 ('---' from FY2028; FY2027 is a quarter of TY2026), as SECURE 2.0's Saver's Match replaces it from 2027. PE-US 2.2.1 keeps the credit ($1.6B in TY2027, $1.8B in TY2026, measured), so rows that reach TY2027 are pe_gap: policyengine-us#5199."
+      "JCT shows no saver's credit after TY2026 ('---' from FY2028; FY2027 is a quarter of TY2026): from 2027 the section 25B credit covers only ABLE contributions by the designated beneficiary, and retirement savers get SECURE 2.0's Saver's Match (section 6433) instead. This is a gap in the pinned release, not in current PE-US. PE-US main has the 2027 rule: policyengine-us#10590 (merge 3fb8e8f672, 2026-11-03) limits the credit base to ABLE contributions from 2027, with a $2,100 cap, and keeps ABLE contributions in the TY2026 base, which 2.2.1 drops. us-6.2.1 pins PE-US 2.2.1 (September 2026), which predates it and keeps the full credit ($1.6B in TY2027, $1.8B in TY2026, measured), so rows that reach TY2027 are pe_gap for this release. policyengine-us#5199 stays open only for the Saver's Match, which PE-US doesn't model."
      ],
      "baseline": "current_law",
      "status_effective": "pe_gap"
@@ -318654,7 +318670,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
-     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
     ],
     "baseline": "current_law",
     "status_effective": "pe_gap",
@@ -318672,7 +318688,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
-      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
      ],
      "baseline": "current_law",
      "status_effective": "pe_gap"
@@ -318725,7 +318741,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
-     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026).",
+     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026).",
      "The printed 2026-30 total adds the Corporations cells, which have no PE counterpart."
     ],
     "baseline": "current_law",
@@ -318744,7 +318760,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
-      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026).",
+      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026).",
       "The printed 2026-30 total adds the Corporations cells, which have no PE counterpart."
      ],
      "baseline": "current_law",
@@ -318797,7 +318813,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
-     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
     ],
     "baseline": "current_law",
     "status_effective": "pe_gap",
@@ -318815,7 +318831,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
-      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
      ],
      "baseline": "current_law",
      "status_effective": "pe_gap"
@@ -318868,7 +318884,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
-     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026).",
+     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026).",
      "The printed 2026-30 total adds the Corporations cells, which have no PE counterpart."
     ],
     "baseline": "current_law",
@@ -318887,7 +318903,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
-      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026).",
+      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026).",
       "The printed 2026-30 total adds the Corporations cells, which have no PE counterpart."
      ],
      "baseline": "current_law",
@@ -318940,7 +318956,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
-     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
     ],
     "baseline": "current_law",
     "status_effective": "pe_gap",
@@ -318958,7 +318974,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
-      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
+      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026)."
      ],
      "baseline": "current_law",
      "status_effective": "pe_gap"
@@ -319011,7 +319027,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
-     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026).",
+     "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026).",
      "The printed 2026-30 total adds the Corporations cells, which have no PE counterpart."
     ],
     "baseline": "current_law",
@@ -319030,7 +319046,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
-      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026).",
+      "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE $72.6B in FY2026).",
       "The printed 2026-30 total adds the Corporations cells, which have no PE counterpart."
      ],
      "baseline": "current_law",
@@ -319234,7 +319250,7 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
      "us-6.2.1's qualifying car-loan interest holds one year of new loans rather than every loan taken out since 2024, so current law deducts $10.8B in TY2026 (measured): microcosm#1117 (A3)."
     ],
@@ -319255,7 +319271,7 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
       "us-6.2.1's qualifying car-loan interest holds one year of new loans rather than every loan taken out since 2024, so current law deducts $10.8B in TY2026 (measured): microcosm#1117 (A3)."
      ],
@@ -319754,7 +319770,8 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
     ],
     "baseline": "current_law",
@@ -319774,7 +319791,8 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
      ],
      "baseline": "current_law",
@@ -319978,7 +319996,8 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
      "Tip income in us-6.2.1 is too rare inside tipped occupations, so current law deducts $16.9B of tips in TY2026 (measured): microcosm#1117 (A2)."
     ],
@@ -319999,7 +320018,8 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
       "Tip income in us-6.2.1 is too rare inside tipped occupations, so current law deducts $16.9B of tips in TY2026 (measured): microcosm#1117 (A2)."
      ],
@@ -320349,7 +320369,7 @@
     "computed_at": "2026-12-10T22:44:59.469387+00:00",
     "annotations": [
      "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-     "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+     "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
      "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
     ],
     "baseline": "current_law",
@@ -320369,7 +320389,7 @@
      "computed_at": "2026-12-10T22:44:59.469387+00:00",
      "annotations": [
       "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
-      "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+      "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
       "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586."
      ],
      "baseline": "current_law",
@@ -320724,7 +320744,7 @@
      "Not a clean holdout: us-6.2.1 (populace-us-2024-spm-20260915) calibrates to this line's CY2024 value in JCX-48-24 (jct.tax_expenditures.cy2024.traditional_ira_deduction: JCT $16.0B, PE $3.1B after calibration, -80%). FY2026-30 is out of sample only through growth and law changes.",
      "The above-the-line deductions under-mass against JCT's lines (an ALD-stack repeal scored -53% of the JCX line sum on Build P): microcosm#579.",
      "Concept: JCT's line is the net exclusion of pension contributions and earnings. PE removes only the contribution deduction, so untaxed earnings and taxed distributions are outside PE's number.",
-     "traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions), so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number."
+     "In PE-US 2.2.1 traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions) in every year, so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number. On PE-US main the base is ABLE contributions only from 2027 (policyengine-us#10590), so from TY2027 this small part belongs to the pinned release."
     ],
     "baseline": "current_law",
     "status_effective": "concept_mismatch",
@@ -320746,7 +320766,7 @@
       "Not a clean holdout: us-6.2.1 (populace-us-2024-spm-20260915) calibrates to this line's CY2024 value in JCX-48-24 (jct.tax_expenditures.cy2024.traditional_ira_deduction: JCT $16.0B, PE $3.1B after calibration, -80%). FY2026-30 is out of sample only through growth and law changes.",
       "The above-the-line deductions under-mass against JCT's lines (an ALD-stack repeal scored -53% of the JCX line sum on Build P): microcosm#579.",
       "Concept: JCT's line is the net exclusion of pension contributions and earnings. PE removes only the contribution deduction, so untaxed earnings and taxed distributions are outside PE's number.",
-      "traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions), so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number."
+      "In PE-US 2.2.1 traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions) in every year, so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number. On PE-US main the base is ABLE contributions only from 2027 (policyengine-us#10590), so from TY2027 this small part belongs to the pinned release."
      ],
      "baseline": "current_law",
      "status_effective": "concept_mismatch"
@@ -320803,7 +320823,7 @@
      "Not a clean holdout: us-6.2.1 (populace-us-2024-spm-20260915) calibrates to this line's CY2024 value in JCX-48-24 (jct.tax_expenditures.cy2024.traditional_ira_deduction: JCT $16.0B, PE $3.1B after calibration, -80%). FY2026-30 is out of sample only through growth and law changes.",
      "The above-the-line deductions under-mass against JCT's lines (an ALD-stack repeal scored -53% of the JCX line sum on Build P): microcosm#579.",
      "Concept: JCT's line is the net exclusion of pension contributions and earnings. PE removes only the contribution deduction, so untaxed earnings and taxed distributions are outside PE's number.",
-     "traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions), so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number."
+     "In PE-US 2.2.1 traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions) in every year, so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number. On PE-US main the base is ABLE contributions only from 2027 (policyengine-us#10590), so from TY2027 this small part belongs to the pinned release."
     ],
     "baseline": "current_law",
     "status_effective": "concept_mismatch",
@@ -320825,7 +320845,7 @@
       "Not a clean holdout: us-6.2.1 (populace-us-2024-spm-20260915) calibrates to this line's CY2024 value in JCX-48-24 (jct.tax_expenditures.cy2024.traditional_ira_deduction: JCT $16.0B, PE $3.1B after calibration, -80%). FY2026-30 is out of sample only through growth and law changes.",
       "The above-the-line deductions under-mass against JCT's lines (an ALD-stack repeal scored -53% of the JCX line sum on Build P): microcosm#579.",
       "Concept: JCT's line is the net exclusion of pension contributions and earnings. PE removes only the contribution deduction, so untaxed earnings and taxed distributions are outside PE's number.",
-      "traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions), so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number."
+      "In PE-US 2.2.1 traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions) in every year, so this world also removes $0.0B of saver's credit in TY2026 (measured), which is part of PE's number. On PE-US main the base is ABLE contributions only from 2027 (policyengine-us#10590), so from TY2027 this small part belongs to the pinned release."
      ],
      "baseline": "current_law",
      "status_effective": "concept_mismatch"

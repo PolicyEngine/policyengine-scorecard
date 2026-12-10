@@ -36,8 +36,18 @@
     "seniors"
    ],
    "rows": "all",
-   "text": "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+   "text": "PE current law matches JCT's: in PE-US 2.2.1 the deduction is in both deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
    "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (current_law)"
+  },
+  {
+   "id": "obbba_main_10397",
+   "lines": [
+    "tips",
+    "overtime"
+   ],
+   "rows": "all",
+   "text": "PE-US main reaches the same current law differently: tips and overtime stay in both deduction lists in every year, and their own in_effect parameters end them after 2028 (policyengine-us#10397, merge 239a65a6e6, 2026-10-31). In 2.2.1 the variables keep computing after 2028 but are out of the federal lists, so federal income tax is the same.",
+   "basis": "GitHub pull request PolicyEngine/policyengine-us#10397, merge commit 239a65a6e6c408a288dde32051f59b4bb6324882; engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (current_law, toggles)"
   },
   {
    "id": "microcosm_586",
@@ -125,8 +135,8 @@
     "trad_ira"
    ],
    "rows": "all",
-   "text": "traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions), so this world also removes {ira_savers_loss} of saver's credit in TY2026 (measured), which is part of PE's number.",
-   "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (side_effects.trad_ira_savers_credit_change)"
+   "text": "In PE-US 2.2.1 traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions) in every year, so this world also removes {ira_savers_loss} of saver's credit in TY2026 (measured), which is part of PE's number. On PE-US main the base is ABLE contributions only from 2027 (policyengine-us#10590), so from TY2027 this small part belongs to the pinned release.",
+   "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (side_effects.trad_ira_savers_credit_change); GitHub pull request PolicyEngine/policyengine-us#10590, merge commit 3fb8e8f6723f7d0ca04055e94f86d264d4f1ae4f"
   },
   {
    "id": "hsa_concept",
@@ -190,8 +200,8 @@
     "savers"
    ],
    "rows": "all",
-   "text": "JCT shows no saver's credit after TY2026 ('---' from FY2028; FY2027 is a quarter of TY2026), as SECURE 2.0's Saver's Match replaces it from 2027. PE-US 2.2.1 keeps the credit ({savers_ty2027} in TY2027, {savers_ty2026} in TY2026, measured), so rows that reach TY2027 are pe_gap: policyengine-us#5199.",
-   "basis": "GitHub issue PolicyEngine/policyengine-us#5199"
+   "text": "JCT shows no saver's credit after TY2026 ('---' from FY2028; FY2027 is a quarter of TY2026): from 2027 the section 25B credit covers only ABLE contributions by the designated beneficiary, and retirement savers get SECURE 2.0's Saver's Match (section 6433) instead. This is a gap in the pinned release, not in current PE-US. PE-US main has the 2027 rule: policyengine-us#10590 (merge 3fb8e8f672, 2026-11-03) limits the credit base to ABLE contributions from 2027, with a $2,100 cap, and keeps ABLE contributions in the TY2026 base, which 2.2.1 drops. us-6.2.1 pins PE-US 2.2.1 (September 2026), which predates it and keeps the full credit ({savers_ty2027} in TY2027, {savers_ty2026} in TY2026, measured), so rows that reach TY2027 are pe_gap for this release. policyengine-us#5199 stays open only for the Saver's Match, which PE-US doesn't model.",
+   "basis": "GitHub pull request PolicyEngine/policyengine-us#10590, merge commit 3fb8e8f6723f7d0ca04055e94f86d264d4f1ae4f (2026-11-03; not in the 2.2.1 pin, whose qualified_retirement_savings_contributions.yaml has no 2027 entry); GitHub issue PolicyEngine/policyengine-us#5199 (Saver's Match); measured: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (baseline_totals.savers_credit)"
   },
   {
    "id": "salt_current_law",
@@ -210,8 +220,8 @@
     "charitable_other"
    ],
    "rows": "all",
-   "text": "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE {charitable_fy2026} in FY2026).",
-   "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (engine_metadata: charitable_deduction)"
+   "text": "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE {charitable_fy2026} in FY2026).",
+   "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (engine_metadata: charitable_deduction); GitHub pull request PolicyEngine/policyengine-us#10192, merge commit 6983b160fa"
   },
   {
    "id": "charitable_corporate_total",
