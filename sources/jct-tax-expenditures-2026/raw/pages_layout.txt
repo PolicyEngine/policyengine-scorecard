@@ -1,0 +1,578 @@
+=== PDF page 3 (printed page 1) ===
+                                              INTRODUCTION
+
+       Tax expenditure analysis can help policymakers and the public understand the ways in
+which government revenues are spent and the tax and economic policy consequences that follow
+from the implicit or explicit choices made in fashioning legislation. This report 1 on tax
+expenditures for fiscal years 2026-2030 is prepared by the staff of the Joint Committee on
+Taxation (“Joint Committee staff”) for the House Committee on Ways and Means and the Senate
+Committee on Finance. The report also is submitted to the House and Senate Committees on the
+Budget.
+
+        As in the case of earlier reports, 2 this report compares the Joint Committee staff’s
+methodology for estimating tax expenditures with that of the Office of Tax Analysis in the
+Department of the Treasury (the “Treasury”). The Treasury most recently updated its estimates
+of tax expenditures for fiscal years 2025-2035 on December 16, 2025. 3 The lists of tax
+expenditures in this Joint Committee staff report and the Administration’s budgetary statement
+overlap considerably; the differences are discussed in Part I of this report under the heading
+“Comparisons with Treasury.”
+
+        The Joint Committee staff has made its estimates (as shown in Table 1) based on the
+provisions in Federal tax law enacted through September 30, 2026. In general, expired or
+repealed provisions are not listed. 4 Proposed extensions or modifications of expiring provisions
+are not included until they have been enacted into law. The tax expenditure calculations in this
+report are based on the February 2026 Congressional Budget Office (“CBO”) revenue baseline
+and Joint Committee staff projections of the gross income, deductions, and expenditures of
+individuals and corporations.
+
+       Part I of this report contains a discussion of the concept of tax expenditures; Part II is a
+discussion of the measurement of tax expenditures; and Part III contains various tax expenditure
+estimates. Estimates of tax expenditures for fiscal years 2026-2030 are presented in Table 1.
+Table 2 shows the distribution of tax returns by income class, and Table 3 shows distributions of
+selected individual tax expenditures by income class.
+
+
+
+
+         1
+          This report may be cited as follows: Joint Committee on Taxation, Estimates of Federal Tax
+Expenditures for Fiscal Years 2026-2030 (JCX-56-26), December 8, 2026. This document can also be found on the
+Joint Committee on Taxation website at www.jct.gov. Unless otherwise stated, all section references are to the
+Internal Revenue Code of 1986, as amended.
+         2
+            The Joint Committee staff prepared its first report on estimates of Federal tax expenditures in 1972 (JCS-
+28-72), covering fiscal years 1967-1971. Reports typically cover every five-year period since fiscal years 1977-
+1981 (JCS-10-77). A complete collection of these reports on estimates of Federal tax expenditures, including this
+report, is available at https://www.jct.gov/publications/?it=content&category name=Tax%20Expenditures.
+         3
+          Department of the Treasury, Tax Expenditures Fiscal Year 2027, December 16, 2025, available at
+https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2027.pdf.
+         4
+             See the discussion of expired and repealed provisions in Part I.
+
+
+
+                                                          1
+=== PDF page 15 (printed page 13) ===
+                        II. MEASUREMENT OF TAX EXPENDITURES
+
+Tax expenditure calculations generally
+
+        A tax expenditure is measured as the difference between tax liability under present law
+and the tax liability that would result from a redetermination of tax without benefit of the tax
+expenditure provision. 31 Taxpayer behavior is assumed to remain unchanged for tax expenditure
+estimate purposes. 32 This assumption is made to simplify the calculation and conform to the
+presentation of government outlays. This approach to tax expenditure measurement contrasts
+with the approach taken in revenue estimating: all Joint Committee staff revenue estimates
+reflect anticipated taxpayer behavior.
+
+         The tax expenditure calculations in this report are based on the February 2026 CBO
+revenue baseline and Joint Committee staff projections of the gross income, deductions, and
+expenditures of individuals and corporations. These projections are used to compute tax
+liabilities for the present-law revenue baseline and tax liabilities for the alternative baseline that
+assumes that the tax expenditure provision does not exist.
+
+        Internal Revenue Service (“IRS”) statistics from recent tax returns are used to develop
+projections of the tax credits, deductions, and exclusions claimed (or denied in the case of
+negative tax expenditures) under the present-law baseline.33 These IRS statistics show the actual
+usage of the various tax expenditure provisions. In the case of some tax expenditures, such as
+the earned income credit, there is evidence that some taxpayers are not claiming all the benefits
+to which they are entitled, while others are filing claims that exceed their entitlements. The tax
+expenditure calculations in this report are based on projections of actual claims under the various
+tax provisions, not the potential tax benefits to which taxpayers are entitled.
+
+       Some tax expenditure calculations are partly based on statistics for income, deductions,
+and expenses for prior years. Accelerated depreciation is an example. Estimates for this tax
+expenditure are based on the difference between tax depreciation deductions under present law
+and the deductions that would have been claimed in the current year if investments in the current
+
+         31
+            An alternative way to measure tax expenditures is to express their values in terms of “outlay
+equivalents.” An outlay equivalent is the dollar size of a direct spending program that would provide taxpayers with
+net benefits that would equal what they now receive from a tax expenditure. For positive tax expenditures, the
+major difference between outlay equivalents and the tax expenditure calculations presented here is accounting for
+whether a tax expenditure converted into an outlay payment would itself be taxable, so that a gross-up might be
+needed to deliver the equivalent after-tax benefits.
+         32
+            An exception to this absence of behavior in tax expenditure calculations is that a taxpayer is assumed to
+make simple additions or deletions in filing tax forms, what the Joint Committee staff refers to as “tax form
+behavior.” For example, as noted above, if the exclusion for employer-paid health insurance were repealed,
+taxpayers would be allowed to claim the next best tax treatment for the previously excluded insurance. This next
+best tax treatment could be the inclusion of the employer-paid health insurance as an itemized medical deduction on
+Schedule A (Form 1040). Similarly, a taxpayer that is eligible for one of two alternative credits is assumed to file
+for the second credit if the first credit is eliminated.
+
+          See Joint Committee on Taxation, Estimating Changes in the Federal Individual Income Tax:
+         33
+
+Description of the Individual Tax Model (JCX-48-23), October 30, 2023.
+
+
+
+                                                        13
+=== PDF page 16 (printed page 14) ===
+year and all prior years had been depreciated using the alternative (normal income tax law)
+depreciation system.
+
+       Each tax expenditure is calculated separately, under the assumption that all other tax
+expenditures remain in the Code. If two or more tax expenditures were estimated
+simultaneously, the total change in tax liability could be smaller or larger than the sum of the
+amounts shown for each item separately as a result of interactions among the tax expenditure
+provisions. 34
+
+        Year-to-year differences in the calculations for each tax expenditure reflect changes in
+tax law. These changes include phaseouts of tax expenditure provisions and changes that alter
+the definition of the normal income tax structure, such as the tax rate schedule and the amount of
+the standard deduction. For example, the dollar level of tax expenditures tends to increase and
+decrease as tax rates increase and decrease, respectively, without any other changes in law.
+Some of the calculations for this tax expenditure report may differ from estimates made in
+previous years because of changes in law and economic conditions, the availability of better data,
+and improved measurement techniques.
+
+        If a tax expenditure provision were eliminated, Congress might choose to continue
+financial assistance through other means rather than terminate all Federal assistance for the
+activity. If a replacement spending program were enacted, the higher revenues received as a
+result of the elimination of a tax expenditure might not represent a net budget gain. A
+replacement program could involve direct expenditures, direct loans or loan guarantees,
+regulatory activity, a mandate, a different form of tax expenditure, or a general reduction in tax
+rates. The Joint Committee staff’s estimates of tax expenditures do not anticipate such policy
+responses.
+
+Tax expenditures versus revenue estimates
+
+        A tax expenditure calculation differs from a revenue estimate for the repeal of the tax
+expenditure provision in four ways. First, unlike revenue estimates, tax expenditure calculations
+do not incorporate the effects of the behavioral changes that are anticipated to occur in response
+to the repeal of a tax expenditure provision.35 Second, some of the tax provisions that provide an
+exclusion from income also apply to the FICA tax base. Thus, the repeal of the income tax
+provision would automatically increase FICA tax revenues as well as income tax revenues. This
+FICA effect would be reflected in revenue estimates but is not considered in tax expenditure
+calculations. There may also be interactions between income tax provisions and other Federal
+taxes such as excise taxes and the estate and gift tax.
+
+
+         See Leonard E. Burman, Christopher Geissler, and Eric J. Toder, “How Big Are Total Individual Income
+        34
+
+Tax Expenditures, and Who Benefits from Them?” American Economic Review, vol. 98, no. 2, May 2008.
+        35
+            Some of these behavioral changes would be expected to have a significant impact on a revenue estimate
+as compared to the tax expenditure calculation. For instance, the tax expenditure for nonrecognition of in-kind
+distributions by regulated investment companies in redemption of their stock (sec. 852(b)(6)) assumes no change in
+taxpayer behavior (i.e., that regulated investment companies would continue their current level of in-kind
+distributions in redemption of stock, even when such in-kind distributions would be taxable).
+
+
+
+                                                       14
+=== PDF page 17 (printed page 15) ===
+         Third, tax expenditure calculations are concerned with changes in the reported tax
+liabilities of taxpayers. 36 Because tax expenditure analysis focuses on tax liabilities as opposed
+to Federal government tax receipts, there is no concern for the short-term timing of tax
+payments. Revenue estimates are concerned with changes in Federal tax receipts that are
+affected by the timing of all tax payments. If a tax expenditure were repealed, it is likely that the
+repeal would be made effective for taxable years beginning after a certain date. Because most
+individual taxpayers have taxable years that coincide with the calendar year, the repeal of a
+provision affecting the individual income tax most likely would be effective for taxable years
+beginning after December 31 of a certain year. However, the Federal government’s fiscal year
+begins October 1. Thus, the revenue estimate for repeal of a provision would show a smaller
+revenue gain in the first fiscal year than in subsequent fiscal years, because the repeal would be
+effective a few months after the start of the Federal government’s fiscal year. The revenue
+estimate might also reflect some delay in the timing of the revenue gains as a result of the
+taxpayer tendency to postpone or forgo changes in tax withholding and estimated tax payments,
+and very often the repeal or modification of a tax provision includes transition relief that would
+not be captured in a tax expenditure calculation.
+
+        Fourth, revenue estimates consider the role of carryovers when allocating effects across
+fiscal years. It is common for taxpayers to be unable to fully use the tax benefits associated with
+a credit, deduction, or income loss in a given taxable year, requiring them to carry over the
+benefit to a past or future taxable year. Carryovers are primarily necessitated when a taxpayer is
+in a loss position. Tax expenditure estimates do not consider the role of carryovers, and instead
+attribute effects to the year of the taxpayer activity that gives rise to the tax expenditure.
+
+Quantitatively de minimis tax expenditures
+
+        The following tax provisions are viewed as tax expenditures by the Joint Committee staff
+but are not listed in Table 1 because the estimated revenue losses (or, in the case of negative tax
+expenditures, the estimated revenue gains) are below the de minimis amount ($250 million over
+the five fiscal years 2026-2030). A provision that is a negative tax expenditure is indicated by
+the symbol “ * ”.
+
+International affairs
+
+        —Certain gambling winnings of nonresident aliens (sec. 871(j))
+
+        —Ship or aircraft operation income of nonresident aliens (sec. 872(b)(1) and (2))
+
+        —Certain exchange or training programs compensation (sec. 872(b)(3))
+
+        —Bond income of residents of the Ryukyu Islands (sec. 872(b)(4))
+
+        —Parimutuel wagering income (sec. 872(b)(5))
+
+
+        36
+           Reported tax liabilities may reflect compliance issues, and thus calculations of tax expenditures reflect
+existing compliance issues.
+
+
+
+                                                        15
+=== PDF page 27 (printed page 25) ===
+                                                      Table 1.--Tax Expenditure Estimates By Budget Function, Fiscal Years 2026 - 2030 [1]
+
+                                                                                                         [Billions of Dollars]
+
+                                                                                                                        Corporations                                Individuals                   Total
+                                              Function                                                       2026     2027    2028       2029    2030    2026     2027    2028    2029    2030    2026-30
+
+     Treatment of income from exploration and mining of natural
+      resources as qualifying income under the publicly-traded
+      partnership rules.............................................................................            ---     ---        ---     ---     ---     0.1     0.1     0.1     0.1     0.1        0.4
+     Agriculture
+     Two-year carryback period for net operating losses attributable
+      to farming......................................................................................         0.3     0.3        0.3     0.3     0.4      0.1     0.1     0.1     0.1     0.1        2.1
+     Expensing of soil and water conservation expenditures...................                                  [3]     [3]        [3]     [3]     [3]      0.1     0.1     0.1     0.1     0.1        0.5
+     Expensing by farmers for fertilizer and soil conditioner costs..........                                  [3]     [3]        [3]     [3]     [3]      0.1     0.1     0.1     0.1     0.2        0.6
+     Income averaging for farmers and fishermen...................................                              ---     ---        ---     ---     ---     0.3     0.3     0.3     0.3     0.3        1.6
+25   Commerce and Housing
+     Reduced rates of tax on dividends and long-term capital gains........                                     ---      ---        ---     ---     ---   252.2 247.3 247.5 253.8 262.5            1,263.3
+     Credit for low-income housing .......................................................                   15.8     17.2       18.8    20.4    22.1      0.2   0.2   0.2   0.2   0.3               95.4
+     Credit for employer-paid FICA taxes on tips...................................                           0.9      0.9        1.0     1.0     1.1      1.9   2.0   2.2   2.3   2.3               15.6
+     Credit for rehabilitation of historic structures...................................                      0.8      0.9        0.9     1.0     1.0      0.4   0.5   0.5   0.5   0.5                7.0
+     Deduction for tips............................................................................            ---      ---        ---     ---     ---     8.5   8.8   9.3   2.4    ---              29.0
+     Deduction for overtime pay.............................................................                   ---      ---        ---     ---     ---    27.2 27.3 28.1     7.1    ---              89.7
+     Exclusion of capital gains on sales of principal residences..............                                 ---      ---        ---     ---     ---    53.8 61.0 65.6 68.9 72.9                  322.2
+     Exclusion of interest on State and local government qualified
+      private activity bonds for rental housing........................................                        0.3     0.3        0.3     0.3     0.3      1.7     1.8     1.8     1.9     1.9       10.8
+     Exclusion of interest on State and local government qualified
+      private activity bonds for owner-occupied housing [6]..................                                  0.2     0.2        0.2     0.2     0.2      1.0     1.1     1.1     1.1     1.2        6.5
+     Exclusion of interest on State and local government
+      small-issue qualified private activity bonds....................................                         [3]      [3]       [3]      [3]     [3]     0.1     0.1     0.1     0.1     0.1        0.5
+     Limitation on deduction for FDIC premiums*.................................                              -1.9     -2.0      -2.0     -2.0    -2.0      ---     ---     ---     ---     ---      -9.9
+     Deduction for mortgage interest on owner-occupied
+      residences......................................................................................          ---     ---        ---     ---     ---    52.9    53.4    54.0    54.8    37.5      252.6
+     Limitation on net interest deduction to 30 percent of adjusted
+      taxable income*.............................................................................           -10.3    -12.5   -13.6      -13.5   -13.6    -1.0    -1.2    -1.3    -1.3    -1.3      -69.8
+=== PDF page 28 (printed page 26) ===
+                                                      Table 1.--Tax Expenditure Estimates By Budget Function, Fiscal Years 2026 - 2030 [1]
+
+                                                                                                          [Billions of Dollars]
+
+                                                                                                                        Corporations                                Individuals                   Total
+                                              Function                                                        2026     2027    2028       2029    2030    2026    2027    2028    2029    2030    2026-30
+
+     Depreciation of equipment in excess of the alternative
+      depreciation system [5]..................................................................               38.3     38.5       37.3    35.5    33.6    27.2    26.9    26.0    24.5    23.1      310.9
+     Depreciation of rental housing in excess of alternative
+      depreciation system........................................................................               0.6     0.5        0.4     0.4     0.3     5.4     4.7     4.1     3.4     2.7       22.5
+     Depreciation of buildings other than rental housing in
+      excess of alternative depreciation system.......................................                          6.2     9.9       10.1    10.2    10.2     6.4    10.0    10.2    10.3    10.3       93.8
+     Limit net operating loss deduction*.................................................                      -0.7    -0.7       -0.8    -0.9    -1.0    -0.2    -0.2    -0.2    -0.3    -0.4       -5.4
+     Insurance companies (other than life insurance companies)
+      two-year net operating loss carryback............................................                         4.4     4.6        4.8     5.0     5.2      ---     ---     ---     ---     ---      23.9
+26   Expensing under section 179 of depreciable business
+      property.........................................................................................         0.7     0.6        0.6     0.6     0.5     5.0     4.9     4.5     4.2     4.1       25.7
+     Expensing of magazine circulation expenditures.............................                                0.1     0.1        0.1     0.1     0.1     0.1     0.1     0.1     0.1     0.1        0.8
+     Amortization of business startup costs.............................................                        [3]     [3]        [3]     [3]     [3]     0.2     0.2     0.2     0.2     0.2        1.3
+     Expensing of costs to remove architectural and transportation
+      barriers to the handicapped and elderly..........................................                         [3]     [3]        [3]     [3]     [3]     [3]     [3]     [3]     [3]     [3]        0.3
+     Deduction for qualified business income..........................................                           ---     ---        ---     ---     ---   79.2    81.9    82.9    84.8    87.4      416.3
+     Distributions in redemption of stock to pay various taxes
+      imposed at death............................................................................               ---     ---        ---     ---     ---    0.1     0.1     0.1     0.1     0.1        0.5
+     Cash accounting, other than agriculture...........................................                         0.6     0.6        0.6     0.6     0.7     2.7     2.8     2.9     3.0     3.1       17.6
+     Deferral of certain advance payments..............................................                         1.5     1.6        1.6     1.7     1.7     0.5     0.5     0.5     0.5     0.5       10.6
+     Deferral of gain on non-dealer installment sales..............................                             5.3     5.6        5.9     6.3     6.6     1.5     1.6     1.6     1.7     1.8       37.9
+     Nonrecognition of in-kind distributions by regulated investment
+      companies......................................................................................           1.5     1.7        1.8     2.0     2.1    38.0    41.9    46.0    50.3    55.0      240.2
+     Completed contract rules.................................................................                  1.2     1.1        1.1     1.1     1.1     0.6     0.5     0.4     0.3     0.3        7.7
+     Limitation on passthrough business losses in excess of
+      $500,000/$250,000 (inflation adjusted)*.......................................                             ---     ---       ---      ---     ---   -2.6    -2.3    -1.8    -1.5    -1.4       -9.6
+     Inventory methods and valuation:
+         Last in first out............................................................................          1.6     1.6        1.6     1.6     1.6     0.4     0.4     0.4     0.4     0.4       10.0
+         Lower of cost or market..............................................................                  0.1     0.1        0.1     0.1     0.3     [3]     [3]     [3]     [3]     [3]        0.7
+=== PDF page 29 (printed page 27) ===
+                                                        Table 1.--Tax Expenditure Estimates By Budget Function, Fiscal Years 2026 - 2030 [1]
+
+                                                                                                            [Billions of Dollars]
+
+                                                                                                                          Corporations                                Individuals                   Total
+                                                Function                                                        2026     2027    2028      2029    2030    2026    2027    2028     2029    2030    2026-30
+
+      Exemption of credit union income...................................................                         3.2     3.3       3.4     3.6     3.9      ---     ---     ---      ---     ---      17.3
+      Special treatment of life insurance company reserves......................                                  3.3     3.4       3.4     3.5     3.6      ---     ---     ---      ---     ---      17.2
+      Tax-exempt status and election to be taxed only on investment
+       income for certain small property and casualty insurance
+       companies......................................................................................            0.8     0.8       0.9     0.9     1.0     0.2     0.3     0.3      0.3     0.3        5.8
+      Proration for property and casualty insurance
+       companies......................................................................................            0.4     0.4       0.4     0.4     0.4      ---     ---     ---      ---     ---       2.0
+      Special deduction for Blue Cross and Blue Shield companies.........                                         0.3     0.3       0.4     0.4     0.4      ---     ---     ---      ---     ---       1.8
+      Interest rate and discounting period assumptions for
+27     reserves of property and casualty insurance companies.................                                     1.8     1.9       2.1     2.4     2.6      ---     ---     ---      ---     ---      10.8
+      Exclusion of capital gains at death...................................................                       ---     ---       ---     ---     ---   77.6    80.7    82.3     85.3    90.3      416.2
+      Carryover basis of appreciated property transferred by gift.............                                     ---     ---       ---     ---     ---   10.9    14.0    14.9     15.1    15.7       70.6
+      Deferral of gain on like-kind exchanges..........................................                           3.1     3.1       2.9     2.9     2.9    10.0     9.9     9.4      9.1     9.1       62.4
+      Exclusion of gain from certain small business stock........................                                  ---     ---       ---     ---     ---    6.5     6.8     7.0      7.7     9.2       37.2
+      Deduction for premiums for qualified mortgage insurance..............                                        ---     ---       ---     ---     ---    0.9     1.2     1.3      1.3     1.0        5.7
+      Deduction for interest on personal vehicle loans..............................                               ---     ---       ---     ---     ---    3.8     5.2     6.1      1.6      ---      16.7
+      Exclusion for agricultural loan interest.............................................                        ---     ---       ---     ---     ---    0.1     0.1     0.1      0.2     0.2        0.7
+      Income recognition rule for gain or loss from section 1256
+       contracts.........................................................................................         0.1     0.1       0.1     0.1     0.1      2.7     2.7     2.7      2.8     2.9      14.5
+      Exemptions from imputed interest rules...........................................                           [3]     [3]       [3]     [3]     [3]      1.3     1.4     1.4      1.5     1.6       7.2
+      Surtax on net investment income*...................................................                          ---     ---       ---     ---     ---   -61.4   -61.4   -62.4    -64.7   -67.4    -317.3
+      Minimum rate of interest for certain determinations related to life
+       insurance contracts.........................................................................               0.1     0.1       0.1     0.1     0.2      0.2     0.2     0.2      0.2     0.3       1.7
+      Limitation on deductibility of wagering losses*...............................                               ---     ---       ---     ---     ---    -0.1    -0.2    -0.2     -0.2    -0.2      -0.8
+     Transportation
+      Treatment of employer-paid transportation benefits (parking,
+       van pools, transit passes, and black car services)...........................                             -3.5    -3.6       -3.7   -3.9    -4.0     9.2     9.6    10.0     10.3    10.7       31.2
+=== PDF page 30 (printed page 28) ===
+                                                        Table 1.--Tax Expenditure Estimates By Budget Function, Fiscal Years 2026 - 2030 [1]
+
+                                                                                                              [Billions of Dollars]
+
+                                                                                                                              Corporations                                      Individuals                         Total
+                                                Function                                                          2026      2027     2028      2029     2030       2026      2027     2028      2029     2030      2026-30
+
+      Exclusion of interest on State and local government qualified
+        private activity bonds for private airports, spaceports, docks, and
+        mass-commuting facilities..............................................................                     0.2       0.2      0.2       0.2      0.2        1.1       1.1      1.2       1.2      1.3           7.0
+      Exclusion of interest on State and local government qualified
+        private activity bonds for highway projects and rail-truck
+        transfer facilities.............................................................................             [3]      [3]       [3]      [3]       [3]       0.2       0.2      0.2       0.2      0.2           1.4
+      Deferral of tax on capital construction funds of shipping
+        companies......................................................................................             0.1       0.1      0.1       0.1      0.1          ---      ---       ---      ---       ---         0.3
+      Railroad track maintenance credit......................................................                       0.2       0.2      0.2       0.2      0.2         [3]      [3]       [3]      [3]       [3]          1.3
+28   Community and Regional Development
+      New markets tax credit....................................................................                    1.2       1.3      1.3       1.4      1.4         [3]      [3]       [3]      [3]       [3]          6.7
+      Exclusion of interest on State and local government qualified
+       private activity bonds for sewage, water, and hazardous waste
+       facilities..........................................................................................           0.1        0.1        0.1       0.1    0.1     0.3     0.4     0.4      0.4        0.4             2.2
+      Qualified opportunity zones.............................................................                        0.2       -4.2        2.0       1.8    1.2     0.8 -18.2       8.9      8.0        5.4             6.1
+      National disaster relief.....................................................................             - - - - - - - - - - - - - - - - - - Estimate Contained in Other Provisions - - - - - - - - - - - - - - - - - -
+      Trump accounts [2]..........................................................................                     ---        ---        ---       ---    ---    6.6     3.7     3.7      0.1        0.2           14.2
+     Education, Training, Employment, and Social Services
+       Education and training:
+      Credits for tuition for post-secondary education [2].........................                                  ---       ---      ---       ---      ---      13.1     13.0      12.8     12.8      12.7          64.4
+      Credit for holders of qualified zone academy bonds
+       (new issues repealed by Pub. L. No. 115-97) [2][7][8].................                                        [3]      [3]       [3]      [3]       [3]       0.1       0.1      0.1       0.1      0.1           0.7
+      Qualified school construction bonds [2][7][8].................................                                  ---      ---       ---      ---       ---      0.6       0.6      0.5       0.5      0.4           2.5
+      Exclusion of income attributable to the discharge of certain
+        student loan debt and certain Federal and State education loan
+        repayment programs.......................................................................                    ---       ---      ---       ---      ---       3.1       3.1      3.1       3.2      3.3          15.9
+      Exclusion of scholarship and fellowship income.............................                                    ---       ---      ---       ---      ---       6.7       6.9      7.1       7.3      7.5          35.6
+      Exclusion of employer-provided tuition reduction benefits..............                                        ---       ---      ---       ---      ---       0.4       0.4      0.4       0.4      0.4           2.0
+=== PDF page 31 (printed page 29) ===
+                                                       Table 1.--Tax Expenditure Estimates By Budget Function, Fiscal Years 2026 - 2030 [1]
+
+                                                                                                             [Billions of Dollars]
+
+                                                                                                                           Corporations                                  Individuals                   Total
+                                               Function                                                          2026     2027    2028       2029     2030     2026    2027    2028    2029    2030    2026-30
+
+     Exclusion of employer-provided education assistance
+       benefits...........................................................................................          ---     ---       ---       ---      ---    1.8     1.9     1.9     2.0     2.1        9.7
+     Exclusion of interest on State and local government qualified
+       private activity bonds for private nonprofit and qualified public
+       educational facilities.......................................................................               0.5     0.5       0.6       0.6      0.6     3.0     3.1     3.2     3.3     3.4       18.9
+     Exclusion of interest on State and local government qualified
+       private activity bonds for student loans..........................................                          [3]     [3]        [3]      [3]      [3]     0.2     0.3     0.3     0.3     0.3        1.5
+     Deduction for charitable contributions to educational
+      institutions......................................................................................           1.4     1.2       1.2       1.2      1.3     9.8    10.3    10.7    11.3    11.8       60.2
+29   Deduction for interest on student loans............................................                            ---     ---       ---       ---      ---    2.5     2.6     2.6     2.7     2.8       13.1
+     Exclusion of tax on earnings of qualified tuition programs:
+         Prepaid tuition programs.............................................................                      ---     ---       ---       ---      ---    0.3     0.3     0.3     0.3     0.3        1.3
+         Savings account programs..........................................................                         ---     ---       ---       ---      ---    6.2     6.6     7.1     7.5     7.9       35.3
+     Exclusion of earnings of Coverdell education savings accounts......                                            ---     ---       ---       ---      ---    0.4     0.4     0.4     0.4     0.4        2.0
+     Tax credit for contributions to scholarship granting organizations ..                                          ---     ---       ---       ---      ---     ---    1.7     2.6     3.1     3.4       10.8
+      Employment:
+     Credit for family and medical leave.................................................                          0.3     0.4        0.5      0.6      0.7     [3]     [3]     [3]     [3]     [3]        2.6
+     Work opportunity tax credit.............................................................                      0.5     0.1        [3]       ---      ---    0.2     0.1     [3]      ---     ---       1.0
+     Exclusion of employee awards........................................................                           ---     ---        ---      ---      ---    0.5     0.5     0.5     0.6     0.6        2.7
+     Exclusion of housing allowances for ministers................................                                  ---     ---        ---      ---      ---    1.1     1.1     1.2     1.2     1.2        5.8
+     Treatment of meals and lodging (other than military)......................                                   -3.3    -2.8       -2.9     -3.0     -3.1    11.6    11.7    11.8    12.0    12.1       44.2
+     Exclusion of miscellaneous fringe benefits......................................                               ---     ---        ---      ---      ---   10.6    11.0    11.4    11.8    12.3       57.0
+     Treatment of employee moving expenses*......................................                                   ---     ---        ---      ---      ---   -1.0    -1.0    -1.0    -1.0    -1.0       -5.0
+     Exclusion of employer-provided (on-site) gyms..............................                                    ---     ---        ---      ---      ---    2.1     2.1     2.2     2.3     2.4       11.1
+     Limits on deductible compensation*................................................                           -5.5    -7.1       -8.8    -12.8    -15.5      ---     ---     ---     ---     ---     -49.7
+     Treatment of meals and entertainment*...........................................                             -5.8    -6.0       -6.3     -6.5     -6.8     1.5     1.6     1.6     1.7     1.8      -23.2
+=== PDF page 32 (printed page 30) ===
+                                                        Table 1.--Tax Expenditure Estimates By Budget Function, Fiscal Years 2026 - 2030 [1]
+
+                                                                                                             [Billions of Dollars]
+
+                                                                                                                           Corporations                                Individuals                   Total
+                                                Function                                                         2026     2027    2028      2029    2030    2026     2027    2028    2029    2030    2026-30
+
+     Disallowance of deduction for excess parachute payments
+       (applicable if payments to a disqualified individual are
+       contingent on a change of control of a corporation and are
+       equal to or greater than three times the individual’s annualized
+       includible compensation)*.............................................................                     -0.1    -0.1       -0.1   -0.1    -0.1     -0.2    -0.2    -0.2    -0.2    -0.2       -1.3
+     Special tax provisions for employee stock ownership plans
+        (ESOPs) [9]..................................................................................              2.0     2.0       2.1     2.2     2.4      7.0     8.0     9.2    10.6    12.2       57.7
+     Deferral of taxation on spread on acquisition of stock under
+      incentive stock option plans*.........................................................                      -0.8    -0.8       -0.9   -0.9    -1.0      1.2     1.3     1.3     1.4     1.5        2.3
+30   Deferral of taxation on spread on employee stock purchase
+       plans*.............................................................................................        -0.4    -0.5       -0.5   -0.5    -0.5      0.2     0.2     0.2     0.2     0.3       -1.3
+     Exclusion of income in voluntary employees' beneficiary
+       associations [10].............................................................................               ---     ---       ---     ---     ---    31.3    31.6    31.9    32.2    32.5      159.5
+      Social services:
+     Credit for employer-provided dependent care..................................                                 0.1     0.1       0.1     0.1     0.1      [3]     [3]     [3]     [3]     [3]        0.5
+     Credit for child and dependent care and exclusion of
+       employer-provided child care [2][11].............................................                            ---     ---       ---     ---     ---     6.5   7.0   7.1   7.2   7.3               35.1
+     Adoption credit and employee adoption benefits exclusion.............                                          ---     ---       ---     ---     ---     0.7   0.7   0.7   0.6   0.6                3.3
+     Credit for children and other dependents [2]....................................                               ---     ---       ---     ---     ---   128.3 127.8 130.4 131.5 134.2              652.2
+     Exclusion of certain foster care payments........................................                              ---     ---       ---     ---     ---     0.6   0.6   0.6   0.6   0.6                3.0
+     Deduction for charitable contributions, other than for
+       education and health [12]...............................................................                    3.5     3.0       2.9     3.1     3.4     46.2    48.9    50.8    53.6    56.1      271.5
+     Health
+     Subsidies for insurance purchased through health benefit
+       exchanges [2].................................................................................               ---     ---       ---     ---     ---   105.4    78.1    73.5    78.1    85.7      420.9
+     Credit for orphan drug research.......................................................                        1.6     1.6       1.7     1.8     1.9       ---     ---     ---     ---     ---       8.7
+     Exclusion of workers' compensation benefits (medical
+      benefits).........................................................................................            ---     ---       ---     ---     ---     4.6     4.9     5.1     5.5     5.8       26.0
+=== PDF page 33 (printed page 31) ===
+                                                       Table 1.--Tax Expenditure Estimates By Budget Function, Fiscal Years 2026 - 2030 [1]
+
+                                                                                                            [Billions of Dollars]
+
+                                                                                                                          Corporations                             Individuals                   Total
+                                               Function                                                         2026     2027    2028     2029    2030    2026   2027   2028     2029    2030    2026-30
+
+      Exclusion of employer contributions for health care, health
+       insurance premiums, and long-term care insurance
+       premiums [13]................................................................................               ---     ---      ---     ---     ---   255.1 272.0 287.0 302.9 327.3          1,444.3
+      Exclusion of medical care and TRICARE medical insurance
+        for military dependents, retirees, and retiree dependents not
+        enrolled in Medicare......................................................................                 ---     ---      ---     ---     ---    8.4    9.2    9.5      9.9    10.3       47.3
+      Exclusion of health insurance benefits for military
+        retirees and retiree dependents enrolled in Medicare......................                                 ---     ---      ---     ---     ---    2.8    3.1    3.4      3.8     4.2       17.3
+      Exclusion of interest on State and local government qualified
+31      private activity bonds for private nonprofit hospital facilities.........                                 0.3     0.3       0.3    0.3     0.3     1.7    1.8    1.8      1.9     1.9       10.7
+      Deduction for health insurance premiums and long-term
+        care insurance premiums by the self-employed .............................                                 ---     ---      ---     ---     ---   11.5   12.4   13.0     13.7    14.7       65.3
+      Deduction for charitable contributions to health
+        organizations..................................................................................           1.7     1.4       1.4    1.5     1.6    17.6   18.6   19.3     20.4    21.3      104.8
+      Deduction for medical expenses and long-term care
+        expenses.........................................................................................          ---     ---      ---     ---     ---   15.7   17.1   18.6     20.5    21.2       93.1
+      Health savings accounts [14]...........................................................                      ---     ---      ---     ---     ---   13.9   14.6   15.5     16.5    17.5       78.1
+     Income Security
+      Credit for certain individuals for elective deferrals and IRA
+        contributions..................................................................................            ---     ---      ---     ---     ---    1.4    0.3     ---      ---     ---       1.7
+      Earned income credit [2]..................................................................                   ---     ---      ---     ---     ---   67.2   67.4   67.6     67.8    67.9      337.9
+      Disallowance of the standard deduction against the
+        alternative minimum tax*...............................................................                    ---     ---      ---     ---     ---   -0.6   -0.7   -0.7     -0.7    -0.8       -3.6
+      Additional standard deduction for the blind and the elderly.............                                     ---     ---      ---     ---     ---    7.7    8.1    8.6      9.6    11.1       45.1
+      Enhanced deduction for seniors.......................................................                        ---     ---      ---     ---     ---   22.3   22.5   22.8      5.7      ---      73.3
+      Exclusion of other employee benefits:
+          Premiums on group term life insurance.......................................                             ---     ---      ---     ---     ---    5.4    5.7    5.9      6.2     6.5       29.7
+          Premiums on accident and disability insurance...........................                                 ---     ---      ---     ---     ---    6.7    6.9    7.0      7.2     7.3       35.1
+=== PDF page 34 (printed page 32) ===
+                                                        Table 1.--Tax Expenditure Estimates By Budget Function, Fiscal Years 2026 - 2030 [1]
+
+                                                                                                              [Billions of Dollars]
+
+                                                                                                                            Corporations                              Individuals                 Total
+                                                Function                                                          2026     2027    2028     2029    2030    2026    2027   2028     2029   2030   2026-30
+
+      Exclusion of amounts received under life insurance
+       contracts.........................................................................................           1.8     1.9       2.0    2.0     2.1    17.4    18.1   18.9     19.5   20.3     104.0
+      Exclusion of workers' compensation benefits (disability and
+        survivors payments).......................................................................                   ---     ---      ---     ---     ---    5.9     6.0    6.2      6.4    6.5      31.0
+      Exclusion of damages on account of personal physical
+        injuries or physical sickness...........................................................                     ---     ---      ---     ---     ---    2.1     2.1    2.2      2.2    2.2      10.8
+      Exclusion of disaster mitigation payments.......................................                               ---     ---      ---     ---     ---    0.1     0.1    0.1      0.1    0.1       0.5
+      Exclusion of wildfire relief payments................................................                          ---     ---      ---     ---     ---    [3]     0.1    0.1      0.1    [3]       0.3
+      Deduction for casualty and theft losses............................................                            ---     ---      ---     ---     ---    0.2     0.3    0.3      0.3    0.3       1.4
+32    Net exclusion of pension contributions and earnings:
+          Plans covering partners and sole proprietors (sometimes
+            referred to as "Keogh plans")...................................................                         ---     ---      ---     ---     ---    15.9 18.1 19.5 20.5 21.2                95.2
+          Defined benefit plans..................................................................                    ---     ---      ---     ---     ---   160.1 172.3 185.5 199.4 215.0           932.3
+          Defined contribution plans..........................................................                       ---     ---      ---     ---     ---   197.3 213.3 238.7 269.1 301.9         1,220.3
+      Individual retirement arrangements:
+          Traditional IRAs.........................................................................                  ---     ---      ---     ---     ---   18.7    19.8   20.6     21.9   23.2     104.2
+          Roth IRAs...................................................................................               ---     ---      ---     ---     ---   16.7    17.2   18.0     18.8   19.5      90.1
+      ABLE accounts [15]........................................................................                     ---     ---      ---     ---     ---    [3]     0.1    0.1      0.1    0.2       0.5
+     Social Security and Railroad Retirement
+      Exclusion of untaxed Social Security and railroad retirement
+        benefits...........................................................................................          ---     ---      ---     ---     ---   46.7    50.5   53.9     64.5   70.8     286.4
+     Veterans' Benefits and Services
+      Exclusion of veterans' disability compensation................................                                 ---     ---      ---     ---     ---   23.7    24.8   25.6     26.4   27.1     127.6
+      Exclusion of veterans' pensions.......................................................                         ---     ---      ---     ---     ---    0.1     0.1    0.1      0.1    [3]       0.4
+      Exclusion of veterans' readjustment benefits....................................                               ---     ---      ---     ---     ---    1.7     1.7    1.8      1.8    1.9       8.9
+      Exclusion of interest on State and local government private
+       activity bonds for veterans' housing...............................................                          [3]     [3]       [3]    [3]     [3]      [3]    [3]    0.1      0.1    0.1       0.3
+=== PDF page 35 (printed page 33) ===
+                                                            Table 1.--Tax Expenditure Estimates By Budget Function, Fiscal Years 2026 - 2030 [1]
+
+                                                                                                                  [Billions of Dollars]
+
+                                                                                                                                Corporations                              Individuals                   Total
+                                                   Function                                                           2026     2027    2028     2029    2030    2026    2027    2028    2029    2030    2026-30
+
+        General Government
+         Build America bonds (bonds were required to be issued before
+          January 1, 2011) [2][7]..................................................................                      ---     ---      ---     ---     ---    1.5     1.4     1.4     1.4     1.3        7.0
+         Exclusion of interest on public purpose State and local
+           government bonds..........................................................................                   4.4     4.6       4.7    4.8     4.9    25.1    26.0    26.6    27.2    27.9      156.1
+         Deduction of nonbusiness State and local government
+           taxes...............................................................................................          ---     ---      ---     ---     ---   59.1    60.6    62.5    64.7    33.9      280.8
+         Eliminate requirement that financial institutions allocate interest
+           expense attributable to tax-exempt interest ....................................                             0.5     0.5       0.5    0.5     0.5      ---     ---     ---     ---     ---       2.7
+33      Interest
+         Deferral of interest on savings bonds...............................................                            ---     ---      ---     ---     ---    0.2     0.2     0.2     0.2     0.2        1.1
+
+     Joint Committee on Taxation
+     --------------------------------------------
+     NOTE: Details may not add to totals due to rounding. An "*" indicates a negative tax expenditure for the fiscal years 2026 - 2030 period.
+
+     Footnotes for Table 1 appear on the following page:
+=== PDF page 36 (printed page 34) ===
+     Footnotes for Table 1:
+      [1] Reflects legislation enacted by September 30, 2026.
+      [2] Estimate includes refundability associated with the following                                                    Corporations                                          Individuals                       Total
+          outlay effects:                                                                                    2026 2027 2028 2029 2030 2026 2027 2028 2029 2030 2026-30
+            Credit for production of clean hydrogen........................................                     [3]        [3]        0.1        0.1        0.1          [3]    [3]     [3]     [3]       [3]             0.3
+            Clean fuel production credit...........................................................        - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - Negligible Revenue Effect - - - - - - - - - - - - - - -
+            Credits for tuition for post-secondary education.............................                        ---        ---        ---        ---        ---        4.6     4.5     4.5    4.4        4.4           22.4
+            Credit for holders of qualified zone academy bonds......................                             ---        ---        ---        ---        ---         [3]    [3]     [3]     [3]       [3]              [3]
+            Qualified school construction bonds..............................................                    ---        ---        ---        ---        ---        0.6     0.6     0.5    0.5        0.4             2.5
+            Credit for child and dependent care and exclusion of
+              employer-provided child care......................................................                 ---        ---        ---        ---        ---        0.9     1.0     1.0    1.0        1.0             4.9
+            Credit for children and other dependents.......................................                      ---        ---        ---        ---        ---       46.6 45.7 46.0 45.7 45.9                        229.9
+            Subsidies for insurance purchased through health benefit
+             exchanges....................................................................................       ---        ---        ---        ---        ---       88.5 68.9 65.6 70.0 76.5                        369.5
+            Earned income credit.....................................................................            ---        ---        ---        ---        ---       56.5 56.7 56.8 56.8 56.8                        283.6
+            Build America bonds.....................................................................             ---        ---        ---        ---        ---        1.5     1.4     1.4    1.4        1.3             7.0
+34          Trump accounts.............................................................................          ---        ---        ---        ---        ---        6.5     3.6     3.6      ---       ---          13.7
+      [3] Positive tax expenditure of less than $50 million.
+      [4] Negative tax expenditure of less than $50 million.
+      [5] Includes bonus depreciation and general acceleration under MACRS.
+      [6] Estimate includes effect of credit for interest on certain home mortgages.
+      [7] Estimate includes an outlay to State and local governments. For the purposes of this table outlays are attributed to individuals.
+      [8] Authority to issue new bonds was repealed by Pub. L. No. 115-97, effective for bonds issued after December 31, 2017. Amounts shown relate to
+          outstanding bonds.
+
+
+     [Footnotes for Table 1 continue on the following page]
+=== PDF page 37 (printed page 35) ===
+     Footnotes for Table 1 continued:
+
+      [9] The estimate for employee stock ownership plans will now include the effect of leveraged and/or privately held employer contributions to an ESOP plan.
+          These previously were included only in the defined contribution plan estimate.
+     [10] The tax treatment for VEBAs allows for deduction of employer contributions, deferral of earnings, and untaxed distributions if the plan provides accident
+          or health benefits. The estimate will fully reflect this tax treatment going forward.
+     [11] Estimate includes employer-provided child care purchased through dependent care flexible spending accounts.
+     [12] In addition to the general charitable deduction, the tax expenditure accounts for the higher percentage limitation for public charities, the fair market value
+          deduction for related-use tangible personal property, the enhanced deduction for inventory, the fair market value deduction for publicly traded stock, and
+          exceptions to the partial interest rules.
+     [13] Estimate includes employer-provided health insurance purchased through cafeteria plans and TRICARE medical insurance, which are also included in other
+          line items on this table.
+     [14] Estimate includes employer contributions made through cafeteria plans to health savings accounts, which are also included in other line items on this table.
+     [15] Estimate does not include outlays due to Medicaid.
+
+
+
+35
+

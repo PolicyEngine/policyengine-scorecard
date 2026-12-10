@@ -30,6 +30,7 @@ STEPS = (
     "campaign_us",
     "campaign_us_20261006",
     "campaign_us_20261204",
+    "campaign_us_20261210",
     "harvest_lane_stages",
     "fns_snap_rates",
     "irs_eitc_participation",

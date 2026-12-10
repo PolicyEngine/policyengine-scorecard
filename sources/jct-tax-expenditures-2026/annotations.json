@@ -1,0 +1,237 @@
+{
+ "source": "jct-tax-expenditures-2026",
+ "annotations": [
+  {
+   "id": "fy_conversion",
+   "lines": "all",
+   "rows": "computed",
+   "text": "Fiscal years: PE's tax-year deltas are placed in fiscal years as FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t. JCT's FY2029 cells for the four OBBBA deductions, which end after TY2028, are 0.25-0.26 of their FY2028 cells: the same split.",
+   "basis": "sources/jct-tax-expenditures-2026/NOTES.md, section 'Fiscal years' (measured from Table 1)"
+  },
+  {
+   "id": "calibrated_cy2024",
+   "lines": [
+    "salt",
+    "medical",
+    "charitable_sum",
+    "mortgage",
+    "qbid",
+    "sehi",
+    "hsa",
+    "student_loan",
+    "keogh",
+    "trad_ira",
+    "cdcc"
+   ],
+   "rows": "all",
+   "text": "Not a clean holdout: us-6.2.1 (populace-us-2024-spm-20260915) calibrates to this line's CY2024 value in JCX-48-24 ({target}: JCT {jct24}, PE {pe24} after calibration, {fit}). FY2026-30 is out of sample only through growth and law changes.",
+   "basis": "sources/populace-reform-validation/raw/populace-us-2024-spm-20260915.json, in-sample rows jct.tax_expenditures.cy2024.* (measured diagnostic in this repo)"
+  },
+  {
+   "id": "obbba_current_law",
+   "lines": [
+    "tips",
+    "overtime",
+    "vehicle",
+    "seniors"
+   ],
+   "rows": "all",
+   "text": "PE current law matches JCT's: the deduction is in both PE deduction lists (gov.irs.deductions.deductions_if_itemizing and deductions_if_not_itemizing) for TY2025-2028 and out from TY2029, read back in this run. FY2029 therefore holds a quarter of TY2028 on both sides, and FY2030 is zero (JCT prints '---', not staged).",
+   "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (current_law)"
+  },
+  {
+   "id": "microcosm_586",
+   "lines": [
+    "tips",
+    "overtime",
+    "vehicle",
+    "seniors"
+   ],
+   "rows": "all",
+   "text": "Calibrating the four OBBBA deductions to JCT's static tax-expenditure lines is open work: microcosm#586.",
+   "basis": "GitHub issue PolicyEngine/microcosm#586"
+  },
+  {
+   "id": "microcosm_253",
+   "lines": [
+    "tuition"
+   ],
+   "rows": "all",
+   "text": "pe_gap: PE-US models both credits, but us-6.2.1 carries almost no qualified tuition expenses, so current law pays {aoc_ty2026} of American Opportunity credit and {llc_ty2026} of Lifetime Learning credit in TY2026 (measured). PE's value is kept for reference and is not a comparison: microcosm#253.",
+   "basis": "GitHub issue PolicyEngine/microcosm#253; measured: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (toggles, tuition)"
+  },
+  {
+   "id": "microcosm_1117_tips",
+   "lines": [
+    "tips"
+   ],
+   "rows": "all",
+   "text": "Tip income in us-6.2.1 is too rare inside tipped occupations, so current law deducts {tips_ty2026} of tips in TY2026 (measured): microcosm#1117 (A2).",
+   "basis": "GitHub issue PolicyEngine/microcosm#1117"
+  },
+  {
+   "id": "microcosm_1117_vehicle",
+   "lines": [
+    "vehicle"
+   ],
+   "rows": "all",
+   "text": "us-6.2.1's qualifying car-loan interest holds one year of new loans rather than every loan taken out since 2024, so current law deducts {vehicle_ty2026} in TY2026 (measured): microcosm#1117 (A3).",
+   "basis": "GitHub issue PolicyEngine/microcosm#1117"
+  },
+  {
+   "id": "microcosm_511",
+   "lines": [
+    "mortgage"
+   ],
+   "rows": "all",
+   "text": "microcosm#511 measures mortgage-interest dollars 25-30% hot against IRS SOI and JCX-48-24's CY2024 line. Against this report PE runs below JCT instead: JCT's line is $52.9B in FY2026 against $24.8B for CY2024 in JCX-48-24.",
+   "basis": "GitHub issue PolicyEngine/microcosm#511; sources/populace-reform-validation/raw/populace-us-2024-spm-20260915.json (jct.tax_expenditures.cy2024.deductible_mortgage_interest)"
+  },
+  {
+   "id": "microcosm_298",
+   "lines": [
+    "qbid"
+   ],
+   "rows": "all",
+   "text": "The QBI base runs below its targets and JCT: microcosm#298.",
+   "basis": "GitHub issue PolicyEngine/microcosm#298"
+  },
+  {
+   "id": "microcosm_579",
+   "lines": [
+    "sehi",
+    "hsa",
+    "student_loan",
+    "keogh",
+    "trad_ira"
+   ],
+   "rows": "all",
+   "text": "The above-the-line deductions under-mass against JCT's lines (an ALD-stack repeal scored -53% of the JCX line sum on Build P): microcosm#579.",
+   "basis": "GitHub issue PolicyEngine/microcosm#579"
+  },
+  {
+   "id": "net_exclusion",
+   "lines": [
+    "keogh",
+    "trad_ira"
+   ],
+   "rows": "all",
+   "text": "Concept: JCT's line is the net exclusion of pension contributions and earnings. PE removes only the contribution deduction, so untaxed earnings and taxed distributions are outside PE's number.",
+   "basis": "sources/jct-tax-expenditures-2026/raw/pages_layout.txt, printed page 32 (Table 1 label); engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (engine_metadata)"
+  },
+  {
+   "id": "trad_ira_savers",
+   "lines": [
+    "trad_ira"
+   ],
+   "rows": "all",
+   "text": "traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions), so this world also removes {ira_savers_loss} of saver's credit in TY2026 (measured), which is part of PE's number.",
+   "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (side_effects.trad_ira_savers_credit_change)"
+  },
+  {
+   "id": "hsa_concept",
+   "lines": [
+    "hsa"
+   ],
+   "rows": "all",
+   "text": "Concept: JCT's line includes employer contributions to HSAs made through cafeteria plans (footnote [14]). PE zeroes only the individual deduction health_savings_account_ald ({hsa_ald_ty2026} claimed in TY2026), an input variable with no formula, set to 0 before any calculation.",
+   "basis": "sources/jct-tax-expenditures-2026/raw/pages_layout.txt, printed page 35, footnote [14]; engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (engine_metadata)"
+  },
+  {
+   "id": "cdcc_concept",
+   "lines": [
+    "cdcc"
+   ],
+   "rows": "all",
+   "text": "Concept: JCT combines the credit with the exclusion of employer-provided child care, including dependent care FSAs (footnote [11]), and its line carries ${outlay_fy2026}B of outlays in FY2026 (footnote [2]). PE removes the credit only, which it treats as non-refundable (cdcc is in gov.irs.credits.non_refundable and not in gov.irs.credits.refundable, read back).",
+   "basis": "sources/jct-tax-expenditures-2026/raw/pages_layout.txt, printed pages 34-35, footnotes [2] and [11]; engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (current_law)"
+  },
+  {
+   "id": "ptc_construction",
+   "lines": [
+    "ptc"
+   ],
+   "rows": "all",
+   "text": "income_tax leaves out the premium tax credit (gov.irs.credits.refundable carries none), so PE's value is the change in income_tax_excluding_ptc, which the engine defines as income_tax minus assigned_aca_ptc: the credit at modeled take-up ({ptc_paid} paid of {ptc_eligible} eligible in TY2026) plus the income_tax change ({ptc_income_tax}). JCT's line includes ${outlay_fy2026}B of outlays in FY2026 (footnote [2]).",
+   "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (engine_metadata: income_tax_excluding_ptc adds income_tax, subtracts assigned_aca_ptc)"
+  },
+  {
+   "id": "refundable_parts",
+   "lines": [
+    "ctc",
+    "eitc",
+    "tuition"
+   ],
+   "rows": "all",
+   "text": "Both sides include the refundable part: JCT's line carries ${outlay_fy2026}B of outlays in FY2026 (footnote [2]), and PE's refundable credit sits inside income_tax (gov.irs.credits.refundable, read back).",
+   "basis": "sources/jct-tax-expenditures-2026/raw/pages_layout.txt, printed page 34, footnote [2]; engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (current_law)"
+  },
+  {
+   "id": "ss_construction",
+   "lines": [
+    "ss"
+   ],
+   "rows": "all",
+   "text": "PE construction: taxability thresholds at -1e12 and the 85% cap at 100% make every benefit in tax_unit_social_security_for_taxability (OASDI and tier 1 railroad retirement) taxable: {ss_taxable} in TY2026, against {ss_base_taxable} under current law. The run checks taxable = gross in every year.",
+   "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (engine_metadata, toggles)"
+  },
+  {
+   "id": "reduced_rates_construction",
+   "lines": [
+    "reduced_rates"
+   ],
+   "rows": "all",
+   "text": "PE construction: four switches (has_qdiv_or_ltcg, capital_gains_excluded_from_taxable_income, capital_gains_tax, amt_part_iii_required) tax qualified dividends and long-term gains at ordinary rates in regular tax and in the AMT. Realizations stay at current law, static as in JCT.",
+   "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (engine_metadata, toggles)"
+  },
+  {
+   "id": "savers_repeal",
+   "lines": [
+    "savers"
+   ],
+   "rows": "all",
+   "text": "JCT shows no saver's credit after TY2026 ('---' from FY2028; FY2027 is a quarter of TY2026), as SECURE 2.0's Saver's Match replaces it from 2027. PE-US 2.2.1 keeps the credit ({savers_ty2027} in TY2027, {savers_ty2026} in TY2026, measured), so rows that reach TY2027 are pe_gap: policyengine-us#5199.",
+   "basis": "GitHub issue PolicyEngine/policyengine-us#5199"
+  },
+  {
+   "id": "salt_current_law",
+   "lines": [
+    "salt"
+   ],
+   "rows": "all",
+   "text": "PE current law tracks JCT's FY2030 drop: PE's SALT cap is ${salt_cap_2026} (joint) in 2026 and ${salt_cap_2030} from 2030 (read back), so FY2030 holds a quarter of TY2029 at the higher cap.",
+   "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (current_law)"
+  },
+  {
+   "id": "charitable_no_donee_split",
+   "lines": [
+    "charitable_education",
+    "charitable_health",
+    "charitable_other"
+   ],
+   "rows": "all",
+   "text": "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by donee. The three lines are compared as a sum (the sum-of-lines row: PE {charitable_fy2026} in FY2026).",
+   "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (engine_metadata: charitable_deduction)"
+  },
+  {
+   "id": "charitable_corporate_total",
+   "lines": [
+    "charitable_education",
+    "charitable_health",
+    "charitable_other"
+   ],
+   "rows": "total",
+   "text": "The printed 2026-30 total adds the Corporations cells, which have no PE counterpart.",
+   "basis": "sources/jct-tax-expenditures-2026/raw/pages_layout.txt, printed pages 29-31 (Corporations columns)"
+  },
+  {
+   "id": "charitable_sum_construction",
+   "lines": [
+    "charitable_sum"
+   ],
+   "rows": "all",
+   "text": "PE removes charitable_deduction and charitable_deduction_for_non_itemizers together; the non-itemizer deduction, from TY2026, is outside microcosm's FY2024 definition. JCT prices each line alone, so its three lines add to more than a joint repeal would (printed page 14), and they also count the higher percentage limit and fair-market-value rules (footnote [12]).",
+   "basis": "sources/jct-tax-expenditures-2026/raw/pages_layout.txt, printed page 14 and footnote [12] (printed page 35); engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (engine_metadata)"
+  }
+ ]
+}

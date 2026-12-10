@@ -4,7 +4,7 @@
   "country": "US | UK | BE | NZ \u2014 the model instance the lane feeds (issue #42)",
   "note": "Repo-committed status feed (issue #7); graduate to Supabase when lane count makes commits noisy. Every lane writes its transition here."
  },
- "updated": "2026-12-04",
+ "updated": "2026-12-10",
  "lanes": [
   {
    "id": "urban-sotsn",
@@ -234,8 +234,8 @@
    "mode": 2,
    "stage": "computed",
    "running": false,
-   "updated": "2026-10-06",
-   "note": "51 of 6786 claims computed \u2014 6771 claims across 7 JCX conventional tables (per-provision \u00d7 FY2025-34; JCX-29/30 vs current-policy baseline); JCX-45-25 tax-expenditure report pending coordinate-aware parser"
+   "updated": "2026-12-10",
+   "note": "182 of 6935 claims computed \u2014 6920 claims across 7 JCX conventional tables (per-provision \u00d7 FY2025-34; JCX-29/30 vs current-policy baseline) and JCX-56-26 Table 1 (25 individual tax-expenditure lines, FY2026-30)"
   },
   {
    "id": "cbo-cost-estimates",

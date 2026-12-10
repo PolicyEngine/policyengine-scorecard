@@ -13,7 +13,9 @@ US families attach from sources/campaign-20260802/us, and their us-6.2.1
 recompute from sources/campaign-20261006/us (pipeline/campaign_us/). Families
 added after that recompute stage in their own campaign directory on the same
 bundle: sources/campaign-20261204/us holds the Tax Foundation CTC-expansion
-counterparts (pipeline/campaign_us/tf_ctc_expansion.py). UK families
+counterparts (pipeline/campaign_us/tf_ctc_expansion.py), and
+sources/campaign-20261210/us the JCT tax-expenditure counterparts
+(pipeline/campaign_us/jct_tax_expenditures.py). UK families
 attach from sources/campaign-20260802/uk_resolved — the DERIVED staging
 produce_campaign_uk builds from the frozen uk/ archive by resolving
 each row to a claim_id against the ingested UK claims (today:
@@ -70,6 +72,9 @@ STAGED_US_20261006 = REPO / "sources" / "campaign-20261006" / "us"
 # with no August original to reproduce: the Tax Foundation CTC-expansion
 # options of 2026-12-04 (pipeline/campaign_us/tf_ctc_expansion.py).
 STAGED_US_20261204 = REPO / "sources" / "campaign-20261204" / "us"
+# JCX-56-26 tax-expenditure counterparts (2026-12-10), same bundle
+# (pipeline/campaign_us/jct_tax_expenditures.py).
+STAGED_US_20261210 = REPO / "sources" / "campaign-20261210" / "us"
 
 _CURRENT_LAW_KEY = BASELINE.baseline_key()
 
@@ -109,8 +114,11 @@ def _normalize(family: str, match: dict) -> tuple[dict, str | None]:
         if "option" in cond:
             cond["baseline_policy"] = _TPC_T25_BASELINE
     elif family == "jct":
-        cond.pop("baseline", None)
-        cond["row_kind"] = "provision"
+        # JCX-56-26 tax-expenditure rows carry the ingested conditions
+        # verbatim; the JCX-35-25 provision rows translate.
+        if match.get("metric") != "tax_expenditure":
+            cond.pop("baseline", None)
+            cond["row_kind"] = "provision"
     elif family == "cbo":
         # The staging file's free-text "note" became the ingest's "variant"
         # key on outlay rows.
