@@ -4,7 +4,7 @@
   "country": "US | UK | BE | NZ \u2014 the model instance the lane feeds (issue #42)",
   "note": "Repo-committed status feed (issue #7); graduate to Supabase when lane count makes commits noisy. Every lane writes its transition here."
  },
- "updated": "2026-12-04",
+ "updated": "2026-12-10",
  "lanes": [
   {
    "id": "urban-sotsn",
@@ -632,6 +632,17 @@
    "running": false,
    "updated": "2026-11-26",
    "note": "1348 claims on 110 bills (FY2027-2036 totals, 69 with low-high ranges, and each bill's central case by fiscal year); none computed: 9 bills not computed, 101 mostly or wholly outside the household model (pe_gap)"
+  },
+  {
+   "id": "cbo-budget-options",
+   "source": "CBO",
+   "area": "budget options (Dec. 2026)",
+   "mode": 2,
+   "country": "US",
+   "stage": "computed",
+   "running": false,
+   "updated": "2026-12-10",
+   "note": "180 of 240 claims computed \u2014 240 claims from CBO's Options for Reducing the Deficit: 2027 to 2036 (publication 62259, December 2026): the 20 alternatives of options 16, 37, 38, 39, 40, 42, 45, 48, 49, FY2027-2036 and the 2027-2031 and 2027-2036 totals, vs CBO's February 2026 baseline updated through June 10"
   }
  ]
 }

@@ -63,11 +63,17 @@ def _check_reform_applied(sim, reform: dict) -> dict:
         for key, value in periods.items():
             start = key.split(".")[0]
             got = node(start)
-            ok = (
-                bool(got) == bool(value)
-                if isinstance(value, bool)
-                else abs(float(got) - float(value)) < 1e-9
-            )
+            if isinstance(value, bool):
+                ok = bool(got) == bool(value)
+            elif isinstance(value, (list, tuple)):
+                # list-valued parameters (e.g. the variables a deduction adds)
+                ok = list(got) == list(value)
+            else:
+                # equality first, so an infinite value (an uncapped base)
+                # passes: inf - inf is nan
+                ok = float(got) == float(value) or (
+                    abs(float(got) - float(value)) < 1e-9
+                )
             if not ok:
                 raise RuntimeError(
                     f"reform not applied: {path} at {start} = {got!r},"

@@ -13,7 +13,9 @@ US families attach from sources/campaign-20260802/us, and their us-6.2.1
 recompute from sources/campaign-20261006/us (pipeline/campaign_us/). Families
 added after that recompute stage in their own campaign directory on the same
 bundle: sources/campaign-20261204/us holds the Tax Foundation CTC-expansion
-counterparts (pipeline/campaign_us/tf_ctc_expansion.py). UK families
+counterparts (pipeline/campaign_us/tf_ctc_expansion.py), and
+sources/campaign-20261210/us the CBO budget-option counterparts
+(pipeline/campaign_us/cbo_budget_options.py). UK families
 attach from sources/campaign-20260802/uk_resolved — the DERIVED staging
 produce_campaign_uk builds from the frozen uk/ archive by resolving
 each row to a claim_id against the ingested UK claims (today:
@@ -54,6 +56,7 @@ import json
 from pathlib import Path
 
 from .db import EXHIBITS_SQL, RESULTS_SQL, ScorecardDB
+from .ingest_cbo_budget_options import BUDGET_OPTION_REFORMS
 from .ingest_tax_foundation import CTC_EXPANSION_REFORMS
 from .models import BASELINE, ComparisonStatus, PEResult
 
@@ -70,6 +73,9 @@ STAGED_US_20261006 = REPO / "sources" / "campaign-20261006" / "us"
 # with no August original to reproduce: the Tax Foundation CTC-expansion
 # options of 2026-12-04 (pipeline/campaign_us/tf_ctc_expansion.py).
 STAGED_US_20261204 = REPO / "sources" / "campaign-20261204" / "us"
+# The CBO budget options of 2026-12-10 (publication 62259), same bundle
+# (pipeline/campaign_us/cbo_budget_options.py).
+STAGED_US_20261210 = REPO / "sources" / "campaign-20261210" / "us"
 
 _CURRENT_LAW_KEY = BASELINE.baseline_key()
 
@@ -112,9 +118,18 @@ def _normalize(family: str, match: dict) -> tuple[dict, str | None]:
         cond.pop("baseline", None)
         cond["row_kind"] = "provision"
     elif family == "cbo":
+        # CBO's budget options share their conditions within an option
+        # (one table, up to four alternatives): the descriptor names the
+        # alternative by CBO's label, which ingest_cbo_budget_options keys
+        # each alternative's policy on.
+        if "alternative" in cond:
+            label = cond.pop("alternative")
+            if label not in BUDGET_OPTION_REFORMS:
+                raise ValueError(f"cbo: unknown budget-option alternative {label!r}")
+            reform_policy = BUDGET_OPTION_REFORMS[label]
         # The staging file's free-text "note" became the ingest's "variant"
         # key on outlay rows.
-        if "note" in cond:
+        elif "note" in cond:
             cond["variant"] = cond.pop("note")
         elif cond.get("component") == "outlays":
             cond["variant"] = _CBO_OUTLAY_VARIANT

@@ -235,6 +235,25 @@ Operating rules for the agent stage:
   the letter's quoted deciles against the workbook, and adds section
   10102's groups to its total. Claims flow through
   `scorecard_db/ingest_cbo.py`; no PE counterparts yet.
+- **CBO budget options, December 2026** (`sources/cbo-budget-options-2026/`,
+  lane `cbo-budget-options`): "Options for Reducing the Deficit: 2027 to
+  2036" (publication 62259). Every alternative of options 16, 37, 38, 39,
+  40, 42, 45, 48 and 49: fiscal years 2027-2036 and the printed 2027-2031
+  and 2027-2036 totals, 240 claims. The PDF adapter reads a vendored page
+  extract that a test re-extracts from the PDF. A second test re-reads
+  every number with pypdf, and the adapter checks the years add to the
+  totals. Claims go through `scorecard_db/ingest_cbo_budget_options.py`,
+  which the harvest step runs. The lane is its own: an options menu, CBO's
+  February 2026 baseline updated through June 10, and computed counterparts,
+  where `cbo-cost-estimates` holds enacted-law estimates on the January 2025
+  baseline. `_harvest_lane` routes the `cbo_options_2026_*` worlds to it.
+  Counterparts come from `pipeline/campaign_us/cbo_budget_options.py` on
+  us-6.2.1, run on Modal: one simulation per world and tax year, converted
+  to fiscal years (0.25 / 0.75), staged in `sources/campaign-20261210/us/`
+  and attached by `ingest_campaign` (family `cbo`, matched on CBO's
+  alternative label). Alternatives the engine cannot express are staged
+  `pe_gap` with the reason. A test checks the reforms against the option
+  pages.
 - **UK benefit uprating** (`sources/uk-benefit-uprating/`, lane
   `uk-benefit-uprating`): the CPI rate for September 2026, which sets the
   April 2027 uprating of most working-age benefits. Two claims: the ONS
