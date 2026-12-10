@@ -215,6 +215,22 @@ Operating rules for the agent stage:
   `ingest_campaign` (family `tf`). A test checks the reforms encode the
   page's Table 4, and the run checks PE's current law against Table 4's
   reference column before writing a row.
+- **JCT tax expenditures, FY2026-2030** (`sources/jct-tax-expenditures-2026/`,
+  lane `jct-reform-scores`): JCX-56-26 Table 1 for 25 individual income tax
+  lines, FY2026-2030 and the printed 2026-30 total, plus six
+  adapter-derived charitable sums (PolicyEngine has one charitable
+  deduction). The PDF adapter reads a vendored page extract that a test
+  re-extracts from the PDF; its QC checks each line's label, Corporations +
+  Individuals against the printed total, and the fiscal-year split of the
+  provisions that end. `scorecard_db/ingest_jct.py` stages the claims
+  (metric `tax_expenditure`), held out with a basis naming the eleven lines
+  us-6.2.1 calibrates at their CY2024 JCX-48-24 values. Counterparts come
+  from `pipeline/campaign_us/jct_tax_expenditures.py`: one static world per
+  line with the provision neutralized, TY2025-2030, run on Modal on
+  us-6.2.1, converted to fiscal years as 0.25 x prior TY + 0.75 x TY,
+  staged in `sources/campaign-20261210/us/` and attached by
+  `ingest_campaign` (family `jct`). The run stops if PE's current law
+  disagrees with JCT's on when the OBBBA deductions end.
 - **ASPE Welfare Indicators, Indicator 4** (`sources/aspe-welfare-indicators/`,
   lane `aspe-welfare-indicators`): TANF families and SSI adult units
   (TRIM3) and SNAP households (FNS series), participation among the

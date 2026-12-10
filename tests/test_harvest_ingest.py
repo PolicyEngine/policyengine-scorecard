@@ -76,7 +76,9 @@ def bl():
 
 class TestJCT:
     def test_full_count(self, jct):
-        assert len(jct) == 6771
+        # 6,771 from the harvest + 149 JCX-56-26 tax-expenditure claims
+        # (sources/jct-tax-expenditures-2026)
+        assert len(jct) == 6771 + 149
 
     def test_enacted_title_vii_net_total(self, jct):
         net = [
@@ -129,7 +131,9 @@ class TestJCT:
 
     def test_window_rows_follow_convention(self, jct):
         windows = [s for s in jct if s.period_start is not None]
-        assert len(windows) == 911
+        # 911 harvest windows + JCX-56-26's 25 printed totals and its
+        # 2026-2030 charitable sum
+        assert len(windows) == 911 + 26
         assert all(s.period == s.period_end for s in windows)
         assert all(s.conditions["window_kind"] == "total" for s in windows)
 
@@ -583,7 +587,7 @@ class TestFullIngest:
             )
         }
         assert by_source == {
-            "jct": 6771,
+            "jct": 6771 + 149,
             "tpc": 1057,
             "budget_lab": 1229,
             "cpsp": 1033,
@@ -596,8 +600,9 @@ class TestFullIngest:
         # benefit-family drop. The CBO ingest also stages 115 period-window
         # claims from sources/cbo-pl119-21, and the Tax Foundation ingest
         # 102 CTC-expansion claims from sources/tax-foundation-ctc-expansion,
-        # which the harvest never staged.
-        assert sum(by_source.values()) - 115 - 102 + 2 + 48 + 18 + 468 == 12_937
+        # which the harvest never staged, and the JCT ingest 149 JCX-56-26
+        # tax-expenditure claims from sources/jct-tax-expenditures-2026.
+        assert sum(by_source.values()) - 115 - 102 - 149 + 2 + 48 + 18 + 468 == 12_937
 
     def test_lanes_ingested_and_feed_synced(self, ingested):
         db, _, feed = ingested

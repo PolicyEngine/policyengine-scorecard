@@ -1,0 +1,60 @@
+{
+  "id": "jct-tax-expenditures-2026",
+  "name": "Joint Committee on Taxation — Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Table 1, 25 individual income tax lines",
+  "organization": "Joint Committee on Taxation (JCT)",
+  "country": "US",
+  "claim_class": "tax_expenditure",
+  "url": "https://www.jct.gov/publications/2026/jcx-56-26/",
+  "data_urls": [
+    "https://www.jct.gov/publications/2026/jcx-56-26/"
+  ],
+  "raw_sha256": {
+    "x-56-26.pdf": "0875d7d7690c56e3c57e02f5ede1d020ab9387ea562b88fa978413d315bec626",
+    "pages_layout.txt": "858fcd6a35c8c061612d0c3272260727b3c27d25371c7dcd4cd2c49f1553251a"
+  },
+  "pages_extracted": {
+    "tool": "pdftotext -layout (poppler 26.11.0), one PDF page at a time",
+    "pdf_pages": [
+      3,
+      15,
+      16,
+      17,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37
+    ],
+    "printed_page_rule": "printed page = PDF page - 2 (cover and contents page are unnumbered)"
+  },
+  "citation": "Joint Committee on Taxation, Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), December 8, 2026.",
+  "citation_basis": "raw/pages_layout.txt, printed page 1, footnote 1",
+  "published": "2026-12-08",
+  "fetched": "2026-12-10",
+  "fetch_note": "jct.gov refuses scripted fetches (403); the PDF was downloaded in a browser and vendored as received.",
+  "pdf_metadata": "45 pages; 1,562,128 bytes (pdfinfo); the cover page is an image with no text layer",
+  "model": {
+    "name": "JCT staff individual tax model (tax-expenditure calculations)",
+    "open_source": false,
+    "method": "A tax expenditure is the difference between present-law tax liability and the liability redetermined without the provision; taxpayer behavior is held unchanged; each provision is calculated separately with all other tax expenditures left in the Code, so lines do not add; estimates concern reported tax liabilities rather than the timing of receipts; based on the February 2026 CBO revenue baseline and law enacted through September 30, 2026.",
+    "method_basis": "raw/pages_layout.txt: printed page 1 (Introduction), pages 13-15 (Part II, Measurement of tax expenditures), page 34 footnote [1]"
+  },
+  "reform": "Each line's own counterfactual: repeal of that one provision, everything else at present law (JCX-56-26 printed page 14).",
+  "baseline_key": "present law as of September 30, 2026 (current law)",
+  "period": "Fiscal years 2026-2030 and the printed 2026-30 total",
+  "metrics": [
+    "tax_expenditure (USD, positive = revenue loss)"
+  ],
+  "units": {
+    "money": "usd — raw dollars (published in billions), positive = revenue loss"
+  },
+  "geographies": "United States",
+  "coverage_note": "25 of Table 1's lines: the individual income tax provisions PolicyEngine-US models as a variable or parameter it can neutralize (pipeline/campaign_us/jct_tax_expenditures.py). 118 Individuals cells (a '---' cell is not staged), 25 printed totals and 6 adapter-derived charitable sums: 149 claims. Corporations cells are read for the checksum but not staged (PolicyEngine has no corporate tax). The footnote [2] outlay effects of the five refundable lines travel in each row's note.",
+  "diagnosis_upstream": "JCT's model is closed; a divergence classified as an external-model issue becomes a comparison memo. Divergences that are ours route to microcosm (data) or policyengine-us (rules)."
+}

@@ -192,6 +192,46 @@ _CENSUS_STC_HELD = (
 )
 
 
+# JCT tax expenditures (lane jct-reform-scores, JCX-56-26 Table 1), read
+# 2026-12-10 from the us-6.2.1 release's calibration_diagnostics.json and
+# the reform-validation registry committed with it (sources/
+# populace-reform-validation/raw/populace-us-2024-spm-20260915.json): the
+# CY2024 values of eleven JCX-48-24 lines are targets
+# (jct.tax_expenditures.cy2024.<line>.revenue_loss, in_sample), the
+# charitable deduction among them as one line. JCX-56-26's fiscal years
+# 2026-2030 are not targets; for those lines they are the targeted quantity
+# two to six years on, so the census_stc rule for non-target years applies.
+# ``program`` is the adapter's line key.
+JCT_TE_CALIBRATED_CY2024 = frozenset(
+    {
+        "salt",
+        "medical",
+        "charitable_education",
+        "charitable_health",
+        "charitable_other",
+        "charitable_sum",
+        "mortgage",
+        "qbid",
+        "sehi",
+        "hsa",
+        "student_loan",
+        "keogh",
+        "trad_ira",
+        "cdcc",
+    }
+)
+_JCT_TE_TARGET_LINE = (
+    CR.HELD_OUT,
+    "not a calibration target; us-6.2.1 calibrates to this line's CY2024 "
+    "JCX-48-24 value (jct.tax_expenditures.cy2024.*), so FY2026-30 is out "
+    "of sample only through growth and law changes",
+)
+_JCT_TE_HELD = (
+    CR.HELD_OUT,
+    "no us-6.2.1 calibration target on this line in any year",
+)
+
+
 def us_source_relationship(source, program, metric, period=None):
     """(CalibrationRelationship, basis) for a US claim whose source has a
     source-keyed rule; every other source takes effective_relationship.
@@ -207,6 +247,15 @@ def us_source_relationship(source, program, metric, period=None):
         if period == CENSUS_STC_TARGET_YEAR:
             return _CENSUS_STC_CONSUMED
         return _CENSUS_STC_HELD
+    if source == "jct":
+        if Metric(metric) is not Metric.TAX_EXPENDITURE or period is None:
+            raise ValueError(
+                f"jct {program}/{metric} needs a deliberate relationship "
+                "assignment (and the claim's period)"
+            )
+        if program in JCT_TE_CALIBRATED_CY2024:
+            return _JCT_TE_TARGET_LINE
+        return _JCT_TE_HELD
     if source == "irs_eitc_participation":
         metric = Metric(metric)
         if program == "eitc" and metric in (
