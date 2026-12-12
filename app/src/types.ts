@@ -188,6 +188,8 @@ export interface PopulationRow {
   name: string;
   window: string;
   publication_title: string;
+  publication_id?: string;
+  display_order?: number;
   url: string;
   metric: string;
   unit_concept: string;
