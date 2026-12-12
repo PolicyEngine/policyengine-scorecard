@@ -1,3 +1,4 @@
+import type { PublicationFilter } from "./publications";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   PolicyEngineShell,
@@ -63,10 +64,12 @@ function writeUrlState(
   tab: TabId,
   filters: Filters,
   claim: string | null,
+  publicationFilter: PublicationFilter,
   mode: "push" | "replace",
 ) {
   const query = buildUrlQuery(window.location.search, country, tab, {
     claim,
+    document: publicationFilter,
     filters,
   });
   const url =
@@ -100,6 +103,10 @@ export default function App() {
     () => initialUrlState().claim ?? null,
   );
 
+  const [publicationFilter, setPublicationFilter] = useState<PublicationFilter>(
+    () => initialUrlState().document ?? {},
+  );
+
   // The view last written to the address bar (null before the first write),
   // and whether the pending render must replace the current entry: a render
   // from the back/forward buttons must not push a new entry on top of the
@@ -116,11 +123,12 @@ export default function App() {
       tab,
       filters,
       claim,
+      publicationFilter,
       prev === null || sameView || replaceNext.current ? "replace" : "push",
     );
     written.current = { country, tab };
     replaceNext.current = false;
-  }, [country, tab, filters, claim]);
+  }, [country, tab, filters, claim, publicationFilter]);
 
   useEffect(() => {
     const onPopState = (e: PopStateEvent) => {
@@ -129,6 +137,7 @@ export default function App() {
       setFilters(entryFilters(e.state?.filters, next));
       setTab(next.tab);
       setClaim(next.claim ?? null);
+      setPublicationFilter(next.document ?? {});
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -183,6 +192,7 @@ export default function App() {
   const selectCountry = (c: Country) => {
     setFilters(defaultFilters(c));
     setClaim(null);
+    setPublicationFilter({});
   };
 
   const nav = useMemo(
@@ -191,6 +201,7 @@ export default function App() {
         if (patch) setFilters((f) => ({ ...f, ...patch }));
         setTab(next);
         setClaim(null);
+        setPublicationFilter({});
         window.scrollTo({ top: 0 });
       },
     }),
@@ -315,6 +326,8 @@ export default function App() {
                     country={country}
                     claim={claim}
                     onClaimChange={setClaim}
+                    document={publicationFilter}
+                    onDocumentChange={setPublicationFilter}
                   />
                 ) : (
                   <p className="text-sm text-muted-foreground">

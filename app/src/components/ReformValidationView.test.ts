@@ -1,3 +1,4 @@
+import { periodKey, publicationKey, publicationPeriods, publicationRows } from "../publications";
 import { describe, expect, test } from "bun:test";
 import { sourceLabel } from "../sourceLabels";
 import {
@@ -326,5 +327,41 @@ describe("a window total's year path", () => {
     expect(yearPath(rows[1], rows)).toEqual([]);
     const average = { ...total, conditions: { ...conditions, window_kind: "annual_average" } };
     expect(yearPath(average, rows)).toEqual([]);
+  });
+});
+
+describe("the publication view", () => {
+  const report = {
+    publication_title: "Options",
+    period_start: 2027,
+    period_end: 2036,
+    period: 2036,
+    conditions: { window_kind: "total" },
+  };
+  const total = row({ ...report, claim_id: "aa", display_order: 2 });
+  const single = row({ claim_id: "ab", period: 2036, publication_title: "Options" });
+  const other = row({ ...report, source: "other", claim_id: "cc" });
+  const earlier = row({ ...report, claim_id: "bb", display_order: 1 });
+  const rows = [total, single, other, earlier];
+  test("separates sources, preserves unscored claims, and distinguishes annual from total", () => {
+    const publication = publicationKey(total);
+    expect(publicationRows(rows, { publication, period: "fiscal_year:2027-2036" })).toEqual([earlier, total]);
+    expect(publicationRows(rows, { publication, period: "fiscal_year:2036" })).toEqual([single]);
+    expect(publicationRows(rows, { publication: "missing" })).toEqual([]);
+    expect(publicationPeriods(publicationRows(rows, { publication }))).toEqual([
+      ["fiscal_year:2027-2036", "FY2027–2036"],
+      ["fiscal_year:2036", "FY2036"],
+    ]);
+    expect(yearPath(total, rows)).toEqual([single]);
+    expect(rows[0]).toBe(total);
+  });
+  test("each link returns exactly its own source rows across all periods", () => {
+    for (const r of rows) {
+      const publication = publicationKey(r);
+      const period = periodKey(r);
+      const found = publicationRows(rows, { publication, period });
+      expect(found).toContain(r);
+      expect(found.every(x => x.source === r.source && periodKey(x) === period)).toBe(true);
+    }
   });
 });

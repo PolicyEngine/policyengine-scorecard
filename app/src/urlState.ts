@@ -1,3 +1,4 @@
+import type { PublicationFilter } from "./publications";
 import type { Country } from "./types";
 import { COUNTRY_LABELS } from "./types";
 import {
@@ -77,6 +78,7 @@ export interface UrlState {
   tab: TabId;
   /** With view=validation only: the claim whose row opens. */
   claim?: string;
+  document?: PublicationFilter;
   /** With view=scorecard only: the comparison filters the link sets. */
   filters?: UrlFilters;
 }
@@ -92,6 +94,14 @@ export function parseUrlState(search: string): UrlState {
   if (state.tab === "validation") {
     const claim = (params.get("claim") ?? "").toLowerCase();
     if (CLAIM_ID.test(claim)) state.claim = claim;
+    const publication = params.get("publication");
+    const period = params.get("period");
+    if (publication && publication !== "all") {
+      state.document = { publication };
+      if (period && /^[a-z_]+:[0-9]{4}(-[0-9]{4})?$/.test(period)) {
+        state.document.period = period;
+      }
+    }
   }
   if (state.tab === "scorecard") {
     const filters = parseFilters(params);
@@ -124,8 +134,9 @@ export function buildUrlQuery(
   tab: TabId,
   {
     claim = null,
+    document,
     filters,
-  }: { claim?: string | null; filters?: UrlFilters } = {},
+  }: { claim?: string | null; document?: PublicationFilter; filters?: UrlFilters } = {},
 ): string {
   const params = new URLSearchParams(search);
   if (country === "US") params.delete("country");
@@ -134,6 +145,14 @@ export function buildUrlQuery(
   else params.set("view", tab);
   if (tab === "validation" && claim) params.set("claim", claim);
   else params.delete("claim");
+  if (tab === "validation" && document?.publication) {
+    params.set("publication", document.publication);
+    if (document.period) params.set("period", document.period);
+    else params.delete("period");
+  } else {
+    params.delete("publication");
+    params.delete("period");
+  }
   const defaults = defaultFilters(country);
   for (const key of FILTER_PARAMS) {
     const value = tab === "scorecard" ? filters?.[key] : undefined;
