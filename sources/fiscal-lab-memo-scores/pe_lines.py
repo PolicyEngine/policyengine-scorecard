@@ -283,10 +283,15 @@ def _refuse_later_changes(tree: ast.Module) -> None:
       and walrus, loop, comprehension and with targets, including a target
       starred or nested in a list or tuple;
     - del, global or nonlocal declarations, and imports that bind its name;
-    - a call to a method named in _MUTATORS, or to any dunder method, on
-      the constant or on what a call on it returns.
-    Any other route passes: an alias, a function that is passed a constant,
-    globals(), exec. The module docstring says why that is acceptable."""
+    - a call to a method named in _MUTATORS, or to any dunder method, whose
+      receiver traces back to the constant through zero or more attribute
+      accesses, subscripts or calls (LINES.update, LINES['x'].append,
+      LINES.get('x').__imul__).
+    _root_name does that tracing, for targets and receivers alike, so a
+    call whose receiver merely starts from a constant is refused even when
+    it changes only another object. Any other route passes: an alias, a
+    function that is passed a constant, globals(), exec. The module
+    docstring says why that is acceptable."""
     assigned: set[str] = set()
     for node in tree.body:
         if isinstance(node, ast.Assign) and len(node.targets) == 1:
