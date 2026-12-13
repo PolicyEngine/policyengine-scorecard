@@ -136,7 +136,9 @@ class TestJCT:
 
 class TestTaxFoundation:
     def test_count_after_twin_merge(self, tf):
-        assert len(tf) == 663
+        # 663 from the harvest + 102 from the December 2026 CTC-expansion
+        # piece (sources/tax-foundation-ctc-expansion)
+        assert len(tf) == 663 + 102
         assert sum(1 for s in tf if "also_published" in s.publication) == 2
 
     def test_obbba_enacted_ten_year_totals(self, tf):
@@ -162,7 +164,7 @@ class TestTaxFoundation:
 
     def test_pct_rows_are_percent_units(self, tf):
         pct = [s for s in tf if s.metric is Metric.PCT_CHANGE_AFTER_TAX_INCOME]
-        assert len(pct) == 174
+        assert len(pct) == 174 + 36
         assert all(s.unit_concept is UnitConcept.PERCENT for s in pct)
 
 
@@ -587,13 +589,15 @@ class TestFullIngest:
             "cpsp": 1033,
             "cbo": 1046,
             "pwbm": 717,
-            "tax_foundation": 663,
+            "tax_foundation": 765,
         }
         # 12,937 staged (12,850 harvested - 48 defective T26-0009 rows
         # + 135 re-parsed) = claims + twin merges (2+48+18) + the TPC
         # benefit-family drop. The CBO ingest also stages 115 period-window
-        # claims from sources/cbo-pl119-21, which the harvest never staged.
-        assert sum(by_source.values()) - 115 + 2 + 48 + 18 + 468 == 12_937
+        # claims from sources/cbo-pl119-21, and the Tax Foundation ingest
+        # 102 CTC-expansion claims from sources/tax-foundation-ctc-expansion,
+        # which the harvest never staged.
+        assert sum(by_source.values()) - 115 - 102 + 2 + 48 + 18 + 468 == 12_937
 
     def test_lanes_ingested_and_feed_synced(self, ingested):
         db, _, feed = ingested

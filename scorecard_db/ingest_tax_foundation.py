@@ -11,6 +11,16 @@ to JCX-26-25R's world (obbba_house_passed_20250522). Tariff-tracker rows
 are one regime world decomposed by conditions["tariff_policy"].
 Calendar-vs-fiscal year is UNSTATED on the OBBBA/TCJA revenue tables —
 the per-row staged note rides publication["note"]; do not assume FY.
+
+Beside the harvest, the December 2026 CTC-expansion piece ("Restoring the
+2021 Child Tax Credit Expansion Could Cost Hundreds of Billions") stages
+from sources/tax-foundation-ctc-expansion (data/externals/
+tax-foundation-ctc-expansion.json, the adapter's rows in the harvest's own
+schema): 66 conventional revenue claims (six options, 2027-2036 and the
+total) and 36 distribution claims (2036), 21 of them printed as signed
+bounds and staged suppressed. Each option is its own policy world; the US
+campaign attaches PolicyEngine counterparts to all 102
+(pipeline/campaign_us/tf_ctc_expansion.py).
 """
 
 from __future__ import annotations
@@ -20,6 +30,7 @@ from pathlib import Path
 
 from .db import ScorecardDB
 from .harvest import (
+    REPO,
     billions,
     finish,
     load_staged,
@@ -50,6 +61,30 @@ REFORMS = {
     "20 percent universal tariff (US baseline, April 2025)": "universal_tariff_20pct",
     "2025-2026 Trump tariffs (All Tariffs)": TRUMP_TARIFFS,
 }
+# The December 2026 CTC-expansion options, keyed by Tax Foundation's own
+# row labels (Tables 1-3). Each takes effect 2027-01-01 against current law.
+# The two ARPA options are Tax Foundation's construction, not ARPA as
+# enacted: children under 17 only and no advance payments, hence "under17".
+CTC_EXPANSION_REFORMS = {
+    "ARPA CTC: $3,000 per child ($3,600 under age 6), fully refundable, not "
+    "indexed": "ctc_arpa_2027_under17_not_indexed",
+    "ARPA CTC: $3,000 per child ($3,600 under age 6), fully refundable, "
+    "indexed to inflation after 2027": "ctc_arpa_2027_under17_indexed",
+    "Make the current-law CTC fully refundable": "ctc_fully_refundable_2027",
+    "Begin CTC refundability at the first dollar of earnings": (
+        "ctc_refundable_from_first_dollar_2027"
+    ),
+    "Remove the cap on the refundable portion of the CTC": (
+        "ctc_refundable_cap_removed_2027"
+    ),
+    "Begin CTC refundability at the first dollar of earnings and remove the "
+    "refundable cap (combined)": "ctc_first_dollar_and_cap_removed_2027",
+}
+REFORMS.update(CTC_EXPANSION_REFORMS)
+CTC_EXPANSION_EXTRACT = (
+    REPO / "data" / "externals" / "tax-foundation-ctc-expansion.json"
+)
+CTC_EXPANSION_CLAIMS = 102
 # Tariff Tracker rows: one regime world; the component rides
 # conditions["tariff_policy"] (staged alongside the hint).
 _TRACKER_PREFIX = "2025-2026 Trump tariffs: "
@@ -96,9 +131,27 @@ def _reform_slug(hint: str) -> str:
     raise ValueError(f"tax_foundation: unmapped reform_hint {hint!r}")
 
 
+def _ctc_expansion_rows() -> list[dict]:
+    """The December 2026 CTC-expansion rows (adapter output, QC'd there)."""
+    if not CTC_EXPANSION_EXTRACT.exists():
+        raise FileNotFoundError(
+            f"{CTC_EXPANSION_EXTRACT} missing — run python3 "
+            "sources/tax-foundation-ctc-expansion/adapter.py"
+        )
+    rows = json.loads(CTC_EXPANSION_EXTRACT.read_text())
+    if len(rows) != CTC_EXPANSION_CLAIMS:
+        raise ValueError(
+            f"tax_foundation: {len(rows)} CTC-expansion rows, "
+            f"want {CTC_EXPANSION_CLAIMS}"
+        )
+    if {r["reform_hint"] for r in rows} != set(CTC_EXPANSION_REFORMS):
+        raise ValueError("tax_foundation: CTC-expansion options drifted")
+    return rows
+
+
 def stage_scores() -> list[ExternalScore]:
     scores = []
-    for row in load_staged("tax_foundation"):
+    for row in load_staged("tax_foundation") + _ctc_expansion_rows():
         require_fields(row, _KNOWN_FIELDS, "tax_foundation")
         staged_conds = row["conditions"]
         unknown = set(staged_conds) - _KNOWN_CONDITIONS
@@ -116,6 +169,9 @@ def stage_scores() -> list[ExternalScore]:
         elif metric_name == "pct_change_after_tax_income" and unit_name == "percent":
             metric = Metric.PCT_CHANGE_AFTER_TAX_INCOME
             unit = UnitConcept.PERCENT
+            # null only for a cell the source prints as a bound
+            # ("<+0.05%" or "<-0.05%"), staged suppressed with the bound
+            # verbatim
             value = row["value"]
             value_kind = "share"
         else:
@@ -201,9 +257,11 @@ def ingest(db_path: Path) -> dict:
         "tax-foundation-scores",
         "ingested",
         f"{n} claims: OBBBA conv/dyn revenue + provision-level TCJA "
-        "permanence + tariff tracker (July-2026 vintage); state/district "
-        "Datawrapper CSVs pending follow-up fetch",
-        "2026-08-02",
+        "permanence + tariff tracker (July-2026 vintage) + CTC expansion "
+        "options (Dec. 2026 vintage: conventional revenue 2027-2036 and 2036 "
+        "distribution); state/district Datawrapper CSVs pending follow-up "
+        "fetch",
+        "2026-12-04",
     )
     db.close()
     return {"scores": n}
