@@ -16,9 +16,10 @@ pe_lines.json holds no Fiscal Lab figure. compare.py's same-input notes are
 copied as they are, except where they quote a Fiscal Lab figure: REWORDED
 gives a pattern for each such phrase, with its figure as a number pattern so
 this file holds none either, and the words that replace it. The build fails
-if a pattern does not match exactly once, or if a note still quotes a
-dollar figure other than the statutory literals, a percentage of Fiscal
-Lab's or an average Fiscal Lab multiple afterwards.
+if a pattern does not match exactly once, if a REWORDED entry names a line
+PolicyEngine does not model, or if a note still holds an amount in
+billions or trillions, a dollar figure other than the statutory literals,
+or any number not in ALLOWED_NUMBERS (and not a year) afterwards.
 
 Checks (any failure raises):
   1. the pinned blobs' sha256 equal TABLE_SHA256 and SCRIPT_SHA256
@@ -30,7 +31,8 @@ Checks (any failure raises):
 
 compare.py is read without running it: only its string constants and
 LINES are evaluated, from literal and concatenation expressions, with no
-builtins.
+builtins. A second assignment to one of them, or any later statement that
+changes one, fails the read.
 
 Usage (stdlib and git only):
     python sources/fiscal-lab-memo-scores/pe_lines.py build [--repo PATH]
@@ -105,6 +107,15 @@ REWORDED = {
             ),
         ),
     ],
+    ("hr1428_poverty_line", "Federal Medicaid and CHIP spending"): [
+        (
+            (
+                rf"Fiscal Lab applies a {_NUMBER} percent limit to people 65 "
+                r"and older in every state"
+            ),
+            "Fiscal Lab applies a single limit to people 65 and older in every state",
+        ),
+    ],
     ("hr1428_poverty_line", "Medicare Savings Programs (federal Medicaid share)"): [
         (
             (
@@ -126,13 +137,66 @@ REWORDED = {
 # the new line's national average (the bill sets no multiple), which
 # PolicyEngine applies and this source's notes already name.
 _QUOTES_A_FIGURE = re.compile(
-    r"\b(?:billion|trillion|bn)\b"
+    r"\b(?:billion|trillion)s?\b|\d\s*(?:bn|tn|mn|[kmbt])\b"
     r"|\$(?!(?:6,960|580)\b"
     r"(?![.,]\d|\s*(?:[kmbt]|mn|bn|tn|thousand|million)\b))"
     rf"|{_NUMBER} percent (?:above|below) Fiscal Lab"
     rf"|averag\w* about {_NUMBER}",
     re.IGNORECASE,
 )
+# The patterns above cannot list every way to write a figure, so the check
+# fails closed: once reworded, an annotation may hold only these numbers,
+# each read against the comparison's notes at the pinned commit, and years.
+# A number not listed fails the build until a person reads the note and
+# either rewords it or lists the number here (and in the ingest's copy,
+# scorecard_db/ingest_fiscal_lab.py _ALLOWED_NUMBERS, which a test keeps
+# equal). The numbers are:
+# - law and regulation: $6,960 and $580 (42 CFR 435.552(f)), 42 U.S.C.
+#   1396a(a)(25), the credit's 2.15 to 10.22 percent applicable percentages
+#   and 400 percent limit, and H.R. 1428's number;
+# - the 1.97 multiple PolicyEngine applies, and 7.9, 400 percent of it;
+# - PolicyEngine's and Microcosm's own numbers: 1.0 to 1.1 million people,
+#   91 percent and 51 to 100 percent take-up, 180 school days, and ages
+#   5 to 17 and 65.
+ALLOWED_NUMBERS = frozenset(
+    {
+        "6,960",
+        "580",
+        "42",
+        "435.552",
+        "1396",
+        "25",
+        "2.15",
+        "10.22",
+        "400",
+        "1428",
+        "1.97",
+        "7.9",
+        "1.0",
+        "1.1",
+        "91",
+        "51",
+        "100",
+        "180",
+        "5",
+        "17",
+        "65",
+    }
+)
+_YEAR = re.compile(r"20[23]\d")
+_NUMBER_TOKEN = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+def quoted_figure(text: str) -> str | None:
+    """The first thing in ``text`` that may be a Fiscal Lab figure: a
+    pattern above, or a number that is neither listed nor a year."""
+    found = _QUOTES_A_FIGURE.search(text)
+    if found:
+        return found.group(0)
+    for token in _NUMBER_TOKEN.findall(text):
+        if token not in ALLOWED_NUMBERS and not _YEAR.fullmatch(token):
+            return token
+    return None
 
 
 def git_show(repo: Path, path: str) -> bytes:
@@ -161,6 +225,96 @@ def _pinned(repo: Path, path: str, sha: str) -> bytes:
     return blob
 
 
+_MUTATORS = {
+    "append",
+    "clear",
+    "extend",
+    "insert",
+    "pop",
+    "popitem",
+    "remove",
+    "reverse",
+    "setdefault",
+    "sort",
+    "update",
+}
+
+
+def _root_name(node: ast.AST) -> str | None:
+    while isinstance(node, (ast.Subscript, ast.Attribute, ast.Starred)):
+        node = node.value
+    return node.id if isinstance(node, ast.Name) else None
+
+
+def _target_names(target: ast.AST) -> set[str]:
+    if isinstance(target, (ast.Tuple, ast.List)):
+        return set().union(*(_target_names(e) for e in target.elts))
+    name = _root_name(target)
+    return {name} if name else set()
+
+
+def _refuse_later_changes(tree: ast.Module) -> None:
+    """read_lines evaluates each constant's one top-level assignment, so a
+    second assignment, or any statement anywhere in compare.py that changes
+    a constant afterwards, would leave the value read here stale. Refuse
+    them all: augmented, annotated, subscript, attribute and nested
+    assignments, del, global or nonlocal declarations, walrus targets, loop
+    and with targets, and calls to a mutating method."""
+    assigned: set[str] = set()
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            target = node.targets[0]
+            if isinstance(target, ast.Name) and target.id in _CONSTANTS:
+                if target.id in assigned:
+                    raise ValueError(f"compare.py assigns {target.id} twice")
+                assigned.add(target.id)
+    top = {
+        id(n.targets[0])
+        for n in tree.body
+        if isinstance(n, ast.Assign)
+        and len(n.targets) == 1
+        and isinstance(n.targets[0], ast.Name)
+    }
+    for node in ast.walk(tree):
+        targets: list[ast.AST] = []
+        if isinstance(node, ast.Assign):
+            targets = [t for t in node.targets if id(t) not in top]
+        elif isinstance(
+            node,
+            (
+                ast.AugAssign,
+                ast.AnnAssign,
+                ast.NamedExpr,
+                ast.For,
+                ast.AsyncFor,
+                ast.comprehension,
+            ),
+        ):
+            targets = [node.target]
+        elif isinstance(node, ast.withitem) and node.optional_vars is not None:
+            targets = [node.optional_vars]
+        elif isinstance(node, ast.Delete):
+            targets = list(node.targets)
+        elif isinstance(node, (ast.Global, ast.Nonlocal)):
+            hit = _CONSTANTS & set(node.names)
+            if hit:
+                raise ValueError(f"compare.py declares {sorted(hit)} global")
+        elif (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr in _MUTATORS
+            and _root_name(node.func.value) in _CONSTANTS
+        ):
+            raise ValueError(
+                f"compare.py changes {_root_name(node.func.value)} "
+                f"with .{node.func.attr}()"
+            )
+        for target in targets:
+            hit = _CONSTANTS & _target_names(target)
+            if hit:
+                raise ValueError(f"compare.py changes {sorted(hit)} after setting it")
+
+
 def read_lines(script: bytes) -> dict:
     """compare.py's LINES, evaluated from its syntax tree: only the string
     constants it is built from and LINES itself, with no builtins."""
@@ -174,8 +328,10 @@ def read_lines(script: bytes) -> dict:
         ast.BinOp,
         ast.Add,
     )
+    tree = ast.parse(script.decode("utf-8"))
+    _refuse_later_changes(tree)
     ns: dict = {}
-    for node in ast.parse(script.decode("utf-8")).body:
+    for node in tree.body:
         if not isinstance(node, ast.Assign) or len(node.targets) != 1:
             continue
         target = node.targets[0]
@@ -250,9 +406,22 @@ def annotation(sim: str, line: str, same_input: str) -> tuple[str, str]:
         f"Same policy input as Fiscal Lab's line: {verdict}. "
         f"{rest[0].upper()}{rest[1:]}."
     )
-    if _QUOTES_A_FIGURE.search(text):
-        raise ValueError(f"{sim} {line}: the annotation quotes a Fiscal Lab figure")
+    figure = quoted_figure(text)
+    if figure is not None:
+        raise ValueError(
+            f"{sim} {line}: the annotation may quote a Fiscal Lab figure ({figure!r})"
+        )
     return VERDICTS[verdict], text
+
+
+def check_rewordings_used(modeled: list[dict]) -> None:
+    """Each REWORDED entry names a line PolicyEngine models, so a renamed
+    line cannot leave its rewording behind unnoticed."""
+    unused = set(REWORDED) - {(m["simulation"], m["line"]) for m in modeled}
+    if unused:
+        raise ValueError(
+            f"REWORDED names lines PolicyEngine does not model: {sorted(unused)}"
+        )
 
 
 def build(repo: Path) -> dict:
@@ -302,6 +471,7 @@ def build(repo: Path) -> dict:
             )
     if rows:
         raise ValueError(f"CSV lines compare.py does not model: {sorted(rows)}")
+    check_rewordings_used(modeled)
     return {
         "schema_version": 1,
         "registry": "fiscal_lab_memo_scores",

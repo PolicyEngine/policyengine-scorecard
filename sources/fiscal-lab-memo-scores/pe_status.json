@@ -153,7 +153,7 @@
     "policyengine_us/variables/gov/aca/ptc/aca_ptc.py",
     "policyengine_us/variables/gov/hhs/basic_health_program/basic_health_program.py"
    ],
-   "counterpart": "PolicyEngine/fiscal-lab-comparison (https://github.com/PolicyEngine/fiscal-lab-comparison) computes H.R. 1428's poverty guideline at 1.97 times the current guideline from 2030 and its SNAP deduction from FY2031. Its results sit on the bill's six line claims (Medicaid and CHIP, premium tax credits, Basic Health Program, Medicare Savings Programs, SNAP and school meals), not on the whole bill."
+   "counterpart": "PolicyEngine/fiscal-lab-comparison (https://github.com/PolicyEngine/fiscal-lab-comparison) computes H.R. 1428 with a poverty guideline 1.97 times the current one from 2030 (the bill sets no multiple; 1.97 is Fiscal Lab's estimate of the new line's national average) and its SNAP deduction from FY2031. Its results sit on the bill's six line claims (Medicaid and CHIP, premium tax credits, Basic Health Program, Medicare Savings Programs, SNAP and school meals), not on the whole bill."
   },
   "H_R_1589": {
    "status": "not_computed",

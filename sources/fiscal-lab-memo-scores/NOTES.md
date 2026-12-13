@@ -326,17 +326,25 @@ Each line claim gets one PolicyEngine result, that sum. The same figure sits
 on each of H.R. 4849's three cases, since PolicyEngine has one run. The
 status comes from the comparison's same-input verdict:
 
-- `concept_mismatch` where it says no: PolicyEngine's run leaves out part
-  of what Fiscal Lab's line covers (H.R. 4849's Medicaid and CHIP and
-  premium tax credits; H.R. 1428's Medicaid and CHIP and Medicare Savings
-  Programs);
+- `concept_mismatch` where it says no: in the comparison's judgment,
+  PolicyEngine's run does not apply the same policy input as Fiscal Lab's
+  line. On H.R. 4849's Medicaid and CHIP and premium tax credits, the run
+  leaves out part of what the line covers. On H.R. 1428's Medicaid and CHIP
+  and Medicare Savings Programs, it applies the bill's new poverty line
+  differently: as one national multiple of 1.97, where Fiscal Lab applies
+  factors that vary by state or household, and, for Medicaid, with a
+  different limit for people 65 and older;
 - `constructed` where it says partly: the same provisions on different
   assumptions (H.R. 4849's Basic Health Program; H.R. 1428's premium tax
   credits, Basic Health Program, SNAP and school meals).
 
 Each result's annotation is the comparison's same-input note. Where that
 note quotes a Fiscal Lab figure, `pe_lines.py` rewords the phrase (its
-`REWORDED` table): H.R. 4849's credit note and H.R. 1428's Medicare Savings
-Programs note. Some lines differ in direction, and those differences stay.
-On H.R. 1428's premium tax credits, PolicyEngine's line is a cost and Fiscal
+`REWORDED` table): H.R. 4849's credit note, and H.R. 1428's Medicaid and
+CHIP and Medicare Savings Programs notes. The check fails closed. Once
+reworded, a note may hold only the numbers `pe_lines.py` lists in
+`ALLOWED_NUMBERS`, each read against the notes: the law's, PolicyEngine's
+and Microcosm's, the 1.97 multiple, and years. The ingest checks the same
+list again. One line differs in direction, and the difference stays: on
+H.R. 1428's premium tax credits, PolicyEngine's line is a cost and Fiscal
 Lab's is a saving.

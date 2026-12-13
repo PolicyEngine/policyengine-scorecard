@@ -1973,7 +1973,8 @@ def test_each_line_result_is_the_comparisons_sum(
         assert notes[0] == pe["annotation"]
         assert pe_lines["commit"][:8] in notes[1]
         assert ("one run" in notes[-1]) is mod.LINE_RANGES[slug]
-        assert not any(mod._BILLIONS.search(n) for n in notes)
+        assert not any(re.search(r"\b(?:billion|trillion)s?\b", n) for n in notes)
+        assert mod._quoted_figure(notes[0]) is None
     # one PolicyEngine figure on each of H.R. 4849's three cases
     by_provision = {}
     for s in lines:
@@ -2031,11 +2032,12 @@ def test_line_signs_read_as_the_claims_sign(lines, pe_lines, payload):
 
 
 def test_a_rerun_changes_nothing_and_drops_an_earlier_commits_rows(
-    tmp_path, monkeypatch, lines, pe_lines
+    tmp_path, monkeypatch, lines, pe_lines, scores
 ):
     """A rerun on the same pin leaves the database as it was. A later pin
     replaces the earlier commit's rows on the line claims and preserves
-    other writers' results, even when they share a run-id shape."""
+    other writers' results, even when they share a run-id shape or a
+    construction, and rows of the comparison's shape on a bill claim."""
     monkeypatch.setattr(mod, "sync_lane_feed", lambda *a, **k: 1)
     path = tmp_path / "scorecard.db"
     first = mod.ingest(path)
@@ -2070,8 +2072,21 @@ def test_a_rerun_changes_nothing_and_drops_an_earlier_commits_rows(
         _result(lines[0], run_id=mod.LINE_RUN_PREFIX + "b" * 12, when="2026-12-05"),
         pe_construction="other-writer",
     )
+    # Each half of the delete's rule alone: the comparison's construction
+    # under a run id off the glob, and the comparison's whole shape on a
+    # bill claim, which the delete does not cover.
+    construction_only = replace(
+        _result(lines[0], run_id=mod.LINE_RUN_PREFIX + "copy", when="2026-12-06"),
+        pe_construction="fiscal-lab-comparison:hand-made",
+    )
+    on_a_bill = replace(
+        _result(scores[0], run_id=mod.LINE_RUN_PREFIX + "c" * 12, when="2026-12-07"),
+        pe_construction="fiscal-lab-comparison:hand-made",
+    )
     db = ScorecardDB(path)
-    db.add_results([other, classifier_shaped, comparison_shaped])
+    db.add_results(
+        [other, classifier_shaped, comparison_shaped, construction_only, on_a_bill]
+    )
     db.close()
     later = copy.deepcopy(pe_lines)
     later["commit"] = "a" * 40
@@ -2101,11 +2116,14 @@ def test_a_rerun_changes_nothing_and_drops_an_earlier_commits_rows(
         classifier_shaped.run_id,
         comparison_shaped.run_id,
         other.run_id,
+        construction_only.run_id,
     } <= attached
     assert runs == {
         mod.line_run_id(later): 15,
         comparison_shaped.run_id: 1,
         other.run_id: 1,
+        construction_only.run_id: 1,
+        on_a_bill.run_id: 1,
     }
 
 
@@ -2178,8 +2196,18 @@ def _off_by_a_thousandth(doc):
             lambda d: _pe_line(d).update(
                 annotation=_pe_line(d)["annotation"] + " Fiscal Lab: $1 billion."
             ),
-            "billions",
+            "Fiscal Lab figure",
         ),
+        (
+            lambda d: _pe_line(d).update(
+                annotation=_pe_line(d)["annotation"]
+                + " Fiscal Lab assumes 33 percent take-up."
+            ),
+            "Fiscal Lab figure",
+        ),
+        (lambda d: _pe_line(d).update(annotation=""), "annotation empty"),
+        (lambda d: _pe_line(d).update(simulation="hr1428_poverty_line"), "simulation"),
+        (lambda d: d["runs"].update(data_build=""), "runs record"),
         (lambda d: _pe_line(d)["policyengine_cost_bn"].pop("FY2036"), "FY2027-2036"),
         (_off_by_a_thousandth, "do not add"),
         (lambda d: d["lines"].reverse(), "different lines"),
@@ -2268,7 +2296,7 @@ def test_pe_lines_rewords_each_quoted_figure_and_holds_none_itself():
             "Premium tax credits",
             _NOTE.replace("about 60 percent", "about 7 percent"),
         )
-    with pytest.raises(ValueError, match="quotes a Fiscal Lab figure"):
+    with pytest.raises(ValueError, match="quote a Fiscal Lab figure"):
         builder.annotation("hr1428_poverty_line", "SNAP", "partly: $3 billion")
     with pytest.raises(ValueError, match="same_input"):
         builder.annotation("hr1428_poverty_line", "SNAP", "maybe: a note")
@@ -2302,7 +2330,7 @@ def test_pe_lines_allows_only_the_statutory_dollar_literals():
         note in builder.annotation("hr1428_poverty_line", "SNAP", f"partly: {note}")[1]
     )
     for amount in ("$1.2B", "$42", "$580M", "$6,960 M", "$580.00"):
-        with pytest.raises(ValueError, match="quotes a Fiscal Lab figure"):
+        with pytest.raises(ValueError, match="quote a Fiscal Lab figure"):
             builder.annotation("hr1428_poverty_line", "SNAP", f"partly: Costs {amount}")
 
 
@@ -2315,6 +2343,110 @@ def test_pe_lines_reads_literal_assignments_but_rejects_calls():
     assert builder.read_lines(script.encode()) == {"test": [("note text", None)]}
     with pytest.raises(TypeError, match="LINES.*Call"):
         builder.read_lines(script.replace("' text'", "' TEXT'.lower()").encode())
+
+
+# Ways a figure can be written that the round-2 review found the first
+# guard let through. The numbers are stand-ins, not Fiscal Lab's.
+_FIGURES = (
+    "Costs 123.4bn",
+    "Costs 123.4B",
+    "Costs 123.4 billions",
+    "Costs tens of billions",
+    "Costs 1.3tn",
+    "Costs 123,400 million",
+    "Costs USD 1.2B",
+    "Costs 580M",
+    "Costs $580 billions",
+    "Costs $580bn",
+    "Costs $580 thousand",
+    "Costs $6,960 billion",
+    "PolicyEngine is 37% above Fiscal Lab",
+    "PolicyEngine is 37 percent higher than Fiscal Lab",
+    "PolicyEngine exceeds Fiscal Lab by 37 percent",
+    "Fiscal Lab is 37 percent below PolicyEngine",
+    "PolicyEngine is 37 per cent above Fiscal Lab",
+    "Fiscal Lab's line averages 1.44 times today's line",
+    "an average of about 1.44",
+    "averaging roughly 1.44",
+    "Fiscal Lab applies a 150 percent limit to people 65 and older",
+    "Fiscal Lab assumes 33 percent take-up of newly eligible households",
+    "Fiscal Lab raises premiums 14.5 percent",
+)
+
+
+@pytest.mark.parametrize("figure", _FIGURES)
+def test_both_guards_fail_closed_on_a_figure(figure):
+    builder = _pe_lines_builder()
+    assert builder.quoted_figure(figure) is not None
+    assert mod._quoted_figure(figure) is not None
+    with pytest.raises(ValueError, match="quote a Fiscal Lab figure"):
+        builder.annotation("hr1428_poverty_line", "SNAP", f"partly: {figure}")
+
+
+def test_both_guards_pass_every_committed_note_and_share_one_list(pe_lines):
+    builder = _pe_lines_builder()
+    assert builder.ALLOWED_NUMBERS == mod._ALLOWED_NUMBERS
+    assert builder._QUOTES_A_FIGURE.pattern == mod._QUOTES_A_FIGURE.pattern
+    assert builder._YEAR.pattern == mod._YEAR_TOKEN.pattern
+    assert builder._NUMBER_TOKEN.pattern == mod._NUMBER_TOKEN.pattern
+    for pe in pe_lines["lines"]:
+        assert builder.quoted_figure(pe["annotation"]) is None
+        assert mod._quoted_figure(pe["annotation"]) is None
+
+
+def test_pe_lines_rewords_the_age_65_limit():
+    builder = _pe_lines_builder()
+    sim, line = "hr1428_poverty_line", "Federal Medicaid and CHIP spending"
+    note = (
+        "no: Fiscal Lab applies a 150 percent limit to people 65 and older in "
+        "every state, PolicyEngine each state's own aged and disabled limit "
+        "times 1.97"
+    )
+    text = builder.annotation(sim, line, note)[1]
+    assert text == (
+        "Same policy input as Fiscal Lab's line: no. Fiscal Lab applies a "
+        "single limit to people 65 and older in every state, PolicyEngine each "
+        "state's own aged and disabled limit times 1.97."
+    )
+    with pytest.raises(ValueError, match="matched 0 times"):
+        builder.annotation(sim, line, "no: other")
+
+
+def test_pe_lines_refuses_a_rewording_for_an_unmodeled_line():
+    builder = _pe_lines_builder()
+    modeled = [{"simulation": sim, "line": line} for sim, line in builder.REWORDED]
+    builder.check_rewordings_used(modeled)
+    with pytest.raises(ValueError, match="does not model"):
+        builder.check_rewordings_used(modeled[1:])
+
+
+@pytest.mark.parametrize(
+    "later",
+    [
+        "LINES['test'] = []",
+        "LINES |= {}",
+        "LINES.update({})",
+        "LINES['test'].append(1)",
+        "LINES = {}",
+        "LINES: dict = {}",
+        "del LINES['test']",
+        "for LINES in []:\n    pass",
+        "MEDICAID_PRICE += 'x'",
+        "(LINES := {})",
+        "x, (LINES, y) = 1, (2, 3)",
+        "def f():\n    global LINES\n    LINES = {}",
+        "with open('x') as LINES:\n    pass",
+    ],
+)
+def test_pe_lines_refuses_a_later_change_to_a_constant(later):
+    builder = _pe_lines_builder()
+    constants = "\n".join(
+        f"{name} = 'note'" for name in sorted(builder._CONSTANTS - {"LINES"})
+    )
+    script = constants + "\nLINES = {'test': [MEDICAID_PRICE]}\n"
+    assert builder.read_lines(script.encode()) == {"test": ["note"]}
+    with pytest.raises(ValueError, match="compare.py"):
+        builder.read_lines((script + later + "\n").encode())
 
 
 def _line_bill(slug, rows, ranged):
@@ -2392,6 +2524,35 @@ def test_qc_lines_sums_the_named_score_table_lines():
         "line ranges",
     )
     broken(lambda d, s: d["bills"][0]["t1"]["rows"].pop(), "not unique")
+
+
+def test_qc_release_compares_each_comparison_line_across_builds():
+    adapter = _adapter()
+    data, spec = _line_data()
+    old = copy.deepcopy(data)
+    for b in old["bills"]:
+        sup = adapter.SUPERSEDED.get(b["slug"])
+        b["figure"] = float(sup["central"]) if sup else 0.0
+        b["low"] = float(sup["low"]) if sup else None
+        b["high"] = float(sup["high"]) if sup else None
+
+    def release(bills):
+        return "const DATA = " + json.dumps({"bills": bills}) + ";"
+
+    adapter.qc_release(release(old["bills"]), data, spec)
+    changed = copy.deepcopy(old)
+    changed["bills"][1]["t2"]["rows"][1]["central"] = -2.0
+    with pytest.raises(ValueError, match="'D' differs in the release"):
+        adapter.qc_release(release(changed["bills"]), data, spec)
+    yearly = copy.deepcopy(old)
+    yearly["bills"][0]["t1"]["rows"][0]["values"][3] = 1.5
+    with pytest.raises(ValueError, match="'A' differs in the release"):
+        adapter.qc_release(release(yearly["bills"]), data, spec)
+    missing = copy.deepcopy(old)
+    del missing["bills"][0]["t2"]["rows"][0]
+    del missing["bills"][0]["t1"]["rows"][0]
+    with pytest.raises(ValueError, match="'A' differs in the release"):
+        adapter.qc_release(release(missing["bills"]), data, spec)
 
 
 def test_qc_lines_rejects_duplicate_annual_labels():

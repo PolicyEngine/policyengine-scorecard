@@ -459,8 +459,8 @@ def test_integration_committed_db(tmp_path):
     # + 1,363 US rows from fiscal-lab-memo-scores: Fiscal Lab's 110 FY2027-2036
     # health-bill totals and 69 low-high ranges, each bill's central case for
     # each of the ten fiscal years (1,100), all opted into display before any
-    # PolicyEngine result, and the 15 score lines that PolicyEngine's
-    # H.R. 4849 and H.R. 1428 runs cover.
+    # PolicyEngine result, and 15 line claims on the 9 score-table lines
+    # that PolicyEngine's H.R. 4849 and H.R. 1428 runs cover.
     # + 102 US rows from Tax Foundation's December 2026 CTC-expansion piece
     # (tax-foundation-scores): 66 revenue and 36 distribution claims, each
     # with a us-6.2.1 counterpart.
@@ -506,7 +506,7 @@ def test_integration_committed_db(tmp_path):
     # Every event is reachable in the deployed copy, with bounded requests.
     # + 123 DWP two-child limit claims (uk-two-child-limit-poverty)
     # + 1,363 Fiscal Lab Memo Bill Scores claims (fiscal-lab-memo-scores):
-    # 248 totals, 1,100 single years and 15 score lines
+    # 248 totals, 1,100 single years and 15 line claims on 9 lines
     # + 102 Tax Foundation CTC-expansion claims (tax-foundation-scores),
     # each with a us-6.2.1 counterpart
     assert len(payload["rows"]) == 5737 + 36 + 123 + 1363 + 102

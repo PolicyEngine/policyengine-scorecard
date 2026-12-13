@@ -73,8 +73,8 @@ PE_LINES_PATH = SOURCE_DIR / "pe_lines.json"
 EXTRACT_PATH = REPO / "data" / "externals" / "fiscal-lab-memo-scores.json"
 
 EXTRACT_SHA256 = "a6f81e764bab9d3a1c92b60bb495cdd929e3cb1ba340e6e18b4bf341a2203538"
-PE_STATUS_SHA256 = "aa3d9c049368c50bb50e81feb12f0eaeafae6ec6fff4dee54939481045dc3942"
-PE_LINES_SHA256 = "57d178d4d135202a0b781bf2d13b31faf95781f94ee847deb5bb698b3075db2b"
+PE_STATUS_SHA256 = "7f2d2e50b6b8244d327fadcacd737ece08aa2065af13a2b8c881d4adabbdd11f"
+PE_LINES_SHA256 = "1ee5ab65452fc3161fd6942d59ff2856c0ce3e07301ad05bc364b75d94172aaa"
 
 SOURCE = "fiscal_lab"
 REGISTRY_MARK = "fiscal_lab_memo_scores"
@@ -117,6 +117,8 @@ COMPARISON_REPO = "https://github.com/PolicyEngine/fiscal-lab-comparison"
 COMPARISON_BILLS = {"H_R_4849", "H_R_1428"}
 LINE_RANGES = {"H_R_4849": True, "H_R_1428": False}
 N_LINES = {"H_R_4849": 3, "H_R_1428": 6}
+# The comparison simulation each bill's lines come from.
+_SIMULATION = {"H_R_4849": "hr4849_coverage", "H_R_1428": "hr1428_poverty_line"}
 N_LINE_CLAIMS = sum(n * (3 if LINE_RANGES[s] else 1) for s, n in N_LINES.items())
 N_CLAIMS = N_BILL_CLAIMS + N_LINE_CLAIMS
 # Each comparison run this module writes is "fiscal-lab-comparison-<the
@@ -134,8 +136,9 @@ _FY_RULES = {
         "three quarters of its own"
     ),
     "october": (
-        "the coverage rule, except that the first calendar year's change goes "
-        "wholly to the next fiscal year"
+        "a fiscal year takes a quarter of the calendar year before it and "
+        "three quarters of its own, except that the first calendar year's "
+        "change goes wholly to the next fiscal year"
     ),
     "school_year": (
         "a fiscal year takes five sixths of the school year before it and one "
@@ -193,7 +196,64 @@ _PE_VALUE = re.compile(r"^-?\d+\.\d{1,3}$")
 _HEX40 = re.compile(r"^[0-9a-f]{40}$")
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 _STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$")
-_BILLIONS = re.compile(r"\b(?:billion|trillion|bn)\b", re.IGNORECASE)
+# The numbers a comparison note may hold once pe_lines.py has reworded it,
+# and years; any other number may be a Fiscal Lab figure. This is the
+# ingest's own copy of pe_lines.py's ALLOWED_NUMBERS (see the reasons
+# there), so a pe_lines.json edited by hand is checked too; a test keeps
+# the two equal.
+_ALLOWED_NUMBERS = frozenset(
+    {
+        "6,960",
+        "580",
+        "42",
+        "435.552",
+        "1396",
+        "25",
+        "2.15",
+        "10.22",
+        "400",
+        "1428",
+        "1.97",
+        "7.9",
+        "1.0",
+        "1.1",
+        "91",
+        "51",
+        "100",
+        "180",
+        "5",
+        "17",
+        "65",
+    }
+)
+_FIGURE_NUMBER = r"\d+(?:\.\d+)?"
+# pe_lines.py's patterns, copied: an amount in billions or trillions, a
+# dollar figure other than the statutory literals, a percentage above or
+# below Fiscal Lab, or an average about some multiple.
+_QUOTES_A_FIGURE = re.compile(
+    r"\b(?:billion|trillion)s?\b|\d\s*(?:bn|tn|mn|[kmbt])\b"
+    r"|\$(?!(?:6,960|580)\b"
+    r"(?![.,]\d|\s*(?:[kmbt]|mn|bn|tn|thousand|million)\b))"
+    rf"|{_FIGURE_NUMBER} percent (?:above|below) Fiscal Lab"
+    rf"|averag\w* about {_FIGURE_NUMBER}",
+    re.IGNORECASE,
+)
+_YEAR_TOKEN = re.compile(r"20[23]\d")
+_NUMBER_TOKEN = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+def _quoted_figure(note: str) -> str | None:
+    """The first thing in a comparison note that may be a Fiscal Lab figure:
+    a pattern above, or a number neither listed nor a year."""
+    found = _QUOTES_A_FIGURE.search(note)
+    if found:
+        return found.group(0)
+    for token in _NUMBER_TOKEN.findall(note):
+        if token not in _ALLOWED_NUMBERS and not _YEAR_TOKEN.fullmatch(token):
+            return token
+    return None
+
+
 _ROW_FIELDS = (
     "slug",
     "bill",
@@ -561,7 +621,11 @@ def validate_pe_lines(doc: dict, lines: list[dict]) -> None:
         ):
             raise ValueError(f"Fiscal Lab pe_lines {part} pin drifted")
     runs = doc["runs"]
-    if tuple(runs) != _PE_RUN_FIELDS or not _HEX40.match(runs["commit"]):
+    if (
+        tuple(runs) != _PE_RUN_FIELDS
+        or not _HEX40.match(runs["commit"])
+        or not all(_nonempty(runs[f]) for f in _PE_RUN_FIELDS)
+    ):
         raise ValueError("Fiscal Lab pe_lines runs record drifted")
     if runs["policyengine-us"] != ENGINE_PIN:
         raise ValueError(f"Fiscal Lab pe_lines ran policyengine-us {runs!r}")
@@ -581,11 +645,16 @@ def validate_pe_lines(doc: dict, lines: list[dict]) -> None:
             for v in pe["policyengine_variables"]
         ):
             raise ValueError(f"{where}: PolicyEngine variables")
-        # PolicyEngine's notes name its own and the regulation's amounts
-        # (a $580-a-month income test); none quotes an estimate in billions,
-        # the unit every Fiscal Lab figure here is in.
-        if not _nonempty(pe["annotation"]) or _BILLIONS.search(pe["annotation"]):
-            raise ValueError(f"{where}: annotation empty or quotes a billions figure")
+        # The note names PolicyEngine's, Microcosm's and the law's numbers
+        # (a $580-a-month income test); pe_lines.py rewords every Fiscal Lab
+        # figure, and this check fails on any number it does not list.
+        if not _nonempty(pe["annotation"]):
+            raise ValueError(f"{where}: annotation empty")
+        figure = _quoted_figure(pe["annotation"])
+        if figure is not None:
+            raise ValueError(f"{where}: annotation may quote a Fiscal Lab figure")
+        if pe["simulation"] != _SIMULATION[pe["slug"]]:
+            raise ValueError(f"{where}: simulation {pe['simulation']!r}")
         cost = pe["policyengine_cost_bn"]
         if list(cost) != keys or not all(
             isinstance(v, str) and _PE_VALUE.fullmatch(v) for v in cost.values()
@@ -1062,7 +1131,7 @@ def _refuse_ties(db: ScorecardDB) -> None:
         raise ValueError(
             f"Fiscal Lab claim {tie['claim_id']} has two results at "
             f"{tie['computed_at']}; the feed would order them by insert id. "
-            f"Date a counterpart after {STATUS_COMPUTED_AT}."
+            "Date one of them apart from the other."
         )
 
 
@@ -1100,7 +1169,10 @@ def _write_lane(db: ScorecardDB, status: dict, n_claims: int) -> tuple[str, int]
     if current is not None and current["stage"] in _PROTECTED_STAGES:
         return current["stage"], computed
     if computed:
-        detail = f"{computed} of {n_claims} claims computed — {base}; {outside}"
+        detail = (
+            f"{computed} of {n_claims} claims computed — {base}; "
+            f"{N_BILLS - gaps} bills' totals not computed, {outside}"
+        )
         db.conn.execute(
             LANE_SQL, (LANE_ID, "computed", detail, state["latest"] or UPDATED)
         )
