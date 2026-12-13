@@ -31,8 +31,10 @@ Checks (any failure raises):
 
 compare.py is read without running it: only its string constants and
 LINES are evaluated, from literal and concatenation expressions, with no
-builtins. A second assignment to one of them, or any later statement that
-changes one, fails the read.
+builtins. A second assignment to one of them, or a later statement that
+changes one through its own name, fails the read. A change made through
+another name (an alias, or a loop variable over LINES) is not caught; the
+pins on compare.py and the CSV mean a new pin is read by a person first.
 
 Usage (stdlib and git only):
     python sources/fiscal-lab-memo-scores/pe_lines.py build [--repo PATH]
@@ -89,6 +91,12 @@ _CONSTANTS = {
 # later pin cannot overstate the gap.
 _NUMBER = r"\d+(?:\.\d+)?"
 WELL_ABOVE = 20
+# compare.py's FACTOR_1428_COVERAGE gives the average of Fiscal Lab's
+# state factors; the notes keep only that Fiscal Lab's factor varies.
+_FACTOR_AVERAGE = (
+    rf"one factor by state \(averaging {_NUMBER}\)",
+    "one factor by state",
+)
 REWORDED = {
     ("hr4849_coverage", "Premium tax credits"): [
         (
@@ -108,6 +116,7 @@ REWORDED = {
         ),
     ],
     ("hr1428_poverty_line", "Federal Medicaid and CHIP spending"): [
+        _FACTOR_AVERAGE,
         (
             (
                 rf"Fiscal Lab applies a {_NUMBER} percent limit to people 65 "
@@ -116,6 +125,8 @@ REWORDED = {
             "Fiscal Lab applies a single limit to people 65 and older in every state",
         ),
     ],
+    ("hr1428_poverty_line", "Premium tax credits"): [_FACTOR_AVERAGE],
+    ("hr1428_poverty_line", "Basic Health Program"): [_FACTOR_AVERAGE],
     ("hr1428_poverty_line", "Medicare Savings Programs (federal Medicaid share)"): [
         (
             (
@@ -133,28 +144,31 @@ REWORDED = {
 # What no annotation may say once reworded: a figure in billions, a
 # percentage above or below Fiscal Lab, or an average multiple of Fiscal
 # Lab's. The only dollar literals allowed are the statutory amounts as
-# used by PolicyEngine. The 1.97 the notes keep is Fiscal Lab's estimate of
-# the new line's national average (the bill sets no multiple), which
-# PolicyEngine applies and this source's notes already name.
+# used by PolicyEngine. The 1.97 the notes keep is the one national
+# multiple PolicyEngine applies (the bill sets none), never an average of
+# Fiscal Lab's, so an average fails here whatever its number.
 _QUOTES_A_FIGURE = re.compile(
-    r"\b(?:billion|trillion)s?\b|\d\s*(?:bn|tn|mn|[kmbt])\b"
+    r"\b(?:billion|trillion)s?\b|(?-i:\b(?:bn|tn)\b)|\d\s*(?:bn|tn|mn|[kmbt])\b"
     r"|\$(?!(?:6,960|580)\b"
     r"(?![.,]\d|\s*(?:[kmbt]|mn|bn|tn|thousand|million)\b))"
     rf"|{_NUMBER} percent (?:above|below) Fiscal Lab"
-    rf"|averag\w* about {_NUMBER}",
+    rf"|averag\w*(?: of)?(?: about| roughly)? {_NUMBER}",
     re.IGNORECASE,
 )
 # The patterns above cannot list every way to write a figure, so the check
-# fails closed: once reworded, an annotation may hold only these numbers,
-# each read against the comparison's notes at the pinned commit, and years.
-# A number not listed fails the build until a person reads the note and
-# either rewords it or lists the number here (and in the ingest's copy,
-# scorecard_db/ingest_fiscal_lab.py _ALLOWED_NUMBERS, which a test keeps
-# equal). The numbers are:
+# fails closed on numbers written in digits: once reworded, an annotation
+# may hold only these numbers, each read against the comparison's notes at
+# the pinned commit, and years. A number not listed fails the build until
+# a person reads the note and either rewords it or lists the number here
+# (and in the ingest's copy, scorecard_db/ingest_fiscal_lab.py
+# _ALLOWED_NUMBERS, which a test keeps equal). A figure written in words,
+# or a listed number used as Fiscal Lab's, passes; that is why a new pin of
+# compare.py is read by a person before it is committed. The numbers are:
 # - law and regulation: $6,960 and $580 (42 CFR 435.552(f)), 42 U.S.C.
 #   1396a(a)(25), the credit's 2.15 to 10.22 percent applicable percentages
 #   and 400 percent limit, and H.R. 1428's number;
-# - the 1.97 multiple PolicyEngine applies, and 7.9, 400 percent of it;
+# - the 1.97 multiple PolicyEngine applies, and 7.9, 400 percent of it
+#   (no note may call 1.97 an average of Fiscal Lab's: see above);
 # - PolicyEngine's and Microcosm's own numbers: 1.0 to 1.1 million people,
 #   91 percent and 51 to 100 percent take-up, 180 school days, and ages
 #   5 to 17 and 65.
@@ -409,7 +423,9 @@ def annotation(sim: str, line: str, same_input: str) -> tuple[str, str]:
     figure = quoted_figure(text)
     if figure is not None:
         raise ValueError(
-            f"{sim} {line}: the annotation may quote a Fiscal Lab figure ({figure!r})"
+            f"{sim} {line}: the annotation may quote a Fiscal Lab figure "
+            f"({figure!r}); reword it in REWORDED, or list the number in "
+            "ALLOWED_NUMBERS here and in the ingest's _ALLOWED_NUMBERS"
         )
     return VERDICTS[verdict], text
 

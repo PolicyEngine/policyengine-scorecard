@@ -340,11 +340,16 @@ status comes from the comparison's same-input verdict:
 
 Each result's annotation is the comparison's same-input note. Where that
 note quotes a Fiscal Lab figure, `pe_lines.py` rewords the phrase (its
-`REWORDED` table): H.R. 4849's credit note, and H.R. 1428's Medicaid and
-CHIP and Medicare Savings Programs notes. The check fails closed. Once
+`REWORDED` table): H.R. 4849's credit note; H.R. 1428's Medicaid and CHIP
+and Medicare Savings Programs notes; and the average of Fiscal Lab's state
+factors in H.R. 1428's Medicaid and CHIP, credit and Basic Health Program
+notes. The check fails closed on numbers written in digits. Once
 reworded, a note may hold only the numbers `pe_lines.py` lists in
 `ALLOWED_NUMBERS`, each read against the notes: the law's, PolicyEngine's
-and Microcosm's, the 1.97 multiple, and years. The ingest checks the same
-list again. One line differs in direction, and the difference stays: on
+and Microcosm's, the 1.97 multiple PolicyEngine applies, and years. The
+ingest checks the same list again. A figure written in words, or a listed
+number used as Fiscal Lab's, would pass, so a new pin of the comparison
+is read by a person before it is committed; the pins on `compare.py` and
+the CSV force that. One line differs in direction, and the difference stays: on
 H.R. 1428's premium tax credits, PolicyEngine's line is a cost and Fiscal
 Lab's is a saving.

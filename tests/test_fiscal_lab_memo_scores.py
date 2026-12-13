@@ -2208,6 +2208,8 @@ def _off_by_a_thousandth(doc):
         (lambda d: _pe_line(d).update(annotation=""), "annotation empty"),
         (lambda d: _pe_line(d).update(simulation="hr1428_poverty_line"), "simulation"),
         (lambda d: d["runs"].update(data_build=""), "runs record"),
+        (lambda d: d["runs"].update({"policyengine-core": ""}), "runs record"),
+        (lambda d: _pe_line(d).update(slug="H_R_9999"), "simulation"),
         (lambda d: _pe_line(d)["policyengine_cost_bn"].pop("FY2036"), "FY2027-2036"),
         (_off_by_a_thousandth, "do not add"),
         (lambda d: d["lines"].reverse(), "different lines"),
@@ -2234,6 +2236,7 @@ def test_lane_counts_the_line_results(tmp_path, monkeypatch):
     try:
         lane = _lane(db)
         assert lane["detail"].startswith("15 of 1363 claims computed — 1363 claims")
+        assert "; 9 bills' totals not computed, 101 mostly" in lane["detail"]
         assert (
             "15 score-table line claims on H.R. 4849 and H.R. 1428" in (lane["detail"])
         )
@@ -2269,6 +2272,14 @@ def test_pe_lines_rebuilds_from_the_pinned_commit():
             "commit; set FISCAL_LAB_COMPARISON to check pe_lines.json locally"
         )
     assert builder.render(builder.build(repo)) == mod.PE_LINES_PATH.read_text()
+    stale = {**builder.REWORDED, ("hr4849_coverage", "No such line"): []}
+    original = builder.REWORDED
+    builder.REWORDED = stale
+    try:
+        with pytest.raises(ValueError, match="does not model"):
+            builder.build(repo)
+    finally:
+        builder.REWORDED = original
 
 
 _NOTE = (
@@ -2345,16 +2356,24 @@ def test_pe_lines_reads_literal_assignments_but_rejects_calls():
         builder.read_lines(script.replace("' text'", "' TEXT'.lower()").encode())
 
 
-# Ways a figure can be written that the round-2 review found the first
-# guard let through. The numbers are stand-ins, not Fiscal Lab's.
+# Ways of writing a figure that the round-2 and round-3 reviews found or
+# named. The numbers are stand-ins, chosen to match no Fiscal Lab figure.
 _FIGURES = (
     "Costs 123.4bn",
     "Costs 123.4B",
     "Costs 123.4 billions",
     "Costs tens of billions",
-    "Costs 1.3tn",
+    "Costs a few bn",
+    "Costs a few tn",
+    "Costs 9.6tn",
     "Costs 123,400 million",
-    "Costs USD 1.2B",
+    "Costs 123 thousand million dollars",
+    "Costs USD 13.7B",
+    "Costs $13.7B",
+    "Costs $47.9 million",
+    "Fiscal Lab spends it at 47.9 a year",
+    "Fiscal Lab adds 1234 enrollees",
+    "Costs 2030.5 million",
     "Costs 580M",
     "Costs $580 billions",
     "Costs $580bn",
@@ -2370,8 +2389,24 @@ _FIGURES = (
     "averaging roughly 1.44",
     "Fiscal Lab applies a 150 percent limit to people 65 and older",
     "Fiscal Lab assumes 33 percent take-up of newly eligible households",
-    "Fiscal Lab raises premiums 14.5 percent",
+    "Fiscal Lab raises premiums 16.5 percent",
+    "Fiscal Lab's factors, averaging 1.0, vary by state",
+    "Fiscal Lab's line averages roughly 1.1 times today's",
 )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "PolicyEngine models BHP in MN, NY and TN",
+        "under 42 U.S.C. 1396a(a)(25) from 2031",
+        "an income test of $580 a month, or $6,960 a year",
+        "PolicyEngine applies 1.97 everywhere, in every year",
+    ],
+)
+def test_both_guards_pass_the_law_and_policyengine_numbers(text):
+    assert _pe_lines_builder().quoted_figure(text) is None
+    assert mod._quoted_figure(text) is None
 
 
 @pytest.mark.parametrize("figure", _FIGURES)
@@ -2394,22 +2429,32 @@ def test_both_guards_pass_every_committed_note_and_share_one_list(pe_lines):
         assert mod._quoted_figure(pe["annotation"]) is None
 
 
-def test_pe_lines_rewords_the_age_65_limit():
+def test_pe_lines_rewords_the_age_65_limit_and_the_factor_average():
     builder = _pe_lines_builder()
     sim, line = "hr1428_poverty_line", "Federal Medicaid and CHIP spending"
-    note = (
-        "no: Fiscal Lab applies a 150 percent limit to people 65 and older in "
+    factor = (
+        "Fiscal Lab's coverage model applies one factor by state (averaging "
+        "1.85) to every household; PolicyEngine applies 1.97 everywhere"
+    )
+    age = (
+        "Fiscal Lab applies a 150 percent limit to people 65 and older in "
         "every state, PolicyEngine each state's own aged and disabled limit "
         "times 1.97"
     )
-    text = builder.annotation(sim, line, note)[1]
+    text = builder.annotation(sim, line, f"no: {factor}. {age}")[1]
     assert text == (
-        "Same policy input as Fiscal Lab's line: no. Fiscal Lab applies a "
-        "single limit to people 65 and older in every state, PolicyEngine each "
-        "state's own aged and disabled limit times 1.97."
+        "Same policy input as Fiscal Lab's line: no. Fiscal Lab's coverage "
+        "model applies one factor by state to every household; PolicyEngine "
+        "applies 1.97 everywhere. Fiscal Lab applies a single limit to people "
+        "65 and older in every state, PolicyEngine each state's own aged and "
+        "disabled limit times 1.97."
     )
+    for other in ("Premium tax credits", "Basic Health Program"):
+        assert "averaging" not in builder.annotation(sim, other, f"partly: {factor}")[1]
     with pytest.raises(ValueError, match="matched 0 times"):
-        builder.annotation(sim, line, "no: other")
+        builder.annotation(sim, line, f"no: {age}")
+    with pytest.raises(ValueError, match="matched 0 times"):
+        builder.annotation(sim, line, f"no: {factor}")
 
 
 def test_pe_lines_refuses_a_rewording_for_an_unmodeled_line():
@@ -2418,6 +2463,13 @@ def test_pe_lines_refuses_a_rewording_for_an_unmodeled_line():
     builder.check_rewordings_used(modeled)
     with pytest.raises(ValueError, match="does not model"):
         builder.check_rewordings_used(modeled[1:])
+    # Each half of the key alone does not count as used.
+    for half in (
+        {**modeled[0], "line": "No such line"},
+        {**modeled[0], "simulation": "hr1428_poverty_line"},
+    ):
+        with pytest.raises(ValueError, match="does not model"):
+            builder.check_rewordings_used([half, *modeled[1:]])
 
 
 @pytest.mark.parametrize(
@@ -2436,6 +2488,9 @@ def test_pe_lines_refuses_a_rewording_for_an_unmodeled_line():
         "x, (LINES, y) = 1, (2, 3)",
         "def f():\n    global LINES\n    LINES = {}",
         "with open('x') as LINES:\n    pass",
+        "_ = [0 for LINES['x'] in range(3)]",
+        "a, *LINES = [1]",
+        "def f():\n    global LINES\n    import json as LINES",
     ],
 )
 def test_pe_lines_refuses_a_later_change_to_a_constant(later):
@@ -2548,6 +2603,11 @@ def test_qc_release_compares_each_comparison_line_across_builds():
     yearly["bills"][0]["t1"]["rows"][0]["values"][3] = 1.5
     with pytest.raises(ValueError, match="'A' differs in the release"):
         adapter.qc_release(release(yearly["bills"]), data, spec)
+    for case in ("low", "high"):
+        ranged = copy.deepcopy(old)
+        ranged["bills"][0]["t2"]["rows"][0][case] += 0.5
+        with pytest.raises(ValueError, match="'A' differs in the release"):
+            adapter.qc_release(release(ranged["bills"]), data, spec)
     missing = copy.deepcopy(old)
     del missing["bills"][0]["t2"]["rows"][0]
     del missing["bills"][0]["t1"]["rows"][0]

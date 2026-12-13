@@ -73,8 +73,8 @@ PE_LINES_PATH = SOURCE_DIR / "pe_lines.json"
 EXTRACT_PATH = REPO / "data" / "externals" / "fiscal-lab-memo-scores.json"
 
 EXTRACT_SHA256 = "a6f81e764bab9d3a1c92b60bb495cdd929e3cb1ba340e6e18b4bf341a2203538"
-PE_STATUS_SHA256 = "7f2d2e50b6b8244d327fadcacd737ece08aa2065af13a2b8c881d4adabbdd11f"
-PE_LINES_SHA256 = "1ee5ab65452fc3161fd6942d59ff2856c0ce3e07301ad05bc364b75d94172aaa"
+PE_STATUS_SHA256 = "29482cd25e5e96368d64993198087d4a4bfb5852fb547c7adb8011f830871122"
+PE_LINES_SHA256 = "c23db6472ab6b9bd76037947211fb3820cc9d629b5f811fea785c093cd3abd73"
 
 SOURCE = "fiscal_lab"
 REGISTRY_MARK = "fiscal_lab_memo_scores"
@@ -227,15 +227,16 @@ _ALLOWED_NUMBERS = frozenset(
     }
 )
 _FIGURE_NUMBER = r"\d+(?:\.\d+)?"
-# pe_lines.py's patterns, copied: an amount in billions or trillions, a
-# dollar figure other than the statutory literals, a percentage above or
-# below Fiscal Lab, or an average about some multiple.
+# pe_lines.py's patterns, copied: an amount in billions or trillions (or
+# a bare lowercase bn or tn), a dollar figure other than the statutory
+# literals, a percentage above or below Fiscal Lab, or an average of some
+# multiple.
 _QUOTES_A_FIGURE = re.compile(
-    r"\b(?:billion|trillion)s?\b|\d\s*(?:bn|tn|mn|[kmbt])\b"
+    r"\b(?:billion|trillion)s?\b|(?-i:\b(?:bn|tn)\b)|\d\s*(?:bn|tn|mn|[kmbt])\b"
     r"|\$(?!(?:6,960|580)\b"
     r"(?![.,]\d|\s*(?:[kmbt]|mn|bn|tn|thousand|million)\b))"
     rf"|{_FIGURE_NUMBER} percent (?:above|below) Fiscal Lab"
-    rf"|averag\w* about {_FIGURE_NUMBER}",
+    rf"|averag\w*(?: of)?(?: about| roughly)? {_FIGURE_NUMBER}",
     re.IGNORECASE,
 )
 _YEAR_TOKEN = re.compile(r"20[23]\d")
@@ -647,13 +648,19 @@ def validate_pe_lines(doc: dict, lines: list[dict]) -> None:
             raise ValueError(f"{where}: PolicyEngine variables")
         # The note names PolicyEngine's, Microcosm's and the law's numbers
         # (a $580-a-month income test); pe_lines.py rewords every Fiscal Lab
-        # figure, and this check fails on any number it does not list.
+        # figure, and this check fails on any number in digits it does not
+        # list.
         if not _nonempty(pe["annotation"]):
             raise ValueError(f"{where}: annotation empty")
         figure = _quoted_figure(pe["annotation"])
         if figure is not None:
-            raise ValueError(f"{where}: annotation may quote a Fiscal Lab figure")
-        if pe["simulation"] != _SIMULATION[pe["slug"]]:
+            raise ValueError(
+                f"{where}: annotation may quote a Fiscal Lab figure ({figure!r}); "
+                "see pe_lines.py ALLOWED_NUMBERS"
+            )
+        if not isinstance(pe["slug"], str) or pe["simulation"] != _SIMULATION.get(
+            pe["slug"]
+        ):
             raise ValueError(f"{where}: simulation {pe['simulation']!r}")
         cost = pe["policyengine_cost_bn"]
         if list(cost) != keys or not all(
