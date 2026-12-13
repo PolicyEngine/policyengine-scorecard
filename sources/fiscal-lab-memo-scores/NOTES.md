@@ -348,8 +348,9 @@ reworded, a note may hold only the numbers `pe_lines.py` lists in
 `ALLOWED_NUMBERS`, each read against the notes: the law's, PolicyEngine's
 and Microcosm's, the 1.97 multiple PolicyEngine applies, and years. The
 ingest checks the same list again. A figure written in words, or a listed
-number used as Fiscal Lab's, would pass, so a new pin of the comparison
-is read by a person before it is committed; the pins on `compare.py` and
-the CSV force that. One line differs in direction, and the difference stays: on
+number used as Fiscal Lab's, can pass unless a pattern catches it. So the
+procedure is that a person reads each new pin of the comparison before it
+is committed. The hash pins on `compare.py` and the CSV make a new pin
+visible, though nothing checks that it was read. One line differs in direction, and the difference stays: on
 H.R. 1428's premium tax credits, PolicyEngine's line is a cost and Fiscal
 Lab's is a saving.

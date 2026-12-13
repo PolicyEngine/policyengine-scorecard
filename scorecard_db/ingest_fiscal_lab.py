@@ -74,7 +74,7 @@ EXTRACT_PATH = REPO / "data" / "externals" / "fiscal-lab-memo-scores.json"
 
 EXTRACT_SHA256 = "a6f81e764bab9d3a1c92b60bb495cdd929e3cb1ba340e6e18b4bf341a2203538"
 PE_STATUS_SHA256 = "29482cd25e5e96368d64993198087d4a4bfb5852fb547c7adb8011f830871122"
-PE_LINES_SHA256 = "c23db6472ab6b9bd76037947211fb3820cc9d629b5f811fea785c093cd3abd73"
+PE_LINES_SHA256 = "a1cbc2e07024cd8b440473ead573c1c24995971a58d7c17fdea8a382c7dc0614"
 
 SOURCE = "fiscal_lab"
 REGISTRY_MARK = "fiscal_lab_memo_scores"
@@ -240,7 +240,7 @@ _QUOTES_A_FIGURE = re.compile(
     re.IGNORECASE,
 )
 _YEAR_TOKEN = re.compile(r"20[23]\d")
-_NUMBER_TOKEN = re.compile(r"\d+(?:[.,]\d+)*")
+_NUMBER_TOKEN = re.compile(r"\.?\d+(?:[.,]\d+)*")
 
 
 def _quoted_figure(note: str) -> str | None:
@@ -656,7 +656,8 @@ def validate_pe_lines(doc: dict, lines: list[dict]) -> None:
         if figure is not None:
             raise ValueError(
                 f"{where}: annotation may quote a Fiscal Lab figure ({figure!r}); "
-                "see pe_lines.py ALLOWED_NUMBERS"
+                "reword it in pe_lines.py REWORDED, or list the number in "
+                "pe_lines.py ALLOWED_NUMBERS and here in _ALLOWED_NUMBERS"
             )
         if not isinstance(pe["slug"], str) or pe["simulation"] != _SIMULATION.get(
             pe["slug"]
@@ -1178,7 +1179,7 @@ def _write_lane(db: ScorecardDB, status: dict, n_claims: int) -> tuple[str, int]
     if computed:
         detail = (
             f"{computed} of {n_claims} claims computed — {base}; "
-            f"{N_BILLS - gaps} bills' totals not computed, {outside}"
+            f"{N_BILLS - gaps} bills classed not_computed, {outside}"
         )
         db.conn.execute(
             LANE_SQL, (LANE_ID, "computed", detail, state["latest"] or UPDATED)

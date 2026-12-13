@@ -31,10 +31,11 @@ Checks (any failure raises):
 
 compare.py is read without running it: only its string constants and
 LINES are evaluated, from literal and concatenation expressions, with no
-builtins. A second assignment to one of them, or a later statement that
-changes one through its own name, fails the read. A change made through
-another name (an alias, or a loop variable over LINES) is not caught; the
-pins on compare.py and the CSV mean a new pin is read by a person first.
+builtins. A second assignment to one of them, or a later statement of a
+form _refuse_later_changes recognizes, fails the read. Other changes, such
+as one made through an alias, a loop variable over LINES, globals() or
+exec, pass. That is why a person reads each new pin of compare.py before
+it is committed; a new pin changes SCRIPT_SHA256, so none is used unseen.
 
 Usage (stdlib and git only):
     python sources/fiscal-lab-memo-scores/pe_lines.py build [--repo PATH]
@@ -134,10 +135,7 @@ REWORDED = {
                 rf"(?P<average>{_NUMBER}) times today's line"
                 r"(?=; PolicyEngine applies 1\.97 to everyone\b)"
             ),
-            (
-                "Fiscal Lab's line for a Medicare couple averages less than "
-                "1.97 times today's line"
-            ),
+            "Fiscal Lab's line for a Medicare couple is lower on average than PolicyEngine's",
         ),
     ],
 }
@@ -162,8 +160,10 @@ _QUOTES_A_FIGURE = re.compile(
 # a person reads the note and either rewords it or lists the number here
 # (and in the ingest's copy, scorecard_db/ingest_fiscal_lab.py
 # _ALLOWED_NUMBERS, which a test keeps equal). A figure written in words,
-# or a listed number used as Fiscal Lab's, passes; that is why a new pin of
-# compare.py is read by a person before it is committed. The numbers are:
+# or a listed number used as Fiscal Lab's, can pass unless a pattern above
+# catches it. So the procedure is that a person reads each new pin of
+# compare.py before it is committed; the hash pins make a new pin visible,
+# though nothing checks that it was read. The numbers are:
 # - law and regulation: $6,960 and $580 (42 CFR 435.552(f)), 42 U.S.C.
 #   1396a(a)(25), the credit's 2.15 to 10.22 percent applicable percentages
 #   and 400 percent limit, and H.R. 1428's number;
@@ -198,7 +198,7 @@ ALLOWED_NUMBERS = frozenset(
     }
 )
 _YEAR = re.compile(r"20[23]\d")
-_NUMBER_TOKEN = re.compile(r"\d+(?:[.,]\d+)*")
+_NUMBER_TOKEN = re.compile(r"\.?\d+(?:[.,]\d+)*")
 
 
 def quoted_figure(text: str) -> str | None:
@@ -251,12 +251,18 @@ _MUTATORS = {
     "setdefault",
     "sort",
     "update",
+    "__delattr__",
+    "__delitem__",
+    "__iadd__",
+    "__ior__",
+    "__setattr__",
+    "__setitem__",
 }
 
 
 def _root_name(node: ast.AST) -> str | None:
-    while isinstance(node, (ast.Subscript, ast.Attribute, ast.Starred)):
-        node = node.value
+    while isinstance(node, (ast.Subscript, ast.Attribute, ast.Starred, ast.Call)):
+        node = node.func if isinstance(node, ast.Call) else node.value
     return node.id if isinstance(node, ast.Name) else None
 
 
@@ -269,11 +275,14 @@ def _target_names(target: ast.AST) -> set[str]:
 
 def _refuse_later_changes(tree: ast.Module) -> None:
     """read_lines evaluates each constant's one top-level assignment, so a
-    second assignment, or any statement anywhere in compare.py that changes
-    a constant afterwards, would leave the value read here stale. Refuse
-    them all: augmented, annotated, subscript, attribute and nested
-    assignments, del, global or nonlocal declarations, walrus targets, loop
-    and with targets, and calls to a mutating method."""
+    second assignment, or a statement anywhere in compare.py that changes a
+    constant afterwards, would leave the value read here stale. Refuse the
+    forms written through the constant's own name: augmented, annotated,
+    subscript, attribute and nested assignments, del, global or nonlocal
+    declarations, imports that bind its name, walrus targets, loop and with
+    targets, and calls to a mutating method on it or on what a call on it
+    returns. A change made another way (an alias, globals(), exec) is not
+    recognized; the module docstring says why that is acceptable."""
     assigned: set[str] = set()
     for node in tree.body:
         if isinstance(node, ast.Assign) and len(node.targets) == 1:
@@ -313,6 +322,11 @@ def _refuse_later_changes(tree: ast.Module) -> None:
             hit = _CONSTANTS & set(node.names)
             if hit:
                 raise ValueError(f"compare.py declares {sorted(hit)} global")
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            bound = {(a.asname or a.name).split(".")[0] for a in node.names}
+            hit = _CONSTANTS & bound
+            if hit:
+                raise ValueError(f"compare.py imports a name over {sorted(hit)}")
         elif (
             isinstance(node, ast.Call)
             and isinstance(node.func, ast.Attribute)

@@ -2194,14 +2194,14 @@ def _off_by_a_thousandth(doc):
         (lambda d: _pe_line(d).update(policyengine_variables=[]), "variables"),
         (
             lambda d: _pe_line(d).update(
-                annotation=_pe_line(d)["annotation"] + " Fiscal Lab: $1 billion."
+                annotation=_pe_line(d)["annotation"] + " The model: $1 billion."
             ),
             "Fiscal Lab figure",
         ),
         (
             lambda d: _pe_line(d).update(
                 annotation=_pe_line(d)["annotation"]
-                + " Fiscal Lab assumes 33 percent take-up."
+                + " The model assumes 33 percent take-up."
             ),
             "Fiscal Lab figure",
         ),
@@ -2236,7 +2236,7 @@ def test_lane_counts_the_line_results(tmp_path, monkeypatch):
     try:
         lane = _lane(db)
         assert lane["detail"].startswith("15 of 1363 claims computed — 1363 claims")
-        assert "; 9 bills' totals not computed, 101 mostly" in lane["detail"]
+        assert "; 9 bills classed not_computed, 101 mostly" in lane["detail"]
         assert (
             "15 score-table line claims on H.R. 4849 and H.R. 1428" in (lane["detail"])
         )
@@ -2323,10 +2323,12 @@ def test_pe_lines_rewords_only_a_lower_medicare_savings_factor():
         "no: Fiscal Lab's line for a Medicare couple averages about 1.50 times "
         "today's line; PolicyEngine applies 1.97 to everyone"
     )
+    text = builder.annotation(sim, line, note)[1]
     assert (
-        "less than 1.97 times today's line; PolicyEngine applies 1.97"
-        in (builder.annotation(sim, line, note)[1])
-    )
+        "Fiscal Lab's line for a Medicare couple is lower on average than "
+        "PolicyEngine's; PolicyEngine applies 1.97 to everyone"
+    ) in text
+    assert "1.50" not in text and "less than" not in text
     for factor in ("1.97", "2.00"):
         with pytest.raises(ValueError, match="below 1.97"):
             builder.annotation(sim, line, note.replace("1.50", factor))
@@ -2340,7 +2342,7 @@ def test_pe_lines_allows_only_the_statutory_dollar_literals():
     assert (
         note in builder.annotation("hr1428_poverty_line", "SNAP", f"partly: {note}")[1]
     )
-    for amount in ("$1.2B", "$42", "$580M", "$6,960 M", "$580.00"):
+    for amount in ("$13.7B", "$42", "$580M", "$6,960 M", "$580.00"):
         with pytest.raises(ValueError, match="quote a Fiscal Lab figure"):
             builder.annotation("hr1428_poverty_line", "SNAP", f"partly: Costs {amount}")
 
@@ -2356,8 +2358,10 @@ def test_pe_lines_reads_literal_assignments_but_rejects_calls():
         builder.read_lines(script.replace("' text'", "' TEXT'.lower()").encode())
 
 
-# Ways of writing a figure that the round-2 and round-3 reviews found or
-# named. The numbers are stand-ins, chosen to match no Fiscal Lab figure.
+# Ways of writing a figure that the reviews found or named. The numbers are
+# stand-ins, chosen to match no Fiscal Lab figure, and no case says a
+# number is Fiscal Lab's: the guard does not need it to. Only the rewording
+# tests name Fiscal Lab, because REWORDED matches compare.py's own phrases.
 _FIGURES = (
     "Costs 123.4bn",
     "Costs 123.4B",
@@ -2371,27 +2375,29 @@ _FIGURES = (
     "Costs USD 13.7B",
     "Costs $13.7B",
     "Costs $47.9 million",
-    "Fiscal Lab spends it at 47.9 a year",
-    "Fiscal Lab adds 1234 enrollees",
+    "The model spends it at 47.9 a year",
+    "The model adds 1234 enrollees",
+    "The model covers .42 of households",
+    "Costs .580 more",
     "Costs 2030.5 million",
     "Costs 580M",
     "Costs $580 billions",
     "Costs $580bn",
     "Costs $580 thousand",
     "Costs $6,960 billion",
-    "PolicyEngine is 37% above Fiscal Lab",
-    "PolicyEngine is 37 percent higher than Fiscal Lab",
-    "PolicyEngine exceeds Fiscal Lab by 37 percent",
-    "Fiscal Lab is 37 percent below PolicyEngine",
-    "PolicyEngine is 37 per cent above Fiscal Lab",
-    "Fiscal Lab's line averages 1.44 times today's line",
+    "PolicyEngine is 37% above the other model",
+    "PolicyEngine is 37 percent higher than the other model",
+    "PolicyEngine exceeds the other model by 37 percent",
+    "The other model is 37 percent below PolicyEngine",
+    "PolicyEngine is 37 per cent above the other model",
+    "The line averages 1.44 times today's line",
     "an average of about 1.44",
     "averaging roughly 1.44",
-    "Fiscal Lab applies a 150 percent limit to people 65 and older",
-    "Fiscal Lab assumes 33 percent take-up of newly eligible households",
-    "Fiscal Lab raises premiums 16.5 percent",
-    "Fiscal Lab's factors, averaging 1.0, vary by state",
-    "Fiscal Lab's line averages roughly 1.1 times today's",
+    "The model applies a 150 percent limit to people 65 and older",
+    "The model assumes 33 percent take-up of newly eligible households",
+    "The model raises premiums 16.5 percent",
+    "The factors, averaging 1.0, vary by state",
+    "The line averages roughly 1.1 times today's",
 )
 
 
@@ -2491,6 +2497,14 @@ def test_pe_lines_refuses_a_rewording_for_an_unmodeled_line():
         "_ = [0 for LINES['x'] in range(3)]",
         "a, *LINES = [1]",
         "def f():\n    global LINES\n    import json as LINES",
+        "if True:\n    LINES = {}",
+        "[LINES] = [{}]",
+        "LINES.x = 1",
+        "async def f():\n    async for LINES in g():\n        pass",
+        "LINES.get('test').append('new')",
+        "LINES.__setitem__('test', [])",
+        "import json as LINES",
+        "from json import loads as LINES",
     ],
 )
 def test_pe_lines_refuses_a_later_change_to_a_constant(later):

@@ -199,7 +199,7 @@
    ],
    "fiscal_year_rule": "coverage",
    "same_input": "no",
-   "annotation": "Same policy input as Fiscal Lab's line: no. Fiscal Lab's line for a Medicare couple averages less than 1.97 times today's line; PolicyEngine applies 1.97 to everyone and counts every eligible person as enrolled (no take-up step). PolicyEngine's MSP cost is zero for anyone in full Medicaid, so people H.R. 1428 moves into Medicaid count in the Medicaid line, much as Fiscal Lab's line nets out people its coverage model puts in Medicaid. PolicyEngine's fiscal-year rule puts three quarters of calendar 2030 in FY2030; Fiscal Lab's Medicare lines appear to start about April 2030 (inferred).",
+   "annotation": "Same policy input as Fiscal Lab's line: no. Fiscal Lab's line for a Medicare couple is lower on average than PolicyEngine's; PolicyEngine applies 1.97 to everyone and counts every eligible person as enrolled (no take-up step). PolicyEngine's MSP cost is zero for anyone in full Medicaid, so people H.R. 1428 moves into Medicaid count in the Medicaid line, much as Fiscal Lab's line nets out people its coverage model puts in Medicaid. PolicyEngine's fiscal-year rule puts three quarters of calendar 2030 in FY2030; Fiscal Lab's Medicare lines appear to start about April 2030 (inferred).",
    "policyengine_cost_bn": {
     "FY2027": "0.0",
     "FY2028": "0.0",
