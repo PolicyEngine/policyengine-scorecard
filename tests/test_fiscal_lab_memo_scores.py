@@ -2330,7 +2330,7 @@ def test_pe_lines_rewords_only_a_lower_medicare_savings_factor():
     ) in text
     assert "1.50" not in text and "less than" not in text
     for factor in ("1.97", "2.00"):
-        with pytest.raises(ValueError, match="below 1.97"):
+        with pytest.raises(ValueError, match="under PolicyEngine's multiple"):
             builder.annotation(sim, line, note.replace("1.50", factor))
     with pytest.raises(ValueError, match="matched 0 times"):
         builder.annotation(sim, line, note.replace("applies 1.97", "applies 1.98"))
@@ -2497,6 +2497,8 @@ def test_pe_lines_refuses_a_rewording_for_an_unmodeled_line():
         "_ = [0 for LINES['x'] in range(3)]",
         "a, *LINES = [1]",
         "def f():\n    global LINES\n    import json as LINES",
+        "def f():\n    def g():\n        nonlocal LINES",
+        "def f():\n    global LINES",
         "if True:\n    LINES = {}",
         "[LINES] = [{}]",
         "LINES.x = 1",

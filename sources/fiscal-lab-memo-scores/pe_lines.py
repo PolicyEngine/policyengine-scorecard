@@ -34,8 +34,9 @@ LINES are evaluated, from literal and concatenation expressions, with no
 builtins. A second assignment to one of them, or a later statement of a
 form _refuse_later_changes recognizes, fails the read. Other changes, such
 as one made through an alias, a loop variable over LINES, globals() or
-exec, pass. That is why a person reads each new pin of compare.py before
-it is committed; a new pin changes SCRIPT_SHA256, so none is used unseen.
+exec, pass. So the procedure is that a person reads each new pin of
+compare.py before it is committed. A new pin changes SCRIPT_SHA256, which
+makes it visible; nothing checks that it was read.
 
 Usage (stdlib and git only):
     python sources/fiscal-lab-memo-scores/pe_lines.py build [--repo PATH]
@@ -428,7 +429,10 @@ def annotation(sim: str, line: str, same_input: str) -> tuple[str, str]:
             )
         average = found[0].groupdict().get("average")
         if average is not None and Decimal(average) >= Decimal("1.97"):
-            raise ValueError(f"{sim} {line}: the Fiscal Lab average must be below 1.97")
+            raise ValueError(
+                f"{sim} {line}: the reworded note needs the comparison's average "
+                "under PolicyEngine's multiple"
+            )
         rest = rest[: found[0].start()] + new + rest[found[0].end() :]
     text = (
         f"Same policy input as Fiscal Lab's line: {verdict}. "
