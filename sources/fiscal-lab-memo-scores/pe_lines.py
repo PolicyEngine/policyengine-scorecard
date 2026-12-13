@@ -32,9 +32,9 @@ Checks (any failure raises):
 compare.py is read without running it: only its string constants and
 LINES are evaluated, from literal and concatenation expressions, with no
 builtins. A second assignment to one of them, or a later statement of a
-form _refuse_later_changes recognizes, fails the read. Other changes, such
-as one made through an alias, a loop variable over LINES, globals() or
-exec, pass. So the procedure is that a person reads each new pin of
+form _refuse_later_changes lists, fails the read. Other changes, such as
+one made through an alias, a loop variable over LINES, a function that is
+passed a constant (dict.update(LINES, ...)), globals() or exec, pass. So the procedure is that a person reads each new pin of
 compare.py before it is committed. A new pin changes SCRIPT_SHA256, which
 makes it visible; nothing checks that it was read.
 
@@ -252,22 +252,22 @@ _MUTATORS = {
     "setdefault",
     "sort",
     "update",
-    "__delattr__",
-    "__delitem__",
-    "__iadd__",
-    "__ior__",
-    "__setattr__",
-    "__setitem__",
 }
 
 
+def _is_dunder(name: str) -> bool:
+    return name.startswith("__") and name.endswith("__")
+
+
 def _root_name(node: ast.AST) -> str | None:
-    while isinstance(node, (ast.Subscript, ast.Attribute, ast.Starred, ast.Call)):
+    while isinstance(node, (ast.Subscript, ast.Attribute, ast.Call)):
         node = node.func if isinstance(node, ast.Call) else node.value
     return node.id if isinstance(node, ast.Name) else None
 
 
 def _target_names(target: ast.AST) -> set[str]:
+    if isinstance(target, ast.Starred):
+        return _target_names(target.value)
     if isinstance(target, (ast.Tuple, ast.List)):
         return set().union(*(_target_names(e) for e in target.elts))
     name = _root_name(target)
@@ -277,13 +277,16 @@ def _target_names(target: ast.AST) -> set[str]:
 def _refuse_later_changes(tree: ast.Module) -> None:
     """read_lines evaluates each constant's one top-level assignment, so a
     second assignment, or a statement anywhere in compare.py that changes a
-    constant afterwards, would leave the value read here stale. Refuse the
-    forms written through the constant's own name: augmented, annotated,
-    subscript, attribute and nested assignments, del, global or nonlocal
-    declarations, imports that bind its name, walrus targets, loop and with
-    targets, and calls to a mutating method on it or on what a call on it
-    returns. A change made another way (an alias, globals(), exec) is not
-    recognized; the module docstring says why that is acceptable."""
+    constant afterwards, would leave the value read here stale. Refuse
+    these forms, each written through the constant's own name:
+    - augmented, annotated, subscript, attribute and nested assignments,
+      and walrus, loop, comprehension and with targets, including a target
+      starred or nested in a list or tuple;
+    - del, global or nonlocal declarations, and imports that bind its name;
+    - a call to a method named in _MUTATORS, or to any dunder method, on
+      the constant or on what a call on it returns.
+    Any other route passes: an alias, a function that is passed a constant,
+    globals(), exec. The module docstring says why that is acceptable."""
     assigned: set[str] = set()
     for node in tree.body:
         if isinstance(node, ast.Assign) and len(node.targets) == 1:
@@ -331,7 +334,7 @@ def _refuse_later_changes(tree: ast.Module) -> None:
         elif (
             isinstance(node, ast.Call)
             and isinstance(node.func, ast.Attribute)
-            and node.func.attr in _MUTATORS
+            and (node.func.attr in _MUTATORS or _is_dunder(node.func.attr))
             and _root_name(node.func.value) in _CONSTANTS
         ):
             raise ValueError(

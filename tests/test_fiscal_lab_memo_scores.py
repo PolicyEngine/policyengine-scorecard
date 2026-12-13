@@ -2283,7 +2283,7 @@ def test_pe_lines_rebuilds_from_the_pinned_commit():
 
 
 _NOTE = (
-    "no: Fiscal Lab's coverage model puts $12.5 billion on restoring "
+    "no: The coverage model puts $12.5 billion on restoring "
     "immigrants' credits, and more. If that sum is inside this line, "
     "PolicyEngine is about 60 percent above Fiscal Lab on the rest (inferred)"
 )
@@ -2294,8 +2294,8 @@ def test_pe_lines_rewords_each_quoted_figure_and_holds_none_itself():
     verdict, text = builder.annotation("hr4849_coverage", "Premium tax credits", _NOTE)
     assert verdict == "no"
     assert text == (
-        "Same policy input as Fiscal Lab's line: no. Fiscal Lab's coverage model "
-        "puts part of its figure on restoring immigrants' credits, and more. If "
+        "Same policy input as Fiscal Lab's line: no. The coverage model puts "
+        "part of its figure on restoring immigrants' credits, and more. If "
         "that part is inside this line, PolicyEngine is well above Fiscal Lab "
         "on the rest (inferred)."
     )
@@ -2439,7 +2439,7 @@ def test_pe_lines_rewords_the_age_65_limit_and_the_factor_average():
     builder = _pe_lines_builder()
     sim, line = "hr1428_poverty_line", "Federal Medicaid and CHIP spending"
     factor = (
-        "Fiscal Lab's coverage model applies one factor by state (averaging "
+        "The coverage model applies one factor by state (averaging "
         "1.85) to every household; PolicyEngine applies 1.97 everywhere"
     )
     age = (
@@ -2449,8 +2449,8 @@ def test_pe_lines_rewords_the_age_65_limit_and_the_factor_average():
     )
     text = builder.annotation(sim, line, f"no: {factor}. {age}")[1]
     assert text == (
-        "Same policy input as Fiscal Lab's line: no. Fiscal Lab's coverage "
-        "model applies one factor by state to every household; PolicyEngine "
+        "Same policy input as Fiscal Lab's line: no. The coverage model "
+        "applies one factor by state to every household; PolicyEngine "
         "applies 1.97 everywhere. Fiscal Lab applies a single limit to people "
         "65 and older in every state, PolicyEngine each state's own aged and "
         "disabled limit times 1.97."
@@ -2497,7 +2497,10 @@ def test_pe_lines_refuses_a_rewording_for_an_unmodeled_line():
         "_ = [0 for LINES['x'] in range(3)]",
         "a, *LINES = [1]",
         "def f():\n    global LINES\n    import json as LINES",
-        "def f():\n    def g():\n        nonlocal LINES",
+        "def f(LINES):\n    def g():\n        nonlocal LINES",
+        "LINES.get('test').__imul__(2)",
+        "LINES.__init__(test=[])",
+        "[*[LINES]] = [{}]",
         "def f():\n    global LINES",
         "if True:\n    LINES = {}",
         "[LINES] = [{}]",
