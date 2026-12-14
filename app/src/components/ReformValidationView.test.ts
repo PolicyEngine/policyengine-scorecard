@@ -54,6 +54,16 @@ describe("Autumn Budget 2025 producer labels (#136)", () => {
   });
 });
 
+describe("State legislative tracker publisher labels", () => {
+  test("state publishers and the tracker's think tanks read as names", () => {
+    expect(sourceLabel("ct_fiscal_note")).toBe("CT fiscal note");
+    expect(sourceLabel("ga_executive")).toBe("GA executive");
+    expect(sourceLabel("ny_legislature")).toBe("NY legislature");
+    expect(sourceLabel("gbpi")).toBe("Georgia Budget and Policy Institute");
+    expect(sourceLabel("nc_budget_tax_center")).toBe("NC Budget & Tax Center");
+  });
+});
+
 function row(partial: Partial<PopulationRow> & { claim_id: string }): PopulationRow {
   return {
     source: "ifs",

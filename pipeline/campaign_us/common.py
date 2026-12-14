@@ -5,8 +5,13 @@ Every microsimulation runs in its OWN spawned child process
 so the certified dataset of whichever ``policyengine`` bundle is installed
 in the interpreter is used — applies the job's reform dict and input
 overrides, calls one family measure function, and returns plain floats plus
-the bundle provenance. The parent never holds a simulation, so memory is
-released when the child exits and at most one simulation exists at a time.
+the bundle provenance. A job that names a ``dataset`` file instead (a
+state's slice of the ACS local-area release, as
+pipeline/produce_acs_local_state_reforms.py scores state reforms) runs the
+installed engine's ``Microsimulation`` on that file, and its provenance
+names the release the job gives as ``data_bundle`` and the file's SHA-256.
+The parent never holds a simulation, so memory is released when the child
+exits and at most one simulation exists at a time.
 
 Weighting follows the repo's binding rules (see
 ``pipeline/compute_counterparts.py``): microdf auto-weighting only — totals
@@ -100,6 +105,41 @@ def _set_inputs(sim, inputs: dict) -> list[str]:
     return done
 
 
+def _dataset_simulation(job: dict, kwargs: dict):
+    """(simulation, provenance) on the job's dataset file with the installed
+    engine. The file is read as policyengine-us reads an entity-level
+    dataset (USSingleYearDataset, extended to later years by the engine);
+    ``data_bundle`` names the release it was cut from and ``bundle_id`` the
+    environment, so ``provenance`` can tell runs apart."""
+    import hashlib
+    from importlib.metadata import version
+
+    from policyengine_us import Microsimulation
+    from policyengine_us.data import USSingleYearDataset
+
+    path = job["dataset"]
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 24), b""):
+            digest.update(block)
+    if job.get("start_instant"):
+        # policyengine-us detects contributed (structural) reforms from this
+        # date; its docstring asks for a reform's own start date when the
+        # reform does not begin on 1 January of its default year
+        kwargs = {**kwargs, "start_instant": job["start_instant"]}
+    sim = Microsimulation(dataset=USSingleYearDataset(file_path=path), **kwargs)
+    bundle = {
+        "model_version": version("policyengine-us"),
+        "core_version": version("policyengine-core"),
+        "policyengine_version": version("policyengine"),
+        "certified_data_build_id": job["data_bundle"],
+        "bundle_id": job["bundle_id"],
+        "dataset": path,
+        "dataset_sha256": digest.hexdigest(),
+    }
+    return sim, bundle
+
+
 def _child(job: dict) -> dict:
     import gc
     import importlib
@@ -117,8 +157,11 @@ def _child(job: dict) -> dict:
             **job.get("reform_builder_args", {})
         )
     kwargs = {"reform": reform} if reform else {}
-    sim = pe.us.managed_microsimulation(**kwargs)
-    bundle = {k: str(v) for k, v in getattr(sim, "policyengine_bundle", {}).items()}
+    if job.get("dataset"):
+        sim, bundle = _dataset_simulation(job, kwargs)
+    else:
+        sim = pe.us.managed_microsimulation(**kwargs)
+        bundle = {k: str(v) for k, v in getattr(sim, "policyengine_bundle", {}).items()}
     checked = _check_reform_applied(sim, reform) if reform else {}
     inputs_set = _set_inputs(sim, job.get("inputs", {}))
     mod_name, fn_name = job["measure"].split(":")

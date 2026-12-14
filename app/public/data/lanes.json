@@ -4,7 +4,7 @@
   "country": "US | UK | BE | NZ \u2014 the model instance the lane feeds (issue #42)",
   "note": "Repo-committed status feed (issue #7); graduate to Supabase when lane count makes commits noisy. Every lane writes its transition here."
  },
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "lanes": [
   {
    "id": "urban-sotsn",
@@ -632,6 +632,17 @@
    "running": false,
    "updated": "2026-11-27",
    "note": "15 of 1363 claims computed \u2014 1363 claims on 110 bills (FY2027-2036 totals, 69 with low-high ranges, each bill's central case by fiscal year, and 15 score-table line claims on H.R. 4849 and H.R. 1428); 9 bills classed not_computed, 101 mostly or wholly outside the household model (pe_gap)"
+  },
+  {
+   "id": "tracker-state-bills",
+   "source": "PolicyEngine state legislative tracker",
+   "area": "State bills: fiscal notes + outside analyses",
+   "mode": 2,
+   "country": "US",
+   "stage": "computed",
+   "running": false,
+   "updated": "2026-12-04",
+   "note": "97 of 112 claims computed \u2014 the tracker's 73 2026 state bills (45 published, 28 in review): 54 stored fiscal-note, executive, legislative and think-tank estimates, and a fiscal-note claim without a value for each of the 58 bills with none stored; re-scored on policyengine-us 2.2.1 and the ACS local-area state slices; 10 bills not computed (the stored reform no longer scores the bill)"
   }
  ]
 }

@@ -63,11 +63,25 @@ const SOURCE_SPECIAL: Record<string, string> = {
   loughborough_crsp: "Loughborough CRSP",
   trussell_wpi: "Trussell / WPI Economics",
   niesr: "NIESR",
+  // State bills as PolicyEngine's state legislative tracker stores them
+  // (lane tracker-state-bills): the think tanks whose estimates it records
+  itep: "ITEP",
+  gbpi: "Georgia Budget and Policy Institute",
+  idaho_center_fiscal_policy: "Idaho Center for Fiscal Policy",
+  mass_budget_policy_center: "Massachusetts Budget and Policy Center",
+  mo_budget_project: "Missouri Budget Project",
+  nc_budget_tax_center: "NC Budget & Tax Center",
+  unc_tax_center: "UNC Tax Center",
+  ok_policy_institute: "Oklahoma Policy Institute",
+  economic_progress_institute: "Economic Progress Institute",
 };
 
 export function sourceLabel(s: string): string {
   if (SOURCE_SPECIAL[s]) return SOURCE_SPECIAL[s];
-  const m = s.match(/^([a-z]{2})_(admin|fiscal_note)$/);
+  // State publishers: CT fiscal note, GA executive (governor's office or a
+  // revenue department outside the fiscal-note process), NY legislature
+  // (sponsors, caucuses, chambers)
+  const m = s.match(/^([a-z]{2})_(admin|fiscal_note|executive|legislature)$/);
   if (m) return `${m[1].toUpperCase()} ${m[2].replace("_", " ")}`;
   return s;
 }

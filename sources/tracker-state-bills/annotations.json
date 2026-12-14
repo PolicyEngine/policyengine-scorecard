@@ -1,0 +1,70 @@
+{
+ "_schema": {
+  "applies_to": "results: rescore (the policyengine-us 2.2.1 ACS-local re-score), stored (the tracker's own stored estimate, kept as an older result) or all; optional selectors: period_basis (any of), no_estimate (the fiscal-note claim without a value), statistic (a range end), tracker_status",
+  "severity": "period | definitional | construction | caution | gap",
+  "basis": "traceability: the snapshot in raw/, curation.json, the engine code named, or the campaign module"
+ },
+ "annotations": [
+  {
+   "id": "tsb-static",
+   "results": "rescore",
+   "severity": "construction",
+   "text": "PolicyEngine's value is static, with no behavioural response. The tracker rarely records whether the source's estimate is static.",
+   "basis": "pipeline/campaign_us/tracker_state_bills.py (module docstring); source.json model.method"
+  },
+  {
+   "id": "tsb-acs-local",
+   "results": "rescore",
+   "severity": "construction",
+   "text": "Re-scored on policyengine-us 2.2.1 and the state's slice of the ACS local-area release (the data a state report runs on), with the tracker's stored reform_params against current law plus those of its stored baseline_params that differ from current law (prior law, for an enacted bill). The tracker's own estimate, from an older engine and the policyengine-us-data state files, is the earlier result in this claim's history.",
+   "basis": "pipeline/campaign_us/tracker_state_bills.py; sources/tracker-state-bills/pe/us-6.2.1-acs-local.json (provenance, checks)"
+  },
+  {
+   "id": "tsb-fy-from-tax-year",
+   "results": "all",
+   "period_basis": ["state_fiscal_year", "biennium"],
+   "severity": "period",
+   "text": "The source states a State fiscal year (or a biennium of them). PolicyEngine computes the tax year whose returns are filed in each fiscal year (fiscal 2026-27 from tax year 2026); withholding and refund timing inside the year is not modelled.",
+   "basis": "sources/tracker-state-bills/adapter.py (claim_period); curation.json period"
+  },
+  {
+   "id": "tsb-year-unstated",
+   "results": "all",
+   "period_basis": ["annual_year_unstated", "steady_state_year_unstated", "annualized_year_unstated"],
+   "severity": "period",
+   "text": "The tracker records this estimate without its year. The claim takes the tracker's analysis year, and PolicyEngine's value is that tax year.",
+   "basis": "curation.json _schema (period.basis); reform_impacts.model_notes analysis_year in raw/"
+  },
+  {
+   "id": "tsb-no-fiscal-note",
+   "results": "all",
+   "no_estimate": true,
+   "severity": "gap",
+   "text": "The tracker stores no fiscal-note estimate for this bill, so the claim has no value; PolicyEngine's value is the re-score for the tracker's analysis year. Where the tracker says why, its words are the claim's value_verbatim.",
+   "basis": "curation.json fiscal_note_absent; raw/ research.key_findings"
+  },
+  {
+   "id": "tsb-range",
+   "results": "all",
+   "statistic": true,
+   "severity": "definitional",
+   "text": "The source gives a range; each end is its own claim (conditions.statistic).",
+   "basis": "curation.json estimates (statistic)"
+  },
+  {
+   "id": "tsb-in-review",
+   "results": "all",
+   "tracker_status": "in_review",
+   "severity": "caution",
+   "text": "The tracker never published this analysis (status in_review); its stored estimate is a draft.",
+   "basis": "raw/ research.status"
+  },
+  {
+   "id": "tsb-stored-measure",
+   "results": "stored",
+   "severity": "definitional",
+   "text": "The tracker's stored value is the change in state_income_tax on its own state dataset, which also holds Maryland's county income tax and New York City's income tax; the re-score's headline measure is the state's own income tax.",
+   "basis": "state-legislative-tracker scripts/compute_impacts.py compute_budgetary_impact (revenue_var = state_income_tax); policyengine-us 2.2.1 parameters/gov/states/household/state_income_tax_before_refundable_credits.yaml"
+  }
+ ]
+}
