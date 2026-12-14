@@ -17,5 +17,6 @@ data/uk/policyengine-local/
 /data/.lanes.json.lock
 /data/.lanes.json.*.tmp
 
-# Fiscal Lab raw files are fetched, hash-checked and never committed (terms).
+# Fiscal Lab raw files are fetched, hash-checked and never committed
+# (Max's decision; see sources/fiscal-lab-memo-scores/NOTES.md).
 sources/fiscal-lab-memo-scores/raw/
