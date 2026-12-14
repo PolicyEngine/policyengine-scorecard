@@ -1035,13 +1035,12 @@ def stage() -> tuple[list[ExternalScore], dict]:
         )
         twins = len(mine) - len(kept)
         if twins:
-            fam_of = {s.claim_id(): s.publication["family"] for s in mine}
-            kept_ids = {s.claim_id() for s in kept}
-            for s in mine:
-                if s.claim_id() in kept_ids and s is not next(
-                    k for k in kept if k.claim_id() == s.claim_id()
-                ):
-                    fam = acct["by_family"][fam_of[s.claim_id()]]
+            mine_with_ids = [(s.claim_id(), s) for s in mine]
+            fam_of = {cid: s.publication["family"] for cid, s in mine_with_ids}
+            kept_by_id = {s.claim_id(): s for s in kept}
+            for cid, s in mine_with_ids:
+                if cid in kept_by_id and s is not kept_by_id[cid]:
+                    fam = acct["by_family"][fam_of[cid]]
                     _drop(acct, fam, "republished_twin_merged")
                     acct["ingested"] -= 1
                     fam["ingested"] -= 1
@@ -1108,10 +1107,14 @@ def ingest(db_path: Path, feed_path: Path | None = None) -> dict:
     with db.conn:
         db.conn.execute(
             "DELETE FROM external_scores WHERE"
-            " json_extract(publication, '$.registry') = ?",
+            " publication_id IN (SELECT publication_id FROM publications"
+            " WHERE json_extract(publication, '$.registry') = ?)",
             (REGISTRY_MARK,),
         )
+        pub_rows, reform_rows = ScorecardDB.provenance_rows(scores)
+        db.insert_provenance(pub_rows, reform_rows)
         db.conn.executemany(SCORES_SQL, rows)
+        db.prune_provenance()
         register_baselines_txn(db)
         for lane in LANES:
             fams = [f for f, (l, _) in FAMILIES.items() if l == lane]
@@ -1162,10 +1165,12 @@ def advance_lanes(db_path: Path, feed_path: Path | None = None) -> dict:
                 continue
             answered, claims = db.conn.execute(
                 "SELECT COUNT(DISTINCT r.claim_id), COUNT(DISTINCT s.claim_id)"
-                " FROM external_scores s LEFT JOIN pe_results r ON r.claim_id = s.claim_id"
+                " FROM external_scores s"
+                " JOIN publications p ON p.publication_id = s.publication_id"
+                " LEFT JOIN pe_results r ON r.claim_id = s.claim_id"
                 " AND r.status IN ('comparable', 'constructed')"
-                " WHERE json_extract(s.publication, '$.registry') = ?"
-                f" AND json_extract(s.publication, '$.family') IN ({marks})",
+                " WHERE json_extract(p.publication, '$.registry') = ?"
+                f" AND json_extract(p.publication, '$.family') IN ({marks})",
                 (REGISTRY_MARK, *fams),
             ).fetchone()
             out[lane] = {"claims": claims, "answered": answered}
@@ -1193,7 +1198,8 @@ def verdict_rows(db: ScorecardDB) -> tuple[list[tuple], list[tuple]]:
         " json_extract(conditions, '$.pe_missing') AS pe_missing,"
         " json_extract(conditions, '$.action_link') AS action_link"
         " FROM external_scores"
-        " WHERE json_extract(publication, '$.registry') = ?"
+        " WHERE publication_id IN (SELECT publication_id FROM publications"
+        " WHERE json_extract(publication, '$.registry') = ?)"
         "   AND json_extract(conditions, '$.pe_expressibility') = 'not_expressible'"
         " ORDER BY claim_id",
         (REGISTRY_MARK,),
@@ -1256,7 +1262,8 @@ def ingest_verdicts(db_path: Path) -> dict:
         db.conn.execute(
             "DELETE FROM diagnoses WHERE claim_id IN ("
             " SELECT claim_id FROM external_scores"
-            " WHERE json_extract(publication, '$.registry') = ?)",
+            " WHERE publication_id IN (SELECT publication_id FROM publications"
+            " WHERE json_extract(publication, '$.registry') = ?))",
             (REGISTRY_MARK,),
         )
         db.conn.executemany(RESULTS_SQL, results)

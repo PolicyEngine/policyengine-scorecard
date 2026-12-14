@@ -195,6 +195,7 @@ def test_round_trip_lane_and_idempotence(tmp_path):
     conn.row_factory = sqlite3.Row
     n = conn.execute(
         "SELECT COUNT(*) FROM external_scores"
+        " JOIN publications USING (publication_id)"
         " WHERE json_extract(publication, '$.registry') = ?",
         (mod.REGISTRY_MARK,),
     ).fetchone()[0]
@@ -202,6 +203,7 @@ def test_round_trip_lane_and_idempotence(tmp_path):
     by_src = dict(
         conn.execute(
             "SELECT source, COUNT(*) FROM external_scores"
+            " JOIN publications USING (publication_id)"
             " WHERE json_extract(publication, '$.registry') = ? GROUP BY 1",
             (mod.REGISTRY_MARK,),
         ).fetchall()
@@ -215,7 +217,8 @@ def test_round_trip_lane_and_idempotence(tmp_path):
     # the claims' worlds are registered rows
     missing = conn.execute(
         "SELECT COUNT(*) FROM external_scores s LEFT JOIN baselines b USING (baseline_key)"
-        " WHERE json_extract(s.publication, '$.registry') = ? AND b.baseline_key IS NULL",
+        " JOIN publications p USING (publication_id)"
+        " WHERE json_extract(p.publication, '$.registry') = ? AND b.baseline_key IS NULL",
         (mod.REGISTRY_MARK,),
     ).fetchone()[0]
     assert missing == 0

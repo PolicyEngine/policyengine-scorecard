@@ -499,7 +499,8 @@ def ingest(db_path: Path) -> dict:
                 row[0]
                 for row in db.conn.execute(
                     "SELECT claim_id FROM external_scores "
-                    "WHERE json_extract(publication, '$.registry') = ?",
+                    "WHERE publication_id IN (SELECT publication_id FROM publications "
+                    "WHERE json_extract(publication, '$.registry') = ?)",
                     (REGISTRY_MARK,),
                 ).fetchall()
             }
@@ -518,7 +519,10 @@ def ingest(db_path: Path) -> dict:
                     f"DELETE FROM external_scores WHERE claim_id IN ({placeholders})",
                     stale_claim_ids,
                 )
+            pub_rows, reform_rows = ScorecardDB.provenance_rows(scores)
+            db.insert_provenance(pub_rows, reform_rows)
             db.conn.executemany(SCORES_SQL, score_rows)
+            db.prune_provenance()
             register_baselines_txn(db)
 
             result_state = db.conn.execute(
@@ -528,10 +532,11 @@ def ingest(db_path: Path) -> dict:
                 "MAX(CASE WHEN r.status != 'not_computed' "
                 "THEN substr(r.computed_at, 1, 10) END) AS latest_result "
                 "FROM external_scores s "
+                "JOIN publications p ON p.publication_id = s.publication_id "
                 "LEFT JOIN pe_results r ON r.id = ("
                 "SELECT id FROM pe_results WHERE claim_id = s.claim_id "
                 "ORDER BY computed_at DESC, id DESC LIMIT 1) "
-                "WHERE json_extract(s.publication, '$.registry') = ?",
+                "WHERE json_extract(p.publication, '$.registry') = ?",
                 (REGISTRY_MARK,),
             ).fetchone()
             result_count = result_state["latest_results"]

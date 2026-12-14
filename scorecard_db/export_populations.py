@@ -37,7 +37,7 @@ import json
 from datetime import date
 from pathlib import Path
 
-from .db import CURRENT_LAW_KEY, ScorecardDB
+from .db import CURRENT_LAW_KEY, ScorecardDB, require_complete_provenance
 from .ingest_harvest import sync_lane_feed
 
 REPO = Path(__file__).resolve().parent.parent
@@ -91,14 +91,23 @@ def export(
 ) -> dict:
     out_path = out_path or REPO / "data" / "populations.json"
     db = ScorecardDB(db_path)
+    try:
+        require_complete_provenance(db.conn, context="export_populations")
+    except BaseException:
+        db.close()
+        raise
     claims = db.conn.execute(
-        """SELECT s.*, d.diagnosis_class, d.rationale, d.action_link
+        """SELECT s.*, p.publication AS publication,
+                  rf.reform_json AS reform_json,
+                  d.diagnosis_class, d.rationale, d.action_link
            FROM external_scores s
+           JOIN publications p USING (publication_id)
+           JOIN reforms rf USING (reform_key)
            LEFT JOIN diagnoses d USING (claim_id)
            WHERE s.source != ?
              AND (EXISTS (SELECT 1 FROM pe_results r
                           WHERE r.claim_id = s.claim_id)
-                  OR json_extract(s.publication,
+                  OR json_extract(p.publication,
                                   '$.publish_without_result') = 1)
            ORDER BY s.source, s.metric, s.period, s.source_column,
                     s.claim_id""",

@@ -660,7 +660,8 @@ def ingest(db_path: Path) -> dict:
         with db.conn:
             selector = (
                 "SELECT claim_id FROM external_scores "
-                "WHERE json_extract(publication, '$.registry') = ?"
+                "WHERE publication_id IN (SELECT publication_id FROM publications "
+                "WHERE json_extract(publication, '$.registry') = ?)"
             )
             db.conn.execute(
                 f"DELETE FROM diagnoses WHERE claim_id IN ({selector})",
@@ -672,11 +673,15 @@ def ingest(db_path: Path) -> dict:
             )
             db.conn.execute(
                 "DELETE FROM external_scores "
-                "WHERE json_extract(publication, '$.registry') = ?",
+                "WHERE publication_id IN (SELECT publication_id FROM publications "
+                "WHERE json_extract(publication, '$.registry') = ?)",
                 (REGISTRY_MARK,),
             )
+            pub_rows, reform_rows = ScorecardDB.provenance_rows(scores)
+            db.insert_provenance(pub_rows, reform_rows)
             db.conn.executemany(SCORES_SQL, score_rows)
             db.conn.executemany(RESULTS_SQL, result_rows)
+            db.prune_provenance()
             register_baselines_txn(db)
             db.conn.execute(
                 LANE_SQL,

@@ -375,10 +375,16 @@ def ingest(db_path: Path) -> dict:
 
     with db.conn:
         db.conn.execute(
-            "DELETE FROM external_scores WHERE json_extract(publication, '$.registry') = ?",
+            "DELETE FROM external_scores"
+            " WHERE publication_id IN"
+            "   (SELECT publication_id FROM publications"
+            "    WHERE json_extract(publication, '$.registry') = ?)",
             (REGISTRY_MARK,),
         )
+        pub_rows, reform_rows = ScorecardDB.provenance_rows(scores)
+        db.insert_provenance(pub_rows, reform_rows)
         db.conn.executemany(SCORES_SQL, rows)
+        db.prune_provenance()
         register_baselines_txn(db)
         detail = (
             f"{acct['ingested']} claims ({acct['by_source'][SOURCE_PMD]} Policy "

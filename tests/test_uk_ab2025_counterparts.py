@@ -196,9 +196,10 @@ def test_the_attached_rows_are_in_the_database_and_the_lanes_read_computed():
         marks = ",".join("?" * len(fams))
         answered = conn.execute(
             "SELECT COUNT(DISTINCT s.claim_id) FROM external_scores s"
+            " JOIN publications p ON p.publication_id = s.publication_id"
             " JOIN pe_results r ON r.claim_id = s.claim_id AND r.run_id = ?"
-            " WHERE json_extract(s.publication, '$.registry') = 'uk_ab2025'"
-            f" AND json_extract(s.publication, '$.family') IN ({marks})",
+            " WHERE json_extract(p.publication, '$.registry') = 'uk_ab2025'"
+            f" AND json_extract(p.publication, '$.family') IN ({marks})",
             (MANIFEST["run_id"], *fams),
         ).fetchone()[0]
         note = feed[lane]["note"]

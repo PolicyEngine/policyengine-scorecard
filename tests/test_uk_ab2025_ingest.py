@@ -296,7 +296,8 @@ def test_round_trip_and_lanes(tmp_path):
     conn.row_factory = sqlite3.Row
     n = conn.execute(
         "SELECT COUNT(*) FROM external_scores"
-        " WHERE json_extract(publication, '$.registry') = ?",
+        " WHERE publication_id IN (SELECT publication_id FROM publications"
+        " WHERE json_extract(publication, '$.registry') = ?)",
         (REGISTRY_MARK,),
     ).fetchone()[0]
     assert n == summary["claims"] == expected()["ingested"]
@@ -324,7 +325,8 @@ def test_ingest_is_idempotent_and_touches_only_its_own_rows(tmp_path):
     conn = sqlite3.connect(db_path)
     n = conn.execute(
         "SELECT COUNT(*) FROM external_scores"
-        " WHERE json_extract(publication, '$.registry') = ?",
+        " WHERE publication_id IN (SELECT publication_id FROM publications"
+        " WHERE json_extract(publication, '$.registry') = ?)",
         (REGISTRY_MARK,),
     ).fetchone()[0]
     assert n == expected()["ingested"]

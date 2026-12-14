@@ -160,6 +160,25 @@ def test_export_shape_and_guards(tmp_path, small_db):
     assert payload["summary"]["by_latest_status"]["not_computed"] == 1
 
 
+def test_export_refuses_dangling_provenance_without_writing(tmp_path, small_db):
+    db_path, multi_id = small_db
+    db = ScorecardDB(db_path)
+    with db.conn:
+        db.conn.execute(
+            "UPDATE external_scores SET publication_id = ? WHERE claim_id = ?",
+            ("missing-publication", multi_id),
+        )
+    db.close()
+
+    out = tmp_path / "populations.json"
+    with pytest.raises(
+        SystemExit,
+        match=r"export_populations: 1 claims reference missing provenance rows",
+    ):
+        export(db_path, out_path=out, built="2026-08-05")
+    assert not out.exists()
+
+
 def test_lane_sync_merges_without_touching_other_lanes(tmp_path, small_db):
     db_path, _ = small_db
     db = ScorecardDB(db_path)
@@ -238,10 +257,11 @@ def test_integration_committed_db(tmp_path):
     db = ScorecardDB(COMMITTED_DB)
     expected = db.conn.execute(
         """SELECT COUNT(*) FROM external_scores s
+           JOIN publications p USING (publication_id)
            WHERE source != 'urban_sotsn'
              AND (EXISTS (SELECT 1 FROM pe_results r
                           WHERE r.claim_id = s.claim_id)
-                  OR json_extract(s.publication,
+                  OR json_extract(p.publication,
                                   '$.publish_without_result') = 1)"""
     ).fetchone()[0]
     db.close()

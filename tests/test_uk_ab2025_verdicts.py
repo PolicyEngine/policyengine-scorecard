@@ -44,7 +44,9 @@ def test_every_gap_claim_gets_one_result_and_one_diagnosis(tmp_path):
     conn.row_factory = sqlite3.Row
     gap_claims = conn.execute(
         "SELECT claim_id, json_extract(conditions, '$.measure_key') AS k"
-        " FROM external_scores WHERE json_extract(publication, '$.registry') = ?"
+        " FROM external_scores"
+        " WHERE publication_id IN (SELECT publication_id FROM publications"
+        " WHERE json_extract(publication, '$.registry') = ?)"
         " AND json_extract(conditions, '$.pe_expressibility') = 'not_expressible'",
         (REGISTRY_MARK,),
     ).fetchall()
@@ -66,7 +68,8 @@ def test_every_gap_claim_gets_one_result_and_one_diagnosis(tmp_path):
     diags = conn.execute(
         "SELECT * FROM diagnoses WHERE claim_id IN ("
         " SELECT claim_id FROM external_scores"
-        " WHERE json_extract(publication, '$.registry') = ?)",
+        " WHERE publication_id IN (SELECT publication_id FROM publications"
+        " WHERE json_extract(publication, '$.registry') = ?))",
         (REGISTRY_MARK,),
     ).fetchall()
     assert len(diags) == len(gap_claims)
@@ -186,7 +189,9 @@ def test_lanes_advance_to_computed_only_when_a_counterpart_exists(tmp_path):
     assert all(v["answered"] == 0 for v in before.values())
     # one constructed counterpart on a microsim-lane claim
     cid = conn.execute(
-        "SELECT claim_id FROM external_scores WHERE json_extract(publication, '$.family') = 'uk_ifs_ab2025' LIMIT 1"
+        "SELECT claim_id FROM external_scores"
+        " WHERE publication_id IN (SELECT publication_id FROM publications"
+        " WHERE json_extract(publication, '$.family') = 'uk_ifs_ab2025') LIMIT 1"
     ).fetchone()[0]
     r = PEResult(
         claim_id=cid,

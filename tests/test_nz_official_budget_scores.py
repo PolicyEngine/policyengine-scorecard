@@ -41,6 +41,8 @@ def _registry_rows(db):
         for row in db.conn.execute(
             "SELECT claim_id, source, value, period, period_start, period_end, "
             "conditions, reform_json, baseline_key FROM external_scores "
+            "JOIN publications USING (publication_id) "
+            "JOIN reforms USING (reform_key) "
             "WHERE json_extract(publication, '$.registry') = ? "
             "ORDER BY claim_id",
             (mod.REGISTRY_MARK,),

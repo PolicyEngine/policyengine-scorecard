@@ -239,7 +239,10 @@ def ingest(db_path: Path) -> dict:
 
     with db.conn:
         db.conn.execute("DELETE FROM external_scores WHERE source = ?", (SOURCE,))
+        pub_rows, reform_rows = ScorecardDB.provenance_rows(scores)
+        db.insert_provenance(pub_rows, reform_rows)
         db.conn.executemany(SCORES_SQL, rows)
+        db.prune_provenance()
         register_baselines_txn(db)
         detail = (
             f"{len(rows)} claims across 5 income concepts "

@@ -200,6 +200,7 @@ def advance_computed_lanes(db_path: Path, feed_path: Path | None = None) -> dict
     claim_totals: Counter = Counter()
     for row in db.conn.execute(
         "SELECT claim_id, source, reform_json FROM external_scores"
+        " JOIN reforms USING (reform_key)"
         " WHERE source IN ('jct','tpc','cpsp','pwbm','tax_foundation',"
         "'budget_lab','cbo')"
     ):
