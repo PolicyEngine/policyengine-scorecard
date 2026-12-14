@@ -456,10 +456,12 @@ def test_integration_committed_db(tmp_path):
     # CBP abolition cells), all opted into display; + 123 from
     # uk-two-child-limit-poverty: DWP's Budget 2025 two-child limit note
     # (Tables 1-4, the FYE 2026 figure, children in gaining households).
-    # + 1,348 US rows from fiscal-lab-memo-scores: Fiscal Lab's 110 FY2027-2036
-    # health-bill totals and 69 low-high ranges, plus each bill's central case
-    # for each of the ten fiscal years (1,100), opted into display before any
-    # PolicyEngine result.
+    # + 1,363 US rows from fiscal-lab-memo-scores: Fiscal Lab's 110 FY2027-2036
+    # health-bill totals and 69 low-high ranges, each bill's central case for
+    # each of the ten fiscal years (1,100), all opted into display before any
+    # PolicyEngine result, and 15 line claims on the comparison's 9 lines
+    # (13 Fiscal Lab score-table lines) that PolicyEngine's H.R. 4849 and
+    # H.R. 1428 runs cover.
     # + 102 US rows from Tax Foundation's December 2026 CTC-expansion piece
     # (tax-foundation-scores): 66 revenue and 36 distribution claims, each
     # with a us-6.2.1 counterpart.
@@ -467,7 +469,7 @@ def test_integration_committed_db(tmp_path):
     # (cbo-budget-options): 20 alternatives x 12 cells, each with a us-6.2.1
     # result.
     assert dist == {
-        "US": 540 + 1348 + 102 + 240,
+        "US": 540 + 1363 + 102 + 240,
         "UK": 5163 + 23_752 + 246 + 13 + 36 + 123,
         "BE": 9,
         "NZ": 12,
@@ -507,13 +509,13 @@ def test_integration_committed_db(tmp_path):
     assert committed["event_archives"] == payload["event_archives"]
     # Every event is reachable in the deployed copy, with bounded requests.
     # + 123 DWP two-child limit claims (uk-two-child-limit-poverty)
-    # + 1,348 Fiscal Lab Memo Bill Scores claims (fiscal-lab-memo-scores):
-    # 248 totals and 1,100 single years
+    # + 1,363 Fiscal Lab Memo Bill Scores claims (fiscal-lab-memo-scores):
+    # 248 totals, 1,100 single years and 15 line claims on 9 lines
     # + 102 Tax Foundation CTC-expansion claims (tax-foundation-scores),
     # each with a us-6.2.1 counterpart
     # + 240 CBO budget-option claims (cbo-budget-options), each with a
     # us-6.2.1 result (180 with a value, 60 pe_gap)
-    assert len(payload["rows"]) == 5737 + 36 + 123 + 1348 + 102 + 240
+    assert len(payload["rows"]) == 5737 + 36 + 123 + 1363 + 102 + 240
     for archive in payload["event_archives"]:
         relative = archive["path"].removeprefix("data/")
         freshly_exported = (tmp_path / relative).read_bytes()
