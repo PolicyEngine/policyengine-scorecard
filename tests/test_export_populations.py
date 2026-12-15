@@ -465,8 +465,11 @@ def test_integration_committed_db(tmp_path):
     # + 102 US rows from Tax Foundation's December 2026 CTC-expansion piece
     # (tax-foundation-scores): 66 revenue and 36 distribution claims, each
     # with a us-6.2.1 counterpart.
+    # + 34 US rows from Tax Foundation's December 2026 childless-EITC piece
+    # (tax-foundation-scores): 22 revenue and 12 distribution claims, each
+    # with a us-6.2.1 counterpart.
     assert dist == {
-        "US": 540 + 1363 + 102,
+        "US": 540 + 1363 + 102 + 34,
         "UK": 5163 + 23_752 + 246 + 13 + 36 + 123,
         "BE": 9,
         "NZ": 12,
@@ -510,7 +513,9 @@ def test_integration_committed_db(tmp_path):
     # 248 totals, 1,100 single years and 15 line claims on 9 lines
     # + 102 Tax Foundation CTC-expansion claims (tax-foundation-scores),
     # each with a us-6.2.1 counterpart
-    assert len(payload["rows"]) == 5737 + 36 + 123 + 1363 + 102
+    # + 34 Tax Foundation childless-EITC claims (tax-foundation-scores),
+    # each with a us-6.2.1 counterpart
+    assert len(payload["rows"]) == 5737 + 36 + 123 + 1363 + 102 + 34
     for archive in payload["event_archives"]:
         relative = archive["path"].removeprefix("data/")
         freshly_exported = (tmp_path / relative).read_bytes()

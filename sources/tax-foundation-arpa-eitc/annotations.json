@@ -1,0 +1,141 @@
+{
+ "_schema": {
+  "applies_to": "options: the campaign's option keys (or \"all\"); metrics: revenue_change and/or pct_change_after_tax_income; periods (optional): the claim periods it applies to (the 2027-2036 total has period 2036); rows: \"bound\" limits an annotation to the cells Tax Foundation prints as a bound",
+  "severity": "period | definitional | construction | caution | gap",
+  "basis": "traceability: the page in raw/, the policyengine-us 2.2.1 engine source named, or the run file pipeline/campaign_us/runs/tf_arpa_eitc__us-6.2.1.json",
+  "placeholders": "{name} fields are filled from the run by pipeline/campaign_us/tf_arpa_eitc.py"
+ },
+ "annotations": [
+  {
+   "id": "tf-eitc-year-basis",
+   "severity": "period",
+   "options": "all",
+   "metrics": [
+    "revenue_change"
+   ],
+   "text": "PE calendar-year liability (income_tax, net of refundable credits) vs Tax Foundation's 2027-2036 columns, whose calendar or fiscal basis Table 1 does not state",
+   "basis": "Table 1 column header in raw/; sources/harvest-2026-08-02/tax_foundation/NOTES.md (year basis unstated on Tax Foundation revenue tables); pipeline/campaign_us/tf_arpa_eitc.py (module docstring)"
+  },
+  {
+   "id": "tf-eitc-static",
+   "severity": "construction",
+   "options": "all",
+   "metrics": [
+    "revenue_change",
+    "pct_change_after_tax_income"
+   ],
+   "text": "PE static, with no behavioural response; Tax Foundation labels Tables 1 and 3 conventional, and its general-equilibrium results (Table 2: GDP, capital, wages, jobs) have no PE counterpart. The page does not say whether its conventional estimates include any behavioural response",
+   "basis": "Table 1 and Table 3 captions and Table 2 in raw/; policyengine-us 2.2.1 parameters gov.simulation.labor_supply_responses.elasticities (all 0)"
+  },
+  {
+   "id": "tf-eitc-takeup",
+   "severity": "construction",
+   "options": "all",
+   "metrics": [
+    "revenue_change",
+    "pct_change_after_tax_income"
+   ],
+   "text": "take-up: PE pays the EITC to an entitled tax unit when its takes_up_eitc flag is set in the data (not forced) and it files (the data sets the filing flag for every unit). Measured CY2027 under this option: {entitled_2027} childless tax units entitled, {paid_2027} paid ({takeup_2027}), against {paid_base_2027} paid under current law. The page does not say how Tax Foundation's model treats take-up",
+   "basis": "policyengine-us 2.2.1 variables/gov/irs/credits/earned_income/eitc.py (takes_up_eitc and filer factors); pipeline/campaign_us/irs_eitc_participation.py (filing flag stored true on us-6.2.1); run file (childless_counts)"
+  },
+  {
+   "id": "tf-eitc-baseline",
+   "severity": "caution",
+   "options": "all",
+   "metrics": [
+    "revenue_change",
+    "pct_change_after_tax_income"
+   ],
+   "text": "baseline: PE current law (P.L. 119-21) matches the page's 2026 childless values ($664 maximum, 7.65% rates, $10,860 single / $18,140 joint thresholds) but not Table 4's current-law reference: PE has a {pe_cl_max_2027} maximum and {pe_cl_single_2027} / {pe_cl_joint_2027} thresholds in 2027, against $681 and $11,140 / $18,600; {pe_cl_max_2036} and {pe_cl_single_2036} / {pe_cl_joint_2036} in 2036, against $816 and $13,350 / $22,290. Neither uses the IRS's 2027 values: Tax Foundation says it had not incorporated them, and policyengine-us 2.2.1 carries the IRS's 2026 values, then its own uprating (maximum) and CBO's forecast (thresholds)",
+   "basis": "Table 4 'Current Law (for Reference)' column, the current-law paragraph and the sentence after Table 4 in raw/; policyengine-us 2.2.1 parameters gov/irs/credits/eitc/max.yaml, phase_out/start.yaml and phase_out/joint_bonus.yaml; run file (current_law, checked by assemble())"
+  },
+  {
+   "id": "tf-eitc-2036-thresholds",
+   "severity": "caution",
+   "options": "all",
+   "metrics": [
+    "revenue_change",
+    "pct_change_after_tax_income"
+   ],
+   "periods": [
+    2036
+   ],
+   "text": "2036: policyengine-us 2.2.1's current-law childless phase-out start and joint bonus end with CBO's 2035 forecast and are not indexed in 2036 ({pe_cl_single_2036} single / {pe_cl_joint_2036} joint, 2035's values), while each option's thresholds are, so the option-minus-current-law gap in the phase-out range includes a 2036 indexing step that PE's current law omits",
+   "basis": "policyengine-us 2.2.1 parameters gov/irs/credits/eitc/phase_out/start.yaml and joint_bonus.yaml (values through 2035, no uprating metadata); run file (parameter read-backs by year)"
+  },
+  {
+   "id": "tf-eitc-trend",
+   "severity": "caution",
+   "options": "all",
+   "metrics": [
+    "revenue_change"
+   ],
+   "text": "trend: PE's cost of this option stays near its 2027 level ({pe_first} in 2027, {pe_last} in 2036) where Tax Foundation's rises from {tf_first} to {tf_last}. policyengine-us 2.2.1 grows each person's earnings with aggregate SOI employment income (x1.40 from 2027 to 2036) and the childless EITC parameters with prices (x{cpi_factor}), so fewer childless tax units fall in the credit's range: under current law PE counts {entitled_base_2027} entitled in 2027 and {entitled_base_2036} in 2036",
+   "basis": "policyengine-us 2.2.1 variables employment_income_before_lsr (uprating calibration.gov.irs.soi.employment_income: 17.33 trillion in 2036 / 12.35 trillion in 2027) and parameter gov.irs.uprating; Table 1 in raw/; run file (revenue_unrounded, uprating, childless_counts)"
+  },
+  {
+   "id": "tf-eitc-indexing",
+   "severity": "construction",
+   "options": "all",
+   "metrics": [
+    "revenue_change",
+    "pct_change_after_tax_income"
+   ],
+   "text": "indexing: Table 4's 2027 values ({max_2027} maximum, {eia_2027} earned income amount, {single_2027} single / {joint_2027} joint thresholds) grow from 2028 on PE's chained CPI-U index gov.irs.uprating (factor {factor_2036} by 2036), the index PE's current-law maximum grows on; amounts round to $10 as in IRC 32(j)(2) and the maximum is 15.3% of the earned income amount. PE's implied 2036 values: {max_2036} maximum, {eia_2036} earned income amount, {single_2036} / {joint_2036} thresholds; Table 4's: {tf_max_2036}, {tf_eia_2036}, {tf_single_2036} / {tf_joint_2036} (Tax Foundation's earned income amount grows by a factor of {tf_factor_2036})",
+   "basis": "Table 4 rows for 2027 and 2036 and the sentence 'Both options increase the size of the credit with inflation from 2028 onward, as under current law' in raw/; IRC 32(j)(2) (rounding); run file (uprating values and schedules)"
+  },
+  {
+   "id": "tf-eitc-joint-bonus",
+   "severity": "construction",
+   "options": "all",
+   "metrics": [
+    "revenue_change",
+    "pct_change_after_tax_income"
+   ],
+   "text": "joint threshold: Table 4's joint thresholds sit $7,460 above the single ones in 2027, in both options and in Tax Foundation's current law. PE's childless joint bonus is set to $7,460 in 2027 (from PE's current-law {pe_cl_bonus_2027}) and indexed, so PE's option also widens married childless couples' phase-out range by that difference, which Tax Foundation's option does not",
+   "basis": "Table 4 'Phaseout Thresholds' rows in raw/; policyengine-us 2.2.1 gov/irs/credits/eitc/phase_out/joint_bonus.yaml; run file (read-backs)"
+  },
+  {
+   "id": "tf-eitc-ages",
+   "severity": "construction",
+   "options": "all",
+   "metrics": [
+    "revenue_change",
+    "pct_change_after_tax_income"
+   ],
+   "text": "ages: Table 4 lists no change to the age limits, so PE keeps current law's 25 to 64 for workers without a qualifying child. Sensitivity with ARPA's 2021 rules as policyengine-us encodes them (IRC 32(n)(1): minimum age 19, 24 for full-time students, no maximum; the age-18 rule for former foster and homeless youth is not modelled): {ages_variant} for this cell; {ages_total} over 2027-2036 against {total}, and {paid_ages_2027} childless units paid in 2027 against {paid_2027}",
+   "basis": "Table 4 in raw/ (no age row); policyengine-us 2.2.1 gov/irs/credits/eitc/eligibility/age/min.yaml, min_student.yaml and max.yaml (2021 values) and eligibility/eitc_demographic_eligible.py; run file (the *_arpa_ages worlds)"
+  },
+  {
+   "id": "tf-eitc-quintiles",
+   "severity": "definitional",
+   "options": "all",
+   "metrics": [
+    "pct_change_after_tax_income"
+   ],
+   "text": "quintiles: tax units ranked by a PE construction of Tax Foundation's market income: adjusted gross income + tax-exempt interest + non-taxable Social Security + employer Social Security and Medicare tax (Tax Foundation's imputed corporate tax, fringe benefits and imputed DC pension contributions have no PE counterpart here). Each quintile holds a fifth of weighted tax units (microdf quintile_rank); zero and negative incomes fall in the bottom quintile. This page does not state the ranking measure; Tax Foundation's other distribution tables state market income",
+   "basis": "sources/harvest-2026-08-02/tax_foundation/NOTES.md (Tax Foundation's market income definition, unit = tax units); pipeline/campaign_us/tf_arpa_eitc.py (measures); run file (quintile counts)"
+  },
+  {
+   "id": "tf-eitc-after-tax",
+   "severity": "definitional",
+   "options": "all",
+   "metrics": [
+    "pct_change_after_tax_income"
+   ],
+   "text": "after-tax income: PE's denominator is that market income minus federal income tax (net of refundable credits), employee and employer Social Security and Medicare tax, and self-employment tax; the change is minus the change in federal income tax. The page does not define Tax Foundation's after-tax income",
+   "basis": "pipeline/campaign_us/tf_arpa_eitc.py (measures); Table 3 caption in raw/"
+  },
+  {
+   "id": "tf-eitc-bound",
+   "severity": "caution",
+   "options": "all",
+   "metrics": [
+    "pct_change_after_tax_income"
+   ],
+   "rows": "bound",
+   "text": "Tax Foundation prints '{verbatim}' (no value published: a positive change smaller than 0.05 percent); PE's value, {pe:+.3f}%, lies {inside} that bound",
+   "basis": "Table 3 cell in raw/; run file (distribution by quintile)"
+  }
+ ]
+}
