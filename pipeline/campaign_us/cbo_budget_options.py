@@ -11,9 +11,14 @@ scorecard_db/ingest_cbo_budget_options.py (lane cbo-budget-options).
 Revenue options (37-49) print "Decrease (-) in the deficit". PolicyEngine's
 counterpart is -1 x the revenue change: the weighted sum of federal
 ``income_tax`` (liability net of refundable credits, so credit outlays are
-in) under the option minus under current law, plus, for options 48 and 49,
-the change in employee and employer Social Security and Medicare tax,
-self-employment tax and Additional Medicare Tax. Tax years 2027-2036, each
+in) under the option minus under current law, plus, for option 49, the
+change in employee and employer Social Security and Medicare tax,
+self-employment tax and Additional Medicare Tax. Option 48's first
+alternative is a new tax that changes no existing one ("This option would
+not make any changes to existing payroll taxes"), so its revenue is 2
+percent of each person's ``payroll_tax_gross_wages`` plus
+``taxable_self_employment_income`` in the current-law simulation, summed.
+Tax years 2027-2036, each
 option in effect from 1 January 2027, one fresh simulation per (world,
 year). Fiscal years: FY t = 0.25 x TY(t-1) + 0.75 x TY t with TY2026 = 0, so
 FY2027 = 0.75 x TY2027 and the 2027-2036 total is TY2027..TY2035 +
@@ -27,8 +32,13 @@ sum over SPM units of ``school_meal_daily_subsidy`` (lunch plus breakfast
 at the unit's tier) x K-12 children x ``school_days``. The paid rates go to
 zero from 2027-07-01. PolicyEngine reads annual parameters at 1 January,
 so the change first applies in year 2028, and since the rates are set
-each July, PE year t carries the rates of school year (t-1)-t, the school
-year inside FY t: FY t <- PE year t.
+each July, PE year t carries the rates of school year (t-1)-t. That school
+year runs July to June, so it straddles FY t-1 (July to September) and
+FY t; PolicyEngine's school-meal variables are annual, so each school
+year's whole change goes to FY t: FY t <- PE year t. FY2027, the part of
+school year 2027-28 before 1 October 2027, is therefore not computed
+(``GAP_CELLS``), and each window leaves out the July-to-September part of
+its last school year.
 
 Reforms (each from 2027-01-01 to ``common.FAR_END`` unless stated):
 
@@ -42,7 +52,10 @@ Reforms (each from 2027-01-01 to ``common.FAR_END`` unless stated):
   inflation", no index or rounding stated), and brackets 1 and 2 at 0.02;
   ``increased_base.in_effect`` stays false (AGI only).
 * 39 eliminate: ``gov.contrib.congress.romney.family_security_act.
-  remove_head_of_household`` true.
+  remove_head_of_household`` true, and filing status set before anything
+  is calculated (``single_for_former_heads``): a separated taxpayer with a
+  qualifying child, whom section 7703(b) treats as unmarried, files as
+  single, not separately as the contributed reform alone would send them.
 * 40 eliminate: ``gov.irs.deductions.itemized_deductions`` -> [] and
   ``wagering_losses_deduction`` dropped from
   ``gov.irs.deductions.deductions_if_itemizing`` (the current-law list of
@@ -54,10 +67,12 @@ Reforms (each from 2027-01-01 to ``common.FAR_END`` unless stated):
   2,250 in 2027 to 0 in 2036.
 * 45: ``gov.irs.capital_gains.rates.1/2/3`` 0 / 0.15 / 0.20 -> 0.02 / 0.17
   / 0.22.
-* 48 earnings: ``gov.irs.payroll.medicare.rate.employee`` 0.0145 -> 0.0345
-  and ``gov.irs.self_employment.rate.medicare`` 0.029 -> 0.049 (the new 2
-  percent tax on all earnings, paid by employees, at the same rate for the
-  self-employed, uncapped).
+* 48 earnings: no reform world; the counterpart is the new tax computed in
+  the current-law simulation (above). The world 48a, with
+  ``gov.irs.payroll.medicare.rate.employee`` 0.0145 -> 0.0345 and
+  ``gov.irs.self_employment.rate.medicare`` 0.029 -> 0.049, runs as a
+  sensitivity: encoded on the existing Medicare rates, the tax also changes
+  existing taxes (annotation construction-48a).
 * 49 no additional benefits: ``gov.irs.payroll.social_security.cap`` ->
   infinity.
 * 16: ``gov.usda.school_meals.amount.{nslp,sbp}.{CONTIGUOUS_US,AK,HI}.PAID``
@@ -67,7 +82,8 @@ Not computed (pe_gap, with the reason on each row): 39 limited to a child
 under 17 (policyengine-us#12245), 40 with the PTE SALT workaround closed
 (no pass-through-entity tax in the engine), 40 limited to 22 percent (no
 lever: the engine's limitation is OBBB's 2/37 rule), 48 on all compensation
-(no employer retirement contributions or group term life insurance). 49
+(no employer retirement contributions or group term life insurance), and
+option 16's FY2027 (above). 49
 with benefits on all taxed earnings is concept_mismatch: it carries the
 first alternative's revenue change and lacks CBO's off-budget benefit
 outlays.
@@ -101,7 +117,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from common import FAR_END, REPO, log, now_utc, provenance
+from common import FAR_END, REPO, log, provenance
 
 STEM = "cbo_budget_options"
 RUN_ID = "campaign-20261210-cbo-budget-options"
@@ -227,7 +243,7 @@ ALTERNATIVES = {
     "48a": (
         48,
         "Impose a payroll tax of 2 percent on all earnings",
-        "48a",
+        "48a_tax",
         "constructed",
     ),
     "48b": (
@@ -267,9 +283,13 @@ REFORM_WORLDS = (
 )
 WORLDS = ("baseline", *REFORM_WORLDS)
 PAYROLL_WORLDS = ("48a", "49a")
-# (world, payroll variable) changes the assembly records but does not count
-# (see assemble()).
-STRAY_ALLOWED = {("39a", "additional_medicare_tax")}
+# Option 48's first alternative: the new tax, computed in the current-law
+# simulation (see assemble()); world 48a is its Medicare-rate sensitivity.
+EARNINGS_TAX = "48a_tax"
+EARNINGS_BASE = ("payroll_tax_gross_wages", "taxable_self_employment_income")
+# Cells PolicyEngine cannot estimate although their alternative is computed
+# (staged pe_gap; annotation meals-fy2027).
+GAP_CELLS = {("16", "2027")}
 
 # The spec, from the option pages (tests check these against the extract
 # and the page text).
@@ -301,6 +321,17 @@ SS_CAP = "gov.irs.payroll.social_security.cap"
 MEDICARE_EMPLOYEE = "gov.irs.payroll.medicare.rate.employee"
 SE_MEDICARE = "gov.irs.self_employment.rate.medicare"
 
+# The pinned engine's labor-supply elasticities (policyengine-us 2.2.1
+# parameters/gov/simulation/labor_supply_responses/elasticities/): read back
+# with the capital-gains elasticity in every job.
+LABOR = "gov.simulation.labor_supply_responses.elasticities"
+LABOR_ELASTICITIES = (
+    f"{LABOR}.income",
+    f"{LABOR}.substitution.all",
+    *(f"{LABOR}.substitution.by_position_and_decile.primary.{d}" for d in range(1, 11)),
+    f"{LABOR}.substitution.by_position_and_decile.secondary",
+)
+
 # Current law the spec assumes, checked against the baseline read-backs
 # before any row is written.
 CURRENT_LAW = {
@@ -326,6 +357,8 @@ CURRENT_LAW = {
     f"{SURTAX}.increased_base.in_effect": 0,
     HOH: 0,
     "gov.simulation.capital_gains_responses.elasticity": 0,
+    # The static construction: every labor-supply elasticity is zero.
+    **{path: 0 for path in LABOR_ELASTICITIES},
 }
 READBACK = (
     *CURRENT_LAW,
@@ -373,19 +406,28 @@ TOTALS = (
 ANNOTATION_FIELDS = (
     "pe_cap_2027",
     "hoh_units_2027",
+    "former_heads_2028",
     "itemizers_2027",
-    "education_credits_2027",
+    "aotc_2027",
+    "llc_years",
+    "earnings_tax_2028",
+    "earnings_tax_total",
+    "medicare_encoding_2028",
+    "medicare_encoding_total",
     "se_ss_delta_2028",
     "se_ald_delta_2028",
     "rctc_delta_2028",
+    "amt_48a_2028",
     "income_tax_49a_2028",
-    "amt_39a_2028",
     "paid_children_2028",
     "k12_children_2028",
     "paid_reimbursement_2028",
     "net_subsidy_change_2028",
     "meals_blend_total",
-    "ty2027_share",
+    "cbo_45_fy2027",
+    "cbo_45_fy2028",
+    "cbo_45_ratio",
+    "pe_45_ratio",
     "cbo",
     "pe",
 )
@@ -526,13 +568,74 @@ def reform(world: str) -> dict:
 # ---------------------------------------------------------------------------
 
 
+def former_heads_status(married, surviving, separated, child):
+    """Option 39a's filing status for each tax unit: joint and surviving
+    spouses as under current law; a separated taxpayer (head or spouse)
+    files separately unless the unit has a qualifying child, in which case
+    section 7703(b) treats them as unmarried, so with head-of-household
+    status gone they file as single; everyone else files as single."""
+    import numpy as np
+
+    return np.select(
+        [married, surviving, separated & ~child],
+        ["JOINT", "SURVIVING_SPOUSE", "SEPARATE"],
+        default="SINGLE",
+    )
+
+
+def _names(x):
+    """Enum values as strings (a Microsimulation gives names already)."""
+    import numpy as np
+
+    decode = getattr(x, "decode_to_str", None)
+    return np.asarray(decode() if decode else x).astype(str)
+
+
+def single_for_former_heads(sim, year: int) -> dict:
+    """Set option 39a's filing status before anything is calculated.
+
+    The contributed reform only neutralizes head_of_household_eligible, so
+    filing_status would send a separated taxpayer with a qualifying child
+    (head of household under section 7703(b)) to SEPARATE; under 7703(b)
+    they are not considered married, so they file as single. This sets
+    filing_status from former_heads_status() and reads it back."""
+    import numpy as np
+
+    y = year
+    tu = sim.populations["tax_unit"]
+
+    def arr(name):
+        return np.asarray(sim.calculate(name, y))
+
+    married = arr("tax_unit_married").astype(bool)
+    surviving = arr("surviving_spouse_eligible").astype(bool)
+    separated = tu.any(
+        arr("is_tax_unit_head_or_spouse").astype(bool)
+        & arr("is_separated").astype(bool)
+    )
+    child = tu.sum(arr("is_qualifying_child_dependent").astype(float)) > 0
+    status = former_heads_status(married, surviving, separated, child)
+    weight = arr("tax_unit_weight")
+    moved = ~married & ~surviving & separated & child
+    sim.set_input("filing_status", y, status)
+    got = _names(sim.calculate("filing_status", y))
+    return {
+        "former_heads_separated_to_single_units": float(weight[moved].sum()),
+        "former_heads_separated_to_single_records": float(moved.sum()),
+        "filing_status_override_mismatches": float((got != status).sum()),
+    }
+
+
 def measures(sim, year: int, extras: tuple = ()) -> dict:
     """Totals for one calendar year in one world, the parameter read-backs,
-    and the surtax ("surtax") or school-meal ("meals") measures."""
+    and the surtax ("surtax") or school-meal ("meals") measures; for option
+    39a ("former_heads") the filing status is set first."""
     from policyengine_core.parameters import get_parameter
 
     y = year
     out = {}
+    if "former_heads" in extras:
+        out.update(single_for_former_heads(sim, y))
     params = sim.tax_benefit_system.parameters
     for path in READBACK:
         out[f"param|{path}"] = float(get_parameter(params, path)(f"{y}-01-01"))
@@ -547,6 +650,7 @@ def measures(sim, year: int, extras: tuple = ()) -> dict:
         status.values == "HEAD_OF_HOUSEHOLD"
     ].weights.sum()
     out["tax_units"] = status.weights.sum()
+    out["separate_units"] = status[status.values == "SEPARATE"].weights.sum()
     if "surtax" in extras:
         surtax = sim.calculate("agi_surtax", y)
         out["agi_surtax"] = surtax.sum()
@@ -577,6 +681,8 @@ def measures(sim, year: int, extras: tuple = ()) -> dict:
 def _extras(world: str) -> list[str]:
     if world in SURTAX_THRESHOLDS:
         return ["surtax"]
+    if world == "39a":
+        return ["former_heads"]
     if world in ("baseline", "16"):
         return ["meals"]
     return []
@@ -636,13 +742,17 @@ def _annotations() -> list[dict]:
     return spec["annotations"]
 
 
-def _applies(a: dict, key: str, window: bool) -> bool:
+def _applies(a: dict, key: str, period: str, status: str) -> bool:
+    """Whether annotation ``a`` belongs on the cell (alternative ``key``,
+    ``period``) staged with ``status``."""
     if a["alternatives"] != "all" and key not in a["alternatives"]:
         return False
-    if a.get("statuses") and ALTERNATIVES[key][3] not in a["statuses"]:
+    if a.get("statuses") and status not in a["statuses"]:
+        return False
+    if a.get("periods") and period not in a["periods"]:
         return False
     cells = a.get("cells", "all")
-    return cells == "all" or (cells == "window") == window
+    return cells == "all" or (cells == "window") == (period in WINDOWS)
 
 
 def _billions(x: float) -> str:
@@ -656,6 +766,11 @@ def _billions(x: float) -> str:
 
 def _millions(x: float) -> str:
     return f"{x / 1e6:,.1f} million"
+
+
+def _count(x: float) -> str:
+    """A weighted count: millions from one million up, else whole units."""
+    return _millions(x) if abs(x) >= 1e6 else f"{x:,.0f}"
 
 
 def _sanitize(x):
@@ -719,6 +834,8 @@ def _check_applied(results: dict, uprating: dict[int, float]) -> dict:
                 raise RuntimeError(f"{world}@{y}: no surtax collected")
         if got("39a", y, "head_of_household_units") != 0:
             raise RuntimeError(f"39a@{y}: head-of-household units remain")
+        if got("39a", y, "filing_status_override_mismatches") != 0:
+            raise RuntimeError(f"39a@{y}: filing status override not applied")
         if (
             got("40a", y, "tax_unit_itemizes") != 0
             or got("40a", y, f"len|{ITEMIZED}") != 0
@@ -772,7 +889,11 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
     missing = sorted({j["key"] for j in jobs()} - set(results))
     if missing:
         raise RuntimeError(f"jobs missing from results: {missing}")
-    prov = provenance(list(results.values()))
+    ordered = [results[j["key"]] for j in jobs()]
+    unfinished = [r["key"] for r in ordered if not r.get("finished_at")]
+    if unfinished:
+        raise RuntimeError(f"jobs with no finish time: {unfinished}")
+    prov = provenance(ordered)
     current_law = _check_current_law(results)
 
     def v(world: str, y: int, key: str) -> float:
@@ -804,24 +925,26 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
             + (payroll_ty[w][y] if w in PAYROLL_WORLDS else 0.0)
             for y in YEARS
         }
-    # Payroll taxes must not move in an income-tax-only world, with one
-    # known exception: remove_head_of_household only neutralizes
-    # head_of_household_eligible, so filing_status sends filers separated
-    # under section 7703(b) down its is_separated branch to SEPARATE, whose
-    # Additional Medicare Tax exclusion is $125,000, not $200,000; under
-    # 7703(b) they are not considered married and should file as single
-    # (policyengine-us#12245). That change is recorded (diagnostics,
-    # annotation construction-39a), not counted.
+    # Payroll taxes must not move in an income-tax-only world. For option
+    # 39a that holds because of its filing-status fix
+    # (single_for_former_heads): sent to SEPARATE, separated parents'
+    # Additional Medicare Tax exclusion would fall from $200,000 to $125,000.
     stray = {
         (w, k): max(abs(delta(w, y, k)) for y in YEARS)
         for w in payroll_ty
         if w not in PAYROLL_WORLDS
         for k in PAYROLL
-        if (w, k) not in STRAY_ALLOWED
     }
     moved = {key: x for key, x in stray.items() if x > 1.0}
     if moved:
         raise RuntimeError(f"payroll taxes moved in an income-tax-only world: {moved}")
+    # Option 48, first alternative: a new 2 percent tax on each person's
+    # earnings that changes no existing tax, so its revenue is 2 percent of
+    # the bases in the current-law simulation.
+    revenue_ty[EARNINGS_TAX] = {
+        y: NEW_PAYROLL_RATE * sum(v("baseline", y, k) for k in EARNINGS_BASE)
+        for y in YEARS
+    }
     deficit_fy = {
         w: {y: -x for y, x in fiscal_years(ty).items()} for w, ty in revenue_ty.items()
     }
@@ -830,34 +953,34 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
     meals_blend = fiscal_years(meals_ty)
     pe_fy = {**deficit_fy, "16": outlays_fy}
 
-    diag = _diagnostics(results, revenue_ty, meals_ty, meals_blend)
+    externals = json.loads(EXTRACT.read_text())
+    by_cell = {(e["option"], e["alternative"], e["period"]): e for e in externals}
+    diag = _diagnostics(results, revenue_ty, meals_ty, meals_blend, pe_fy, by_cell)
     construction = _constructions(results, uprating)
     notes = _annotations()
 
-    externals = json.loads(EXTRACT.read_text())
-    by_cell = {(e["option"], e["alternative"], e["period"]): e for e in externals}
-    computed_at = max(
-        (r["finished_at"] for r in results.values() if r.get("finished_at")),
-        default=now_utc(),
-    )
+    computed_at = max(r["finished_at"] for r in ordered)
     rows = []
-    for key, (option, label, world, status) in ALTERNATIVES.items():
+    for key, (option, label, world, alt_status) in ALTERNATIVES.items():
         periods = [*map(str, YEARS), *WINDOWS]
         for period in periods:
             ext = by_cell[(option, label, period)]
             window = period in WINDOWS
             row_label = ext["row"]
-            if world is None:
+            status = "pe_gap" if (key, period) in GAP_CELLS else alt_status
+            if world is None or status == "pe_gap":
                 value = None
             else:
                 fy = pe_fy[world]
                 x = window_total(fy, period) if window else fy[int(period)]
                 value = float(round(x))
-            fields = dict(diag["fields"], cbo=f"{ext['value_verbatim']} billion")
+            fields = dict(diag["fields"], cbo=_billions(ext["value"] * 1e9))
             if value is not None:
                 fields["pe"] = _billions(value)
             anns = [
-                a["text"].format(**fields) for a in notes if _applies(a, key, window)
+                a["text"].format(**fields)
+                for a in notes
+                if _applies(a, key, period, status)
             ]
             cond = {
                 "geography": "US",
@@ -870,12 +993,14 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
             if window:
                 cond["window_kind"] = "total"
             cond["alternative"] = label
-            if world is None:
+            if value is None:
                 text = f"not computed ({status}) — see the annotation for the gap"
             else:
                 measure = (
-                    "reform_delta: gross federal school-meal reimbursement (school_meal_daily_subsidy x K-12 children x school_days), FY t <- PE year t"
+                    "reform_delta: gross federal school-meal reimbursement (school_meal_daily_subsidy x K-12 children x school_days), FY t <- PE year t (school year (t-1)-t)"
                     if world == "16"
+                    else "-1 x 0.02 x (payroll_tax_gross_wages + taxable_self_employment_income) summed in the current-law simulation, FY t = 0.25 x TY(t-1) + 0.75 x TY t, TY2026 = 0"
+                    if world == EARNINGS_TAX
                     else "-1 x reform_delta: income_tax"
                     + (
                         " + payroll taxes (employee and employer OASDI and HI, self-employment, Additional Medicare)"
@@ -923,7 +1048,8 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
             "this_environment": repro,
             "rel_diff": repro_rel,
         },
-        "fiscal_year_rule": "FY t = 0.25 x TY(t-1) + 0.75 x TY t, TY2026 = 0 (revenue options); FY t <- PE year t (option 16)",
+        "fiscal_year_rule": "FY t = 0.25 x TY(t-1) + 0.75 x TY t, TY2026 = 0 (revenue options); FY t <- PE year t, school year (t-1)-t, FY2027 not computed (option 16)",
+        "gap_cells": sorted(f"{k} FY{p}" for k, p in GAP_CELLS),
         "uprating": uprating,
         "revenue_change_ty": revenue_ty,
         "payroll_change_ty": payroll_ty,
@@ -934,7 +1060,7 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
         "meals_outlay_change_pe_year": meals_ty,
         "meals_outlay_change_blended_fy": meals_blend,
         "diagnostics": diag["log"],
-        "jobs": [_sanitize(r) for r in results.values()],
+        "jobs": [_sanitize(r) for r in ordered],
         "rows": [
             {
                 "pe_value": r["pe_value"],
@@ -948,7 +1074,12 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
 
 
 def _diagnostics(
-    results: dict, revenue_ty: dict, meals_ty: dict, meals_blend: dict
+    results: dict,
+    revenue_ty: dict,
+    meals_ty: dict,
+    meals_blend: dict,
+    pe_fy: dict,
+    by_cell: dict,
 ) -> dict:
     """Measured quantities the annotations quote, and the run-log record."""
 
@@ -971,8 +1102,10 @@ def _diagnostics(
         },
         "itemizers": {y: v("baseline", y, "tax_unit_itemizes") for y in YEARS},
         "education_credits": {
-            y: v("baseline", y, "american_opportunity_credit")
-            + v("baseline", y, "lifetime_learning_credit")
+            y: {
+                k: v("baseline", y, k)
+                for k in ("american_opportunity_credit", "lifetime_learning_credit")
+            }
             for y in YEARS
         },
         "student_loan_interest_ald": {
@@ -997,12 +1130,38 @@ def _diagnostics(
                     "48a", y, "self_employment_medicare_tax"
                 ),
                 "income_tax": d("48a", y, "income_tax"),
+                "additional_medicare_tax": d("48a", y, "additional_medicare_tax"),
+            }
+            for y in YEARS
+        },
+        "earnings_tax_48a": {
+            y: {
+                **{k: v("baseline", y, k) for k in EARNINGS_BASE},
+                "rate": NEW_PAYROLL_RATE,
+                "revenue": revenue_ty[EARNINGS_TAX][y],
+                "medicare_encoding_revenue": revenue_ty["48a"][y],
             }
             for y in YEARS
         },
         "income_tax_49a": {y: d("49a", y, "income_tax") for y in YEARS},
-        "additional_medicare_tax_39a": {
-            y: d("39a", y, "additional_medicare_tax") for y in YEARS
+        "former_heads_39a": {
+            y: {
+                "separated_to_single_units": v(
+                    "39a", y, "former_heads_separated_to_single_units"
+                ),
+                "separated_to_single_records": v(
+                    "39a", y, "former_heads_separated_to_single_records"
+                ),
+                "filing_status_override_mismatches": v(
+                    "39a", y, "filing_status_override_mismatches"
+                ),
+                "separate_units_baseline": v("baseline", y, "separate_units"),
+                "separate_units_39a": v("39a", y, "separate_units"),
+                "additional_medicare_tax_change": d(
+                    "39a", y, "additional_medicare_tax"
+                ),
+            }
+            for y in YEARS
         },
         "meals": {
             y: {
@@ -1023,17 +1182,40 @@ def _diagnostics(
             for y in YEARS
         },
     }
+    label45 = ALTERNATIVES["45"][1]
+    cbo45 = {y: by_cell[(45, label45, str(y))]["value"] * 1e9 for y in (y0, ym)}
+    log_["option_45_timing"] = {
+        "cbo_fy": cbo45,
+        "cbo_fy2027_over_fy2028": cbo45[y0] / cbo45[ym],
+        "pe_fy": {y: pe_fy["45"][y] for y in (y0, ym)},
+        "pe_fy2027_over_fy2028": pe_fy["45"][y0] / pe_fy["45"][ym],
+    }
     se = log_["se_side_effects_48a"][ym]
+    llc = [log_["education_credits"][y]["lifetime_learning_credit"] for y in YEARS]
     fields = {
         "pe_cap_2027": f"${cap:,.0f}",
         "hoh_units_2027": _millions(log_["head_of_household_units"][y0]),
+        "former_heads_2028": _count(
+            log_["former_heads_39a"][ym]["separated_to_single_units"]
+        ),
         "itemizers_2027": _millions(log_["itemizers"][y0]),
-        "education_credits_2027": _billions(log_["education_credits"][y0]),
+        "aotc_2027": _billions(
+            log_["education_credits"][y0]["american_opportunity_credit"]
+        ),
+        "llc_years": (
+            f"$0 in every year from {YEARS[0]} to {YEARS[-1]}"
+            if not any(llc)
+            else f"{_billions(min(llc))} to {_billions(max(llc))} a year"
+        ),
+        "earnings_tax_2028": _billions(revenue_ty[EARNINGS_TAX][ym]),
+        "earnings_tax_total": _billions(window_total(pe_fy[EARNINGS_TAX], "2027-2036")),
+        "medicare_encoding_2028": _billions(revenue_ty["48a"][ym]),
+        "medicare_encoding_total": _billions(window_total(pe_fy["48a"], "2027-2036")),
         "se_ss_delta_2028": _billions(se["self_employment_social_security_tax"]),
         "se_ald_delta_2028": _billions(se["self_employment_tax_ald"]),
         "rctc_delta_2028": _billions(se["refundable_ctc"]),
+        "amt_48a_2028": _billions(se["additional_medicare_tax"]),
         "income_tax_49a_2028": _billions(log_["income_tax_49a"][ym]),
-        "amt_39a_2028": _billions(log_["additional_medicare_tax_39a"][ym]),
         "paid_children_2028": _millions(v("baseline", ym, "meals_k12_children|PAID")),
         "k12_children_2028": _millions(v("baseline", ym, "meals_k12_children")),
         "paid_reimbursement_2028": _billions(
@@ -1041,7 +1223,10 @@ def _diagnostics(
         ),
         "net_subsidy_change_2028": _billions(log_["meals"][ym]["net_subsidy_change"]),
         "meals_blend_total": _billions(sum(meals_blend.values())),
-        "ty2027_share": f"{100 * 0.75:.0f}",
+        "cbo_45_fy2027": _billions(cbo45[y0]),
+        "cbo_45_fy2028": _billions(cbo45[ym]),
+        "cbo_45_ratio": f"{100 * cbo45[y0] / cbo45[ym]:.1f}",
+        "pe_45_ratio": f"{100 * pe_fy['45'][y0] / pe_fy['45'][ym]:.1f}",
     }
     if set(fields) | {"cbo", "pe"} != set(ANNOTATION_FIELDS):
         raise RuntimeError("annotation fields drifted from ANNOTATION_FIELDS")
@@ -1077,7 +1262,11 @@ def _constructions(results: dict, uprating: dict[int, float]) -> dict[str, str]:
             "increased_base off; head of household, separate and surviving spouse "
             "use the single schedule"
         )
-    out["39a"] = f"{HOH} true from 2027 (head_of_household_eligible neutralized)"
+    out["39a"] = (
+        f"{HOH} true from 2027 (head_of_household_eligible neutralized), with "
+        "filing status set first: a separated taxpayer with a qualifying child "
+        "(section 7703(b)) files as single, not separately"
+    )
     out["40a"] = (
         f"{ITEMIZED} -> [] and wagering_losses_deduction removed from {IF_ITEMIZING} "
         "from 2027; the non-itemizer charitable deduction kept"
@@ -1096,6 +1285,13 @@ def _constructions(results: dict, uprating: dict[int, float]) -> dict[str, str]:
         f"{MEDICARE_EMPLOYEE} 0.0145 -> 0.0345 and {SE_MEDICARE} 0.029 -> 0.049 from "
         "2027 (a 2 percent uncapped tax on employees' wages and the self-employed's "
         "taxable self-employment income)"
+    )
+    out[EARNINGS_TAX] = (
+        "a new 2 percent tax on each person's payroll_tax_gross_wages plus "
+        "taxable_self_employment_income (net earnings from self-employment), "
+        "uncapped, computed in the current-law simulation from 2027; no existing "
+        "tax changes (CBO: 'This option would not make any changes to existing "
+        "payroll taxes')"
     )
     out["49a"] = (
         f"{SS_CAP} -> infinity from 2027 (2027 current law {money(applied('baseline', START, SS_CAP))})"

@@ -3,7 +3,8 @@
 Source: Congressional Budget Office, "Options for Reducing the Deficit: 2027
 to 2036" (publication 62259, December 2026; PDF CreationDate 2026-12-07).
 cbo.gov refuses scripted fetches, so the PDF comes from the Wayback Machine's
-raw capture of 2026-12-10 (`source.json` `url`), pinned by sha256. The
+raw capture of 2026-12-10 (`source.json` `fetch_route`; `url` is CBO's
+landing page), pinned by sha256. The
 estimates for the revenue options are by the staff of the Joint Committee on
 Taxation (option 49 jointly with CBO); option 16 is CBO's.
 
@@ -54,9 +55,21 @@ Each alternative has 12 cells: fiscal years 2027 to 2036 and the printed
   (`conditions.data_vintage`).
 - Fiscal years run October to September. The counterpart converts tax years
   with FY t = 0.25 x TY(t-1) + 0.75 x TY t, TY2026 = 0. Option 16 maps PE
-  year t to FY t (school-year rates). See `annotations.json`.
+  year t, which carries school year (t-1)-t, to FY t; that school year's
+  July to September fall in FY t-1, which PolicyEngine's annual variables
+  cannot place, so option 16's FY2027 is not computed. See
+  `annotations.json`.
+- Option 48's first alternative is a new tax that changes no existing one:
+  2 percent of payroll-tax wages plus taxable self-employment income in the
+  current-law simulation. Raising the existing Medicare rates instead runs
+  as a sensitivity (annotation construction-48a).
+- Option 39's first alternative sets filing status in the run: separated
+  taxpayers with a qualifying child, unmarried under section 7703(b), file
+  as single (annotation construction-39a).
 
 ## Not staged
 
 - The report's other 55 options (`source.json` `not_staged`).
+- Appendix tables A-15 to A-18 (printed pages 94-97): option 49's long-term
+  and distributional effects.
 - Table 1-1's savings ranges: rounded restatements of the option tables.

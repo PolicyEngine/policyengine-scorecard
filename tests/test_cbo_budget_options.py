@@ -269,8 +269,25 @@ def test_the_reforms_encode_the_option_pages(campaign, prose):
             assert r[f"{campaign.SURTAX}.rate.{status}[2].rate"] == {start: 0.02}
         assert f"{campaign.SURTAX}.increased_base.in_effect" not in r
 
-    # Option 39, alternative 1.
+    # Option 39, alternative 1: no head-of-household status. A separated
+    # taxpayer with a qualifying child (unmarried under section 7703(b))
+    # then files as single, not separately.
+    assert "would eliminate head-of-household filing status" in prose(57)
     assert campaign.build_reform("39a") == {campaign.HOH: {start: True}}
+    assert campaign._extras("39a") == ["former_heads"]
+    np = pytest.importorskip("numpy")
+    t, f = True, False
+    # (married, surviving spouse, separated, qualifying child) -> status
+    cases = {
+        (t, f, f, t): "JOINT",
+        (f, t, f, f): "SURVIVING_SPOUSE",
+        (f, f, t, f): "SEPARATE",
+        (f, f, t, t): "SINGLE",
+        (f, f, f, t): "SINGLE",
+        (f, f, f, f): "SINGLE",
+    }
+    columns = [np.array(c) for c in zip(*cases)]
+    assert list(campaign.former_heads_status(*columns)) == list(cases.values())
 
     # Option 40, alternative 1: no itemized deductions, wagering losses too.
     assert "eliminate all itemized deductions" in prose(58)
@@ -286,6 +303,21 @@ def test_the_reforms_encode_the_option_pages(campaign, prose):
     a, b = campaign.build_reform("42a"), campaign.build_reform("42b")
     assert a == {campaign.AOTC: {start: True}, campaign.LLC: {start: True}}
     assert set(b) - set(a) == {f"{campaign.SLI_CAP}.{s}" for s in campaign.SLI_STATUSES}
+    # the applied limit, year by year, for each filing status but separate
+    # (which current law already gives no deduction)
+    assert set(campaign.SLI_STATUSES) == {
+        "SINGLE",
+        "JOINT",
+        "HEAD_OF_HOUSEHOLD",
+        "SURVIVING_SPOUSE",
+    }
+    for status in campaign.SLI_STATUSES:
+        assert b[f"{campaign.SLI_CAP}.{status}"] == {
+            (
+                f"{y}-01-01.{campaign.FAR_END}" if y == 2036 else f"{y}-01-01.{y}-12-31"
+            ): 2250 - 250 * (y - 2027)
+            for y in years
+        }
     sli = campaign.sli_schedule()
     assert [sli[y] for y in years] == [2250 - 250 * k for k in range(10)]
     assert sli[2036] == 0
@@ -298,19 +330,33 @@ def test_the_reforms_encode_the_option_pages(campaign, prose):
         for n, r in ((1, 0.02), (2, 0.17), (3, 0.22))
     }
 
-    # Option 48, alternative 1: 2 percent on employees' earnings, the same
-    # rate for the self-employed.
+    # Option 48, alternative 1: a new 2 percent tax on all earnings, paid by
+    # employees, the same rate for the self-employed, existing payroll taxes
+    # unchanged; so the counterpart is the new tax on the current-law bases,
+    # and the Medicare-rate encoding runs only as a sensitivity.
     page = prose(68)
     assert "self-employed people would face the same tax rate" in page
+    assert "would not make any changes to existing payroll taxes" in page
+    assert campaign.NEW_PAYROLL_RATE == 0.02
+    assert campaign.ALTERNATIVES["48a"][2] == campaign.EARNINGS_TAX
+    assert campaign.EARNINGS_BASE == (
+        "payroll_tax_gross_wages",
+        "taxable_self_employment_income",
+    )
     assert campaign.build_reform("48a") == {
         campaign.MEDICARE_EMPLOYEE: {start: 0.0345},
         campaign.SE_MEDICARE: {start: 0.049},
     }
 
-    # Option 49, alternative 1: no taxable maximum.
+    # Option 49, alternative 1: no taxable maximum (positive infinity).
+    page = prose(69)
+    assert (
+        "both of which would eliminate the taxable maximum for the Social "
+        "Security payroll tax"
+    ) in page
     r = campaign.build_reform("49a")
     assert list(r) == [campaign.SS_CAP]
-    assert math.isinf(r[campaign.SS_CAP][start])
+    assert r[campaign.SS_CAP] == {start: math.inf}
 
     # Option 16: paid-tier meals unsubsidized from July 2027.
     assert "This option would take effect in July 2027." in prose(33)
@@ -335,7 +381,7 @@ def test_the_jobs_cover_every_world_and_year(campaign):
     # every computed alternative names a world that runs
     for _, _, world, status in campaign.ALTERNATIVES.values():
         assert (world is None) == (status == "pe_gap")
-        assert world is None or world in campaign.WORLDS
+        assert world is None or world in (*campaign.WORLDS, campaign.EARNINGS_TAX)
 
 
 def test_the_fiscal_year_rule(campaign):
@@ -387,6 +433,12 @@ def test_claims_staged_in_their_own_lane():
     for s in scores[:1] + scores[-1:] + outlays[:1]:
         row = {"metric": s.metric.value, "conditions": s.conditions}
         assert classify(row)[0] == SAME
+    # each claim is named by its option and CBO's alternative label
+    names = {(s.conditions["budget_option"], s.publication["name"]) for s in scores}
+    assert len(names) == len(cbo.BUDGET_OPTION_REFORMS) == 20
+    for option, name in names:
+        label = name.removeprefix(f"CBO option {option}: ")
+        assert label != name and label in cbo.BUDGET_OPTION_REFORMS
 
 
 def test_the_lane_is_registered_and_routed():
@@ -397,6 +449,15 @@ def test_the_lane_is_registered_and_routed():
     other = json.dumps({"framework": "policy_ref", "reform": {"policy": "tfp_cap"}})
     baseline = json.dumps({"framework": "baseline"})
     assert _harvest_lane("cbo", option) == "cbo-budget-options"
+    # the December 2024 edition's option in the reform-validation registry
+    earlier = json.dumps(
+        {
+            "framework": "policy_ref",
+            "reform": {"policy": "federal.cbo_rates_plus_1pt"},
+            "baseline": {"policy": "pre_obbba_current_law"},
+        }
+    )
+    assert _harvest_lane("cbo", earlier) == "cbo-budget-options"
     assert _harvest_lane("cbo", other) == "cbo-cost-estimates"
     assert _harvest_lane("cbo", baseline) == "cbo-baseline"
     assert all(
@@ -440,10 +501,15 @@ def test_every_counterpart_resolves_to_one_claim(campaign):
     rows = _rows(STAGED)
     assert len(rows) == 240
     status = {a[1]: a[3] for a in campaign.ALTERNATIVES.values()}
+    key_of = {a[1]: k for k, a in campaign.ALTERNATIVES.items()}
     seen = set()
     for row in rows:
         match = row["external_claim_match"]
         label = match["conditions"]["alternative"]
+        window = match["conditions"].get("window_kind") == "total"
+        gap = not window and (key_of[label], str(match["period"])) in (
+            campaign.GAP_CELLS
+        )
         cond, policy = _normalize("cbo", match)
         key = (
             match["metric"],
@@ -455,7 +521,7 @@ def test_every_counterpart_resolves_to_one_claim(campaign):
         claim = index[key][0]
         assert claim.claim_id() not in seen
         seen.add(claim.claim_id())
-        assert row["status"] == status[label]
+        assert row["status"] == ("pe_gap" if gap else status[label])
         assert row["run_id"] == "campaign-20261210-cbo-budget-options"
         assert (row["engine_version"], row["data_bundle"]) == (
             "2.2.1",
@@ -468,6 +534,104 @@ def test_every_counterpart_resolves_to_one_claim(campaign):
         else:
             assert isinstance(row["pe_value"], float)
     assert len(seen) == 240
+
+
+# CBO's label -> the world whose jobs compute it, written out here rather
+# than read from the campaign module, so a swapped alternative there fails.
+WORLD_OF = {
+    "Eliminate Subsidies for Certain Meals in the National School Lunch, "
+    "School Breakfast, and Child and Adult Care Food Programs": "16",
+    "Raise tax rates on ordinary income in all tax brackets by 2 percentage "
+    "points": "37a",
+    "Raise tax rates on ordinary income in the four highest tax brackets by 2 "
+    "percentage points": "37b",
+    "Raise tax rates on ordinary income in the two highest tax brackets by 2 "
+    "percentage points": "37c",
+    "Impose a surtax of 2 percentage points on AGI above $20,000 for single "
+    "filers and $40,000 for joint filers": "38a",
+    "Impose a surtax of 2 percentage points on AGI above $100,000 for single "
+    "filers and $200,000 for joint filers": "38b",
+    "Impose a surtax of 2 percentage points on AGI above $300,000 for single "
+    "filers and $600,000 for joint filers": "38c",
+    "Eliminate head-of-household filing status": "39a",
+    "Eliminate itemized deductions": "40a",
+    "Eliminate the AOTC and the Lifetime Learning Credit": "42a",
+    "Phase out the deduction for student loan interest payments and eliminate "
+    "the AOTC and the Lifetime Learning Credit": "42b",
+    "Increase the Tax Rates on Long-Term Capital Gains and Qualified Dividends": "45",
+    "Impose a payroll tax of 2 percent on all earnings": "new 2 percent tax",
+    "Do not provide additional benefits on earnings above the taxable maximum": "49a",
+    "Provide benefits on all taxed earnings": "49a",
+}
+PAYROLL_TAXES = (
+    "employee_social_security_tax",
+    "employee_medicare_tax",
+    "employer_social_security_tax",
+    "employer_medicare_tax",
+    "self_employment_tax",
+    "additional_medicare_tax",
+)
+
+
+def test_every_pe_value_recomputes_from_the_jobs():
+    """Each staged value, recomputed from the logged job totals with the
+    mapping above: the sign, the fiscal year and both window totals."""
+    if not RUN_LOG.exists() or not STAGED.exists():
+        pytest.skip("counterparts not staged yet")
+    jobs = {j["key"]: j["values"] for j in json.loads(RUN_LOG.read_text())["jobs"]}
+
+    def d(world, y, k):
+        return jobs[f"{world}@{y}"][k] - jobs[f"baseline@{y}"][k]
+
+    def revenue(world, y):
+        if world == "new 2 percent tax":
+            base = jobs[f"baseline@{y}"]
+            return 0.02 * (
+                base["payroll_tax_gross_wages"] + base["taxable_self_employment_income"]
+            )
+        out = d(world, y, "income_tax")
+        if world == "49a":
+            out += sum(d(world, y, k) for k in PAYROLL_TAXES)
+        return out
+
+    def fiscal(world, y):
+        if world == "16":  # outlays; FY t is the school year ending in t
+            return d("16", y, "meals_gross_reimbursement")
+        prior = revenue(world, y - 1) if y > 2027 else 0.0
+        return -(0.25 * prior + 0.75 * revenue(world, y))
+
+    checked = 0
+    for row in _rows(STAGED):
+        m = row["external_claim_match"]
+        world = WORLD_OF.get(m["conditions"]["alternative"])
+        end = m["period"]
+        window = m["conditions"].get("window_kind") == "total"
+        if world is None or (world == "16" and not window and end == 2027):
+            assert row["pe_value"] is None
+            continue
+        years = range(2027, end + 1) if window else [end]
+        want = sum(fiscal(world, y) for y in years)
+        assert abs(row["pe_value"] - round(want)) <= 1, (world, end, window)
+        assert row["pe_value"] < 0, (world, end, window)
+        checked += 1
+    assert checked == 179
+
+
+def test_annotation_bases_cite_run_log_entries_that_exist():
+    if not RUN_LOG.exists():
+        pytest.skip("run log not written yet")
+    meta = json.loads(RUN_LOG.read_text())
+    spec = json.loads((SRC / "annotations.json").read_text())
+    checked = 0
+    for a in spec["annotations"]:
+        for m in re.finditer(re.escape(RUN_LOG.name) + r" ([^;()]+)", a["basis"]):
+            for ref in re.split(r",? and |, ", m.group(1).strip()):
+                node = meta
+                for part in ref.split("."):
+                    assert isinstance(node, dict) and part in node, (a["id"], ref)
+                    node = node[part]
+                checked += 1
+    assert checked >= 15
 
 
 def test_the_mismatch_row_carries_the_first_alternatives_value(campaign):
@@ -502,8 +666,13 @@ def test_window_totals_add_up_the_years(campaign):
             totals[(label, m["period"])] = row["pe_value"]
         else:
             years.setdefault(label, {})[m["period"]] = row["pe_value"]
+    key_of = {a[1]: k for k, a in campaign.ALTERNATIVES.items()}
     for (label, end), total in totals.items():
-        values = [years[label][y] for y in range(2027, end + 1)]
+        # a gap year (option 16's FY2027) is PE year 2027, before the paid
+        # rates change, so its change is zero (checked by the run)
+        missing = [y for y in range(2027, end + 1) if y not in years[label]]
+        assert all((key_of[label], str(y)) in campaign.GAP_CELLS for y in missing)
+        values = [years[label].get(y, 0.0) for y in range(2027, end + 1)]
         # each year is rounded to the dollar; the total rounds their sum
         assert abs(sum(values) - total) <= len(values)
 

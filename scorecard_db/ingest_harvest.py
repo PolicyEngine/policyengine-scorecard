@@ -103,7 +103,7 @@ LANE_FEED = {
     },
     "cbo-budget-options": {
         "source": "CBO",
-        "area": "budget options (Dec. 2026)",
+        "area": "budget options (Dec. 2026, one from Dec. 2024)",
         "mode": 2,
         "country": "US",
     },
@@ -190,8 +190,9 @@ def sync_lane_feed(
 
 # Harvest source -> mission-control lane. CBO splits by the claim's world
 # (see advance_computed_lanes): baseline-framework claims are the outlook
-# workbooks, the budget-option worlds (ingest_cbo_budget_options) are their
-# own lane, and other policy_ref claims are cost-estimate scores.
+# workbooks, the budget-option worlds (ingest_cbo_budget_options, and the
+# reform-validation registry's option from the December 2024 edition) are
+# their own lane, and other policy_ref claims are cost-estimate scores.
 _SOURCE_LANES = {
     "jct": "jct-reform-scores",
     "tpc": "tpc-distribution",
@@ -202,6 +203,11 @@ _SOURCE_LANES = {
 }
 
 BUDGET_OPTION_PREFIX = "cbo_options_2026_"
+# Budget options from earlier editions, staged elsewhere: CBO's Options for
+# Reducing the Deficit: 2025 to 2034 (December 2024), option "Increase
+# Individual Income Tax Rates on Ordinary Income", alternative 1, in the
+# reform-validation registry (scored against pre-OBBBA current law).
+EARLIER_BUDGET_OPTIONS = frozenset({"federal.cbo_rates_plus_1pt"})
 _COMPUTED_PREFIX = re.compile(r"^\d+ of \d+ claims computed — ")
 _HARVEST_SOURCES_SQL = "('jct','tpc','cpsp','pwbm','tax_foundation','budget_lab','cbo')"
 
@@ -213,7 +219,7 @@ def _harvest_lane(source: str, reform_json: str) -> str:
     if reform["framework"] == "baseline":
         return "cbo-baseline"
     policy = (reform.get("reform") or {}).get("policy") or ""
-    if policy.startswith(BUDGET_OPTION_PREFIX):
+    if policy.startswith(BUDGET_OPTION_PREFIX) or policy in EARLIER_BUDGET_OPTIONS:
         return "cbo-budget-options"
     return "cbo-cost-estimates"
 

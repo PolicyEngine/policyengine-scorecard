@@ -196,6 +196,9 @@ def stage() -> list[ExternalScore]:
         else:
             period, span = int(row["period"]), {}
         publication = {
+            # the claim's own name (export_populations shows it): the option
+            # and CBO's alternative label; not part of the claim id
+            "name": f"CBO option {row['option']}: {label}",
             "title": title,
             "url": url,
             "publication_url": "https://www.cbo.gov/publication/62259",
@@ -249,7 +252,9 @@ def ingest(db_path: Path) -> dict:
         f"{len(BUDGET_OPTION_REFORMS)} alternatives of options "
         f"{', '.join(map(str, options))}, FY2027-2036 and the 2027-2031 and "
         "2027-2036 totals, vs CBO's February 2026 baseline updated through "
-        "June 10",
+        "June 10; and the reform-validation registry's option from the "
+        "December 2024 edition (federal.cbo_rates_plus_1pt, FY2026, vs "
+        "pre-OBBBA current law)",
         LANE_UPDATED,
     )
     db.close()

@@ -245,11 +245,15 @@ Operating rules for the agent stage:
   totals. Claims go through `scorecard_db/ingest_cbo_budget_options.py`,
   which the harvest step runs. The lane is its own: an options menu, CBO's
   February 2026 baseline updated through June 10, and computed counterparts,
-  where `cbo-cost-estimates` holds enacted-law estimates on the January 2025
-  baseline. `_harvest_lane` routes the `cbo_options_2026_*` worlds to it.
+  where `cbo-cost-estimates` holds publication 61367's estimates for
+  enacted law on the January 2025 baseline. `_harvest_lane` routes the
+  `cbo_options_2026_*` worlds to it, and the reform-validation registry's
+  one option from the December 2024 edition (`federal.cbo_rates_plus_1pt`).
   Counterparts come from `pipeline/campaign_us/cbo_budget_options.py` on
-  us-6.2.1, run on Modal: one simulation per world and tax year, converted
-  to fiscal years (0.25 / 0.75), staged in `sources/campaign-20261210/us/`
+  us-6.2.1, run on Modal: one simulation per world and tax year. The tax
+  options convert tax years to fiscal years (0.25 / 0.75); option 16's
+  school years go whole to the fiscal year in which they end, and its
+  FY2027 is not computed. Rows are staged in `sources/campaign-20261210/us/`
   and attached by `ingest_campaign` (family `cbo`, matched on CBO's
   alternative label). Alternatives the engine cannot express are staged
   `pe_gap` with the reason. A test checks the reforms against the option
