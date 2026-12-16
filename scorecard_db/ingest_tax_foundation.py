@@ -97,7 +97,8 @@ CTC_EXPANSION_CLAIMS = 102
 # The December 2026 childless-EITC options, keyed by Tax Foundation's own row
 # labels (Tables 1-3). Each takes effect 2027-01-01 against current law with
 # Table 4's maximum credit, 15.3% phase-in and phaseout rates and thresholds,
-# indexed from 2028. Table 4 lists no change to the age limits.
+# indexed from 2028, and ARPA's 2021 age rules (IRC 32(n)(1)), which
+# restoring the ARPA childless EITC restores; Table 4 lists no age row.
 EITC_EXPANSION_REFORMS = {
     "ARPA childless EITC expansion, 2021 dollar amounts, indexed after 2027": (
         "eitc_childless_arpa_2027_2021_amounts"

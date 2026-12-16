@@ -34,14 +34,19 @@ touched, and assemble() checks their read-backs equal current law's):
   nearest $10 (IRC 32(j)(2)) and the maximum credit is 15.3% of the earned
   income amount, to the dollar. Nothing is scaled to Table 4's 2036 row:
   the run log records PE's implied 2036 values beside it.
-* Ages: Table 4 lists no change, so the options keep current law (25 to 64
-  without a qualifying child). The sensitivity worlds ``*_arpa_ages`` add
-  ARPA's 2021 rules as policyengine-us 2.2.1 encodes them for 2021:
+* Ages: each option restores ARPA's 2021 childless EITC, and ARPA's
+  expansion also changed the age limits (IRC 32(n)(1)); Table 4 lists the
+  amounts and rates only. The attached worlds ``*_arpa_ages`` apply ARPA's
+  2021 rules as policyengine-us 2.2.1 encodes them for 2021:
   ``eligibility.age.min`` 25 -> 19, ``eligibility.age.min_student`` 25 ->
   24, and ``eligibility.age.max`` 64 -> ``NO_UPPER_AGE`` (the engine's 2021
   value is infinite; a finite value above every age in the data is used
   because the reform read-back check compares finite numbers, and
-  assemble() checks the data's oldest person is younger).
+  assemble() checks the data's oldest person is younger). The age-18 rule
+  for former foster and homeless youth is not in the engine. The worlds
+  named by the option key alone keep current law's ages (25 to 64 without a
+  qualifying child): a sensitivity, quoted in the ``tf-eitc-ages``
+  annotation.
 
 Distribution (2036, Table 3): as in tf_ctc_expansion, tax units are ranked
 by a PE construction of Tax Foundation's market income
@@ -55,7 +60,8 @@ after-tax income. Market income does not depend on the EITC, so each
 world's own ranking is the baseline's (assemble() checks it).
 
 Jobs: one fresh simulation per (world, year): current law, the two options
-and the two age-rule sensitivities for each year 2027-2036, 50 jobs. The
+with ARPA's ages (attached) and with current law's ages (sensitivity) for each
+year 2027-2036, 50 jobs. The
 current-law jobs are the tf_ctc_expansion family's current-law jobs
 (same bundle, same measure of income_tax), so assemble() requires each
 year's income_tax to reproduce that family's run log. They run on Modal, one
@@ -115,9 +121,11 @@ OPTIONS = {
     "indexed after 2027",
     "arpa_indexed": "ARPA childless EITC expansion, amounts indexed from 2021",
 }
-# Sensitivity worlds: each option plus ARPA's 2021 age rules.
+# Each option with ARPA's 2021 age rules: the attached worlds. The option
+# key alone keeps current law's ages (the sensitivity).
 AGE_SUFFIX = "_arpa_ages"
 AGE_VARIANTS = {f"{o}{AGE_SUFFIX}": o for o in OPTIONS}
+ATTACHED = {o: f"{o}{AGE_SUFFIX}" for o in OPTIONS}
 WORLDS = ("baseline", *OPTIONS, *AGE_VARIANTS)
 
 # Table 4 (sources/tax-foundation-arpa-eitc/adapter.py parse_spec; tests
@@ -446,7 +454,7 @@ def _current_law(results: dict) -> dict:
 def _check_applied(results: dict, schedules: dict) -> dict:
     """Every world's read-backs: the childless values are the schedule's
     (current law's in the baseline), the brackets with children are current
-    law's, and the ages are current law's except in the sensitivities."""
+    law's, and the ages are current law's except in the ARPA-ages worlds."""
     for key, r in results.items():
         world, y = key.split("@")
         y = int(y)
@@ -599,10 +607,10 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
     def measured(option: str) -> dict:
         s27, s36 = schedules[option][START], schedules[option][DIST_YEAR]
         t36 = TABLE_4_2036[option]
-        ages = f"{option}{AGE_SUFFIX}"
+        attached = ATTACHED[option]
         base = counts["baseline"][START]
-        opt = counts[option][START]
-        sens = counts[ages][START]
+        opt = counts[attached][START]
+        sens = counts[option][START]  # current law's ages
         return {
             "factor_2036": f"{s36['factor']:.4f}",
             "max_2027": _money(s27["max"]),
@@ -633,10 +641,10 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
             "takeup_2027": (
                 f"{100 * opt['childless_paid_units'] / opt['childless_entitled_units']:.0f}%"
             ),
-            "paid_ages_2027": f"{sens['childless_paid_units'] / 1e6:,.1f} million",
-            "ages_total": _billions(sum(revenue[ages].values())),
-            "pe_first": _billions(revenue[option][START]),
-            "pe_last": _billions(revenue[option][DIST_YEAR]),
+            "paid_cl_ages_2027": f"{sens['childless_paid_units'] / 1e6:,.1f} million",
+            "cl_ages_total": _billions(sum(revenue[option].values())),
+            "pe_first": _billions(revenue[attached][START]),
+            "pe_last": _billions(revenue[attached][DIST_YEAR]),
             "tf_first": _billions(1e9 * tf_year(option, START)),
             "tf_last": _billions(1e9 * tf_year(option, DIST_YEAR)),
             "cpi_factor": f"{uprating[DIST_YEAR] / uprating[START]:.2f}",
@@ -646,7 +654,7 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
             "entitled_base_2036": (
                 f"{counts['baseline'][DIST_YEAR]['childless_entitled_units'] / 1e6:,.1f} million"
             ),
-            "total": _billions(sum(revenue[option].values())),
+            "total": _billions(sum(revenue[attached].values())),
         }
 
     construction = _constructions(results, schedules)
@@ -658,7 +666,7 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
     rows = []
     for option, label in OPTIONS.items():
         fields = measured(option)
-        ages = f"{option}{AGE_SUFFIX}"
+        attached = ATTACHED[option]
         cells = [(y, None, None) for y in YEARS]
         cells.append((YEARS[-1], "2027-2036", None))
         cells += [(DIST_YEAR, None, q) for q in (*QUINTILES.values(), "Total")]
@@ -669,15 +677,15 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
             if group:
                 g = "total" if group == "Total" else f"q{_q(group)}"
                 # + 0.0: a quintile with no change is 0.0, not -0.0
-                value = round(distribution[option][g], 6) + 0.0
-                variant = f"{distribution[ages][g] + 0.0:+.3f}%"
+                value = round(distribution[attached][g], 6) + 0.0
+                variant = f"{distribution[option][g] + 0.0:+.3f}%"
             elif window:
-                value = float(round(sum(revenue[option].values())))
-                variant = _billions(sum(revenue[ages].values()))
+                value = float(round(sum(revenue[attached].values())))
+                variant = _billions(sum(revenue[option].values()))
             else:
-                value = float(round(revenue[option][period]))
-                variant = _billions(revenue[ages][period])
-            extra = dict(fields, ages_variant=variant)
+                value = float(round(revenue[attached][period]))
+                variant = _billions(revenue[option][period])
+            extra = dict(fields, cl_ages_variant=variant)
             if bound:
                 verbatim = ext["value_verbatim"]
                 inside = 0 < value < 0.05
@@ -765,27 +773,31 @@ def _constructions(results: dict, schedules: dict) -> dict[str, str]:
         return f"{x:,.0f}"
 
     out = {}
-    for option in OPTIONS:
+    for option, world in ATTACHED.items():
         s27, s36 = schedules[option][START], schedules[option][DIST_YEAR]
         out[option] = (
             f"{PHASE_IN} and {PHASE_OUT} 0.0765 -> 0.153 from 2027; {MAX}, "
             f"{PHASE_OUT_START} and {JOINT_BONUS} set year by year from Table "
             f"4's 2027 values grown from 2028 on gov.irs.uprating relative to "
             f"2027 (2027: max {money(applied('baseline', START, MAX))} -> "
-            f"{money(applied(option, START, MAX))}, earned income amount "
+            f"{money(applied(world, START, MAX))}, earned income amount "
             f"{money(s27['earned_income_amount'])}, thresholds "
             f"{money(applied('baseline', START, PHASE_OUT_START))} -> "
-            f"{money(applied(option, START, PHASE_OUT_START))} single, joint "
+            f"{money(applied(world, START, PHASE_OUT_START))} single, joint "
             f"bonus {money(applied('baseline', START, JOINT_BONUS))} -> "
-            f"{money(applied(option, START, JOINT_BONUS))}; 2036: max "
+            f"{money(applied(world, START, JOINT_BONUS))}; 2036: max "
             f"{money(applied('baseline', DIST_YEAR, MAX))} -> "
-            f"{money(applied(option, DIST_YEAR, MAX))}, earned income amount "
+            f"{money(applied(world, DIST_YEAR, MAX))}, earned income amount "
             f"{money(s36['earned_income_amount'])}, thresholds "
             f"{money(applied('baseline', DIST_YEAR, PHASE_OUT_START))} -> "
-            f"{money(applied(option, DIST_YEAR, PHASE_OUT_START))} single, joint "
+            f"{money(applied(world, DIST_YEAR, PHASE_OUT_START))} single, joint "
             f"bonus {money(applied('baseline', DIST_YEAR, JOINT_BONUS))} -> "
-            f"{money(applied(option, DIST_YEAR, JOINT_BONUS))}); brackets with "
-            "qualifying children and the age limits (25 to 64) unchanged"
+            f"{money(applied(world, DIST_YEAR, JOINT_BONUS))}); ARPA's 2021 "
+            f"age rules: {AGE_MIN} {money(applied('baseline', START, AGE_MIN))} "
+            f"-> {money(applied(world, START, AGE_MIN))}, {AGE_MIN_STUDENT} "
+            f"{money(applied('baseline', START, AGE_MIN_STUDENT))} -> "
+            f"{money(applied(world, START, AGE_MIN_STUDENT))}, {AGE_MAX} 64 -> "
+            "no limit; brackets with qualifying children unchanged"
         )
     return out
 

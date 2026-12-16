@@ -45,9 +45,10 @@ code path:
 - Each option is its own policy world (`ingest_tax_foundation.
   EITC_EXPANSION_REFORMS`, keyed by Tax Foundation's row label):
   `eitc_childless_arpa_2027_2021_amounts` and
-  `eitc_childless_arpa_2027_indexed_from_2021`. Table 4 lists no change to
-  the age limits, so the worlds are Table 4's parameters only; ARPA as
-  enacted for 2021 also changed the ages (IRC 32(n)(1)).
+  `eitc_childless_arpa_2027_indexed_from_2021`. Each world is Table 4's
+  parameters plus ARPA's 2021 age rules (IRC 32(n)(1)): the page models
+  restoring "the ARPA childless EITC", and ARPA's expansion changed the age
+  limits as well as the amounts. Table 4 has no age row.
 
 ## Parse confidence and caveats
 
@@ -97,12 +98,16 @@ phaseout start and joint bonus set year by year from Table 4's 2027 values
 joint thresholds imply, so it is set too), grown from 2028 on the engine's
 chained CPI-U index `gov.irs.uprating`, the index PE's current-law maximum
 grows on. Amounts round to $10 (IRC 32(j)(2)); the maximum is 15.3% of the
-earned income amount. Nothing is scaled to Table 4's 2036 row.
+earned income amount. Nothing is scaled to Table 4's 2036 row. Ages follow
+ARPA's 2021 rules as policyengine-us 2.2.1 encodes them (minimum 19, 24 for
+full-time students, no maximum; the age-18 rule for former foster and
+homeless youth is not modelled). The same options with current law's ages
+(25 to 64) run as a sensitivity.
 
 Checks the run makes before writing a row: PE's 2026 current law equals the
 page's prose ($664, 7.65%, $10,860 / $18,140); every world's read-backs
-equal the schedule, with the brackets for children and (outside the
-sensitivity) the ages unchanged; the current-law jobs reproduce the
+equal the schedule, with the brackets for children unchanged and the ages
+ARPA's in the attached worlds and current law's in the sensitivity; the current-law jobs reproduce the
 tf_ctc_expansion family's current-law income_tax for every year and its 2036
 quintile after-tax income exactly (relative difference 0).
 
@@ -140,43 +145,41 @@ refundable credits, reform minus current law.
 
 | Year | Option 1: PE | Option 1: TF | Option 1: diff | Option 2: PE | Option 2: TF | Option 2: diff |
 |---|---:|---:|---:|---:|---:|---:|
-| 2027 | -3.2 | -7.3 | -56% | -6.8 | -13.2 | -49% |
-| 2028 | -3.2 | -7.6 | -57% | -6.8 | -13.6 | -50% |
-| 2029 | -3.2 | -7.7 | -58% | -6.7 | -13.9 | -52% |
-| 2030 | -3.2 | -7.8 | -59% | -6.6 | -14.2 | -53% |
-| 2031 | -3.2 | -7.8 | -59% | -6.6 | -14.3 | -54% |
-| 2032 | -3.2 | -8.0 | -60% | -6.6 | -14.6 | -55% |
-| 2033 | -3.2 | -8.3 | -61% | -6.5 | -14.6 | -55% |
-| 2034 | -3.2 | -8.5 | -62% | -6.5 | -14.8 | -56% |
-| 2035 | -3.2 | -8.5 | -62% | -6.5 | -14.9 | -56% |
-| 2036 | -3.3 | -8.6 | -62% | -6.5 | -15.1 | -57% |
-| 2027-2036 | -32.1 | -80.1 | -60% | -66.1 | -143.2 | -54% |
+| 2027 | -5.7 | -7.3 | -22% | -11.2 | -13.2 | -15% |
+| 2028 | -5.7 | -7.6 | -25% | -11.2 | -13.6 | -18% |
+| 2029 | -5.6 | -7.7 | -27% | -10.9 | -13.9 | -21% |
+| 2030 | -5.6 | -7.8 | -29% | -10.8 | -14.2 | -24% |
+| 2031 | -5.5 | -7.8 | -29% | -10.7 | -14.3 | -25% |
+| 2032 | -5.5 | -8.0 | -31% | -10.6 | -14.6 | -27% |
+| 2033 | -5.5 | -8.3 | -34% | -10.5 | -14.6 | -28% |
+| 2034 | -5.4 | -8.5 | -36% | -10.3 | -14.8 | -30% |
+| 2035 | -5.4 | -8.5 | -37% | -10.2 | -14.9 | -31% |
+| 2036 | -5.4 | -8.6 | -38% | -10.1 | -15.1 | -33% |
+| 2027-2036 | -55.2 | -80.1 | -31% | -106.5 | -143.2 | -26% |
 
 ### Age-rule sensitivity
 
-ARPA's 2021 childless age rules as policyengine-us 2.2.1 encodes them
-(minimum 19, 24 for full-time students, no maximum; the age-18 rule for
-former foster and homeless youth is not modelled), added to each option:
+Each option with current law's childless ages (25 to 64) instead of ARPA's:
 
-| | Current-law ages (attached) | ARPA ages (sensitivity) | Tax Foundation |
+| | ARPA ages (attached) | Current-law ages (sensitivity) | Tax Foundation |
 |---|---:|---:|---:|
-| Option 1, 2027-2036 | -$32.1B | -$55.2B | -$80.1B |
-| Option 2, 2027-2036 | -$66.1B | -$106.5B | -$143.2B |
+| Option 1, 2027-2036 | -$55.2B | -$32.1B | -$80.1B |
+| Option 2, 2027-2036 | -$106.5B | -$66.1B | -$143.2B |
 
-Only the current-law-ages construction is attached as the claims' result;
-the sensitivity value for each cell is quoted in the `tf-eitc-ages`
-annotation, as tf_ctc_expansion quotes its engine-index variant.
+Only the ARPA-ages construction is attached as the claims' result; the
+sensitivity value for each cell is quoted in the `tf-eitc-ages` annotation,
+as tf_ctc_expansion quotes its engine-index variant.
 
 ### Distribution, 2036 (percent change in after-tax income)
 
 | Group | Option 1: PE | Option 1: TF | Option 2: PE | Option 2: TF |
 |---|---:|---:|---:|---:|
-| Bottom quintile | +0.410% | 1.0% | +0.833% | 1.5% |
-| Second quintile | +0.016% | Less than +0.05% (inside) | +0.032% | 0.2% |
-| Middle quintile | +0.002% | Less than +0.05% (inside) | +0.003% | Less than +0.05% (inside) |
+| Bottom quintile | +0.614% | 1.0% | +1.205% | 1.5% |
+| Second quintile | +0.042% | Less than +0.05% (inside) | +0.067% | 0.2% |
+| Middle quintile | +0.009% | Less than +0.05% (inside) | +0.014% | Less than +0.05% (inside) |
 | Fourth quintile | 0.000% | Less than +0.05% (zero edge) | 0.000% | Less than +0.05% (zero edge) |
 | Top quintile | 0.000% | Less than +0.05% (zero edge) | 0.000% | Less than +0.05% (zero edge) |
-| Total for all | +0.013% | Less than +0.05% (inside) | +0.027% | 0.1% |
+| Total for all | +0.022% | Less than +0.05% (inside) | +0.042% | 0.1% |
 
 PE's fourth and top quintiles change by exactly zero: no tax unit there
 gains. Tax Foundation's bound says a positive change below 0.05%.
@@ -185,13 +188,14 @@ gains. Tax Foundation's bound says a positive change below 0.05%.
 
 Measured, not modelled (run log `childless_counts`, CY2027): PE pays the
 childless EITC to 6.1 million tax units under current law ($2.5B); option 1
-entitles 9.1 million and pays 6.7 million ($5.7B), option 2 entitles 12.3
-million and pays 8.9 million ($9.2B). The unpaid entitled units are those
-whose `takes_up_eitc` flag is off in the data (73% of the entitled are
-paid). PE's cost is flat over the decade while Tax Foundation's rises:
+entitles 14.7 million and pays 10.5 million ($8.1B), option 2 entitles 19.8
+million and pays 14.2 million ($13.6B). The unpaid entitled units are those
+whose `takes_up_eitc` flag is off in the data (71% and 72% of the entitled
+are paid). With current law's ages, option 1 would entitle 9.1 million and
+pay 6.7 million, option 2 entitle 12.3 million and pay 8.9 million. PE's cost is flat over the decade while Tax Foundation's rises:
 policyengine-us 2.2.1 grows each person's earnings with aggregate SOI
 employment income (x1.40, 2027-2036) and the EITC parameters with prices
 (x1.19), and its current-law count of entitled childless units falls from
 8.3 million in 2027 to 6.2 million in 2036. The page does not describe Tax
-Foundation's take-up, ages or population, so the gap is not attributed
-further here.
+Foundation's take-up or population, so the gap is not attributed further
+here.

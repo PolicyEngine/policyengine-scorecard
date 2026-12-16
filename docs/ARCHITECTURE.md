@@ -226,8 +226,8 @@ Operating rules for the agent stage:
   Table 2 (GDP, wages, jobs) is general-equilibrium output and not staged.
   Counterparts come from `pipeline/campaign_us/tf_arpa_eitc.py` (childless
   EITC parameters only, Table 4's 2027 values grown on the engine's
-  `gov.irs.uprating` index, current-law ages, with an ARPA-ages sensitivity
-  quoted in annotations), run on Modal on us-6.2.1, staged in
+  `gov.irs.uprating` index, and ARPA's 2021 age rules, with a current-law-ages
+  sensitivity quoted in annotations), run on Modal on us-6.2.1, staged in
   `sources/campaign-20261215/us/` and attached by `ingest_campaign` (family
   `tf`). Tests check the reforms encode Table 4; the run checks PE's 2026
   current law against the page and records PE's 2027 and 2036 values beside

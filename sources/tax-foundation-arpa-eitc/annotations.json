@@ -60,8 +60,8 @@
    "periods": [
     2036
    ],
-   "text": "2036: policyengine-us 2.2.1's current-law childless phase-out start and joint bonus end with CBO's 2035 forecast and are not indexed in 2036 ({pe_cl_single_2036} single / {pe_cl_joint_2036} joint, 2035's values), while each option's thresholds are, so the option-minus-current-law gap in the phase-out range includes a 2036 indexing step that PE's current law omits",
-   "basis": "policyengine-us 2.2.1 parameters gov/irs/credits/eitc/phase_out/start.yaml and joint_bonus.yaml (values through 2035, no uprating metadata); run file (parameter read-backs by year)"
+   "text": "2036: policyengine-us 2.2.1's current-law childless phase-out start and joint bonus end with CBO's 2035 forecast and are not indexed in 2036 ({pe_cl_single_2036} single / {pe_cl_joint_2036} joint, 2035's values), while each option's thresholds are, so the option-minus-current-law gap in the phase-out range includes a 2036 indexing step that PE's current law omits (policyengine-us#12587)",
+   "basis": "policyengine-us 2.2.1 parameters gov/irs/credits/eitc/phase_out/start.yaml and joint_bonus.yaml (values through 2035, no uprating metadata); run file (parameter read-backs by year); https://github.com/PolicyEngine/policyengine-us/issues/12587"
   },
   {
    "id": "tf-eitc-trend",
@@ -103,8 +103,8 @@
     "revenue_change",
     "pct_change_after_tax_income"
    ],
-   "text": "ages: Table 4 lists no change to the age limits, so PE keeps current law's 25 to 64 for workers without a qualifying child. Sensitivity with ARPA's 2021 rules as policyengine-us encodes them (IRC 32(n)(1): minimum age 19, 24 for full-time students, no maximum; the age-18 rule for former foster and homeless youth is not modelled): {ages_variant} for this cell; {ages_total} over 2027-2036 against {total}, and {paid_ages_2027} childless units paid in 2027 against {paid_2027}",
-   "basis": "Table 4 in raw/ (no age row); policyengine-us 2.2.1 gov/irs/credits/eitc/eligibility/age/min.yaml, min_student.yaml and max.yaml (2021 values) and eligibility/eitc_demographic_eligible.py; run file (the *_arpa_ages worlds)"
+   "text": "ages: each option restores ARPA's 2021 childless EITC, which also changed the age limits (IRC 32(n)(1)), so PE applies ARPA's rules as policyengine-us encodes them for 2021: minimum age 19, 24 for full-time students, no maximum (the age-18 rule for former foster and homeless youth is not modelled). Table 4 lists amounts and rates only. With current law's ages (25 to 64) instead: {cl_ages_variant} for this cell; {cl_ages_total} over 2027-2036 against {total}, and {paid_cl_ages_2027} childless units paid in 2027 against {paid_2027}",
+   "basis": "the page's 'Restore the ARPA childless EITC' options in raw/ and Table 4 (no age row); IRC 32(n)(1) (ARPA's 2021 age rules); policyengine-us 2.2.1 gov/irs/credits/eitc/eligibility/age/min.yaml, min_student.yaml and max.yaml (2021 values) and eligibility/eitc_demographic_eligible.py; run file (the *_arpa_ages worlds attached, the option-key worlds the sensitivity)"
   },
   {
    "id": "tf-eitc-quintiles",

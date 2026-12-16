@@ -258,12 +258,33 @@ def test_the_schedule_from_the_run_log(campaign):
             assert (table - value) / table < 0.01
 
 
-def test_the_age_sensitivity_costs_more(campaign):
+def test_arpa_ages_cost_more_than_current_law_ages(campaign):
     if not RUN_LOG.exists():
         pytest.skip("run log not written yet")
     totals = json.loads(RUN_LOG.read_text())["revenue_totals"]
     for option in campaign.OPTIONS:
         assert totals[f"{option}{campaign.AGE_SUFFIX}"] < totals[option] < 0
+
+
+def test_the_claims_carry_the_arpa_ages_worlds(campaign):
+    """Each option restores ARPA's childless EITC, age rules included: the
+    staged ten-year rows are the *_arpa_ages worlds' totals."""
+    if not RUN_LOG.exists() or not STAGED.exists():
+        pytest.skip("counterparts not staged yet")
+    totals = json.loads(RUN_LOG.read_text())["revenue_totals"]
+    by_label = {label: key for key, label in campaign.OPTIONS.items()}
+    seen = set()
+    for row in _rows(STAGED):
+        m = row["external_claim_match"]
+        if m["conditions"].get("window_kind") != "total":
+            continue
+        option = by_label[m["conditions"]["option"]]
+        world = campaign.ATTACHED[option]
+        assert world == f"{option}{campaign.AGE_SUFFIX}"
+        assert row["pe_value"] == float(round(totals[world]))
+        assert "age.min 25 -> 19" in row["pe_construction"]
+        seen.add(option)
+    assert seen == set(campaign.OPTIONS)
 
 
 def test_claims_staged_beside_the_harvest():
