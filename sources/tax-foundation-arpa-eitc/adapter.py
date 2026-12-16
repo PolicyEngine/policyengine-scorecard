@@ -4,7 +4,8 @@ Expansion Could Cost $80 to $140 Billion" (Andrew Lautz and Garrett Watson,
 $80-$140 Billion") -> staged claims in the Tax Foundation harvest row schema.
 
 Input (raw/, fetched 2026-12-15 from taxfoundation.org with an honest user
-agent; robots.txt disallows only search, filter and /wp-json/ paths):
+agent; robots.txt, read the same day, disallows only search,
+filter-pagination, /wp-json/ and ?rest_route paths):
     arpa-eitc-expansion-cost-analysis.html
 
 Output: data/externals/tax-foundation-arpa-eitc.json, one row per published
@@ -122,7 +123,9 @@ EXPECTED_ROWS = len(OPTIONS) * (len(YEARS) + 1) + len(OPTIONS) * len(GROUPS)
 
 _REVENUE = re.compile(r"^-?\d+(?:\.\d)?$")
 _PERCENT = re.compile(r"^(-?\d+\.\d)%$")
-_BOUND = re.compile(r"^Less than ([+-])0\.05%$")
+# Only the positive bound is accepted: a negative one would need its sign
+# carried through the notes and the comparison, which assume "+".
+_BOUND = re.compile(r"^Less than \+0\.05%$")
 _VINTAGE = re.compile(
     r"^(?:(?P<note>.*) )?Source: (?P<vintage>Tax Foundation General Equilibrium "
     r"Model, [A-Z][a-z]+ \d{4})\.$"
@@ -240,6 +243,12 @@ def _tables(page: str) -> dict[int, dict]:
         header, *rows = table["rows"]
         if header != HEADERS[number]:
             raise ValueError(f"QC failed: Table {number} header {header!r}")
+        for row in rows:
+            if len(row) != len(header):
+                raise ValueError(
+                    f"QC failed: Table {number} row {row[:1]!r} has {len(row)} "
+                    f"cells, header {len(header)}"
+                )
         m = _VINTAGE.match(table.get("description", ""))
         if not m or (m.group("note") or "") != NOTES[number]:
             raise ValueError(
@@ -417,9 +426,7 @@ def parse_page(page: str) -> list[dict]:
             raise ValueError(f"QC failed: Table 2 jobs cell {cells[5]!r}")
         jobs[cells[0]] = int(cells[5].replace(",", ""))
     # QC 5: the prose quotes the tables.
-    totals = {
-        r["reform_hint"]: r["value"] for r in rows if "window" in r["conditions"]
-    }
+    totals = {r["reform_hint"]: r["value"] for r in rows if "window" in r["conditions"]}
     # Quoted twice (key points and body): every quotation must agree.
     costs = re.findall(r"would cost \$(\d+\.\d) billion over 10 years\.", text)
     if len(costs) != 2 or any(-float(c) != totals[OPTIONS[0]] for c in costs):
@@ -553,7 +560,9 @@ def parse_spec(page: str) -> dict:
         text,
         "option 1 sentence",
     )
-    second = _once(r"adjusted amount for 2027, which is \$(\d,\d{3})\.", text, "option 2")
+    second = _once(
+        r"adjusted amount for 2027, which is \$(\d,\d{3})\.", text, "option 2"
+    )
     rates = _once(
         r"Each option restores the ARPA phase-in and phaseout rates, rising from "
         r"(\d+\.\d+) percent to (\d+\.\d+) percent\.",

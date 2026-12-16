@@ -106,6 +106,17 @@ def test_the_adapter_fails_loudly_on_a_changed_cell(adapter, page):
         adapter.parse_page(page.replace(">Less than +0.05%<", ">Less than 0.05%<", 1))
 
 
+def test_the_adapter_rejects_an_extra_cell_or_a_negative_bound(adapter, page):
+    # an extra cell after option 2's bottom quintile must not shift the rest
+    cell = '<td class="column-2">1.5%</td>'
+    assert page.count(cell) == 1
+    with pytest.raises(ValueError, match="QC failed: Table 3 row"):
+        adapter.parse_page(page.replace(cell, cell + "<td>0.4%</td>"))
+    # only the positive bound is accepted
+    with pytest.raises(ValueError, match="QC failed: distribution cell"):
+        adapter.parse_page(page.replace(">Less than +0.05%<", ">Less than -0.05%<", 1))
+
+
 def test_the_option_labels_agree_everywhere(adapter, campaign):
     assert tuple(campaign.OPTIONS.values()) == adapter.OPTIONS
     assert tuple(tf.EITC_EXPANSION_REFORMS) == adapter.OPTIONS
@@ -285,6 +296,63 @@ def test_the_claims_carry_the_arpa_ages_worlds(campaign):
         assert "age.min 25 -> 19" in row["pe_construction"]
         seen.add(option)
     assert seen == set(campaign.OPTIONS)
+
+
+def test_every_pe_value_recomputes_from_the_jobs(campaign):
+    """Every staged value, annual, ten-year and distribution, recomputed here
+    from the logged job totals of the option's ARPA-ages world against the
+    baseline, and each cell's current-law-ages sensitivity from the option
+    world, by option, period, window and group."""
+    if not RUN_LOG.exists() or not STAGED.exists():
+        pytest.skip("counterparts not staged yet")
+    jobs = {j["key"]: j["values"] for j in json.loads(RUN_LOG.read_text())["jobs"]}
+
+    def revenue(world, y):
+        return jobs[f"{world}@{y}"]["income_tax"] - jobs[f"baseline@{y}"]["income_tax"]
+
+    def pct(world, g):
+        base = jobs["baseline@2036"]
+        change = jobs[f"{world}@2036"][f"{g}|income_tax"] - base[f"{g}|income_tax"]
+        return 100 * -change / base[f"{g}|after_tax_income"]
+
+    def billions(x):
+        return f"{'-' if x < 0 else ''}${abs(x) / 1e9:,.1f}B"
+
+    by_label = {label: key for key, label in campaign.OPTIONS.items()}
+    groups = {
+        "0%-20%": "q1",
+        "20%-40%": "q2",
+        "40%-60%": "q3",
+        "60%-80%": "q4",
+        "80%-100%": "q5",
+        "Total": "total",
+    }
+    seen = set()
+    for row in _rows(STAGED):
+        m = row["external_claim_match"]
+        cond = m["conditions"]
+        option = by_label[cond["option"]]
+        attached, sensitivity = f"{option}_arpa_ages", option
+        ages = next(a for a in row["annotations"] if a.startswith("ages: "))
+        if "income_group" in cond:
+            g = groups[cond["income_group"]]
+            assert row["pe_value"] == round(pct(attached, g), 6) + 0.0, (option, g)
+            assert f"{pct(sensitivity, g) + 0.0:+.3f}% for this cell" in ages
+            key = (option, "2036 distribution", g)
+        elif cond.get("window_kind") == "total":
+            want = sum(revenue(attached, y) for y in range(2027, 2037))
+            assert row["pe_value"] == float(round(want)), option
+            other = sum(revenue(sensitivity, y) for y in range(2027, 2037))
+            assert f"{billions(other)} for this cell" in ages
+            key = (option, "2027-2036 total")
+        else:
+            y = m["period"]
+            assert row["pe_value"] == float(round(revenue(attached, y))), (option, y)
+            assert f"{billions(revenue(sensitivity, y))} for this cell" in ages
+            key = (option, y)
+        assert key not in seen
+        seen.add(key)
+    assert len(seen) == 34
 
 
 def test_claims_staged_beside_the_harvest():

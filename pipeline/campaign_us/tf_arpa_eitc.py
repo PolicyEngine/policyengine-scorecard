@@ -90,7 +90,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from common import FAR_END, REPO, log, now_utc, provenance
+from common import FAR_END, REPO, log, provenance
 
 STEM = "tf_arpa_eitc"
 RUN_ID = "campaign-20261215-tf-arpa-eitc"
@@ -530,7 +530,11 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
     missing = sorted({j["key"] for j in jobs()} - set(results))
     if missing:
         raise RuntimeError(f"jobs missing from results: {missing}")
-    prov = provenance(list(results.values()))
+    ordered = [results[j["key"]] for j in jobs()]
+    unfinished = [r["key"] for r in ordered if not r.get("finished_at")]
+    if unfinished:
+        raise RuntimeError(f"jobs with no finish time: {unfinished}")
+    prov = provenance(ordered)
     current_law = _current_law(results)
     uprating = {
         y: results[f"baseline@{y}"]["values"]["param|gov.irs.uprating"] for y in YEARS
@@ -629,6 +633,11 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
                 f"{t36['earned_income_amount'] / TABLE_4_2027[option]['earned_income_amount']:.4f}"
             ),
             "pe_cl_bonus_2027": _money(pe_cl_2027["joint"] - pe_cl_2027["single"]),
+            "bonus_shift_2027": _money(
+                TABLE_4_2027[option]["joint"]
+                - TABLE_4_2027[option]["single"]
+                - (pe_cl_2027["joint"] - pe_cl_2027["single"])
+            ),
             "pe_cl_max_2027": _money(pe_cl_2027["max"]),
             "pe_cl_single_2027": _money(pe_cl_2027["single"]),
             "pe_cl_joint_2027": _money(pe_cl_2027["joint"]),
@@ -647,7 +656,10 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
             "pe_last": _billions(revenue[attached][DIST_YEAR]),
             "tf_first": _billions(1e9 * tf_year(option, START)),
             "tf_last": _billions(1e9 * tf_year(option, DIST_YEAR)),
-            "cpi_factor": f"{uprating[DIST_YEAR] / uprating[START]:.2f}",
+            "cpi_factor": f"{uprating[DIST_YEAR] / uprating[START]:.4f}",
+            "cl_threshold_factor": (
+                f"{pe_cl_2036['single'] / pe_cl_2027['single']:.2f}"
+            ),
             "entitled_base_2027": (
                 f"{counts['baseline'][START]['childless_entitled_units'] / 1e6:,.1f} million"
             ),
@@ -659,10 +671,7 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
 
     construction = _constructions(results, schedules)
     notes = _annotations()
-    computed_at = max(
-        (r["finished_at"] for r in results.values() if r.get("finished_at")),
-        default=now_utc(),
-    )
+    computed_at = max(r["finished_at"] for r in ordered)
     rows = []
     for option, label in OPTIONS.items():
         fields = measured(option)
@@ -750,7 +759,7 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
         "distribution_pct": distribution,
         "childless_counts": counts,
         "max_age": {w: max(v(w, y, "max_age") for y in YEARS) for w in WORLDS},
-        "jobs": [{k: x for k, x in r.items()} for r in results.values()],
+        "jobs": [{k: x for k, x in r.items()} for r in ordered],
         "rows": [
             {"pe_value": r["pe_value"], "match": r["external_claim_match"]}
             for r in rows

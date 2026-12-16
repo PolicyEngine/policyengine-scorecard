@@ -11,7 +11,8 @@ Equilibrium Model, December 2026" (the vintage, verbatim in
 
 Fetch: robots.txt first, then the page once, 7 seconds later, with the
 scorecard's honest user agent (`policyengine-scorecard-research/1.0`);
-robots.txt disallows only search, filter-pagination and `/wp-json/` paths.
+robots.txt disallows only search, filter-pagination, `/wp-json/` and
+`?rest_route` paths (`source.json` `fetch_route`).
 HTTP 200, 118,333 bytes, byte-identical (same SHA-256) to a copy fetched
 earlier the same day with a browser user agent. The page is vendored in
 `raw/` under Tax Foundation's CC BY-NC 4.0 notice (`source.json` `license`).
@@ -95,10 +96,14 @@ Construction: only the childless (bracket 0) EITC parameters change.
 Phase-in and phaseout rates 7.65% -> 15.3% from 2027; maximum credit,
 phaseout start and joint bonus set year by year from Table 4's 2027 values
 (PE's current-law joint bonus is $7,410 against the $7,460 that Table 4's
-joint thresholds imply, so it is set too), grown from 2028 on the engine's
+joint thresholds imply, so it is set too; that moves married childless
+couples' phase-out start and end up $50 in 2027 without changing the
+range's width), grown from 2028 on the engine's
 chained CPI-U index `gov.irs.uprating`, the index PE's current-law maximum
 grows on. Amounts round to $10 (IRC 32(j)(2)); the maximum is 15.3% of the
-earned income amount. Nothing is scaled to Table 4's 2036 row. Ages follow
+earned income amount. Nothing is scaled to Table 4's 2036 row. The page
+lists no ages; it describes both options as restoring the ARPA childless
+EITC, which the scorecard reads as including ARPA's age rules. So ages follow
 ARPA's 2021 rules as policyengine-us 2.2.1 encodes them (minimum 19, 24 for
 full-time students, no maximum; the age-18 rule for former foster and
 homeless youth is not modelled). The same options with current law's ages
@@ -181,8 +186,8 @@ as tf_ctc_expansion quotes its engine-index variant.
 | Top quintile | 0.000% | Less than +0.05% (zero edge) | 0.000% | Less than +0.05% (zero edge) |
 | Total for all | +0.022% | Less than +0.05% (inside) | +0.042% | 0.1% |
 
-PE's fourth and top quintiles change by exactly zero: no tax unit there
-gains. Tax Foundation's bound says a positive change below 0.05%.
+PE's fourth and top quintiles show zero aggregate change in federal income
+tax (the run records quintile totals, not counts of tax units gaining). Tax Foundation's bound says a positive change below 0.05%.
 
 ### What the run measures about the gap
 
@@ -192,10 +197,14 @@ entitles 14.7 million and pays 10.5 million ($8.1B), option 2 entitles 19.8
 million and pays 14.2 million ($13.6B). The unpaid entitled units are those
 whose `takes_up_eitc` flag is off in the data (71% and 72% of the entitled
 are paid). With current law's ages, option 1 would entitle 9.1 million and
-pay 6.7 million, option 2 entitle 12.3 million and pay 8.9 million. PE's cost is flat over the decade while Tax Foundation's rises:
-policyengine-us 2.2.1 grows each person's earnings with aggregate SOI
-employment income (x1.40, 2027-2036) and the EITC parameters with prices
-(x1.19), and its current-law count of entitled childless units falls from
-8.3 million in 2027 to 6.2 million in 2036. The page does not describe Tax
-Foundation's take-up or population, so the gap is not attributed further
-here.
+pay 6.7 million, option 2 entitle 12.3 million and pay 8.9 million. PE's cost is flat over the decade while Tax Foundation's rises. Over
+2027-2036 policyengine-us 2.2.1 grows each person's earnings with aggregate
+SOI employment income (x1.40). The options' amounts and PE's current-law
+childless maximum ($684 to $815) grow on the price index `gov.irs.uprating`
+(x1.1926). PE's current-law phase-out thresholds follow CBO's forecast to
+2035 and stay at 2035's values in 2036 (x1.17: $11,070 to $12,960 single,
+$18,480 to $21,630 joint; policyengine-us#12587). PE's current-law count of
+entitled childless units falls from 8.3 million in 2027 to 6.2 million in
+2036; the run does not isolate how much of that comes from earnings growth.
+The page does not describe Tax Foundation's take-up or population, so the
+gap is not attributed further here.

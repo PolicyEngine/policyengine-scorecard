@@ -70,8 +70,8 @@
    "metrics": [
     "revenue_change"
    ],
-   "text": "trend: PE's cost of this option stays near its 2027 level ({pe_first} in 2027, {pe_last} in 2036) where Tax Foundation's rises from {tf_first} to {tf_last}. policyengine-us 2.2.1 grows each person's earnings with aggregate SOI employment income (x1.40 from 2027 to 2036) and the childless EITC parameters with prices (x{cpi_factor}), so fewer childless tax units fall in the credit's range: under current law PE counts {entitled_base_2027} entitled in 2027 and {entitled_base_2036} in 2036",
-   "basis": "policyengine-us 2.2.1 variables employment_income_before_lsr (uprating calibration.gov.irs.soi.employment_income: 17.33 trillion in 2036 / 12.35 trillion in 2027) and parameter gov.irs.uprating; Table 1 in raw/; run file (revenue_unrounded, uprating, childless_counts)"
+   "text": "trend: PE's cost of this option stays near its 2027 level ({pe_first} in 2027, {pe_last} in 2036) where Tax Foundation's rises from {tf_first} to {tf_last}. Over 2027-2036 policyengine-us 2.2.1 grows each person's earnings with aggregate SOI employment income (x1.40); the option's amounts and PE's current-law childless maximum ({pe_cl_max_2027} to {pe_cl_max_2036}) grow on the price index gov.irs.uprating (x{cpi_factor}); PE's current-law phase-out thresholds follow CBO's forecast to 2035 and stay at 2035's values in 2036 (x{cl_threshold_factor}: {pe_cl_single_2027} to {pe_cl_single_2036} single, {pe_cl_joint_2027} to {pe_cl_joint_2036} joint). Under current law PE counts {entitled_base_2027} childless tax units entitled in 2027 and {entitled_base_2036} in 2036; the run does not isolate how much of that fall comes from earnings growth",
+   "basis": "policyengine-us 2.2.1 variables employment_income_before_lsr (uprating calibration.gov.irs.soi.employment_income: 17.33 trillion in 2036 / 12.35 trillion in 2027), parameter gov.irs.uprating, and gov/irs/credits/eitc/max.yaml, phase_out/start.yaml and joint_bonus.yaml; Table 1 in raw/; run file (revenue_unrounded, uprating, current_law, childless_counts)"
   },
   {
    "id": "tf-eitc-indexing",
@@ -92,7 +92,7 @@
     "revenue_change",
     "pct_change_after_tax_income"
    ],
-   "text": "joint threshold: Table 4's joint thresholds sit $7,460 above the single ones in 2027, in both options and in Tax Foundation's current law. PE's childless joint bonus is set to $7,460 in 2027 (from PE's current-law {pe_cl_bonus_2027}) and indexed, so PE's option also widens married childless couples' phase-out range by that difference, which Tax Foundation's option does not",
+   "text": "joint threshold: Table 4's joint thresholds sit $7,460 above the single ones in 2027, in both options and in Tax Foundation's current law. PE's current-law childless joint bonus is {pe_cl_bonus_2027} in 2027; each option sets it to $7,460 and indexes it. With the option's maximum and rate fixed, that moves married childless couples' phase-out start and end up by {bonus_shift_2027} in 2027, leaving the range's width unchanged. Tax Foundation's option-minus-current-law difference has no such shift",
    "basis": "Table 4 'Phaseout Thresholds' rows in raw/; policyengine-us 2.2.1 gov/irs/credits/eitc/phase_out/joint_bonus.yaml; run file (read-backs)"
   },
   {
@@ -103,7 +103,7 @@
     "revenue_change",
     "pct_change_after_tax_income"
    ],
-   "text": "ages: each option restores ARPA's 2021 childless EITC, which also changed the age limits (IRC 32(n)(1)), so PE applies ARPA's rules as policyengine-us encodes them for 2021: minimum age 19, 24 for full-time students, no maximum (the age-18 rule for former foster and homeless youth is not modelled). Table 4 lists amounts and rates only. With current law's ages (25 to 64) instead: {cl_ages_variant} for this cell; {cl_ages_total} over 2027-2036 against {total}, and {paid_cl_ages_2027} childless units paid in 2027 against {paid_2027}",
+   "text": "ages: the page describes each option as restoring the ARPA childless EITC but does not list the ages its model used (Table 4 gives amounts and rates only). ARPA's 2021 expansion also changed the age limits (IRC 32(n)(1)), and the scorecard reads 'restore' as including them, so PE applies ARPA's rules as policyengine-us encodes them for 2021: minimum age 19, 24 for full-time students, no maximum (the age-18 rule for former foster and homeless youth is not modelled). With current law's ages (25 to 64) instead: {cl_ages_variant} for this cell; {cl_ages_total} over 2027-2036 against {total}, and {paid_cl_ages_2027} childless units paid in 2027 against {paid_2027}",
    "basis": "the page's 'Restore the ARPA childless EITC' options in raw/ and Table 4 (no age row); IRC 32(n)(1) (ARPA's 2021 age rules); policyengine-us 2.2.1 gov/irs/credits/eitc/eligibility/age/min.yaml, min_student.yaml and max.yaml (2021 values) and eligibility/eitc_demographic_eligible.py; run file (the *_arpa_ages worlds attached, the option-key worlds the sensitivity)"
   },
   {
@@ -123,8 +123,8 @@
    "metrics": [
     "pct_change_after_tax_income"
    ],
-   "text": "after-tax income: PE's denominator is that market income minus federal income tax (net of refundable credits), employee and employer Social Security and Medicare tax, and self-employment tax; the change is minus the change in federal income tax. The page does not define Tax Foundation's after-tax income",
-   "basis": "pipeline/campaign_us/tf_arpa_eitc.py (measures); Table 3 caption in raw/"
+   "text": "after-tax income: PE's denominator is that market income minus federal income tax (net of refundable credits), employee and employer Social Security and Medicare tax, and self-employment tax; the change is minus the change in federal income tax. The page's glossary entry above Table 3 describes after-tax income as income after federal, state and withholding taxes, but the page does not say which denominator Tax Foundation's model used for Table 3. PE's leaves out state income tax, so it is larger than a denominator net of state tax and its percentage changes are correspondingly smaller",
+   "basis": "pipeline/campaign_us/tf_arpa_eitc.py (measures); Table 3 caption and the glossary entry for after-tax income above it in raw/ (arpa-eitc-expansion-cost-analysis.html, line 477)"
   },
   {
    "id": "tf-eitc-bound",
