@@ -9,19 +9,27 @@ staged by that source's adapter (data/externals/
 jct-tax-expenditures-2026.json) and ingested by scorecard_db/ingest_jct.py.
 
 PE counterpart of a line in tax year y: the weighted sum of federal
-``income_tax`` (liability net of refundable credits) with the provision
-neutralized, minus the same sum under current law (enacted P.L. 119-21), one
-fresh simulation per world and year. That is JCT's construction: present-law
-liability against the liability redetermined without the provision,
-behavior unchanged (JCX-56-26 printed page 13), each provision alone with
+income tax net of every refundable credit, the premium tax credit included,
+with the provision neutralized, minus the same sum under current law
+(enacted P.L. 119-21), one fresh simulation per world and year. PE-US's
+``income_tax`` leaves the premium tax credit out (gov.irs.credits.refundable
+carries none, by its own comment), so the measure in every world is
+``income_tax_excluding_ptc`` (``LIABILITY``), which the engine defines as
+income_tax minus assigned_aca_ptc (the credit at modeled take-up): a repeal
+that raises AGI also changes the credit, and JCT's estimates include
+refundable portions (Table 1 footnote [2]). The value is the liability
+redetermined without the provision minus present-law liability, so a
+provision that lowers tax has a positive value (revenue forgone), with
+behavior unchanged (JCX-56-26 printed page 13) and each provision alone with
 every other tax expenditure in the Code (page 14). Both sides are static.
 
-Fiscal years. JCT's estimates are liabilities placed in fiscal years (page
-15). PE's tax-year deltas are converted as FY_t = 0.25 x TY_(t-1) +
-0.75 x TY_t: JCT's own FY2029 cells for the four OBBBA deductions, which end
-after TY2028, run 0.25-0.26 of FY2028 (sources/jct-tax-expenditures-2026/
-NOTES.md, "Fiscal years"). FY2026-2030 needs TY2025-2030. The 2026-30 row
-is the sum of the five unrounded fiscal years.
+Fiscal years. JCT reports liabilities by fiscal year, without the timing of
+receipts (page 15), and does not publish how it splits a tax year across
+fiscal years. PE assumes FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t, which is
+consistent with JCT's FY2029 cells for the four OBBBA deductions: they end
+after TY2028 and run 0.25-0.26 of FY2028 (sources/
+jct-tax-expenditures-2026/NOTES.md, "Fiscal years"). FY2026-2030 needs
+TY2025-2030. The 2026-30 row is the sum of the five unrounded fiscal years.
 
 Worlds. Every change holds from 2025-01-01 to ``common.FAR_END``.
 ``gov.abolitions.<v>`` is policyengine-core's neutralization switch: with it
@@ -39,7 +47,7 @@ neutralizes the same variable:
 * ``mortgage``: deductible_mortgage_interest (microcosm)
 * ``charitable``: charitable_deduction (microcosm) and
   charitable_deduction_for_non_itemizers, the TY2026+ non-itemizer
-  deduction microcosm's FY2024 definition predates. Compared with the sum
+  deduction microcosm's CY2024 definition predates. Compared with the sum
   of JCT's three charitable lines (an adapter-derived claim); the three
   lines themselves are ``pe_gap`` (no donee split in PE).
 * ``medical``: medical_expense_deduction (microcosm)
@@ -59,11 +67,8 @@ neutralizes the same variable:
 * ``ctc``: ctc (with the credit for other dependents; refundable_ctc and
   non_refundable_ctc both derive from it)
 * ``eitc``: eitc
-* ``ptc``: aca_ptc. ``income_tax`` excludes the premium tax credit
-  (gov.irs.credits.refundable carries none, by its own comment), so this
-  line's PE value is the change in ``income_tax_excluding_ptc``, which the
-  engine defines as income_tax minus assigned_aca_ptc (the credit at
-  modeled take-up): the credit removed plus any income_tax change
+* ``ptc``: aca_ptc. The measure (above) moves by the credit removed plus
+  any income_tax change
 * ``ss``: gov.irs.social_security.taxability.threshold.{base,adjusted_base}
   .main.<status> and .separate_cohabitating -> -1e12, and
   rate.additional.benefit_cap 0.85 -> 1, so every benefit counted in
@@ -78,9 +83,12 @@ neutralizes the same variable:
   dividends and long-term gains are taxed at the ordinary rates in regular
   tax and in the AMT, with realizations unchanged
 
-Checks before any row is written (each failure stops the run): every job
-ran on one bundle; the baseline's CY2026 and CY2027 income_tax reproduce
-the totals the TPC and Tax Foundation families logged on us-6.2.1; every
+Checks before any row is written (each failure stops the run): the
+results hold every job of ``jobs()`` and no other, each with the label,
+reform and inputs ``jobs()`` gives it and a finish time; every job ran on
+one bundle; the baseline's CY2026 and CY2027 income_tax reproduce the
+totals the TPC and Tax Foundation families logged on us-6.2.1 to within a
+dollar; every
 neutralized variable sums to zero in its world in every year (has_qdiv_or_
 ltcg and amt_part_iii_required count zero; taxable Social Security equals
 gross in ``ss``); and PE current law ends the four OBBBA deductions after
@@ -114,7 +122,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from common import FAR_END, REPO, log, now_utc, provenance
+from common import FAR_END, REPO, log, provenance
 
 STEM = "jct_tax_expenditures"
 RUN_ID = "campaign-20261210-jct-tax-expenditures"
@@ -167,6 +175,9 @@ CREDIT_LISTS = {
     ),
 }
 SALT_CAP = "gov.irs.deductions.itemized.salt_and_real_estate.cap"
+# The measure in every world: federal income tax net of every refundable
+# credit, the premium tax credit included (module docstring).
+LIABILITY = "income_tax_excluding_ptc"
 
 # world -> how the provision is removed. "abolish": gov.abolitions switches;
 # "zero": input variables set to 0; "params": parameter values.
@@ -316,7 +327,7 @@ CALIBRATED = {
 # (runs/tpc_t25_0209_t26_0029 via the TF reproduction job, and
 # runs/tf_ctc_expansion__us-6.2.1.json): this run must reproduce them.
 REPRO = {2026: 2610499432897.5215, 2027: 2740394134011.787}
-REPRO_TOL = 1e-9
+REPRO_TOL_USD = 1.0  # to within a dollar
 
 
 # ---------------------------------------------------------------------------
@@ -441,7 +452,40 @@ def _applies(a: dict, line: str, window: bool, status: str) -> bool:
 
 
 def _b(x: float) -> str:
-    return f"{'-' if x < 0 else ''}${abs(x) / 1e9:,.1f}B"
+    """Dollars in billions, or in millions below $1B, so a small effect is
+    not shown as $0.0B."""
+    if x == 0:
+        return "$0"
+    sign = "-" if x < 0 else ""
+    if abs(x) < 1e9:
+        return f"{sign}${abs(x) / 1e6:,.1f}M"
+    return f"{sign}${abs(x) / 1e9:,.1f}B"
+
+
+def _check_jobs(results: dict) -> None:
+    """The results hold every job of ``jobs()`` and no other, each with the
+    label, reform and inputs ``jobs()`` gives it and a finish time, so a
+    stale or edited results file stops the run."""
+    want = {j["key"]: j for j in jobs()}
+    missing = sorted(set(want) - set(results))
+    extra = sorted(set(results) - set(want))
+    if missing or extra:
+        raise RuntimeError(f"results vs jobs(): missing {missing}, extra {extra}")
+    for key, job in want.items():
+        r = results[key]
+        inputs = [
+            f"{n}={s['value']} {s['years']}" for n, s in job.get("inputs", {}).items()
+        ]
+        if r.get("label") != job["label"]:
+            raise RuntimeError(
+                f"{key}: label {r.get('label')!r}, want {job['label']!r}"
+            )
+        if (r.get("reform") or None) != (job.get("reform") or None):
+            raise RuntimeError(f"{key}: saved reform differs from jobs()")
+        if list(r.get("inputs_set") or []) != inputs:
+            raise RuntimeError(f"{key}: inputs {r.get('inputs_set')}, want {inputs}")
+        if not r.get("finished_at"):
+            raise RuntimeError(f"{key}: no finish time")
 
 
 def _check(results: dict) -> dict:
@@ -490,12 +534,11 @@ def _check(results: dict) -> dict:
     repro = {}
     for y, want in REPRO.items():
         got = v("baseline", y, "income_tax")
-        rel = (got - want) / want
-        if abs(rel) > REPRO_TOL:
+        if abs(got - want) > REPRO_TOL_USD:
             raise RuntimeError(
-                f"baseline TY{y} income_tax {got:,.0f}, logged {want:,.0f}"
+                f"baseline TY{y} income_tax {got:,.2f}, logged {want:,.2f}"
             )
-        repro[y] = {"logged_us_6_2_1": want, "this_run": got, "rel_diff": rel}
+        repro[y] = {"logged_us_6_2_1": want, "this_run": got, "diff_usd": got - want}
     return {"toggles": toggles, "current_law": current_law, "reproduction": repro}
 
 
@@ -535,10 +578,9 @@ def _calibration() -> dict[str, dict]:
 
 def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
     """Rows in the campaign JSONL schema and the run log."""
-    missing = sorted({j["key"] for j in jobs()} - set(results))
-    if missing:
-        raise RuntimeError(f"jobs missing from results: {missing}")
-    prov = provenance(list(results.values()))
+    _check_jobs(results)
+    ordered = [results[j["key"]] for j in jobs()]
+    prov = provenance(ordered)
     checks = _check(results)
     metadata = _metadata_records(results)
     calibration = _calibration()
@@ -549,12 +591,19 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
     def delta(world, y, key):
         return v(world, y, key) - v("baseline", y, key)
 
-    ty = {}
-    for world in WORLDS:
-        key = "income_tax_excluding_ptc" if world == "ptc" else "income_tax"
-        ty[world] = {y: delta(world, y, key) for y in TAX_YEARS}
+    ty = {w: {y: delta(w, y, LIABILITY) for y in TAX_YEARS} for w in WORLDS}
     fy = {w: fiscal_years(t) for w, t in ty.items()}
     totals = {w: sum(f.values()) for w, f in fy.items()}
+    # The two parts of each value: the income_tax change, and the assigned
+    # premium tax credit the repeal takes away (quoted in annotations).
+    ty_income_tax = {
+        w: {y: delta(w, y, "income_tax") for y in TAX_YEARS} for w in WORLDS
+    }
+    ty_ptc_cut = {
+        w: {y: -delta(w, y, "assigned_aca_ptc") for y in TAX_YEARS} for w in WORLDS
+    }
+    fy_income_tax = {w: fiscal_years(t) for w, t in ty_income_tax.items()}
+    fy_ptc_cut = {w: fiscal_years(t) for w, t in ty_ptc_cut.items()}
 
     externals = json.loads(EXTERNALS.read_text())
     notes = _annotations()
@@ -577,10 +626,7 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
         "tips_ty2026": _b(v("baseline", 2026, "tip_income_deduction")),
         "vehicle_ty2026": _b(v("baseline", 2026, "auto_loan_interest_deduction")),
     }
-    computed_at = max(
-        (r["finished_at"] for r in results.values() if r.get("finished_at")),
-        default=now_utc(),
-    )
+    computed_at = max(r["finished_at"] for r in ordered)
     rows = []
     for e in externals:
         line = e["line_key"]
@@ -588,20 +634,22 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
         window = "fy_span" in e["conditions"]
         status = STATUS[line]
         world = LINE_WORLD.get(line)
+        fields = dict(fields_all)
         if world is None:
             value = None
             text = (
                 "no PE construction: PE has one charitable deduction and no donee split"
             )
         else:
-            raw = totals[world] if window else fy[world][period]
-            value = float(round(raw))
-            how = (
-                f"income_tax_excluding_ptc(world {world}) - income_tax_excluding_ptc"
-                "(current law)"
-                if world == "ptc"
-                else f"income_tax(world {world}) - income_tax(current law)"
+
+            def cell(series):
+                return sum(series[world].values()) if window else series[world][period]
+
+            value = float(round(cell(fy)))
+            fields.update(
+                ptc_cut=_b(cell(fy_ptc_cut)), income_tax_only=_b(cell(fy_income_tax))
             )
+            how = f"{LIABILITY}(world {world}) - {LIABILITY}(current law)"
             span = (
                 "summed over FY2026-FY2030"
                 if window
@@ -610,7 +658,6 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
             text = f"tax_expenditure: {how}, weighted, {span} — {_construction(world)}"
             if line == "savers" and (window or period - 1 >= SAVERS_LAST_TAX_YEAR):
                 status = "pe_gap"
-        fields = dict(fields_all)
         if line in calibration:
             c = calibration[line]
             fields.update(
@@ -658,12 +705,15 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
         "provenance": prov,
         "run_id": RUN_ID,
         "fiscal_year_rule": "FY_t = 0.25 x TY_(t-1) + 0.75 x TY_t",
+        "measure": f"{LIABILITY}(world) - {LIABILITY}(current law)",
         **checks,
         "calibration_cy2024": calibration,
         "tax_year_te": ty,
         "fiscal_year_te": fy,
         "totals_2026_2030": totals,
         "side_effects": {
+            "income_tax_change": ty_income_tax,
+            "assigned_aca_ptc_cut": ty_ptc_cut,
             "trad_ira_savers_credit_change": {
                 y: delta("trad_ira", y, "savers_credit") for y in TAX_YEARS
             },
@@ -689,7 +739,7 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
                 )
                 for k, x in r.items()
             }
-            for r in results.values()
+            for r in ordered
         ],
         "rows": [
             {

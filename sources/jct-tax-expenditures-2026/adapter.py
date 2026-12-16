@@ -88,7 +88,7 @@ PUBLICATION = {
     "Years 2026 - 2030 [1] (Billions of Dollars)",
     "law_through": "2026-09-30",
     "baseline": "February 2026 CBO revenue baseline",
-    "page_url": "https://www.jct.gov/publications/2026/jcx-56-26/",
+    "url": "https://www.jct.gov/publications/2026/jcx-56-26/",
     "raw": "sources/jct-tax-expenditures-2026/raw/x-56-26.pdf",
 }
 
@@ -390,6 +390,14 @@ def parse() -> dict[str, dict]:
         for o, v in zip(outlay, out[key]["individuals"]):
             if o is None or v is None or not 0 < o < v:
                 raise ValueError(f"{key}: outlay {o} vs line {v}")
+        # 7. the printed outlay total adds the five years and is below the
+        # line's printed total
+        total = number(cells[10])
+        added = sum(outlay, Decimal(0))
+        if total is None or abs(added - total) > CHECKSUM_TOL:
+            raise ValueError(f"{key}: outlays add to {added}, total {total}")
+        if not 0 < total < out[key]["total"]:
+            raise ValueError(f"{key}: outlay total {total} vs line {out[key]['total']}")
         out[key]["outlays"] = outlay
         out[key]["outlays_verbatim"] = cells[5:]
     return out

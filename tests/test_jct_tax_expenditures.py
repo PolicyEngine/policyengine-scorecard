@@ -4,12 +4,14 @@ adapter's output, the PolicyEngine worlds encode the documented
 neutralizations, and every staged counterpart resolves to exactly one
 claim."""
 
+import copy
 import hashlib
 import importlib.util
 import json
 import shutil
 import subprocess
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -17,7 +19,10 @@ import pytest
 from scorecard_db import ingest_jct
 from scorecard_db.ingest_campaign import STAGED_US_20261210, _normalize
 from scorecard_db.models import CalibrationRelationship, Metric
-from scorecard_db.relationships import JCT_TE_CALIBRATED_CY2024
+from scorecard_db.relationships import (
+    JCT_TE_CALIBRATED_CY2024,
+    JCT_TE_CHARITABLE_PARTS,
+)
 
 REPO = Path(__file__).resolve().parent.parent
 SRC = REPO / "sources" / "jct-tax-expenditures-2026"
@@ -59,6 +64,23 @@ PRINTED = {
     "savers": ("1.4", "1.7"),
     "reduced_rates": ("252.2", "1,263.3"),
 }
+# The eleven lines whose CY2024 JCX-48-24 value us-6.2.1 calibrates to
+# (populace-us-2024-spm-20260915), typed here independently of
+# scorecard_db/relationships.py; charitable_sum is the individual aggregate.
+TARGET_LINES = {
+    "salt",
+    "medical",
+    "charitable_sum",
+    "mortgage",
+    "qbid",
+    "sehi",
+    "hsa",
+    "student_loan",
+    "keogh",
+    "trad_ira",
+    "cdcc",
+}
+CHARITABLE_PARTS = {"charitable_education", "charitable_health", "charitable_other"}
 # microcosm's US_JCT_TAX_EXPENDITURE_REFORMS (us_runtime/fiscal_targets.py):
 # the variable each of its eleven lines neutralizes.
 MICROCOSM = {
@@ -104,6 +126,22 @@ def extract():
 
 def _rows(path):
     return [json.loads(line) for line in path.read_text().splitlines() if line]
+
+
+def _usd(cell: str) -> float:
+    """A printed cell in billions as dollars, independent of the adapter."""
+    return float(Decimal(cell.replace(",", "")) * 1_000_000_000)
+
+
+def _results_from_log():
+    """The job results the run log keeps, with the engine metadata put back
+    in the baseline job as the measure recorded it."""
+    log = json.loads(RUN_LOG.read_text())
+    results = {j["key"]: copy.deepcopy(j) for j in log["jobs"]}
+    for record in log["engine_metadata"].values():
+        key = "meta|" + json.dumps(record, sort_keys=True, default=str)
+        results["baseline@2025"]["values"][key] = 1.0
+    return log, results
 
 
 def _fresh_page(page: int) -> str:
@@ -166,8 +204,9 @@ def test_every_claim_reextracts_from_the_pdf(adapter, extract):
                 assert year not in staged, (key, year)
                 continue
             assert staged[year]["value_verbatim"] == cell, (key, year)
-            assert staged[year]["value"] == adapter._usd(adapter.number(cell))
+            assert staged[year]["value"] == _usd(cell), (key, year)
         assert staged["total"]["value_verbatim"] == cells[10], key
+        assert staged["total"]["value"] == _usd(cells[10]), key
 
 
 def test_committed_extract_is_the_adapters_output(adapter, extract):
@@ -187,6 +226,17 @@ def test_committed_extract_is_the_adapters_output(adapter, extract):
     }
     assert {k: (first[k], totals[k]) for k in PRINTED} == PRINTED
     assert set(first) == set(PRINTED)
+    # every line row is its printed cell times a billion
+    for r in lines:
+        assert r["value"] == _usd(r["value_verbatim"]), (r["line_key"], r["period"])
+    value = {
+        (r["line_key"], "fy_span" in r["conditions"]): r["value"]
+        for r in lines
+        if r["period"] == 2026 or "fy_span" in r["conditions"]
+    }
+    for k, (fy2026, total) in PRINTED.items():
+        assert value[(k, False)] == _usd(fy2026), k
+        assert value[(k, True)] == _usd(total), k
 
 
 def test_the_charitable_sums_add_the_three_lines(extract):
@@ -201,6 +251,41 @@ def test_the_charitable_sums_add_the_three_lines(extract):
     # 53.9 + 97.2 + 255.6: Individuals only, unlike the printed totals
     assert sums[(2030, True)]["value"] == 406_700_000_000.0
     assert {r["conditions"]["taxpayer"] for r in sums.values()} == {"individuals"}
+    # all six, re-added here from the three lines' printed Individuals cells
+    parts = ("charitable_education", "charitable_health", "charitable_other")
+    cells = {
+        (r["line_key"], r["period"]): Decimal(r["value_verbatim"])
+        for r in extract
+        if r["line_key"] in parts and "fy_span" not in r["conditions"]
+    }
+    for year in range(2026, 2031):
+        want = sum(cells[(k, year)] for k in parts) * 1_000_000_000
+        assert sums[(year, False)]["value"] == float(want), year
+    assert sums[(2030, True)]["value"] == float(sum(cells.values()) * 1_000_000_000)
+    assert len(cells) == 15
+    assert [sums[(y, False)]["value"] / 1e9 for y in range(2026, 2031)] == (
+        pytest.approx([73.6, 77.8, 80.8, 85.3, 89.2])
+    )
+
+
+def test_footnote_outlays_add_to_their_printed_totals(extract):
+    """Footnote [2]'s outlays: five fiscal years that add to the printed
+    2026-30 outlay, each below its line's cell, the total below the line's."""
+    seen = set()
+    for r in extract:
+        outlays = r["outlays_verbatim"]
+        if not outlays:
+            continue
+        seen.add(r["line_key"])
+        assert len(outlays) == 6
+        years = [Decimal(c) for c in outlays[:5]]
+        assert abs(sum(years) - Decimal(outlays[5])) <= Decimal("0.2"), r["line_key"]
+        if "fy_span" in r["conditions"]:
+            assert 0 < _usd(outlays[5]) < r["value"], r["line_key"]
+        else:
+            o = years[r["period"] - 2026]
+            assert 0 < float(o * 1_000_000_000) < r["value"], r["line_key"]
+    assert seen == {"tuition", "cdcc", "ctc", "ptc", "eitc"}
 
 
 def test_the_adapter_fails_loudly_on_a_changed_cell(adapter, monkeypatch, tmp_path):
@@ -238,12 +323,24 @@ def test_claims_staged_beside_the_harvest():
     assert {s.calibration_relationship for s in scores} == {
         CalibrationRelationship.HELD_OUT
     }
+    assert JCT_TE_CALIBRATED_CY2024 == TARGET_LINES
+    assert JCT_TE_CHARITABLE_PARTS == CHARITABLE_PARTS
+    kinds = {"target": 0, "part": 0, "other": 0}
     for s in scores:
         line = s.reform.reform["line"]
+        basis = s.publication["calibration_basis"]
         assert s.reform.reform["policy"] == "jct_tax_expenditure_repeal"
-        assert ("CY2024" in s.publication["calibration_basis"]) == (
-            line in JCT_TE_CALIBRATED_CY2024
-        )
+        if line in TARGET_LINES:
+            kinds["target"] += 1
+            assert "calibrates to this line's CY2024" in basis, line
+        elif line in CHARITABLE_PARTS:
+            kinds["part"] += 1
+            assert "one aggregate" in basis and "this line's" not in basis, line
+        else:
+            kinds["other"] += 1
+            assert "JCT tax-expenditure series" in basis, line
+            assert "CY2024" not in basis, line
+    assert kinds == {"target": 66, "part": 18, "other": 65}
     corporate = [
         s for s in scores if s.conditions["taxpayer"] == "corporations_and_individuals"
     ]
@@ -302,7 +399,7 @@ def test_the_worlds_encode_the_documented_neutralizations(campaign, extract):
     assert set(campaign.LINE_WORLD) | set(campaign.NO_WORLD) == keys
     assert set(campaign.STATUS) == keys
     assert set(campaign.LINE_WORLD.values()) == set(campaign.WORLDS)
-    assert set(campaign.CALIBRATED) <= JCT_TE_CALIBRATED_CY2024
+    assert set(campaign.CALIBRATED) == TARGET_LINES
 
 
 def test_the_fiscal_year_rule(campaign):
@@ -353,7 +450,9 @@ def test_every_counterpart_resolves_to_one_claim(campaign):
             assert row["status"] == campaign.STATUS[line]
         assert any(a.startswith("Fiscal years:") for a in row["annotations"])
         if line in campaign.CALIBRATED:
-            assert any(a.startswith("Not a clean holdout") for a in row["annotations"])
+            assert row["annotations"][0].startswith("Not a clean holdout"), line
+        else:
+            assert not any(a.startswith("Not a clean") for a in row["annotations"])
 
 
 def test_window_totals_add_the_fiscal_years(campaign):
@@ -382,6 +481,94 @@ def test_window_totals_add_the_fiscal_years(campaign):
         assert value == round(log["totals_2026_2030"][by_label[label]])
 
 
+def test_pe_values_recompute_from_the_logged_jobs(extract):
+    """Every staged PE value, annual and 2026-30, recomputed here from the
+    logged job totals: income tax net of the premium tax credit with the
+    provision removed minus current law, FY_t = 0.25 TY_(t-1) + 0.75 TY_t,
+    rounded to the dollar, and positive (revenue forgone) on every line."""
+    if not (STAGED.exists() and RUN_LOG.exists()):
+        pytest.skip("counterparts not staged yet")
+    log = json.loads(RUN_LOG.read_text())
+    jobs = {j["key"]: j["values"] for j in log["jobs"]}
+    world = {
+        "charitable_sum": "charitable",
+        **{
+            k: k
+            for k in (
+                "salt mortgage medical qbid sehi hsa student_loan keogh trad_ira "
+                "cdcc tips overtime vehicle seniors ctc eitc ptc ss addl_std "
+                "tuition savers reduced_rates"
+            ).split()
+        },
+    }
+
+    def te(w, y):
+        key = "income_tax_excluding_ptc"
+        return jobs[f"{w}@{y}"][key] - jobs[f"baseline@{y}"][key]
+
+    line_key = {
+        (r["conditions"]["line"], r["row_kind"]): r["line_key"] for r in extract
+    }
+    nulls = values = 0
+    for row in _rows(STAGED):
+        m = row["external_claim_match"]
+        key = line_key[(m["conditions"]["line"], m["conditions"]["row_kind"])]
+        if key in CHARITABLE_PARTS:
+            assert row["pe_value"] is None
+            nulls += 1
+            continue
+        w = world[key]
+        fy = {t: 0.25 * te(w, t - 1) + 0.75 * te(w, t) for t in range(2026, 2031)}
+        if m["conditions"].get("window_kind") == "total":
+            want = sum(fy.values())
+        else:
+            want = fy[m["period"]]
+        assert row["pe_value"] == float(round(want)), (key, m["period"])
+        assert row["pe_value"] > 0, (key, m["period"])
+        values += 1
+    assert (nulls, values) == (18, 131)
+
+
+def test_assembly_reproduces_the_staged_rows_in_any_input_order(campaign):
+    """The run log's jobs reassemble into the committed rows, and the same
+    results in reverse order give the same rows and run log."""
+    if not (STAGED.exists() and RUN_LOG.exists()):
+        pytest.skip("counterparts not staged yet")
+    log, results = _results_from_log()
+    rows, meta = campaign.assemble(results)
+    assert rows == _rows(STAGED)
+    assert meta["rows"] == log["rows"]
+    assert [j["key"] for j in meta["jobs"]] == [j["key"] for j in campaign.jobs()]
+    again = campaign.assemble(dict(reversed(list(results.items()))))
+    assert again == (rows, meta)
+
+
+def test_assembly_stops_on_a_stale_or_changed_job(campaign):
+    if not RUN_LOG.exists():
+        pytest.skip("counterparts not staged yet")
+    _, results = _results_from_log()
+    period = "2025-01-01.2100-12-31"
+    cases = []
+    bad = copy.deepcopy(results)
+    bad["salt@2026"]["reform"]["gov.abolitions.eitc"] = {period: True}
+    cases.append((bad, "saved reform differs"))
+    bad = copy.deepcopy(results)
+    bad["hsa@2027"]["inputs_set"] = []
+    cases.append((bad, "inputs"))
+    bad = copy.deepcopy(results)
+    del bad["eitc@2026"]["finished_at"]
+    cases.append((bad, "no finish time"))
+    bad = copy.deepcopy(results)
+    del bad["ptc@2030"]
+    cases.append((bad, "missing"))
+    bad = copy.deepcopy(results)
+    bad["baseline@2026"]["values"]["income_tax"] += 2.0  # two dollars off
+    cases.append((bad, "logged"))
+    for bad, match in cases:
+        with pytest.raises(RuntimeError, match=match):
+            campaign.assemble(bad)
+
+
 def test_every_annotation_has_a_basis_and_a_home(campaign, extract):
     spec = json.loads((SRC / "annotations.json").read_text())
     ids = [a["id"] for a in spec["annotations"]]
@@ -393,6 +580,7 @@ def test_every_annotation_has_a_basis_and_a_home(campaign, extract):
         "engine metadata",
         "measured",
         "sources/",
+        "policyengine-us 2.2.1 source",
     )
     for a in spec["annotations"]:
         assert a["lines"] == "all" or set(a["lines"]) <= keys, a["id"]

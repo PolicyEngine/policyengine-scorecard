@@ -198,17 +198,17 @@ _CENSUS_STC_HELD = (
 # populace-reform-validation/raw/populace-us-2024-spm-20260915.json): the
 # CY2024 values of eleven JCX-48-24 lines are targets
 # (jct.tax_expenditures.cy2024.<line>.revenue_loss, in_sample), the
-# charitable deduction among them as one line. JCX-56-26's fiscal years
-# 2026-2030 are not targets; for those lines they are the targeted quantity
-# two to six years on, so the census_stc rule for non-target years applies.
-# ``program`` is the adapter's line key.
+# charitable deduction among them as one individual-income-tax aggregate
+# (the adapter's charitable_sum). JCX-56-26's fiscal years 2026-2030 are not
+# targets; for those lines they are the targeted quantity two to six years
+# on, so the census_stc rule for non-target years applies. The three donee
+# lines (education, health, other) have no target of their own: they are
+# parts of the charitable aggregate, and their printed totals add
+# corporations. ``program`` is the adapter's line key.
 JCT_TE_CALIBRATED_CY2024 = frozenset(
     {
         "salt",
         "medical",
-        "charitable_education",
-        "charitable_health",
-        "charitable_other",
         "charitable_sum",
         "mortgage",
         "qbid",
@@ -226,9 +226,22 @@ _JCT_TE_TARGET_LINE = (
     "JCX-48-24 value (jct.tax_expenditures.cy2024.*), so FY2026-30 is out "
     "of sample only through growth and law changes",
 )
+JCT_TE_CHARITABLE_PARTS = frozenset(
+    {"charitable_education", "charitable_health", "charitable_other"}
+)
+_JCT_TE_CHARITABLE_PART = (
+    CR.HELD_OUT,
+    "not a calibration target; us-6.2.1 calibrates one aggregate, the "
+    "individual charitable deduction's CY2024 JCX-48-24 value "
+    "(jct.tax_expenditures.cy2024.charitable_deduction). This donee line "
+    "is part of that aggregate with no target of its own, and its printed "
+    "2026-30 total also includes corporations",
+)
 _JCT_TE_HELD = (
     CR.HELD_OUT,
-    "no us-6.2.1 calibration target on this line in any year",
+    "no us-6.2.1 calibration target in the JCT tax-expenditure series for "
+    "this line in any year; SOI targets on related amounts (such as "
+    "refundable CTC and EITC claims) are not repeal estimates",
 )
 
 
@@ -255,6 +268,8 @@ def us_source_relationship(source, program, metric, period=None):
             )
         if program in JCT_TE_CALIBRATED_CY2024:
             return _JCT_TE_TARGET_LINE
+        if program in JCT_TE_CHARITABLE_PARTS:
+            return _JCT_TE_CHARITABLE_PART
         return _JCT_TE_HELD
     if source == "irs_eitc_participation":
         metric = Metric(metric)

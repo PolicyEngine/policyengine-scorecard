@@ -10,15 +10,18 @@
   ],
   "raw_sha256": {
     "x-56-26.pdf": "0875d7d7690c56e3c57e02f5ede1d020ab9387ea562b88fa978413d315bec626",
-    "pages_layout.txt": "858fcd6a35c8c061612d0c3272260727b3c27d25371c7dcd4cd2c49f1553251a"
+    "pages_layout.txt": "88b58dda58d62577dafbb23ecfe7acb3383d0464e5d88245e06cddc8b3989f18"
   },
   "pages_extracted": {
     "tool": "pdftotext -layout (poppler 26.11.0), one PDF page at a time",
     "pdf_pages": [
       3,
+      5,
       15,
       16,
       17,
+      21,
+      23,
       27,
       28,
       29,
