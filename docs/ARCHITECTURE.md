@@ -238,6 +238,23 @@ Operating rules for the agent stage:
   staged in `sources/campaign-20261210/us/` and attached by
   `ingest_campaign` (family `jct`). The run stops if PE's current law
   disagrees with JCT's on when the OBBBA deductions end.
+- **Tax Foundation childless EITC options** (`sources/tax-foundation-arpa-eitc/`,
+  lane `tax-foundation-scores`): the 15 December 2026 piece scoring two
+  ways to restore ARPA's 2021 childless EITC from 2027 (2021 dollar
+  amounts, and amounts indexed from 2021; both indexed from 2028). The
+  adapter reads Table 1 (conventional revenue, 2027-2036 and the total) and
+  Table 3 (2036 percent change in after-tax income by quintile) into the
+  harvest's Tax Foundation row schema, one policy world per option; 8
+  distribution cells printed as "Less than +0.05%" are staged suppressed.
+  Table 2 (GDP, wages, jobs) is general-equilibrium output and not staged.
+  Counterparts come from `pipeline/campaign_us/tf_arpa_eitc.py` (childless
+  EITC parameters only, Table 4's 2027 values grown on the engine's
+  `gov.irs.uprating` index, and ARPA's 2021 age rules, with a current-law-ages
+  sensitivity quoted in annotations), run on Modal on us-6.2.1, staged in
+  `sources/campaign-20261215/us/` and attached by `ingest_campaign` (family
+  `tf`). Tests check the reforms encode Table 4; the run checks PE's 2026
+  current law against the page and records PE's 2027 and 2036 values beside
+  Table 4's reference column.
 - **ASPE Welfare Indicators, Indicator 4** (`sources/aspe-welfare-indicators/`,
   lane `aspe-welfare-indicators`): TANF families and SSI adult units
   (TRIM3) and SNAP households (FNS series), participation among the
@@ -258,6 +275,29 @@ Operating rules for the agent stage:
   the letter's quoted deciles against the workbook, and adds section
   10102's groups to its total. Claims flow through
   `scorecard_db/ingest_cbo.py`; no PE counterparts yet.
+- **CBO budget options, December 2026** (`sources/cbo-budget-options-2026/`,
+  lane `cbo-budget-options`): "Options for Reducing the Deficit: 2027 to
+  2036" (publication 62259). Every alternative of options 16, 37, 38, 39,
+  40, 42, 45, 48 and 49: fiscal years 2027-2036 and the printed 2027-2031
+  and 2027-2036 totals, 240 claims. The PDF adapter reads a vendored page
+  extract that a test re-extracts from the PDF. A second test re-reads
+  every number with pypdf, and the adapter checks the years add to the
+  totals. Claims go through `scorecard_db/ingest_cbo_budget_options.py`,
+  which the harvest step runs. The lane is its own: an options menu, CBO's
+  February 2026 baseline updated through June 10, and computed counterparts,
+  where `cbo-cost-estimates` holds publication 61367's estimates for
+  enacted law on the January 2025 baseline. `_harvest_lane` routes the
+  `cbo_options_2026_*` worlds to it, and the reform-validation registry's
+  one option from the December 2024 edition (`federal.cbo_rates_plus_1pt`).
+  Counterparts come from `pipeline/campaign_us/cbo_budget_options.py` on
+  us-6.2.1, run on Modal: one simulation per world and tax year. The tax
+  options convert tax years to fiscal years (0.25 / 0.75); option 16's
+  school years go whole to the fiscal year in which they end, and its
+  FY2027 is not computed. Rows are staged in `sources/campaign-20261210/us/`
+  and attached by `ingest_campaign` (family `cbo`, matched on CBO's
+  alternative label). Alternatives the engine cannot express are staged
+  `pe_gap` with the reason. A test checks the reforms against the option
+  pages.
 - **UK benefit uprating** (`sources/uk-benefit-uprating/`, lane
   `uk-benefit-uprating`): the CPI rate for September 2026, which sets the
   April 2027 uprating of most working-age benefits. Two claims: the ONS

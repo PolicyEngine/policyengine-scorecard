@@ -465,11 +465,17 @@ def test_integration_committed_db(tmp_path):
     # + 102 US rows from Tax Foundation's December 2026 CTC-expansion piece
     # (tax-foundation-scores): 66 revenue and 36 distribution claims, each
     # with a us-6.2.1 counterpart.
+    # + 34 US rows from Tax Foundation's December 2026 childless-EITC piece
+    # (tax-foundation-scores): 22 revenue and 12 distribution claims, each
+    # with a us-6.2.1 counterpart.
+    # + 240 US rows from CBO's December 2026 budget options
+    # (cbo-budget-options): 20 alternatives x 12 cells, each with a us-6.2.1
+    # result.
     # + 149 US rows from JCT's JCX-56-26 tax expenditures (jct-reform-scores):
     # 143 Table 1 cells and totals and 6 charitable sums, each with a
     # us-6.2.1 counterpart (18 of them pe_gap without a value).
     assert dist == {
-        "US": 540 + 1363 + 102 + 149,
+        "US": 540 + 1363 + 102 + 34 + 240 + 149,
         "UK": 5163 + 23_752 + 246 + 13 + 36 + 123,
         "BE": 9,
         "NZ": 12,
@@ -513,8 +519,12 @@ def test_integration_committed_db(tmp_path):
     # 248 totals, 1,100 single years and 15 line claims on 9 lines
     # + 102 Tax Foundation CTC-expansion claims (tax-foundation-scores),
     # each with a us-6.2.1 counterpart
+    # + 34 Tax Foundation childless-EITC claims (tax-foundation-scores),
+    # each with a us-6.2.1 counterpart
+    # + 240 CBO budget-option claims (cbo-budget-options), each with a
+    # us-6.2.1 result (180 with a value, 60 pe_gap)
     # + 149 JCX-56-26 tax-expenditure claims (jct-reform-scores)
-    assert len(payload["rows"]) == 5737 + 36 + 123 + 1363 + 102 + 149
+    assert len(payload["rows"]) == 5737 + 36 + 123 + 1363 + 102 + 34 + 240 + 149
     for archive in payload["event_archives"]:
         relative = archive["path"].removeprefix("data/")
         freshly_exported = (tmp_path / relative).read_bytes()
