@@ -215,6 +215,23 @@ Operating rules for the agent stage:
   `ingest_campaign` (family `tf`). A test checks the reforms encode the
   page's Table 4, and the run checks PE's current law against Table 4's
   reference column before writing a row.
+- **Tax Foundation childless EITC options** (`sources/tax-foundation-arpa-eitc/`,
+  lane `tax-foundation-scores`): the 15 December 2026 piece scoring two
+  ways to restore ARPA's 2021 childless EITC from 2027 (2021 dollar
+  amounts, and amounts indexed from 2021; both indexed from 2028). The
+  adapter reads Table 1 (conventional revenue, 2027-2036 and the total) and
+  Table 3 (2036 percent change in after-tax income by quintile) into the
+  harvest's Tax Foundation row schema, one policy world per option; 8
+  distribution cells printed as "Less than +0.05%" are staged suppressed.
+  Table 2 (GDP, wages, jobs) is general-equilibrium output and not staged.
+  Counterparts come from `pipeline/campaign_us/tf_arpa_eitc.py` (childless
+  EITC parameters only, Table 4's 2027 values grown on the engine's
+  `gov.irs.uprating` index, and ARPA's 2021 age rules, with a current-law-ages
+  sensitivity quoted in annotations), run on Modal on us-6.2.1, staged in
+  `sources/campaign-20261215/us/` and attached by `ingest_campaign` (family
+  `tf`). Tests check the reforms encode Table 4; the run checks PE's 2026
+  current law against the page and records PE's 2027 and 2036 values beside
+  Table 4's reference column.
 - **ASPE Welfare Indicators, Indicator 4** (`sources/aspe-welfare-indicators/`,
   lane `aspe-welfare-indicators`): TANF families and SSI adult units
   (TRIM3) and SNAP households (FNS series), participation among the
