@@ -307,33 +307,54 @@ def _scale_after(before: str, after: str) -> str | None:
 
 
 _RANGE_DASH_BEFORE = re.compile(
-    rf"(?<![\d.,])(?<!\d[-–/])(?:{_NUMBER.pattern})"
+    rf"(?<![\d.,])(?<!\d[-–/])(?P<number>{_NUMBER.pattern})"
     r"(?:\s*(?:bn|billion|mn|m|million|k|thousand|tn|trillion|%))?"
-    r"(?:[-–]\s*|\s+[-–]\s+)[£$€]?\s*$",
+    r"(?P<separator>[-–]\s*|\s+[-–]\s+)[£$€]?\s*$",
     re.IGNORECASE,
 )
 _FISCAL_YEAR_PREFIX = re.compile(
     r"(?:\b(?:FY|(?:fiscal|financial|tax) year)|(?<!\d)[0-9]{4}\s*[-–/])\s*$",
     re.IGNORECASE,
 )
-_RANGE_PREFIX = re.compile(r"\b(?:between|from)\s*[+−-]?\s*[£$€]?\s*$", re.IGNORECASE)
 
 
-def _range_dash(before: str, range_endpoint: bool) -> bool:
-    match = _RANGE_DASH_BEFORE.search(before)
-    if match is None:
+def _range_dash(before: str, other_bound: str | None) -> bool:
+    if not isinstance(other_bound, str):
         return False
-    prefix = before[: match.start()]
-    return not _FISCAL_YEAR_PREFIX.search(prefix) and bool(
-        range_endpoint or _RANGE_PREFIX.search(prefix)
+    match = _RANGE_DASH_BEFORE.search(before)
+    if match is None or _FISCAL_YEAR_PREFIX.search(before[: match.start()]):
+        return False
+    raw = " ".join(other_bound.split())
+    try:
+        number = _number_match(raw)
+    except ValueError:
+        return False
+    left = before[: match.start("separator")]
+    start = len(left) - len(raw)
+    if not left.endswith(raw) or (start and re.match(r"[\d.,]", left[start - 1])):
+        return False
+    if match.span("number") != (start + number.start(), start + number.end()):
+        return False
+    printed_negative = _printed_negative(
+        left[: match.start()], left[match.end("number") :]
+    )
+    return printed_negative == _printed_negative(
+        raw[: number.start()], raw[number.end() :]
     )
 
 
-def quote_contains(quote: str, value_raw: str, *, range_endpoint: bool = False) -> bool:
+def quote_contains(
+    quote: str,
+    value_raw: str,
+    *,
+    range_endpoint: bool = False,
+    other_bound: str | None = None,
+) -> bool:
     """Whether the quote prints this value as a whole number, sign included:
     "0.07" is not in "10.07", and "800m" is not in "-800m". A dash between two
     numbers can separate a range: "3.4bn" is in "£3-3.4bn" when staged as a
-    range endpoint. A fiscal-year label before a dash is never an endpoint."""
+    range endpoint with other bound "£3". Only a hyphen or en dash directly
+    after the other bound as staged can separate a range."""
     q = " ".join(str(quote).split())
     raw = " ".join(str(value_raw).split())
     try:
@@ -348,7 +369,7 @@ def quote_contains(quote: str, value_raw: str, *, range_endpoint: bool = False) 
         before = q[: match.start() + number.start()]
         after = q[match.start() + number.end() :]
         quote_negative = _printed_negative(before, after) and not _range_dash(
-            before, range_endpoint
+            before, other_bound if range_endpoint else None
         )
         if quote_negative == negative and _scale_after(before, after) == scale:
             return True
@@ -1248,6 +1269,25 @@ def validate(
             errors.append(f"{where}: key missing, malformed or repeated")
             continue
         claims_by_key[key] = c
+        if c.get("value_kind") in RANGE_KINDS:
+            group = (c.get("conditions") or {}).get("range_group")
+            if not (isinstance(group, str) and _SLUG.match(group)):
+                errors.append(
+                    f"{where}: a range bound names its range_group in conditions"
+                )
+            else:
+                range_groups[group].append(c)
+
+    # Either end can be staged first. Only a complete pair can explain a dash.
+    other_bounds = {}
+    for members in range_groups.values():
+        if len(members) == 2 and members[0]["value_kind"] != members[1]["value_kind"]:
+            first, second = members
+            other_bounds[first["key"]] = second.get("value_raw")
+            other_bounds[second["key"]] = first.get("value_raw")
+
+    for key, c in claims_by_key.items():
+        where = f"{name}: claim {key}"
         found = claim_found.get(key)
         if found is None:
             errors.append(f"{where}: no search entry lists this claim")
@@ -1310,6 +1350,7 @@ def validate(
             c.get("quote", ""),
             c.get("value_raw", ""),
             range_endpoint=value_kind in RANGE_KINDS,
+            other_bound=other_bounds.get(key),
         ):
             errors.append(
                 f"{where}: quote does not print the value {c.get('value_raw')!r} "
@@ -1387,14 +1428,6 @@ def validate(
             errors.append(f"{where}: parse_confidence not in {PARSE_CONFIDENCE}")
         if c.get("status") != "ok":
             errors.append(f"{where}: status must be 'ok'")
-        if value_kind in RANGE_KINDS:
-            group = (c.get("conditions") or {}).get("range_group")
-            if not (isinstance(group, str) and _SLUG.match(group)):
-                errors.append(
-                    f"{where}: a range bound names its range_group in conditions"
-                )
-            else:
-                range_groups[group].append(c)
         compare = c.get("compare_to")
         nearest = c.get("nearest_estimate")
         if compare is None:

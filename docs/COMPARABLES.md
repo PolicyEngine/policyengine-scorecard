@@ -184,8 +184,10 @@ mechanically where they can be:
 - **Primaries, hashed**: `publication.primary_sha256` is a line in `manifest.jsonl`, and
   `publication.date` is no later than the day the claim was found.
 - **Ranges**: a printed range is two claims, `value_kind` `range_low` and `range_high`, sharing a
-  `conditions.range_group`, the same identity, orientation and `compare_to`. A pair of named
-  scenarios may also define an envelope if that is how the comparison is interpreted. A one-sided figure
+  `conditions.range_group`, the same identity, orientation and `compare_to`. A hyphen-minus or en dash
+  can separate range bounds only when the other bound is printed, as staged, directly before
+  the dash. A pair of named scenarios may also define an envelope if that is how the comparison
+  is interpreted. A one-sided figure
   ("over £1 billion") is `lower_bound` or `upper_bound`, and like a `cumulative` total it is set
   beside an estimate, never compared with one.
 

@@ -648,10 +648,41 @@ def test_the_certified_bundle_is_committed_so_verification_is_offline():
     ]
 
 
-def test_no_artifact_env_means_the_managed_harness_is_used():
-    """The explicit route is opt-in; absent the env var, nothing about
-    the managed path changes."""
-    assert uk.verified_artifact_path() is None
+@pytest.mark.parametrize(
+    "new, legacy, expected",
+    [
+        (None, None, None),
+        (None, "", None),
+        (None, "old.h5", "old.h5"),
+        ("", None, None),
+        ("", "", None),
+        ("", "old.h5", "old.h5"),
+        ("new.h5", None, "new.h5"),
+        ("new.h5", "", "new.h5"),
+        ("new.h5", "old.h5", "new.h5"),
+    ],
+)
+def test_artifact_env_precedence(tmp_path, monkeypatch, new, legacy, expected):
+    """Only use the managed harness when neither variable supplies a path."""
+    monkeypatch.delenv(uk.UK_ARTIFACT_ENV, raising=False)
+    monkeypatch.delenv(uk.UK_ARTIFACT_ENV_OLD, raising=False)
+    for name, value in ((uk.UK_ARTIFACT_ENV, new), (uk.UK_ARTIFACT_ENV_OLD, legacy)):
+        if value is not None:
+            monkeypatch.setenv(name, str(tmp_path / value) if value else "")
+    if expected is None:
+        assert uk.verified_artifact_path() is None
+    else:
+        with pytest.raises(SystemExit, match="does not exist") as exc:
+            uk.verified_artifact_path()
+        assert str(tmp_path / expected) in str(exc.value)
+
+
+def test_artifact_env_spaces_are_a_path(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv(uk.UK_ARTIFACT_ENV, "   ")
+    monkeypatch.setenv(uk.UK_ARTIFACT_ENV_OLD, "old.h5")
+    with pytest.raises(SystemExit, match="=    does not exist"):
+        uk.verified_artifact_path()
 
 
 def test_a_wrong_sized_file_is_refused_before_it_is_hashed(tmp_path, monkeypatch):

@@ -41,6 +41,7 @@ import datetime as dt
 import json
 import math
 import sqlite3
+from itertools import product
 from pathlib import Path
 
 import pytest
@@ -952,12 +953,19 @@ def test_a_quote_must_print_the_whole_number_with_its_sign():
     assert not cmp.quote_contains("Cost -800m", "800m")
     assert cmp.quote_contains("Cost -800m and more", "-800m")
     assert cmp.quote_contains("Abolish Cliff 0.070 0.077 0.091", "0.077")
-    # a dash between two numbers is a range, not a sign
+    # A range separator follows the other bound as staged.
     assert cmp.quote_contains(
-        "a net cost of ~£3-3.4bn compared", "3.4bn", range_endpoint=True
+        "a net cost of ~£3-3.4bn compared",
+        "3.4bn",
+        range_endpoint=True,
+        other_bound="£3",
     )
-    assert cmp.quote_contains("between £3bn – £3.4bn", "£3.4bn")
-    assert not cmp.quote_contains("between £3bn – £3.4bn", "– £3.4bn")
+    assert cmp.quote_contains(
+        "between £3bn – £3.4bn", "£3.4bn", range_endpoint=True, other_bound="£3bn"
+    )
+    assert not cmp.quote_contains(
+        "between £3bn – £3.4bn", "– £3.4bn", range_endpoint=True, other_bound="£3bn"
+    )
     assert cmp.quote_contains("from −£4bn – −£3.4bn", "−£3.4bn")
     assert cmp.quote_contains("2026 − £800m", "− £800m")
     assert not cmp.quote_contains("2026 − £800m", "£800m")
@@ -981,6 +989,147 @@ def test_a_quote_must_print_the_whole_number_with_its_sign():
     assert not cmp.quote_contains("Cost (£800m)", "£800m")
     assert not cmp.quote_contains("3,850 -800m", "800m")
     assert cmp.quote_contains("Cost (£800m)", "(£800m)")
+
+
+@pytest.mark.parametrize(
+    "quote, raw, endpoint, other_bound, expected",
+    [
+        pytest.param(
+            "FY 2027 to 2028 - £800m", "£800m", True, "£500m", False, id="01-fy"
+        ),
+        pytest.param(
+            "FY 2027 to 2028 - £800m", "- £800m", True, "£500m", True, id="02-fy-signed"
+        ),
+        pytest.param(
+            "FY 2027‑28 - £800m", "£800m", True, "£500m", False, id="03-nonbreaking"
+        ),
+        pytest.param("to 6 April 2028 - 30m", "30m", True, "20m", False, id="04-date"),
+        pytest.param("Table 4.1 - £800m", "£800m", True, "£500m", False, id="05-table"),
+        pytest.param(
+            "+ £4.5 billion - £2.1 billion - £0.1 billion",
+            "£2.1 billion",
+            True,
+            "£1.5 billion",
+            False,
+            id="06-sum",
+        ),
+        pytest.param("TY2024 - $800m", "$800m", True, "$500m", False, id="07-tax-year"),
+        pytest.param(
+            "£500m; FY 2027 to 2028 - £800m",
+            "£800m",
+            True,
+            "£500m",
+            False,
+            id="08-elsewhere",
+        ),
+        pytest.param("£500m – £800m", "£800m", True, "£600m", False, id="09-mismatch"),
+        pytest.param(
+            "FY 2027 to 2028 - £800m", "£800m", True, None, False, id="10-missing"
+        ),
+        pytest.param("from 2027 - £800m", "£800m", False, None, False, id="11-from"),
+        pytest.param(
+            "FY 2027 to 2028 £500m - £800m",
+            "£800m",
+            True,
+            "£500m",
+            True,
+            id="12-adjacent",
+        ),
+        pytest.param(
+            "from −£4bn – −£3.4bn",
+            "−£3.4bn",
+            True,
+            "−£4bn",
+            True,
+            id="13-negative-range",
+        ),
+        pytest.param(
+            "2028 9,710 3,850 -820m +100m +120m -610m",
+            "-820m",
+            True,
+            "-580m",
+            True,
+            id="14-columns",
+        ),
+        pytest.param("2027/28 - £800m", "£800m", True, "28", False, id="15-slash"),
+        pytest.param(
+            "2027 / 28 - £800m", "£800m", True, "28", False, id="16-spaced-slash"
+        ),
+        pytest.param(
+            "FY 2027 - £800m", "£800m", True, "2027", False, id="17-fy-prefix"
+        ),
+        pytest.param(
+            "marginal rates of 6.9 -9.6pp",
+            "9.6pp",
+            True,
+            "6.9pp",
+            False,
+            id="18-tight-minus",
+        ),
+        pytest.param(
+            "£500m −£800m", "£800m", True, "£500m", False, id="19-minus-symbol"
+        ),
+        pytest.param("0.5% — 1.5%", "1.5%", True, "0.5%", True, id="20-em-dash"),
+        pytest.param("29/30 - £800m", "£800m", True, "30", False, id="21-short-year"),
+        pytest.param("2027−28 - £800m", "£800m", True, "28", False, id="22-sign"),
+        pytest.param(
+            "£1,500m - £800m", "£800m", True, "500m", False, id="23-thousands"
+        ),
+        pytest.param("2027 to 28 - £800m", "£800m", True, "£28m", False, id="24-bare"),
+        pytest.param("£500m - £800m", "£800m", True, "", False, id="25-empty"),
+        pytest.param(
+            "£500m - £800m", "£800m", False, "£500m", False, id="26-not-bound"
+        ),
+        pytest.param(
+            "2027 to 28m - £800m", "£800m", True, "£28m", False, id="27-currency"
+        ),
+        pytest.param(
+            "in 2027.£500m - £800m", "£800m", True, "£500m", False, id="28-boundary"
+        ),
+    ],
+)
+def test_range_dash_sign(quote, raw, endpoint, other_bound, expected):
+    assert (
+        cmp.quote_contains(quote, raw, range_endpoint=endpoint, other_bound=other_bound)
+        is expected
+    )
+
+
+def _range_sign_grid():
+    labels = json.loads(
+        FRESH_CASES.with_name("comparables_range_labels.json").read_text()
+    )
+    assert len(labels) == len(set(labels)) == 165
+    joins = ("{} ", "{}: ", "{} | ", "{}, ", "({}) ")
+    values = (("£800m", "(£800m)", "£500m"), ("£0.8bn", "£(0.8)bn", "£0.5bn"))
+    for label, join, (value, accounting, other) in product(labels, joins, values):
+        prefix = join.format(label)
+        for endpoint, bound in ((False, None), (True, other), (True, None)):
+            yield prefix + value, value, endpoint, bound, True
+            yield prefix + accounting, value, endpoint, bound, False
+            yield prefix + accounting, accounting, endpoint, bound, True
+            for glyph, space, paired in product("-–−‒－—", ("", " "), (False, True)):
+                signed = glyph + space + value
+                quote = prefix + (other + space if paired else "") + signed
+                separator = paired and bound is not None and glyph in "-–"
+                negative = glyph != "—" and not separator
+                yield quote, value, endpoint, bound, not negative
+                yield quote, signed, endpoint, bound, negative == (glyph != "—")
+
+
+def test_range_sign_grid():
+    wrong = 0
+    examples = []
+    for i, (quote, raw, endpoint, bound, expected) in enumerate(_range_sign_grid(), 1):
+        actual = cmp.quote_contains(
+            quote, raw, range_endpoint=endpoint, other_bound=bound
+        )
+        if actual != expected:
+            wrong += 1
+            if len(examples) < 3:
+                examples.append((quote, raw, endpoint, bound, expected))
+    assert i == 252_450
+    assert wrong == 0, f"{wrong} wrong cells, including {examples}"
 
 
 def test_accounting_parentheses_keep_the_scale_outside_them():
@@ -1132,6 +1281,41 @@ def test_naming_a_mismatch_cannot_hide_a_like_for_like_comparison():
     )
 
 
+def _range_pair(pe, low, high):
+    record = synthetic(pe, low)
+    c = claim0(record)
+    c.update(value_kind="range_low")
+    c["conditions"]["range_group"] = "g"
+    other = copy.deepcopy(c)
+    printed = ("-" if high < 0 else "") + repr(abs(high))
+    other.update(
+        key="ext_cost_high_fy2027",
+        value_kind="range_high",
+        value=high,
+        value_raw=printed,
+        quote=f"Cost {printed}",
+    )
+    record.claims.append(other)
+    for p in _search(record):
+        if p["producer"] == "ifs":
+            p["claims"].append(other["key"])
+    return record
+
+
+@pytest.mark.parametrize(
+    "prefix, rejected", [("FY 2027 to 2028", True), ("Cost -100.0", False)]
+)
+def test_validate_range_high_quote(prefix, rejected):
+    record = _range_pair(150.0, -100.0, 200.0)
+    high = record.claims[1]
+    high["quote"] = f"{prefix} - {high['value_raw']}"
+    errors = errors_of(record)
+    assert (
+        any(f"claim {high['key']}: quote does not print the value" in e for e in errors)
+        is rejected
+    )
+
+
 def test_a_range_needs_both_bounds_and_is_judged_as_a_range():
     def lone(r):
         claim0(r).update(value_kind="range_low")
@@ -1141,35 +1325,15 @@ def test_a_range_needs_both_bounds_and_is_judged_as_a_range():
         "needs exactly one range_low and one range_high" in e for e in mutate(lone)
     )
 
-    def pair(pe, low, high):
-        record = synthetic(pe, low)
-        c = claim0(record)
-        c.update(value_kind="range_low")
-        c["conditions"]["range_group"] = "g"
-        other = copy.deepcopy(c)
-        printed = ("-" if high < 0 else "") + repr(abs(high))
-        other.update(
-            key="ext_cost_high_fy2027",
-            value_kind="range_high",
-            value=high,
-            value_raw=printed,
-            quote=f"Cost {printed}",
-        )
-        record.claims.append(other)
-        for p in _search(record):
-            if p["producer"] == "ifs":
-                p["claims"].append(other["key"])
-        return record
-
-    inside = pair(-150.0, -100.0, -200.0)
+    inside = _range_pair(-150.0, -100.0, -200.0)
     assert errors_of(inside) == []
     assert not any(r["over"] for r in cmp.evaluate(inside, POLICY))
-    outside = pair(-300.0, -100.0, -200.0)
+    outside = _range_pair(-300.0, -100.0, -200.0)
     rows = cmp.evaluate(outside, POLICY)
     assert all(r["over"] for r in rows)
     assert rows[0]["group_gap"] == pytest.approx(300 / 200 - 1)
 
-    magnitude = pair(180.0, -100.0, 200.0)
+    magnitude = _range_pair(180.0, -100.0, 200.0)
     for row in [*magnitude.claims, *magnitude.analysis["pe_estimates"]]:
         row["metric"] = "benefit_cost"
     for claim in magnitude.claims:
@@ -1177,7 +1341,7 @@ def test_a_range_needs_both_bounds_and_is_judged_as_a_range():
     assert errors_of(magnitude) == []
     assert all(r["group_gap"] == 0 for r in cmp.evaluate(magnitude, POLICY))
 
-    mixed = pair(-150.0, -100.0, -200.0)
+    mixed = _range_pair(-150.0, -100.0, -200.0)
     mixed.claims[1]["conditions"]["sign_convention"] = (
         "positive = cost to the exchequer"
     )
