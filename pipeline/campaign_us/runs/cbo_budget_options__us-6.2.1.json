@@ -530,7 +530,8 @@
    "2034": 500,
    "2035": 250,
    "2036": 0
-  }
+  },
+  "static_readbacks": 2100
  },
  "reproduction_check": {
   "family": "tpc_t25_0209_t26_0029",
@@ -1053,7 +1054,7 @@
    "2036": -387930061161.0817
   },
   "16": {
-   "2027": 0.0,
+   "2027": null,
    "2028": -4580194525.184212,
    "2029": -4757180449.997604,
    "2030": -4924062527.910446,
@@ -1458,6 +1459,82 @@
    "2034": -5340828968.180664,
    "2035": -5590182221.609863,
    "2036": -5835807013.991699
+  },
+  "payroll_split_49a": {
+   "2027": {
+    "employer_social_security_tax": 121323428791.39526,
+    "employee_social_security_tax": 121323428791.39526,
+    "self_employment_tax": 20975903988.360016,
+    "all_payroll": 263622761571.15054,
+    "employer_share": 0.46021606051134034
+   },
+   "2028": {
+    "employer_social_security_tax": 128101049170.07227,
+    "employee_social_security_tax": 128101049170.07227,
+    "self_employment_tax": 21489631901.65683,
+    "all_payroll": 277691730241.8014,
+    "employer_share": 0.46130667650249313
+   },
+   "2029": {
+    "employer_social_security_tax": 133854095800.24109,
+    "employee_social_security_tax": 133854095800.24109,
+    "self_employment_tax": 23317790903.27011,
+    "all_payroll": 291025982503.7523,
+    "employer_share": 0.4599386441329693
+   },
+   "2030": {
+    "employer_social_security_tax": 139847933393.9651,
+    "employee_social_security_tax": 139847933393.9651,
+    "self_employment_tax": 24572490910.608,
+    "all_payroll": 304268357698.5382,
+    "employer_share": 0.45962036424610103
+   },
+   "2031": {
+    "employer_social_security_tax": 145866398614.08362,
+    "employee_social_security_tax": 145866398614.08362,
+    "self_employment_tax": 25803559693.48407,
+    "all_payroll": 317536356921.6513,
+    "employer_share": 0.4593691255646502
+   },
+   "2032": {
+    "employer_social_security_tax": 152166597500.4088,
+    "employee_social_security_tax": 152166597500.4088,
+    "self_employment_tax": 27092563585.698395,
+    "all_payroll": 331425758586.516,
+    "employer_share": 0.45912725115083947
+   },
+   "2033": {
+    "employer_social_security_tax": 158687684253.04956,
+    "employee_social_security_tax": 158687684253.04956,
+    "self_employment_tax": 28387970895.364136,
+    "all_payroll": 345763339401.46326,
+    "employer_share": 0.45894884208299036
+   },
+   "2034": {
+    "employer_social_security_tax": 165456387341.91956,
+    "employee_social_security_tax": 165456387341.91956,
+    "self_employment_tax": 29743899432.098724,
+    "all_payroll": 360656674115.93787,
+    "employer_share": 0.4587642464887019
+   },
+   "2035": {
+    "employer_social_security_tax": 172459683827.22192,
+    "employee_social_security_tax": 172459683827.22192,
+    "self_employment_tax": 31175942200.553802,
+    "all_payroll": 376095309854.9977,
+    "employer_share": 0.4585531361550698
+   },
+   "2036": {
+    "employer_social_security_tax": 179710257495.4325,
+    "employee_social_security_tax": 179710257495.4325,
+    "self_employment_tax": 32583002461.227722,
+    "all_payroll": 392003517452.0927,
+    "employer_share": 0.4584404207990178
+   }
+  },
+  "student_loan_phaseout_42b": {
+   "2027-2031": -1323035196.6224365,
+   "2027-2036": -6062505362.329224
   },
   "former_heads_39a": {
    "2027": {

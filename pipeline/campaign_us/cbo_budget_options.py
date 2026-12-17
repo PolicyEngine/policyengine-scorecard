@@ -14,9 +14,11 @@ counterpart is -1 x the revenue change: the weighted sum of federal
 in) under the option minus under current law, plus, for option 49, the
 change in employee and employer Social Security and Medicare tax,
 self-employment tax and Additional Medicare Tax. Option 48's first
-alternative is a new tax that changes no existing one ("This option would
-not make any changes to existing payroll taxes"), so its revenue is 2
-percent of each person's ``payroll_tax_gross_wages`` plus
+alternative is a new tax, and CBO says "This option would not make any
+changes to existing payroll taxes". Holding every other tax amount fixed
+as well (CBO gives no such assurance about indirect income-tax effects)
+is the scorecard's static construction, so its revenue is 2 percent of
+each person's ``payroll_tax_gross_wages`` plus
 ``taxable_self_employment_income`` in the current-law simulation, summed.
 Tax years 2027-2036, each
 option in effect from 1 January 2027, one fresh simulation per (world,
@@ -52,10 +54,13 @@ Reforms (each from 2027-01-01 to ``common.FAR_END`` unless stated):
   inflation", no index or rounding stated), and brackets 1 and 2 at 0.02;
   ``increased_base.in_effect`` stays false (AGI only).
 * 39 eliminate: ``gov.contrib.congress.romney.family_security_act.
-  remove_head_of_household`` true, and filing status set before anything
-  is calculated (``single_for_former_heads``): a separated taxpayer with a
-  qualifying child, whom section 7703(b) treats as unmarried, files as
-  single, not separately as the contributed reform alone would send them.
+  remove_head_of_household`` true, and filing status set after the
+  eligibility inputs are calculated and before any tax is measured
+  (``single_for_former_heads``): a separated taxpayer with a qualifying
+  child, whom section 7703(b) treats as unmarried, files as single, not
+  separately as the contributed reform alone would send them. The rule is
+  the model's proxy for 7703(b): PolicyEngine's ``is_separated`` and
+  qualifying-child flags, not the statute's household and residence tests.
 * 40 eliminate: ``gov.irs.deductions.itemized_deductions`` -> [] and
   ``wagering_losses_deduction`` dropped from
   ``gov.irs.deductions.deductions_if_itemizing`` (the current-law list of
@@ -72,7 +77,8 @@ Reforms (each from 2027-01-01 to ``common.FAR_END`` unless stated):
   ``gov.irs.payroll.medicare.rate.employee`` 0.0145 -> 0.0345 and
   ``gov.irs.self_employment.rate.medicare`` 0.029 -> 0.049, runs as a
   sensitivity: encoded on the existing Medicare rates, the tax also changes
-  existing taxes (annotation construction-48a).
+  existing taxes (annotation construction-48a). ``summary()`` prints it as
+  the sensitivity and ``48a_tax`` as the staged estimate.
 * 49 no additional benefits: ``gov.irs.payroll.social_security.cap`` ->
   infinity.
 * 16: ``gov.usda.school_meals.amount.{nslp,sbp}.{CONTIGUOUS_US,AK,HI}.PAID``
@@ -323,7 +329,9 @@ SE_MEDICARE = "gov.irs.self_employment.rate.medicare"
 
 # The pinned engine's labor-supply elasticities (policyengine-us 2.2.1
 # parameters/gov/simulation/labor_supply_responses/elasticities/): read back
-# with the capital-gains elasticity in every job.
+# with the capital-gains elasticity in all 150 CBO jobs and required to be
+# zero in each (_check_static). The two TPC reproduction jobs run that
+# family's measures and read back only its income tax.
 LABOR = "gov.simulation.labor_supply_responses.elasticities"
 LABOR_ELASTICITIES = (
     f"{LABOR}.income",
@@ -428,6 +436,8 @@ ANNOTATION_FIELDS = (
     "cbo_45_fy2028",
     "cbo_45_ratio",
     "pe_45_ratio",
+    "sli_phaseout_total",
+    "employer_share_49a_2028",
     "cbo",
     "pe",
 )
@@ -592,13 +602,18 @@ def _names(x):
 
 
 def single_for_former_heads(sim, year: int) -> dict:
-    """Set option 39a's filing status before anything is calculated.
+    """Set option 39a's filing status after calculating its eligibility
+    inputs and before any tax is measured.
 
     The contributed reform only neutralizes head_of_household_eligible, so
     filing_status would send a separated taxpayer with a qualifying child
     (head of household under section 7703(b)) to SEPARATE; under 7703(b)
-    they are not considered married, so they file as single. This sets
-    filing_status from former_heads_status() and reads it back."""
+    they are not considered married, so they file as single. This
+    calculates the six inputs below, sets filing_status from
+    former_heads_status() and reads it back. The mask is the model's proxy
+    for 7703(b) (is_separated and a qualifying child); it does not read the
+    units' current-law status or apply the statute's household and
+    residence tests."""
     import numpy as np
 
     y = year
@@ -729,9 +744,13 @@ def fiscal_years(ty: dict[int, float]) -> dict[int, float]:
     return {y: 0.25 * ty.get(y - 1, 0.0) + 0.75 * ty[y] for y in YEARS}
 
 
-def window_total(fy: dict[int, float], window: str) -> float:
+def window_total(fy: dict[int, float | None], window: str) -> float:
+    """The window's fiscal years summed, exactly rounded (math.fsum, so the
+    log doesn't depend on the interpreter's float summation). A None year
+    is a GAP_CELLS year (option 16's FY2027): the window sums the covered
+    years only."""
     a, b = WINDOWS[window]
-    return sum(fy[y] for y in range(a, b + 1))
+    return math.fsum(fy[y] for y in range(a, b + 1) if fy[y] is not None)
 
 
 def _annotations() -> list[dict]:
@@ -802,6 +821,23 @@ def _check_current_law(results: dict) -> dict:
     return checked
 
 
+def _check_static(results: dict) -> int:
+    """Every CBO job (each world, each year; not the two TPC reproduction
+    jobs, which run that family's measures) read every labor-supply
+    elasticity and the capital-gains elasticity as zero. A nonzero reading
+    stops the run. Returns the number of readings checked."""
+    paths = (*LABOR_ELASTICITIES, "gov.simulation.capital_gains_responses.elasticity")
+    n = 0
+    for world in ("baseline", *REFORM_WORLDS):
+        for y in YEARS:
+            got = results[f"{world}@{y}"]["values"]
+            for path in paths:
+                if got[f"param|{path}"] != 0:
+                    raise RuntimeError(f"{world}@{y}: {path} = {got[f'param|{path}']}")
+                n += 1
+    return n
+
+
 def _check_applied(results: dict, uprating: dict[int, float]) -> dict:
     """Every world's read-backs carry its reform in every year, and the
     measured footprints are the ones the reform must leave."""
@@ -836,6 +872,10 @@ def _check_applied(results: dict, uprating: dict[int, float]) -> dict:
             raise RuntimeError(f"39a@{y}: head-of-household units remain")
         if got("39a", y, "filing_status_override_mismatches") != 0:
             raise RuntimeError(f"39a@{y}: filing status override not applied")
+        # separated filers with no qualifying child file separately, as at
+        # baseline; former heads of household move to single
+        if got("39a", y, "separate_units") != got("baseline", y, "separate_units"):
+            raise RuntimeError(f"39a@{y}: married-filing-separately units moved")
         if (
             got("40a", y, "tax_unit_itemizes") != 0
             or got("40a", y, f"len|{ITEMIZED}") != 0
@@ -858,8 +898,8 @@ def _check_applied(results: dict, uprating: dict[int, float]) -> dict:
             raise RuntimeError(f"48a@{y}: employee Medicare rate")
         if abs(got("48a", y, f"param|{SE_MEDICARE}") - 0.049) > 1e-12:
             raise RuntimeError(f"48a@{y}: self-employment Medicare rate")
-        if not math.isinf(got("49a", y, f"param|{SS_CAP}")):
-            raise RuntimeError(f"49a@{y}: taxable maximum not removed")
+        if got("49a", y, f"param|{SS_CAP}") != math.inf:
+            raise RuntimeError(f"49a@{y}: taxable maximum not +infinity")
         paid = [
             got("16", y, f"param|gov.usda.school_meals.amount.{p}.{g}.PAID")
             for p in MEAL_PROGRAMS
@@ -901,6 +941,7 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
 
     uprating = {y: v("baseline", y, "param|gov.irs.uprating") for y in YEARS}
     applied = _check_applied(results, uprating)
+    applied["static_readbacks"] = _check_static(results)
 
     repro = (
         results["repro_tpc_ctc1@2026"]["values"]["income_tax_2026"]
@@ -919,7 +960,7 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
     for w in REFORM_WORLDS:
         if w == "16":
             continue
-        payroll_ty[w] = {y: sum(delta(w, y, k) for k in PAYROLL) for y in YEARS}
+        payroll_ty[w] = {y: math.fsum(delta(w, y, k) for k in PAYROLL) for y in YEARS}
         revenue_ty[w] = {
             y: delta(w, y, "income_tax")
             + (payroll_ty[w][y] if w in PAYROLL_WORLDS else 0.0)
@@ -939,17 +980,23 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
     if moved:
         raise RuntimeError(f"payroll taxes moved in an income-tax-only world: {moved}")
     # Option 48, first alternative: a new 2 percent tax on each person's
-    # earnings that changes no existing tax, so its revenue is 2 percent of
-    # the bases in the current-law simulation.
+    # earnings. CBO: no existing payroll tax changes; the static construction
+    # holds every other tax fixed too, so its revenue is 2 percent of the
+    # bases in the current-law simulation.
     revenue_ty[EARNINGS_TAX] = {
-        y: NEW_PAYROLL_RATE * sum(v("baseline", y, k) for k in EARNINGS_BASE)
+        y: NEW_PAYROLL_RATE * math.fsum(v("baseline", y, k) for k in EARNINGS_BASE)
         for y in YEARS
     }
     deficit_fy = {
         w: {y: -x for y, x in fiscal_years(ty).items()} for w, ty in revenue_ty.items()
     }
     meals_ty = {y: delta("16", y, "meals_gross_reimbursement") for y in YEARS}
-    outlays_fy = dict(meals_ty)  # FY t <- PE year t (school-year mapping)
+    # FY t <- PE year t (school-year mapping). A gap year has no fiscal-year
+    # value (None); meals_ty keeps PE year 2027's zero, read at the
+    # unchanged January rates.
+    outlays_fy = {
+        y: None if ("16", str(y)) in GAP_CELLS else x for y, x in meals_ty.items()
+    }
     meals_blend = fiscal_years(meals_ty)
     pe_fy = {**deficit_fy, "16": outlays_fy}
 
@@ -1144,6 +1191,29 @@ def _diagnostics(
             for y in YEARS
         },
         "income_tax_49a": {y: d("49a", y, "income_tax") for y in YEARS},
+        # option 49: who pays the added payroll tax. On wages employers and
+        # employees pay 6.2 percent each; the self-employed pay both shares.
+        "payroll_split_49a": {
+            y: {
+                "employer_social_security_tax": d(
+                    "49a", y, "employer_social_security_tax"
+                ),
+                "employee_social_security_tax": d(
+                    "49a", y, "employee_social_security_tax"
+                ),
+                "self_employment_tax": d("49a", y, "self_employment_tax"),
+                "all_payroll": math.fsum(d("49a", y, k) for k in PAYROLL),
+                "employer_share": d("49a", y, "employer_social_security_tax")
+                / math.fsum(d("49a", y, k) for k in PAYROLL),
+            }
+            for y in YEARS
+        },
+        # option 42: what alternative 2's student-loan-interest phaseout adds
+        # to the credits (42b minus 42a, interactions included)
+        "student_loan_phaseout_42b": {
+            k: window_total(pe_fy["42b"], k) - window_total(pe_fy["42a"], k)
+            for k in WINDOWS
+        },
         "former_heads_39a": {
             y: {
                 "separated_to_single_units": v(
@@ -1222,7 +1292,9 @@ def _diagnostics(
             v("baseline", ym, "meals_gross_reimbursement|PAID")
         ),
         "net_subsidy_change_2028": _billions(log_["meals"][ym]["net_subsidy_change"]),
-        "meals_blend_total": _billions(sum(meals_blend.values())),
+        "meals_blend_total": _billions(math.fsum(meals_blend.values())),
+        "sli_phaseout_total": _billions(log_["student_loan_phaseout_42b"]["2027-2036"]),
+        "employer_share_49a_2028": f"{100 * log_['payroll_split_49a'][ym]['employer_share']:.1f}",
         "cbo_45_fy2027": _billions(cbo45[y0]),
         "cbo_45_fy2028": _billions(cbo45[ym]),
         "cbo_45_ratio": f"{100 * cbo45[y0] / cbo45[ym]:.1f}",
@@ -1264,8 +1336,9 @@ def _constructions(results: dict, uprating: dict[int, float]) -> dict[str, str]:
         )
     out["39a"] = (
         f"{HOH} true from 2027 (head_of_household_eligible neutralized), with "
-        "filing status set first: a separated taxpayer with a qualifying child "
-        "(section 7703(b)) files as single, not separately"
+        "filing status set after its eligibility inputs and before taxes: a "
+        "separated taxpayer with a qualifying child (the model's proxy for "
+        "section 7703(b)) files as single, not separately"
     )
     out["40a"] = (
         f"{ITEMIZED} -> [] and wagering_losses_deduction removed from {IF_ITEMIZING} "
@@ -1289,9 +1362,9 @@ def _constructions(results: dict, uprating: dict[int, float]) -> dict[str, str]:
     out[EARNINGS_TAX] = (
         "a new 2 percent tax on each person's payroll_tax_gross_wages plus "
         "taxable_self_employment_income (net earnings from self-employment), "
-        "uncapped, computed in the current-law simulation from 2027; no existing "
-        "tax changes (CBO: 'This option would not make any changes to existing "
-        "payroll taxes')"
+        "uncapped, computed in the current-law simulation from 2027; every other "
+        "tax held fixed (CBO: 'This option would not make any changes to existing "
+        "payroll taxes'; holding the rest fixed is the static construction)"
     )
     out["49a"] = (
         f"{SS_CAP} -> infinity from 2027 (2027 current law {money(applied('baseline', START, SS_CAP))})"
@@ -1317,8 +1390,12 @@ def write(rows: list[dict], meta: dict) -> Path:
 
 
 def summary(meta: dict) -> None:
+    names = {
+        "48a": "48a Medicare-rate sensitivity (not staged)",
+        EARNINGS_TAX: "48a staged estimate (new 2 percent tax)",
+    }
     for w, totals in meta["pe_windows"].items():
-        log(f"{w}: 2027-2036 {totals['2027-2036'] / 1e9:,.1f}B")
+        log(f"{names.get(w, w)}: 2027-2036 {totals['2027-2036'] / 1e9:,.1f}B")
 
 
 def main() -> None:

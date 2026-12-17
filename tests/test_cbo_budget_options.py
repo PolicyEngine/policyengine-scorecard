@@ -302,6 +302,7 @@ def test_the_reforms_encode_the_option_pages(campaign, prose):
     assert "reducing the limit by $250 per year over a 10-year period" in page
     a, b = campaign.build_reform("42a"), campaign.build_reform("42b")
     assert a == {campaign.AOTC: {start: True}, campaign.LLC: {start: True}}
+    assert a.items() <= b.items()  # both credit switches, same dates and values
     assert set(b) - set(a) == {f"{campaign.SLI_CAP}.{s}" for s in campaign.SLI_STATUSES}
     # the applied limit, year by year, for each filing status but separate
     # (which current law already gives no deduction)
@@ -439,6 +440,12 @@ def test_claims_staged_in_their_own_lane():
     for option, name in names:
         label = name.removeprefix(f"CBO option {option}: ")
         assert label != name and label in cbo.BUDGET_OPTION_REFORMS
+    # and the label in each claim's name is the one for that claim's policy
+    for s in scores:
+        label = s.publication["name"].removeprefix(
+            f"CBO option {s.conditions['budget_option']}: "
+        )
+        assert cbo.BUDGET_OPTION_REFORMS[label] == s.reform.reform["policy"]
 
 
 def test_the_lane_is_registered_and_routed():
@@ -617,21 +624,56 @@ def test_every_pe_value_recomputes_from_the_jobs():
     assert checked == 179
 
 
-def test_annotation_bases_cite_run_log_entries_that_exist():
+def test_annotation_bases_cite_json_entries_that_exist():
+    """Every '<path>.json <key.path>[, and ...]' citation in a basis: the
+    file must exist in the repo and every key must resolve in it, each
+    checked on its own, so a wrong file name fails as well as a wrong key."""
     if not RUN_LOG.exists():
         pytest.skip("run log not written yet")
-    meta = json.loads(RUN_LOG.read_text())
     spec = json.loads((SRC / "annotations.json").read_text())
-    checked = 0
+    files, checked = set(), 0
     for a in spec["annotations"]:
-        for m in re.finditer(re.escape(RUN_LOG.name) + r" ([^;()]+)", a["basis"]):
-            for ref in re.split(r",? and |, ", m.group(1).strip()):
-                node = meta
+        for m in re.finditer(r"(\S+\.json)(?: ([^;()]+))?", a["basis"]):
+            path = REPO / m.group(1)
+            assert path.is_file(), (a["id"], m.group(1))
+            files.add(m.group(1))
+            data = json.loads(path.read_text())
+            for ref in re.split(r",? and |, ", (m.group(2) or "").strip()):
+                if not ref:
+                    continue
+                node = data
                 for part in ref.split("."):
                     assert isinstance(node, dict) and part in node, (a["id"], ref)
                     node = node[part]
                 checked += 1
-    assert checked >= 15
+    assert str(RUN_LOG.relative_to(REPO)) in files
+    assert checked >= 18
+
+
+def _unsanitize(x):
+    """The run log's JSON-strict jobs back to job results ('inf' -> inf)."""
+    if x in ("inf", "-inf"):
+        return float(x)
+    if isinstance(x, dict):
+        return {k: _unsanitize(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_unsanitize(v) for v in x]
+    return x
+
+
+def test_assembly_replays_the_logged_jobs(campaign):
+    """The live module, reassembling the logged job results, writes exactly
+    the staged rows and the run log: a swapped world in ALTERNATIVES, a
+    changed fiscal-year rule or a stale note fails here, not only in the
+    feed checks above."""
+    if not RUN_LOG.exists() or not STAGED.exists():
+        pytest.skip("counterparts not staged yet")
+    meta = json.loads(RUN_LOG.read_text())
+    results = {j["key"]: _unsanitize(j) for j in meta["jobs"]}
+    rows, again = campaign.assemble(results)
+    assert rows == _rows(STAGED)
+    again = json.loads(json.dumps(campaign._sanitize(again), allow_nan=False))
+    assert again == {k: v for k, v in meta.items() if k != "modal"}
 
 
 def test_the_mismatch_row_carries_the_first_alternatives_value(campaign):
@@ -687,6 +729,12 @@ def test_the_run_log_records_its_checks():
     assert meta["current_law_check"] and meta["applied_check"]
     assert meta["modal"]["tag"]
     assert meta["diagnostics"]["ss_cap_2027"]["cbo_text"] == 192_300
+    # option 16's FY2027 is a gap: null in the fiscal-year series, while PE
+    # year 2027 (unchanged January rates) keeps its zero
+    assert meta["pe_fiscal_year"]["16"]["2027"] is None
+    assert meta["meals_outlay_change_pe_year"]["2027"] == 0.0
+    # 150 CBO jobs x (13 labor-supply + 1 capital-gains elasticity)
+    assert meta["applied_check"]["static_readbacks"] == 150 * 14
 
 
 def test_every_annotation_has_a_basis_and_a_home(campaign):

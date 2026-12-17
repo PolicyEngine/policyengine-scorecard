@@ -59,13 +59,17 @@ Each alternative has 12 cells: fiscal years 2027 to 2036 and the printed
   July to September fall in FY t-1, which PolicyEngine's annual variables
   cannot place, so option 16's FY2027 is not computed. See
   `annotations.json`.
-- Option 48's first alternative is a new tax that changes no existing one:
-  2 percent of payroll-tax wages plus taxable self-employment income in the
-  current-law simulation. Raising the existing Medicare rates instead runs
+- Option 48's first alternative is a new tax. CBO says it would not change
+  existing payroll taxes; holding every other tax fixed too is the
+  scorecard's static construction. PolicyEngine's figure is 2 percent of
+  payroll-tax wages plus taxable self-employment income in the current-law
+  simulation. Raising the existing Medicare rates instead runs
   as a sensitivity (annotation construction-48a).
-- Option 39's first alternative sets filing status in the run: separated
-  taxpayers with a qualifying child, unmarried under section 7703(b), file
-  as single (annotation construction-39a).
+- Option 39's first alternative sets filing status in the run, after the
+  eligibility inputs are calculated and before taxes are measured:
+  separated taxpayers with a qualifying child, unmarried under section
+  7703(b), file as single. The rule is the model's proxy for 7703(b)
+  (annotation construction-39a).
 
 ## Not staged
 
