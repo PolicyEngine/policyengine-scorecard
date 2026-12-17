@@ -143,7 +143,6 @@
      "over_threshold": true,
      "nearest_estimate": null,
      "nearest_pe_value": null,
-     "nearest_gap": null,
      "status": "constructed",
      "cause": "The published run's Microcosm release drew each family's use of the extended hours with a mean of about 15 of the 30 weekly hours (microcosm#1126, which derives DfE's mean as about 28.5), so the static cost of the 30 hours is about half what CenTax's take-up implies. The dashboard's own full-use sensitivity adds £0.60bn in 2027-28 and £0.70bn in 2029-30 (results.json budget.sensitivities.effects_bn.full_30_hour_usage). Reruns on later, uncertified releases with the corrected draw (uk-childcare-100k-threshold#8, 22 October 2026) put the 30-hours cost at £0.96bn in 2027-28 and £1.12bn in 2029-30 as shipped, and £0.87bn and £0.96bn on CenTax's basis (no hours for reception children, DfE's funding rates, pension contributions deducted from income, 9-11-month-olds added).",
      "pe_missing": null
@@ -176,7 +175,6 @@
      "over_threshold": false,
      "nearest_estimate": "both_schemes_dynamic_central_fy2027",
      "nearest_pe_value": -479000000,
-     "nearest_gap": -0.0788,
      "status": "concept_mismatch",
      "cause": "CenTax's net fiscal cost is for the free hours alone and adds two responses: parents who stop holding income below £100,000 (bunching) and partners who enter work (Table 4.2 and notes). The dashboard's net figure covers both schemes and models the labour-supply response only; it lists bunching as not modelled (results.json labour_supply.not_modelled). The two measure different things; the like-for-like comparison is CenTax's static cost.",
      "pe_missing": "CenTax's net fiscal cost covers the free hours alone and adds bunching (parents no longer holding income below £100,000) and partners entering work; the dashboard's net figure covers both schemes and models only the labour-supply response, not bunching."
@@ -209,7 +207,6 @@
      "over_threshold": true,
      "nearest_estimate": null,
      "nearest_pe_value": null,
-     "nearest_gap": null,
      "status": "constructed",
      "cause": "The published run's Microcosm release drew each family's use of the extended hours with a mean of about 15 of the 30 weekly hours (microcosm#1126, which derives DfE's mean as about 28.5), so the static cost of the 30 hours is about half what CenTax's take-up implies. The dashboard's own full-use sensitivity adds £0.60bn in 2027-28 and £0.70bn in 2029-30 (results.json budget.sensitivities.effects_bn.full_30_hour_usage). Reruns on later, uncertified releases with the corrected draw (uk-childcare-100k-threshold#8, 22 October 2026) put the 30-hours cost at £0.96bn in 2027-28 and £1.12bn in 2029-30 as shipped, and £0.87bn and £0.96bn on CenTax's basis (no hours for reception children, DfE's funding rates, pension contributions deducted from income, 9-11-month-olds added).",
      "pe_missing": null
@@ -242,7 +239,6 @@
      "over_threshold": false,
      "nearest_estimate": "both_schemes_dynamic_central_fy2029",
      "nearest_pe_value": -556000000,
-     "nearest_gap": -0.1312,
      "status": "concept_mismatch",
      "cause": "CenTax's net fiscal cost is for the free hours alone and adds two responses: parents who stop holding income below £100,000 (bunching) and partners who enter work (Table 4.2 and notes). The dashboard's net figure covers both schemes and models the labour-supply response only; it lists bunching as not modelled (results.json labour_supply.not_modelled). The two measure different things; the like-for-like comparison is CenTax's static cost.",
      "pe_missing": "CenTax's net fiscal cost covers the free hours alone and adds bunching (parents no longer holding income below £100,000) and partners entering work; the dashboard's net figure covers both schemes and models only the labour-supply response, not bunching."
@@ -275,7 +271,6 @@
      "over_threshold": true,
      "nearest_estimate": null,
      "nearest_pe_value": null,
-     "nearest_gap": null,
      "status": "constructed",
      "cause": "The published run's Microcosm release drew each family's use of the extended hours with a mean of about 15 of the 30 weekly hours (microcosm#1126, which derives DfE's mean as about 28.5), so the static cost of the 30 hours is about half what CenTax's take-up implies. The dashboard's own full-use sensitivity adds £0.60bn in 2027-28 and £0.70bn in 2029-30 (results.json budget.sensitivities.effects_bn.full_30_hour_usage). Reruns on later, uncertified releases with the corrected draw (uk-childcare-100k-threshold#8, 22 October 2026) put the 30-hours cost at £0.96bn in 2027-28 and £1.12bn in 2029-30 as shipped, and £0.87bn and £0.96bn on CenTax's basis (no hours for reception children, DfE's funding rates, pension contributions deducted from income, 9-11-month-olds added).",
      "pe_missing": null
@@ -308,7 +303,6 @@
      "over_threshold": false,
      "nearest_estimate": "both_schemes_dynamic_central_fy2027",
      "nearest_pe_value": -479000000,
-     "nearest_gap": -0.2148,
      "status": "concept_mismatch",
      "cause": "CenTax's net fiscal cost is for the free hours alone and adds two responses: parents who stop holding income below £100,000 (bunching) and partners who enter work (Table 4.2 and notes). The dashboard's net figure covers both schemes and models the labour-supply response only; it lists bunching as not modelled (results.json labour_supply.not_modelled). The two measure different things; the like-for-like comparison is CenTax's static cost.",
      "pe_missing": "CenTax's net fiscal cost covers the free hours alone and adds bunching (parents no longer holding income below £100,000) and partners entering work; the dashboard's net figure covers both schemes and models only the labour-supply response, not bunching."
@@ -341,7 +335,6 @@
      "over_threshold": true,
      "nearest_estimate": null,
      "nearest_pe_value": null,
-     "nearest_gap": null,
      "status": "constructed",
      "cause": "The published run's Microcosm release drew each family's use of the extended hours with a mean of about 15 of the 30 weekly hours (microcosm#1126, which derives DfE's mean as about 28.5), so the static cost of the 30 hours is about half what CenTax's take-up implies. The dashboard's own full-use sensitivity adds £0.60bn in 2027-28 and £0.70bn in 2029-30 (results.json budget.sensitivities.effects_bn.full_30_hour_usage). Reruns on later, uncertified releases with the corrected draw (uk-childcare-100k-threshold#8, 22 October 2026) put the 30-hours cost at £0.96bn in 2027-28 and £1.12bn in 2029-30 as shipped, and £0.87bn and £0.96bn on CenTax's basis (no hours for reception children, DfE's funding rates, pension contributions deducted from income, 9-11-month-olds added).",
      "pe_missing": null
@@ -374,7 +367,6 @@
      "over_threshold": false,
      "nearest_estimate": "both_schemes_dynamic_central_fy2029",
      "nearest_pe_value": -556000000,
-     "nearest_gap": -0.2779,
      "status": "concept_mismatch",
      "cause": "CenTax's net fiscal cost is for the free hours alone and adds two responses: parents who stop holding income below £100,000 (bunching) and partners who enter work (Table 4.2 and notes). The dashboard's net figure covers both schemes and models the labour-supply response only; it lists bunching as not modelled (results.json labour_supply.not_modelled). The two measure different things; the like-for-like comparison is CenTax's static cost.",
      "pe_missing": "CenTax's net fiscal cost covers the free hours alone and adds bunching (parents no longer holding income below £100,000) and partners entering work; the dashboard's net figure covers both schemes and models only the labour-supply response, not bunching."
@@ -407,7 +399,6 @@
      "over_threshold": true,
      "nearest_estimate": null,
      "nearest_pe_value": null,
-     "nearest_gap": null,
      "status": "constructed",
      "cause": "The published run's Microcosm release drew each family's use of the extended hours with a mean of about 15 of the 30 weekly hours (microcosm#1126, which derives DfE's mean as about 28.5), so the static cost of the 30 hours is about half what CenTax's take-up implies. The dashboard's own full-use sensitivity adds £0.60bn in 2027-28 and £0.70bn in 2029-30 (results.json budget.sensitivities.effects_bn.full_30_hour_usage). Reruns on later, uncertified releases with the corrected draw (uk-childcare-100k-threshold#8, 22 October 2026) put the 30-hours cost at £0.96bn in 2027-28 and £1.12bn in 2029-30 as shipped, and £0.87bn and £0.96bn on CenTax's basis (no hours for reception children, DfE's funding rates, pension contributions deducted from income, 9-11-month-olds added).",
      "pe_missing": null
@@ -440,7 +431,6 @@
      "over_threshold": false,
      "nearest_estimate": "both_schemes_dynamic_central_fy2027",
      "nearest_pe_value": -479000000,
-     "nearest_gap": -4.4214,
      "status": "concept_mismatch",
      "cause": "CenTax's net fiscal cost is for the free hours alone and adds two responses: parents who stop holding income below £100,000 (bunching) and partners who enter work (Table 4.2 and notes). The dashboard's net figure covers both schemes and models the labour-supply response only; it lists bunching as not modelled (results.json labour_supply.not_modelled). The two measure different things; the like-for-like comparison is CenTax's static cost.",
      "pe_missing": "CenTax's net fiscal cost covers the free hours alone and adds bunching (parents no longer holding income below £100,000) and partners entering work; the dashboard's net figure covers both schemes and models only the labour-supply response, not bunching."
@@ -473,7 +463,6 @@
      "over_threshold": true,
      "nearest_estimate": null,
      "nearest_pe_value": null,
-     "nearest_gap": null,
      "status": "constructed",
      "cause": "The published run's Microcosm release drew each family's use of the extended hours with a mean of about 15 of the 30 weekly hours (microcosm#1126, which derives DfE's mean as about 28.5), so the static cost of the 30 hours is about half what CenTax's take-up implies. The dashboard's own full-use sensitivity adds £0.60bn in 2027-28 and £0.70bn in 2029-30 (results.json budget.sensitivities.effects_bn.full_30_hour_usage). Reruns on later, uncertified releases with the corrected draw (uk-childcare-100k-threshold#8, 22 October 2026) put the 30-hours cost at £0.96bn in 2027-28 and £1.12bn in 2029-30 as shipped, and £0.87bn and £0.96bn on CenTax's basis (no hours for reception children, DfE's funding rates, pension contributions deducted from income, 9-11-month-olds added).",
      "pe_missing": null
@@ -506,7 +495,6 @@
      "over_threshold": false,
      "nearest_estimate": "both_schemes_dynamic_central_fy2029",
      "nearest_pe_value": -556000000,
-     "nearest_gap": -4.475,
      "status": "concept_mismatch",
      "cause": "CenTax's net fiscal cost is for the free hours alone and adds two responses: parents who stop holding income below £100,000 (bunching) and partners who enter work (Table 4.2 and notes). The dashboard's net figure covers both schemes and models the labour-supply response only; it lists bunching as not modelled (results.json labour_supply.not_modelled). The two measure different things; the like-for-like comparison is CenTax's static cost.",
      "pe_missing": "CenTax's net fiscal cost covers the free hours alone and adds bunching (parents no longer holding income below £100,000) and partners entering work; the dashboard's net figure covers both schemes and models only the labour-supply response, not bunching."
@@ -539,7 +527,6 @@
      "over_threshold": true,
      "nearest_estimate": null,
      "nearest_pe_value": null,
-     "nearest_gap": null,
      "status": "constructed",
      "cause": "The published run's Microcosm release drew each family's use of the extended hours with a mean of about 15 of the 30 weekly hours (microcosm#1126, which derives DfE's mean as about 28.5), so the static cost of the 30 hours is about half what CenTax's take-up implies. The dashboard's own full-use sensitivity adds £0.60bn in 2027-28 and £0.70bn in 2029-30 (results.json budget.sensitivities.effects_bn.full_30_hour_usage). Reruns on later, uncertified releases with the corrected draw (uk-childcare-100k-threshold#8, 22 October 2026) put the 30-hours cost at £0.96bn in 2027-28 and £1.12bn in 2029-30 as shipped, and £0.87bn and £0.96bn on CenTax's basis (no hours for reception children, DfE's funding rates, pension contributions deducted from income, 9-11-month-olds added).",
      "pe_missing": null
@@ -572,7 +559,6 @@
      "over_threshold": false,
      "nearest_estimate": "both_schemes_dynamic_central_fy2028",
      "nearest_pe_value": -533000000,
-     "nearest_gap": -0.081,
      "status": "concept_mismatch",
      "cause": "CenTax's net fiscal cost is for the free hours alone and adds two responses: parents who stop holding income below £100,000 (bunching) and partners who enter work (Table 4.2 and notes). The dashboard's net figure covers both schemes and models the labour-supply response only; it lists bunching as not modelled (results.json labour_supply.not_modelled). The two measure different things; the like-for-like comparison is CenTax's static cost.",
      "pe_missing": "CenTax's net fiscal cost covers the free hours alone and adds bunching (parents no longer holding income below £100,000) and partners entering work; the dashboard's net figure covers both schemes and models only the labour-supply response, not bunching."
@@ -605,7 +591,6 @@
      "over_threshold": true,
      "nearest_estimate": null,
      "nearest_pe_value": null,
-     "nearest_gap": null,
      "status": "comparable",
      "cause": "Both figures are the net fiscal effect of removing both limits after behavioural responses, and they have opposite signs: CBP finds a net gain to the Exchequer, the dashboard a net cost. CBP's gain comes from parents who stop holding income below £100,000, through pension contributions (Table 2) or hours worked (Table 3). The dashboard does not model that bunching response (results.json labour_supply.not_modelled) and starts from a static cost that the hours draw understates (microcosm#1126).",
      "pe_missing": null
@@ -638,7 +623,6 @@
      "over_threshold": true,
      "nearest_estimate": null,
      "nearest_pe_value": null,
-     "nearest_gap": null,
      "status": "comparable",
      "cause": "Both figures are the net fiscal effect of removing both limits after behavioural responses, and they have opposite signs: CBP finds a net gain to the Exchequer, the dashboard a net cost. CBP's gain comes from parents who stop holding income below £100,000, through pension contributions (Table 2) or hours worked (Table 3). The dashboard does not model that bunching response (results.json labour_supply.not_modelled) and starts from a static cost that the hours draw understates (microcosm#1126).",
      "pe_missing": null
@@ -671,7 +655,6 @@
      "over_threshold": true,
      "nearest_estimate": null,
      "nearest_pe_value": null,
-     "nearest_gap": null,
      "status": "comparable",
      "cause": "Both figures are the net fiscal effect of removing both limits after behavioural responses, and they have opposite signs: CBP finds a net gain to the Exchequer, the dashboard a net cost. CBP's gain comes from parents who stop holding income below £100,000, through pension contributions (Table 2) or hours worked (Table 3). The dashboard does not model that bunching response (results.json labour_supply.not_modelled) and starts from a static cost that the hours draw understates (microcosm#1126).",
      "pe_missing": null
@@ -704,7 +687,6 @@
      "over_threshold": true,
      "nearest_estimate": null,
      "nearest_pe_value": null,
-     "nearest_gap": null,
      "status": "comparable",
      "cause": "Both figures are the net fiscal effect of removing both limits after behavioural responses, and they have opposite signs: CBP finds a net gain to the Exchequer, the dashboard a net cost. CBP's gain comes from parents who stop holding income below £100,000, through pension contributions (Table 2) or hours worked (Table 3). The dashboard does not model that bunching response (results.json labour_supply.not_modelled) and starts from a static cost that the hours draw understates (microcosm#1126).",
      "pe_missing": null
@@ -737,7 +719,6 @@
      "over_threshold": true,
      "nearest_estimate": null,
      "nearest_pe_value": null,
-     "nearest_gap": null,
      "status": "comparable",
      "cause": "Both figures are the net fiscal effect of removing both limits after behavioural responses, and they have opposite signs: CBP finds a net gain to the Exchequer, the dashboard a net cost. CBP's gain comes from parents who stop holding income below £100,000, through pension contributions (Table 2) or hours worked (Table 3). The dashboard does not model that bunching response (results.json labour_supply.not_modelled) and starts from a static cost that the hours draw understates (microcosm#1126).",
      "pe_missing": null
@@ -770,7 +751,6 @@
      "over_threshold": true,
      "nearest_estimate": null,
      "nearest_pe_value": null,
-     "nearest_gap": null,
      "status": "comparable",
      "cause": "Both figures are the net fiscal effect of removing both limits after behavioural responses, and they have opposite signs: CBP finds a net gain to the Exchequer, the dashboard a net cost. CBP's gain comes from parents who stop holding income below £100,000, through pension contributions (Table 2) or hours worked (Table 3). The dashboard does not model that bunching response (results.json labour_supply.not_modelled) and starts from a static cost that the hours draw understates (microcosm#1126).",
      "pe_missing": null
@@ -803,7 +783,6 @@
      "over_threshold": true,
      "nearest_estimate": null,
      "nearest_pe_value": null,
-     "nearest_gap": null,
      "status": "comparable",
      "cause": "Both figures are the net fiscal effect of removing both limits after behavioural responses, and they have opposite signs: CBP finds a net gain to the Exchequer, the dashboard a net cost. CBP's gain comes from parents who stop holding income below £100,000, through pension contributions (Table 2) or hours worked (Table 3). The dashboard does not model that bunching response (results.json labour_supply.not_modelled) and starts from a static cost that the hours draw understates (microcosm#1126).",
      "pe_missing": null
@@ -836,7 +815,6 @@
      "over_threshold": true,
      "nearest_estimate": null,
      "nearest_pe_value": null,
-     "nearest_gap": null,
      "status": "comparable",
      "cause": "Both figures are the net fiscal effect of removing both limits after behavioural responses, and they have opposite signs: CBP finds a net gain to the Exchequer, the dashboard a net cost. CBP's gain comes from parents who stop holding income below £100,000, through pension contributions (Table 2) or hours worked (Table 3). The dashboard does not model that bunching response (results.json labour_supply.not_modelled) and starts from a static cost that the hours draw understates (microcosm#1126).",
      "pe_missing": null

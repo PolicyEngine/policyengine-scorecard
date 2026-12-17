@@ -106,6 +106,7 @@ def _result(
     at,
     status=ComparisonStatus.CONSTRUCTED,
     annotations=(),
+    dataset=None,
 ):
     return PEResult(
         claim_id=cid,
@@ -117,6 +118,7 @@ def _result(
         run_id="test-run",
         computed_at=at,
         annotations=list(annotations),
+        dataset=dataset,
     )
 
 
@@ -182,6 +184,8 @@ def test_export_shape_and_guards(tmp_path, small_db):
     }
     assert payload["summary"]["multi_release_claims"] == 1
     assert [r["release"] for r in m["results"]] == ["l0-refit", "buildo"]
+    # Only a result on an ACS local-area release names its dataset.
+    assert all("dataset" not in r for r in m["results"])
 
     # Zero external value -> ratio is None, delta still computed.
     z = by_col["zero_external"]
@@ -361,8 +365,44 @@ def test_lane_sync_merges_without_touching_other_lanes(tmp_path, small_db):
     assert json.loads(feed.read_text())["updated"] == "2026-08-05"
 
 
+def test_a_state_claims_latest_is_its_newest_acs_local_result(tmp_path):
+    """A state report runs on the ACS local-area release, so a state claim's
+    latest result is its newest local-area one, even when a national
+    release ran later; the history keeps every result in time order."""
+    db = ScorecardDB(tmp_path / "s.db")
+    ks = _claim(
+        "ks_fiscal_note", "state.ks.hb2620", -5e6, conditions={"geography": "KS"}
+    )
+    db.upsert_scores([ks])
+    local = "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z"
+    db.add_results(
+        [
+            _result(
+                ks.claim_id(), -4.8e6, "populace-us-2024-spm-20260915", "2026-09-15"
+            ),
+            _result(
+                ks.claim_id(), -5.1e6, local, "2026-10-17T03:03:17", dataset="acs_local"
+            ),
+            _result(ks.claim_id(), -4.9e6, "populace-us-2024-3b3de63-x", "2026-11-27"),
+        ]
+    )
+    db.close()
+    out = tmp_path / "populations.json"
+    export(tmp_path / "s.db", out_path=out, built="2026-12-01")
+    row = json.loads(out.read_text())["rows"][0]
+    assert [r.get("dataset") for r in row["results"]] == [None, "acs_local", None]
+    assert row["latest"]["value"] == -5.1e6
+    assert row["latest"]["data_bundle"] == local
+    assert row["latest"]["dataset"] == "acs_local"
+    assert row["latest"]["release"] == "buildo-acs-local"
+
+
 def test_release_label():
     assert release_label("populace-us-2024-buildo-sparse-x") == "buildo"
+    assert (
+        release_label("populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z")
+        == "buildo-acs-local"
+    )
     assert release_label("populace-us-2024-sparse-l0-refit-57k-x") == "l0-refit"
     assert release_label("populace-us-2024-f0af251-703bd81a565c-x") == "f0af251"
     assert release_label("populace-us-2024-spm-20260915") == "spm-20260915"
@@ -491,13 +531,18 @@ def test_integration_committed_db(tmp_path):
     # CBP abolition cells), all opted into display; + 123 from
     # uk-two-child-limit-poverty: DWP's Budget 2025 two-child limit note
     # (Tables 1-4, the FYE 2026 figure, children in gaining households).
-    # + 1,348 US rows from fiscal-lab-memo-scores: Fiscal Lab's 110 FY2027-2036
-    # health-bill totals and 69 low-high ranges, plus each bill's central case
-    # for each of the ten fiscal years (1,100), opted into display before any
-    # PolicyEngine result.
+    # + 1,363 US rows from fiscal-lab-memo-scores: Fiscal Lab's 110 FY2027-2036
+    # health-bill totals and 69 low-high ranges, each bill's central case for
+    # each of the ten fiscal years (1,100), all opted into display before any
+    # PolicyEngine result, and 15 line claims on the comparison's 9 lines
+    # (13 Fiscal Lab score-table lines) that PolicyEngine's H.R. 4849 and
+    # H.R. 1428 runs cover.
+    # + 102 US rows from Tax Foundation's December 2026 CTC-expansion piece
+    # (tax-foundation-scores): 66 revenue and 36 distribution claims, each
+    # with a us-6.2.1 counterpart.
     # + 22 UK childcare comparables, with or without a result.
     assert dist == {
-        "US": 540 + 1348,
+        "US": 540 + 1363 + 102,
         "UK": 5163 + 23_752 + 246 + 13 + 36 + 123 + 22,
         "BE": 9,
         "NZ": 12,
@@ -537,10 +582,12 @@ def test_integration_committed_db(tmp_path):
     assert committed["event_archives"] == payload["event_archives"]
     # Every event is reachable in the deployed copy, with bounded requests.
     # + 123 DWP two-child limit claims (uk-two-child-limit-poverty)
-    # + 1,348 Fiscal Lab Memo Bill Scores claims (fiscal-lab-memo-scores):
-    # 248 totals and 1,100 single years
+    # + 1,363 Fiscal Lab Memo Bill Scores claims (fiscal-lab-memo-scores):
+    # 248 totals, 1,100 single years and 15 line claims on 9 lines
+    # + 102 Tax Foundation CTC-expansion claims (tax-foundation-scores),
+    # each with a us-6.2.1 counterpart
     # + 22 UK childcare comparables.
-    assert len(payload["rows"]) == 5737 + 36 + 123 + 1348 + 22
+    assert len(payload["rows"]) == 5737 + 36 + 123 + 1363 + 102 + 22
     for archive in payload["event_archives"]:
         relative = archive["path"].removeprefix("data/")
         freshly_exported = (tmp_path / relative).read_bytes()

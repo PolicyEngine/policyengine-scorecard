@@ -16,7 +16,9 @@ Chain order is dependency order and is part of the contract:
     platform     full comparison grid results (data/comparison.json)
     solo         solo-counterfactual results + exhibits
     diagnoses    curated diagnosis rows
-    campaign_us  staged day-1/day-2 campaign results (claim matching)
+    campaign_us  staged day-1/day-2 campaign results (claim matching), the
+                us-6.2.1 recompute, and families added after it (Tax
+                Foundation CTC expansion, 2026-12-04)
     harvest_lane_stages  harvest lanes ingested -> computed where results
                 attached (derived from the DB, so the feed can't drift)
     fns_snap_rates  FNS state SNAP participation rates + PE counterparts
@@ -44,7 +46,8 @@ Chain order is dependency order and is part of the contract:
     uk_childcare_100k  CenTax + CBP costings of removing the £100,000
                   childcare limit, certified-pair counterparts
     fiscal_lab  Fiscal Lab Memo Bill Scores (110 health bills, FY2027-2036
-                totals and each year; pe_gap verdicts, no PolicyEngine values)
+                totals and each year; pe_gap verdicts on the bills, and 15
+                score-table line claims with fiscal-lab-comparison results)
     nz_budget_scores New Zealand Treasury Budget score tables (official-only)
     analysis_comparables  pre-publish comparables records (sources/analysis-*)
     be_pit_reform Belgian PIT-reform claims + Axiom result attachments
@@ -203,6 +206,13 @@ def build(db_path: Path) -> dict:
         (
             "campaign_us_20261006",
             lambda: ingest_campaign.ingest(db_path, ingest_campaign.STAGED_US_20261006),
+        ),
+        # Tax Foundation's CTC-expansion options (2026-12-04): counterparts
+        # on us-6.2.1 for the claims the harvest step staged from
+        # sources/tax-foundation-ctc-expansion.
+        (
+            "campaign_us_20261204",
+            lambda: ingest_campaign.ingest(db_path, ingest_campaign.STAGED_US_20261204),
         ),
         (
             "harvest_lane_stages",

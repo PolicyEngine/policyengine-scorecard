@@ -61,7 +61,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from . import signs
-from .db import CURRENT_LAW_KEY, ScorecardDB, historical_pin_sql
+from .db import CURRENT_LAW_KEY, LOCAL_AREA_DATASET, ScorecardDB, historical_pin_sql
 from .ingest_harvest import sync_lane_feed
 
 REPO = Path(__file__).resolve().parent.parent
@@ -159,6 +159,7 @@ def _counts(rows: list[dict]) -> dict:
 
 
 _RELEASE_TOKEN = (
+    "buildo-acs-local",
     "l0-refit",
     "buildi",
     "buildj",
@@ -252,6 +253,10 @@ def export(
                     if full_release
                     else release_label(r["data_bundle"])
                 ),
+                # Only a result on a US ACS local-area release names its
+                # dataset; every other result ran on its release's national
+                # dataset.
+                **({"dataset": r["dataset"]} if r["dataset"] else {}),
                 "construction": r["pe_construction"],
                 "policyengine_variables": json.loads(r["policyengine_variables"]),
                 "computed_at": r["computed_at"],
@@ -264,7 +269,8 @@ def export(
             for r in db.conn.execute(
                 f"""SELECT computed_value, status, engine_version,
                           data_bundle, pe_construction, computed_at,
-                          annotations, baseline_key, policyengine_variables
+                          annotations, baseline_key, policyengine_variables,
+                          dataset
                    FROM pe_results r WHERE claim_id = ?
                    ORDER BY ({historical_pin}) IS NULL,
                             computed_at, {historical_pin}, id""",
@@ -274,8 +280,13 @@ def export(
         if is_comparables:
             for result in results:
                 result["compared"] = json.loads(result["construction"])["compared"]
+        # A state claim's latest result is its newest on the local-area
+        # dataset a state report runs on (db.LOCAL_AREA_DATASET), as in the
+        # comparisons view. The ingest refuses one a newer national release
+        # has overtaken, so it never outlives the registry or engine.
+        local_area = [r for r in results if r.get("dataset") == LOCAL_AREA_DATASET]
         latest = (
-            results[-1]
+            (local_area or results)[-1]
             if results
             else {
                 "value": None,
@@ -450,7 +461,8 @@ def export(
         "note": (
             "Non-Urban populations exported from scorecard.db: the Microcosm"
             " reform-validation registry (issue #20) plus the compute"
-            " campaign's attached comparisons (US: TPC/CPSP/PWBM/CBO/JCT;"
+            " campaign's attached comparisons (US: TPC/CPSP/PWBM/CBO/JCT/Tax"
+            " Foundation;"
             " UK: the HMRC ready-reckoner family and the complete OBR Policy"
             " measures database, including historical HM Treasury scores;"
             " BE: JRC EUROMOD-BE claims"
