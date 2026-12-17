@@ -5572,7 +5572,7 @@
   },
   "calibration_relationship": "held_out",
   "outlays_verbatim": null,
-  "note": "Adapter-derived, not printed: the Individuals cells of the three charitable lines added (decimal arithmetic). PolicyEngine has one charitable deduction and no split by donee."
+  "note": "Adapter-derived, not printed: the Individuals cells of the three charitable lines added (decimal arithmetic). PolicyEngine's two charitable deductions (itemizers and, from TY2026, non-itemizers) do not split by donee, so it compares one joint repeal of both with this sum."
  },
  {
   "source": "jct",
@@ -5621,7 +5621,7 @@
   },
   "calibration_relationship": "held_out",
   "outlays_verbatim": null,
-  "note": "Adapter-derived, not printed: the Individuals cells of the three charitable lines added (decimal arithmetic). PolicyEngine has one charitable deduction and no split by donee."
+  "note": "Adapter-derived, not printed: the Individuals cells of the three charitable lines added (decimal arithmetic). PolicyEngine's two charitable deductions (itemizers and, from TY2026, non-itemizers) do not split by donee, so it compares one joint repeal of both with this sum."
  },
  {
   "source": "jct",
@@ -5670,7 +5670,7 @@
   },
   "calibration_relationship": "held_out",
   "outlays_verbatim": null,
-  "note": "Adapter-derived, not printed: the Individuals cells of the three charitable lines added (decimal arithmetic). PolicyEngine has one charitable deduction and no split by donee."
+  "note": "Adapter-derived, not printed: the Individuals cells of the three charitable lines added (decimal arithmetic). PolicyEngine's two charitable deductions (itemizers and, from TY2026, non-itemizers) do not split by donee, so it compares one joint repeal of both with this sum."
  },
  {
   "source": "jct",
@@ -5719,7 +5719,7 @@
   },
   "calibration_relationship": "held_out",
   "outlays_verbatim": null,
-  "note": "Adapter-derived, not printed: the Individuals cells of the three charitable lines added (decimal arithmetic). PolicyEngine has one charitable deduction and no split by donee."
+  "note": "Adapter-derived, not printed: the Individuals cells of the three charitable lines added (decimal arithmetic). PolicyEngine's two charitable deductions (itemizers and, from TY2026, non-itemizers) do not split by donee, so it compares one joint repeal of both with this sum."
  },
  {
   "source": "jct",
@@ -5768,7 +5768,7 @@
   },
   "calibration_relationship": "held_out",
   "outlays_verbatim": null,
-  "note": "Adapter-derived, not printed: the Individuals cells of the three charitable lines added (decimal arithmetic). PolicyEngine has one charitable deduction and no split by donee."
+  "note": "Adapter-derived, not printed: the Individuals cells of the three charitable lines added (decimal arithmetic). PolicyEngine's two charitable deductions (itemizers and, from TY2026, non-itemizers) do not split by donee, so it compares one joint repeal of both with this sum."
  },
  {
   "source": "jct",
@@ -5818,6 +5818,6 @@
   },
   "calibration_relationship": "held_out",
   "outlays_verbatim": null,
-  "note": "Adapter-derived, not printed: the Individuals cells of the three charitable lines added (decimal arithmetic). PolicyEngine has one charitable deduction and no split by donee."
+  "note": "Adapter-derived, not printed: the Individuals cells of the three charitable lines added (decimal arithmetic). PolicyEngine's two charitable deductions (itemizers and, from TY2026, non-itemizers) do not split by donee, so it compares one joint repeal of both with this sum."
  }
 ]

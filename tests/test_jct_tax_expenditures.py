@@ -31,6 +31,11 @@ STAGED = STAGED_US_20261210 / "jct_tax_expenditures.jsonl"
 RUN_LOG = (
     REPO / "pipeline" / "campaign_us" / "runs" / "jct_tax_expenditures__us-6.2.1.json"
 )
+POPULATIONS = (
+    REPO / "data" / "populations.json",
+    REPO / "app" / "public" / "data" / "populations.json",
+)
+URL = "https://www.jct.gov/publications/2026/jcx-56-26/"
 needs_poppler = pytest.mark.skipif(
     shutil.which("pdftotext") is None, reason="needs poppler"
 )
@@ -81,6 +86,29 @@ TARGET_LINES = {
     "cdcc",
 }
 CHARITABLE_PARTS = {"charitable_education", "charitable_health", "charitable_other"}
+# Footnote [2]'s outlay effects (printed page 34): the Individuals cells for
+# FY2026-2030 and the printed 2026-30 total of the five staged lines, typed
+# from raw/pages_layout.txt independently of the adapter, with the start of
+# the row that carries the numbers.
+OUTLAYS_PRINTED = {
+    "tuition": (
+        "Credits for tuition for post-secondary education",
+        ("4.6", "4.5", "4.5", "4.4", "4.4", "22.4"),
+    ),
+    "cdcc": (
+        "employer-provided child care",
+        ("0.9", "1.0", "1.0", "1.0", "1.0", "4.9"),
+    ),
+    "ctc": (
+        "Credit for children and other dependents",
+        ("46.6", "45.7", "46.0", "45.7", "45.9", "229.9"),
+    ),
+    "ptc": ("exchanges", ("88.5", "68.9", "65.6", "70.0", "76.5", "369.5")),
+    "eitc": (
+        "Earned income credit",
+        ("56.5", "56.7", "56.8", "56.8", "56.8", "283.6"),
+    ),
+}
 # microcosm's US_JCT_TAX_EXPENDITURE_REFORMS (us_runtime/fiscal_targets.py):
 # the variable each of its eleven lines neutralizes.
 MICROCOSM = {
@@ -268,6 +296,34 @@ def test_the_charitable_sums_add_the_three_lines(extract):
     )
 
 
+def test_footnote_outlays_match_the_printed_footnote(extract):
+    """Every row of the five lines carries footnote [2]'s six printed
+    strings in order (30 copies, typed above), every other row none, and
+    each note quotes them by fiscal year."""
+    footnote = (SRC / "raw" / "pages_layout.txt").read_text()
+    footnote = footnote.split("=== PDF page 36 ")[1].split("=== PDF page ")[0]
+    copies = 0
+    for key, (start, printed) in OUTLAYS_PRINTED.items():
+        # the typed strings are the last six cells of that footnote row
+        [row] = [
+            line
+            for line in footnote.splitlines()
+            if line.strip().startswith(start + "...")
+        ]
+        assert tuple(row.split()[-6:]) == printed, key
+    for r in extract:
+        if r["line_key"] not in OUTLAYS_PRINTED:
+            assert r["outlays_verbatim"] is None, r["line_key"]
+            continue
+        printed = OUTLAYS_PRINTED[r["line_key"]][1]
+        got = tuple(r["outlays_verbatim"] or ())
+        assert got == printed, (r["line_key"], r["period"])
+        quoted = ", ".join(f"{o} (FY{y})" for y, o in zip(range(2026, 2031), printed))
+        assert f"outlay effects of {quoted}; {printed[5]} over 2026-30." in r["note"]
+        copies += 1
+    assert copies == 30
+
+
 def test_footnote_outlays_add_to_their_printed_totals(extract):
     """Footnote [2]'s outlays: five fiscal years that add to the printed
     2026-30 outlay, each below its line's cell, the total below the line's."""
@@ -316,6 +372,7 @@ def test_claims_staged_beside_the_harvest():
     assert {s.metric for s in scores} == {Metric.TAX_EXPENDITURE}
     assert all(s.value > 0 for s in scores)
     assert {s.conditions["bill_version"] for s in scores} == {"JCX-56-26"}
+    assert {s.publication.get("url") for s in scores} == {URL}
     windows = [s for s in scores if s.period_start is not None]
     assert len(windows) == 26
     assert {(s.period_start, s.period_end) for s in windows} == {(2026, 2030)}
@@ -347,6 +404,20 @@ def test_claims_staged_beside_the_harvest():
     assert len(corporate) == 3 and all(s.period_start for s in corporate)
     # one claim per line and fiscal year; the harvest's uniqueness gate passes
     assert len({s.claim_id() for s in ingest_jct.stage_scores()}) == 6771 + 149
+
+
+def test_every_exported_claim_links_to_the_report():
+    """The population feed and its app copy carry the JCX-56-26 URL on all
+    149 claims (an adapter that wrote another key once left them empty)."""
+    for path in POPULATIONS:
+        rows = [
+            r
+            for r in json.loads(path.read_text())["rows"]
+            if r["source"] == "jct"
+            and r["conditions"].get("bill_version") == "JCX-56-26"
+        ]
+        assert len(rows) == 149, path
+        assert {r["url"] for r in rows} == {URL}, path
 
 
 def test_the_jct_normalizer_keeps_tax_expenditure_conditions():
@@ -530,17 +601,29 @@ def test_pe_values_recompute_from_the_logged_jobs(extract):
 
 
 def test_assembly_reproduces_the_staged_rows_in_any_input_order(campaign):
-    """The run log's jobs reassemble into the committed rows, and the same
-    results in reverse order give the same rows and run log."""
+    """The run log's jobs reassemble into the committed rows and, field for
+    field, the committed run log (bar the Modal block the CLI adds). The same
+    results in reverse order, or with the engine metadata in all six
+    baseline jobs as the run recorded it, give the same rows and log."""
     if not (STAGED.exists() and RUN_LOG.exists()):
         pytest.skip("counterparts not staged yet")
     log, results = _results_from_log()
     rows, meta = campaign.assemble(results)
     assert rows == _rows(STAGED)
-    assert meta["rows"] == log["rows"]
+    assert json.loads(json.dumps(meta)) == {
+        k: v for k, v in log.items() if k != "modal"
+    }
     assert [j["key"] for j in meta["jobs"]] == [j["key"] for j in campaign.jobs()]
     again = campaign.assemble(dict(reversed(list(results.items()))))
     assert again == (rows, meta)
+    every = copy.deepcopy(results)
+    records = {
+        k: 1.0 for k in results["baseline@2025"]["values"] if k.startswith("meta|")
+    }
+    for y in campaign.TAX_YEARS:
+        every[f"baseline@{y}"]["values"].update(records)
+    assert campaign.assemble(every) == (rows, meta)
+    assert campaign.assemble(dict(reversed(list(every.items())))) == (rows, meta)
 
 
 def test_assembly_stops_on_a_stale_or_changed_job(campaign):
@@ -564,6 +647,23 @@ def test_assembly_stops_on_a_stale_or_changed_job(campaign):
     bad = copy.deepcopy(results)
     bad["baseline@2026"]["values"]["income_tax"] += 2.0  # two dollars off
     cases.append((bad, "logged"))
+    bad = copy.deepcopy(results)
+    bad["salt@2026"]["key"] = "salt@2025"  # a job saved under another's key
+    cases.append((bad, "saved under key"))
+    bad = copy.deepcopy(results)
+    bad["salt@2026"]["bundle"]["bundle_id"] = "us-6.2.0"
+    cases.append((bad, "bundle record"))
+    # a second baseline job recording the SALT deduction under another label
+    bad = copy.deepcopy(results)
+    for k in results["baseline@2025"]["values"]:
+        if k.startswith("meta|"):
+            record = json.loads(k[len("meta|") :])
+            if record["name"] == "salt_deduction":
+                record["label"] = "State and local tax deduction (edited)"
+            key = "meta|" + json.dumps(record, sort_keys=True, default=str)
+            bad["baseline@2026"]["values"][key] = 1.0
+    cases.append((bad, "conflicting engine metadata"))
+    cases.append((dict(reversed(list(bad.items()))), "conflicting engine metadata"))
     for bad, match in cases:
         with pytest.raises(RuntimeError, match=match):
             campaign.assemble(bad)

@@ -15,8 +15,10 @@ individual income tax lines, FY2026-2030 and the printed 2026-30 total,
 plus the adapter's six charitable sums (row_kind "sum_of_lines"), staged by
 sources/jct-tax-expenditures-2026/adapter.py into data/externals (QC'd
 there). Metric tax_expenditure, positive = revenue loss, values = the
-billions cell x 1e9. Each line's world is the repeal of that provision
-alone (JCX-56-26 printed page 14). PE counterparts: pipeline/campaign_us/
+billions cell x 1e9. JCT prices each line as the repeal of that provision
+alone (JCX-56-26 printed page 14); PolicyEngine prices 22 of the lines that
+way and the three charitable lines only as one joint repeal, compared with
+their sum. PE counterparts: pipeline/campaign_us/
 jct_tax_expenditures.py (campaign family "jct", metric tax_expenditure).
 """
 

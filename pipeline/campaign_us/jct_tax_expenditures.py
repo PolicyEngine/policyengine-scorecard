@@ -47,9 +47,11 @@ neutralizes the same variable:
 * ``mortgage``: deductible_mortgage_interest (microcosm)
 * ``charitable``: charitable_deduction (microcosm) and
   charitable_deduction_for_non_itemizers, the TY2026+ non-itemizer
-  deduction microcosm's CY2024 definition predates. Compared with the sum
-  of JCT's three charitable lines (an adapter-derived claim); the three
-  lines themselves are ``pe_gap`` (no donee split in PE).
+  deduction microcosm's CY2024 definition predates, switched off together.
+  This one joint repeal is compared with the sum of JCT's three charitable
+  lines (an adapter-derived claim); the three lines themselves are
+  ``pe_gap`` (neither PE deduction splits by the donee's purpose). So 22 of
+  the 25 lines have a world of their own and the charitable three share one.
 * ``medical``: medical_expense_deduction (microcosm)
 * ``qbid``: qualified_business_income_deduction (microcosm)
 * ``sehi``: self_employed_health_insurance_ald (microcosm)
@@ -84,16 +86,19 @@ neutralizes the same variable:
   tax and in the AMT, with realizations unchanged
 
 Checks before any row is written (each failure stops the run): the
-results hold every job of ``jobs()`` and no other, each with the label,
-reform and inputs ``jobs()`` gives it and a finish time; every job ran on
-one bundle; the baseline's CY2026 and CY2027 income_tax reproduce the
-totals the TPC and Tax Foundation families logged on us-6.2.1 to within a
-dollar; every
+results hold every job of ``jobs()`` and no other, each under its own key
+with the label, reform and inputs ``jobs()`` gives it and a finish time;
+every job carries the same bundle record; the baseline jobs' engine
+metadata agree wherever a variable is recorded twice; the baseline's
+CY2026 and CY2027 income_tax reproduce the totals the TPC and Tax
+Foundation families logged on us-6.2.1 to within a dollar; every
 neutralized variable sums to zero in its world in every year (has_qdiv_or_
-ltcg and amt_part_iii_required count zero; taxable Social Security equals
-gross in ``ss``); and PE current law ends the four OBBBA deductions after
-TY2028 as JCT does (both deduction lists carry them 2025-2028 and drop them
-from 2029, read back from the engine).
+ltcg and amt_part_iii_required count zero); taxable Social Security is
+within one part per million of gross in ``ss`` in every year; and PE
+current law ends the four OBBBA deductions after TY2028 as JCT does (both
+deduction lists carry them 2025-2028 and drop them from 2029, read back
+from the engine). The SALT cap and the credit-list memberships are read
+back and logged (``current_law``) but not checked against a value.
 
 Jobs: 24 worlds (current law and 23 neutralizations) x TY2025-2030 = 144,
 each one fresh simulation, on Modal (pipeline/campaign_us/modal_run.py),
@@ -287,9 +292,10 @@ STATUS = {
             "savers",
         )
     },
-    # the engine models the credits, but us-6.2.1 carries almost no
-    # qualified tuition expenses (microcosm#253): PE's value is kept, not
-    # compared
+    # the engine models the credits, but microcosm#253 reports that us-6.2.1
+    # carries almost no qualified tuition expenses: PE's value and its
+    # difference from JCT are kept for reference, and pe_gap keeps them out
+    # of the like-for-like assessment
     "tuition": "pe_gap",
     # same concept, built from several switches or a different account
     "charitable_sum": "constructed",
@@ -303,10 +309,14 @@ STATUS = {
     "cdcc": "concept_mismatch",
     **{k: "pe_gap" for k in NO_WORLD},
 }
-# PE-US 2.2.1, the us-6.2.1 pin, keeps the full saver's credit after TY2026;
-# JCT has none. PE-US main limits it to ABLE contributions from 2027
-# (policyengine-us#10590, merge 3fb8e8f672), so this is a gap in the pinned
-# release. Rows whose fiscal year reaches TY2027 are pe_gap.
+# JCT's line (elective deferrals and IRA contributions) prints 1.4 for
+# FY2026 and 0.3 for FY2027, then '---' for FY2028-2030, and JCT lists the
+# section 6433 Saver's Match separately as not quantified. From 2027
+# section 25B covers only ABLE contributions by the designated beneficiary,
+# which the line's label does not name. PE-US 2.2.1, the us-6.2.1 pin,
+# keeps the full credit after TY2026; PE-US main limits the base to ABLE
+# contributions from 2027 (policyengine-us#10590, merge 3fb8e8f672). Rows
+# whose fiscal year reaches TY2027 are pe_gap for the pinned release.
 SAVERS_LAST_TAX_YEAR = 2026
 # The microcosm target id of each line us-6.2.1 calibrated at its CY2024
 # JCX-48-24 value (populace-us-2024-spm-20260915).
@@ -471,8 +481,13 @@ def _check_jobs(results: dict) -> None:
     extra = sorted(set(results) - set(want))
     if missing or extra:
         raise RuntimeError(f"results vs jobs(): missing {missing}, extra {extra}")
+    bundle = results[next(iter(want))].get("bundle")
     for key, job in want.items():
         r = results[key]
+        if r.get("key") != key:
+            raise RuntimeError(f"{key}: saved under key {r.get('key')!r}")
+        if r.get("bundle") != bundle:
+            raise RuntimeError(f"{key}: bundle record differs from the first job's")
         inputs = [
             f"{n}={s['value']} {s['years']}" for n, s in job.get("inputs", {}).items()
         ]
@@ -543,18 +558,23 @@ def _check(results: dict) -> dict:
 
 
 def _metadata_records(results: dict) -> dict:
+    """Each variable's engine metadata from the baseline jobs, read in tax
+    year order; a variable recorded twice must agree, and the records come
+    out in ``METADATA`` order whatever the input order."""
     out = {}
-    for key, r in results.items():
-        if not key.startswith("baseline@"):
-            continue
-        for k in r["values"]:
+    for y in TAX_YEARS:
+        for k in results[f"baseline@{y}"]["values"]:
             if k.startswith("meta|"):
                 record = json.loads(k[len("meta|") :])
-                out[record["name"]] = record
+                seen = out.setdefault(record["name"], record)
+                if seen != record:
+                    raise RuntimeError(
+                        f"conflicting engine metadata for {record['name']}"
+                    )
     missing = sorted(set(METADATA) - set(out))
     if missing:
         raise RuntimeError(f"engine metadata missing for {missing}")
-    return out
+    return {name: out[name] for name in METADATA}
 
 
 def _calibration() -> dict[str, dict]:
@@ -617,12 +637,20 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
         "ptc_income_tax": _b(delta("ptc", 2026, "income_tax")),
         "ss_taxable": _b(v("ss", 2026, "tax_unit_taxable_social_security")),
         "ss_base_taxable": _b(v("baseline", 2026, "tax_unit_taxable_social_security")),
+        "ss_tolerance_ty2026": _b(
+            1e-6 * v("ss", 2026, "tax_unit_social_security_for_taxability")
+        ),
         "salt_cap_2026": f"{v('baseline', 2026, f'param|{SALT_CAP}.JOINT'):,.0f}",
         "salt_cap_2030": f"{v('baseline', 2030, f'param|{SALT_CAP}.JOINT'):,.0f}",
         "charitable_fy2026": _b(fy["charitable"][y0]),
+        "charitable_itemized_ty2026": _b(v("baseline", 2026, "charitable_deduction")),
+        "charitable_nonitemized_ty2026": _b(
+            v("baseline", 2026, "charitable_deduction_for_non_itemizers")
+        ),
         "hsa_ald_ty2026": _b(v("baseline", 2026, "health_savings_account_ald")),
         "aoc_ty2026": _b(v("baseline", 2026, "american_opportunity_credit")),
         "llc_ty2026": _b(v("baseline", 2026, "lifetime_learning_credit")),
+        "tuition_ty2026": _b(delta("tuition", 2026, LIABILITY)),
         "tips_ty2026": _b(v("baseline", 2026, "tip_income_deduction")),
         "vehicle_ty2026": _b(v("baseline", 2026, "auto_loan_interest_deduction")),
     }
@@ -638,7 +666,9 @@ def assemble(results: dict[str, dict]) -> tuple[list[dict], dict]:
         if world is None:
             value = None
             text = (
-                "no PE construction: PE has one charitable deduction and no donee split"
+                "no PE construction: PE's two charitable deductions are switched "
+                "off together for one joint comparison with the sum of the three "
+                "lines, and neither splits by the donee's purpose"
             )
         else:
 

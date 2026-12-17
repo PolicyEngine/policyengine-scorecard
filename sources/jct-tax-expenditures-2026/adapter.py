@@ -6,7 +6,7 @@ Input (raw/):
     x-56-26.pdf
         the report as published (45 pages), pinned by sha256 in source.json
     pages_layout.txt
-        ``pdftotext -layout`` (poppler 26.11.0) of the fifteen PDF pages the
+        ``pdftotext -layout`` (poppler 26.11.0) of the eighteen PDF pages the
         claims and notes cite, each under a ``=== PDF page N (printed page
         M) ===`` header; pinned by sha256. tests/test_jct_tax_expenditures.py
         re-extracts every page from the PDF and compares, where pdftotext is
@@ -14,9 +14,11 @@ Input (raw/):
 Output: data/externals/jct-tax-expenditures-2026.json
 
 Rows: 25 lines of Table 1 ("Tax Expenditure Estimates By Budget Function,
-Fiscal Years 2026 - 2030", printed pages 25-33, billions of dollars), the
-individual income tax lines PolicyEngine prices by repealing the provision
-alone (pipeline/campaign_us/jct_tax_expenditures.py). For each line: the
+Fiscal Years 2026 - 2030", printed pages 25-33, billions of dollars): 22
+individual income tax lines PolicyEngine prices one repeal at a time, and
+the three charitable lines, which it prices only together, as one joint
+repeal of its two charitable deductions
+(pipeline/campaign_us/jct_tax_expenditures.py). For each line: the
 Individuals cell of each fiscal year 2026-2030, and the printed "Total
 2026-30", which adds the Corporations cells where a line has any (here only
 the three charitable lines, so their totals carry taxpayer
@@ -29,9 +31,10 @@ totals: 143 published claims.
 Plus 6 adapter-derived claims, row_kind "sum_of_lines": the three
 charitable lines' Individuals cells added for each fiscal year, and their
 fifteen Individuals cells added for 2026-2030 (the printed charitable
-totals include corporations). They exist because PolicyEngine has one
-charitable deduction and no donee split; value_verbatim spells out the
-addition. 149 rows in all.
+totals include corporations). They exist because PolicyEngine's two
+charitable deductions (for itemizers and, from TY2026, non-itemizers) do
+not split by donee, so it compares one joint repeal of both with this sum;
+value_verbatim spells out the addition. 149 rows in all.
 
 Values are the verbatim cell x 1e9, computed in decimal arithmetic so
 59.1 becomes exactly 59,100,000,000. Periods are fiscal years, as printed.
@@ -51,6 +54,8 @@ QC (any failure raises):
      relies on (FY_t = 0.25 x TY_t-1 + 0.75 x TY_t)
   6. footnote [2]'s outlay effects parse for the five lines staged here
      that carry the [2] marker, and each is below the line's own value
+  7. each of those five printed outlay totals is within 0.2 of its five
+     fiscal years added, and below the line's printed total
 
 Run (stdlib only):
     python3 sources/jct-tax-expenditures-2026/adapter.py
@@ -348,7 +353,7 @@ def functions_of(text: dict[int, list[str]]) -> dict[str, str]:
 
 
 def parse() -> dict[str, dict]:
-    """Every line's cells, QC'd (checks 2-6)."""
+    """Every line's cells, QC'd (checks 2-7)."""
     text = pages()
     out = {}
     for key, (page, _, parent, printed) in LINES.items():
@@ -479,8 +484,10 @@ def tidy(parsed: dict[str, dict]) -> list[dict]:
     }
     note = (
         "Adapter-derived, not printed: the Individuals cells of the three "
-        "charitable lines added (decimal arithmetic). PolicyEngine has one "
-        "charitable deduction and no split by donee."
+        "charitable lines added (decimal arithmetic). PolicyEngine's two "
+        "charitable deductions (itemizers and, from TY2026, non-itemizers) "
+        "do not split by donee, so it compares one joint repeal of both with "
+        "this sum."
     )
     for i, year in enumerate(YEARS):
         cells = [parsed[k]["individuals"][i] for k in CHARITABLE]

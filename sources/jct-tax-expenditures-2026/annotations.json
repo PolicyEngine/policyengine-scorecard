@@ -74,8 +74,8 @@
     "tuition"
    ],
    "rows": "all",
-   "text": "pe_gap: PE-US models both credits, but current law pays {aoc_ty2026} of American Opportunity credit and {llc_ty2026} of Lifetime Learning credit in TY2026 (measured). microcosm#253 traces this to us-6.2.1 carrying almost no qualified tuition expenses. PE's value is kept for reference; pe_gap keeps it out of the like-for-like comparison.",
-   "basis": "GitHub issue PolicyEngine/microcosm#253; measured: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (toggles, tuition)"
+   "text": "pe_gap: PE-US models both credits, but in TY2026 the baseline's american_opportunity_credit totals {aoc_ty2026} and its lifetime_learning_credit {llc_ty2026} (measured). Those are the credits' computed amounts; removing both changes net liability by {tuition_ty2026} (measured). microcosm#253 attributes the low amounts to us-6.2.1 carrying almost no qualified tuition expenses; this run does not measure tuition. PE's value and its difference from JCT are shown for reference only: pe_gap keeps them out of the like-for-like comparison.",
+   "basis": "GitHub issue PolicyEngine/microcosm#253; measured: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (baseline_totals.american_opportunity_credit and lifetime_learning_credit, tax_year_te.tuition)"
   },
   {
    "id": "microcosm_1117_tips",
@@ -101,7 +101,7 @@
     "mortgage"
    ],
    "rows": "all",
-   "text": "microcosm#511 measures mortgage-interest dollars 25-30% hot against IRS SOI and JCX-48-24's CY2024 line. Against this report PE runs below JCT instead: JCT's line is $52.9B in FY2026 against $24.8B for CY2024 in JCX-48-24.",
+   "text": "microcosm#511 reports mortgage-interest dollars 25-30% hot against IRS SOI and JCX-48-24's CY2024 line; that is the issue's measurement, and this bundle's logged CY2024 fit is the one in the calibration note. Against this report PE runs below JCT instead: JCT's line is $52.9B in FY2026 against $24.8B for CY2024 in JCX-48-24.",
    "basis": "GitHub issue PolicyEngine/microcosm#511; sources/populace-reform-validation/raw/populace-us-2024-spm-20260915.json (jct.tax_expenditures.cy2024.deductible_mortgage_interest)"
   },
   {
@@ -112,6 +112,15 @@
    "rows": "all",
    "text": "microcosm#298 finds the QBI base below its targets and JCT; this run does not measure the base against them.",
    "basis": "GitHub issue PolicyEngine/microcosm#298"
+  },
+  {
+   "id": "sehi_long_term_care",
+   "lines": [
+    "sehi"
+   ],
+   "rows": "all",
+   "text": "JCT's line covers health insurance and long-term care insurance premiums of the self-employed (printed page 31). In PE-US 2.2.1 the deduction is the lesser of self-employment income and self_employed_health_insurance_premiums, which adds the person's health_insurance_premiums input. long_term_health_insurance_premiums, a separate input, is not part of it (in 2.2.1 only Ohio and Washington rules read it). Whether the data's health_insurance_premiums hold long-term care premiums is not verified.",
+   "basis": "policyengine-us 2.2.1 source (the PyPI wheel): variables/gov/irs/income/taxable_income/adjusted_gross_income/above_the_line_deductions/self_employed_health_insurance_ald_person.py, variables/household/expense/health/self_employed_health_insurance_premiums.py, health_insurance_premiums.py and long_term_health_insurance_premiums.py; sources/jct-tax-expenditures-2026/raw/pages_layout.txt, printed page 31"
   },
   {
    "id": "microcosm_579",
@@ -150,7 +159,7 @@
     "trad_ira"
    ],
    "rows": "all",
-   "text": "In PE-US 2.2.1 traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions) in every year, so this world also removes {ira_savers_loss} of saver's credit in TY2026 (measured), which is part of PE's number along with the deduction. On PE-US main the base is ABLE contributions only from 2027 (policyengine-us#10590), so from TY2027 this small part belongs to the pinned release.",
+   "text": "In PE-US 2.2.1 traditional_ira_contributions is also in the saver's credit base (gov.irs.credits.retirement_saving.qualified_retirement_savings_contributions) in every year, so in this world the savers_credit variable also falls, by {ira_savers_loss} in TY2026 (measured). That is the change in the credit's computed amount. The credit is non-refundable, and the run does not isolate how much of that change reaches liability, so it is not a separate tax effect. On PE-US main the base is ABLE contributions only from 2027 (policyengine-us#10590), so from TY2027 this part belongs to the pinned release.",
    "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (side_effects.trad_ira_savers_credit_change); GitHub pull request PolicyEngine/policyengine-us#10590, merge commit 3fb8e8f6723f7d0ca04055e94f86d264d4f1ae4f"
   },
   {
@@ -177,8 +186,8 @@
     "ptc"
    ],
    "rows": "all",
-   "text": "PE's measure on every line is the change in income_tax_excluding_ptc, which the engine defines as income_tax minus assigned_aca_ptc, because income_tax leaves out the premium tax credit (gov.irs.credits.refundable carries none). Here that is the credit at modeled take-up ({ptc_paid} paid of {ptc_eligible} eligible in TY2026, measured) plus the income_tax change ({ptc_income_tax}). JCT's line includes ${outlay_fy2026}B of outlays in FY2026 (footnote [2]).",
-   "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (engine_metadata: income_tax_excluding_ptc adds income_tax, subtracts assigned_aca_ptc)"
+   "text": "PE's measure on every line is the change in income_tax_excluding_ptc, which the engine defines as income_tax minus assigned_aca_ptc, because income_tax leaves out the premium tax credit (gov.irs.credits.refundable carries none). Here that is the assigned credit removed plus the income_tax change ({ptc_income_tax}). In TY2026 assigned_aca_ptc totals {ptc_paid} (measured): the gross modeled aca_ptc, {ptc_eligible} before assignment, times each unit's take-up flag. In PE-US 2.2.1 aca_ptc is paid only to filers, so the gross amount is conditional on filing too. JCT's line includes ${outlay_fy2026}B of outlays in FY2026 (footnote [2]).",
+   "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (engine_metadata: income_tax_excluding_ptc adds income_tax, subtracts assigned_aca_ptc; baseline_totals.aca_ptc and assigned_aca_ptc); policyengine-us 2.2.1 source (the PyPI wheel): variables/gov/aca/ptc/aca_ptc.py and assigned_aca_ptc.py"
   },
   {
    "id": "ptc_interaction",
@@ -190,8 +199,8 @@
     "trad_ira"
    ],
    "rows": "all",
-   "text": "Premium tax credit: removing this adjustment raises AGI, which sets the credit, so the repeal also changes assigned premium tax credit. PE's measure is income tax net of that credit in both worlds, as JCT's liabilities include refundable credits (footnote [2]); the credit's part of PE's value in this cell is {ptc_cut} (measured), and income_tax alone gives {income_tax_only}. JCT does not report the interaction separately.",
-   "basis": "measured: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (side_effects.assigned_aca_ptc_cut, side_effects.income_tax_change); sources/jct-tax-expenditures-2026/raw/pages_layout.txt, printed page 34, footnote [2]"
+   "text": "Premium tax credit: this repeal also changes assigned premium tax credit. In this cell the fall in assigned_aca_ptc is {ptc_cut} of PE's value (measured), and income_tax alone gives {income_tax_only}. The two parts are summed separately and add to PE's value to within $200 (finite precision). In PE-US 2.2.1 the credit is computed from modified AGI (aca_magi, built on adjusted_gross_income, which this adjustment enters), the benchmark premium, filing (tax_unit_is_filer) and take-up (takes_up_aca_if_eligible). The run records how much the credit changed, not which of these moved it, and the change can go either way: the traditional IRA world raises assigned credit in TY2025 and lowers it in TY2026. PE nets the credit in both worlds because JCT's liabilities include refundable portions (footnote [2]). JCT does not report the interaction separately.",
+   "basis": "measured: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (side_effects.assigned_aca_ptc_cut, side_effects.income_tax_change); policyengine-us 2.2.1 source (the PyPI wheel): variables/gov/aca/ptc/aca_ptc.py, assigned_aca_ptc.py, variables/gov/aca/eligibility/aca_magi.py, variables/gov/hhs/medicaid/income/medicaid_magi.py; sources/jct-tax-expenditures-2026/raw/pages_layout.txt, printed page 34, footnote [2]"
   },
   {
    "id": "eitc_ptc_filing",
@@ -199,7 +208,7 @@
     "eitc"
    ],
    "rows": "all",
-   "text": "{ptc_cut} of PE's value in this cell is premium tax credit that units lose when the EITC goes (measured). In PE-US 2.2.1 aca_ptc is paid only to filers (tax_unit_is_filer), and a refundable EITC or CTC is a reason to file while the premium tax credit itself is not. PE-US main counts taking up the credit as filing for it (policyengine-us#10140, merge 496691e43f, 2026-10-13, after this pin), so this part belongs to the pinned release. On income_tax alone PE's value is {income_tax_only}.",
+   "text": "Of PE's value in this cell, {ptc_cut} is a fall in assigned premium tax credit when the EITC goes (measured), and income_tax alone gives {income_tax_only}. The run does not record which units stop filing or how their income moves. The cited 2.2.1 code gives one channel: aca_ptc is paid only to filers (tax_unit_is_filer), and eligibility for the EITC or refundable CTC is a reason to file while the premium tax credit itself is not, so a unit that files only for the EITC loses the credit with it. PE-US main counts taking up the credit as filing for it (policyengine-us#10140, merge 496691e43f, 2026-10-13, after this pin). This run has no counterpart on main, so it does not show how much of this part remains there.",
    "basis": "GitHub pull request PolicyEngine/policyengine-us#10140, merge commit 496691e43ff1690aed942d4be3441d86b63972c4; policyengine-us 2.2.1 source (the PyPI wheel): variables/gov/aca/ptc/aca_ptc.py, variables/gov/irs/tax_unit_is_filer.py, variables/gov/irs/eligible_for_refundable_credits.py; measured: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (side_effects.assigned_aca_ptc_cut)"
   },
   {
@@ -228,8 +237,8 @@
     "medical"
    ],
    "rows": "all",
-   "text": "JCT's line covers medical and long-term care expenses (printed page 31). PE's deduction applies the AGI floor to itemized_medical_expenses, which adds medical_expense_health_insurance_premiums and other_medical_expenses. Long-term care has no input of its own, so it counts only as far as the data's other medical expenses hold it.",
-   "basis": "policyengine-us 2.2.1 source (the PyPI wheel): variables/gov/irs/income/taxable_income/deductions/itemizing/medical_expense_deduction.py and itemized_medical_expenses.py; sources/jct-tax-expenditures-2026/raw/pages_layout.txt, printed page 31"
+   "text": "JCT's line covers medical and long-term care expenses (printed page 31). PE's deduction applies the AGI floor to itemized_medical_expenses, which adds medical_expense_health_insurance_premiums and other_medical_expenses. long_term_health_insurance_premiums, a separate input, is not among them, and long-term care services have no input of their own, so long-term care counts only as far as those two inputs hold it. That is not verified.",
+   "basis": "policyengine-us 2.2.1 source (the PyPI wheel): variables/gov/irs/income/taxable_income/deductions/itemizing/medical_expense_deduction.py and itemized_medical_expenses.py, variables/household/expense/health/long_term_health_insurance_premiums.py; sources/jct-tax-expenditures-2026/raw/pages_layout.txt, printed page 31"
   },
   {
    "id": "ss_construction",
@@ -237,8 +246,8 @@
     "ss"
    ],
    "rows": "all",
-   "text": "PE construction: taxability thresholds at -1e12 and the 85% cap at 100% make every benefit in tax_unit_social_security_for_taxability (OASDI and tier 1 railroad retirement) taxable: {ss_taxable} in TY2026, against {ss_base_taxable} under current law. The run checks taxable = gross in every year.",
-   "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (engine_metadata, toggles)"
+   "text": "PE construction: taxability thresholds at -1e12 and the 85% cap at 100% make every benefit in tax_unit_social_security_for_taxability (OASDI and tier 1 railroad retirement) taxable: {ss_taxable} in TY2026, against {ss_base_taxable} under current law. The run stops unless taxable is within one part per million of gross in every year (about {ss_tolerance_ty2026} in TY2026). In this run the two agree exactly in all six years.",
+   "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (engine_metadata, toggles, jobs ss@2025-2030)"
   },
   {
    "id": "reduced_rates_construction",
@@ -275,8 +284,8 @@
     "charitable_other"
    ],
    "rows": "all",
-   "text": "No PE construction: PE has one charitable deduction (charitable_deduction, from cash and non-cash donations) and no split by the donee's purpose (Table 1's education, health and other lines). Its gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. The three lines are compared as a sum (the sum-of-lines row: PE {charitable_fy2026} in FY2026).",
-   "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (engine_metadata: charitable_deduction); GitHub pull request PolicyEngine/policyengine-us#10192, merge commit 6983b160fa"
+   "text": "No PE construction: PE has two charitable deductions, charitable_deduction for itemizers ({charitable_itemized_ty2026} in TY2026) and charitable_deduction_for_non_itemizers from TY2026 ({charitable_nonitemized_ty2026}; both measured). Neither splits by the donee's purpose (Table 1's education, health and other lines). Their gift inputs split only by the recipient's percentage-limit class, more finely on PE-US main (policyengine-us#10192) than in 2.2.1. PE switches both off together for one joint comparison with the sum of the three lines (the sum-of-lines row: PE {charitable_fy2026} in FY2026).",
+   "basis": "engine metadata recorded at runtime: pipeline/campaign_us/runs/jct_tax_expenditures__us-6.2.1.json (engine_metadata: charitable_deduction, charitable_deduction_for_non_itemizers; baseline_totals); GitHub pull request PolicyEngine/policyengine-us#10192, merge commit 6983b160fa"
   },
   {
    "id": "charitable_corporate_total",
