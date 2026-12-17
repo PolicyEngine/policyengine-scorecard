@@ -75,7 +75,8 @@ neutralizes the same variable:
   .main.<status> and .separate_cohabitating -> -1e12, and
   rate.additional.benefit_cap 0.85 -> 1, so every benefit counted in
   tax_unit_social_security_for_taxability (OASDI and tier 1 railroad
-  retirement) is taxable; the run checks taxable = gross
+  retirement) is taxable; the run checks that taxable is within one part
+  per million of gross
 * ``addl_std``: additional_standard_deduction
 * ``tuition``: american_opportunity_credit and lifetime_learning_credit
   (the refundable and non-refundable AOC both derive from the first)
