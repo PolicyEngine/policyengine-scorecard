@@ -1,3 +1,10 @@
+import {
+  periodLabel,
+  publicationKey,
+  publicationPeriods,
+  publicationRows,
+  type PublicationFilter,
+} from "../publications";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Label, Switch } from "@policyengine/ui-kit/primitives";
 import type {
@@ -161,7 +168,11 @@ export function ReformValidationView({
   country,
   claim,
   onClaimChange,
+  document,
+  onDocumentChange,
 }: {
+  document: PublicationFilter;
+  onDocumentChange: (filter: PublicationFilter) => void;
   feed: PopulationsFeed;
   /** Owned by the country selector — this view scopes to it (issue #42). */
   country: Country;
@@ -183,7 +194,7 @@ export function ReformValidationView({
     () => (feed.event_archives ?? []).filter((archive) => archive.country === country),
     [feed, country],
   );
-  const selectedArchive = archives.find((archive) => archive.fiscal_event === fiscalEvent);
+  const selectedArchive = document.publication ? undefined : archives.find((archive) => archive.fiscal_event === fiscalEvent);
   useEffect(() => {
     setArchiveError(null);
     if (!selectedArchive) return;
@@ -254,8 +265,33 @@ export function ReformValidationView({
     },
     [feed, country, archives],
   );
+  // Only the initial feed can be reopened by publication alone. Archived
+  // events still use their existing picker and on-demand loading path.
+  const publications = useMemo(() => {
+    const titles = new Map<string, string>();
+    for (const row of feed.rows) {
+      if (countryOf(row) === country && row.publication_title)
+        titles.set(publicationKey(row), row.publication_title);
+    }
+    return [...titles].sort(([, a], [, b]) => a.localeCompare(b));
+  }, [feed, country]);
+  const report = useMemo(
+    () => publicationRows(inCountry, { publication: document.publication }),
+    [inCountry, document.publication],
+  );
+  const periods = useMemo(() => publicationPeriods(report), [report]);
+  const title = document.publication && report[0]?.publication_title;
+  const pickDocument = (filter: PublicationFilter) => {
+    onClaimChange(null);
+    onDocumentChange(filter);
+    setFiscalEvent("all");
+    setSource("all");
+    setStatus("all");
+    setBenchmarkClass("all");
+    setReleasesOnly(false);
+  };
   const rows = useMemo(
-    () =>
+    () => document.publication ? publicationRows(report, document) :
       filterRows(inCountry, {
         source,
         status,
@@ -263,7 +299,7 @@ export function ReformValidationView({
         fiscalEvent,
         benchmarkClass,
       }),
-    [inCountry, source, status, releasesOnly, fiscalEvent, benchmarkClass],
+    [inCountry, source, status, releasesOnly, fiscalEvent, benchmarkClass, document, report],
   );
 
   // A claim that arrives from the address bar (a deep link, back/forward)
@@ -281,6 +317,7 @@ export function ReformValidationView({
     if (claim === null || claim === revealed.current) return;
     const row = inCountry.find((r) => r.claim_id === claim);
     if (row && !rows.includes(row)) {
+      if (document.publication) onDocumentChange({});
       setSource("all");
       setStatus("all");
       setReleasesOnly(false);
@@ -292,13 +329,24 @@ export function ReformValidationView({
     revealed.current = claim;
     openRow.current?.scrollIntoView({ block: "center" });
     openRow.current?.focus({ preventScroll: true });
-  }, [claim, inCountry, rows, fiscalEvent]);
+  }, [claim, inCountry, rows, fiscalEvent, document, onDocumentChange]);
 
   const th = "px-3 py-2 font-medium";
   const peLabel = country === "BE" ? "Axiom" : "PolicyEngine";
 
   return (
     <div className="space-y-4">
+      {document.publication ? (
+        <section aria-live="polite">
+          <h2 className="text-xl font-semibold">{title || "Publication unavailable"}</h2>
+          {title && (
+            <p className="mt-1 text-sm text-muted-foreground">
+              {rows.length.toLocaleString()} claims · {rows.filter(r => r.latest.value !== null && r.latest.status_effective !== "concept_mismatch").length.toLocaleString()} with a {peLabel} value excluding concept mismatches.
+              {" "}Open a row for sources, annual figures where available and methods.
+            </p>
+          )}
+        </section>
+      ) : (
       <Summary
         figures={[
           {
@@ -342,8 +390,9 @@ export function ReformValidationView({
           />
         </details>
       </Summary>
+      )}
 
-      {archives.length > 0 && (
+      {!document.publication && archives.length > 0 && (
         <p className="text-sm text-muted-foreground" role="status">
           {archiveError ? (
             <>Could not load the selected event&apos;s scores ({archiveError}). Select another event and return to retry.</>
@@ -358,7 +407,33 @@ export function ReformValidationView({
       <TableCard
         toolbar={
           <>
-            <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-muted-foreground">
+                Publication
+                <select
+                  className="h-9 w-full min-w-0 truncate rounded-md border border-input bg-background px-2 text-sm text-foreground"
+                  value={document.publication ?? ""}
+                  onChange={e => pickDocument(e.target.value ? { publication: e.target.value } : {})}
+                >
+                  <option value="">All publications</option>
+                  {document.publication && !title && <option value={document.publication}>Unavailable</option>}
+                  {publications.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                </select>
+              </label>
+              {title && (
+                <LabeledSelect
+                  label="Period"
+                  value={document.period ?? "all"}
+                  onChange={value => pickDocument({ publication: document.publication, period: value === "all" ? undefined : value })}
+                  options={[
+                    { value: "all", label: "All periods" },
+                    ...periods.map(([value, label]) => ({ value, label })),
+                  ]}
+                />
+              )}
+            </div>
+            {!document.publication && <>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 md:grid-cols-4">
               <LabeledSelect
                 label="Source"
                 value={source}
@@ -430,6 +505,7 @@ export function ReformValidationView({
                 {rows.length.toLocaleString()} claims shown
               </span>
             </div>
+            </>}
           </>
         }
       >
@@ -477,7 +553,7 @@ export function ReformValidationView({
                   }}
                 >
                   <td className="px-3 py-2">
-                    <span className="line-clamp-2 block max-w-xs lg:max-w-sm">
+                    <span className={document.publication ? "block min-w-56 max-w-md" : "line-clamp-2 block max-w-xs lg:max-w-sm"}>
                       {r.url ? (
                         <a
                           className="underline decoration-muted-foreground/50 underline-offset-2 hover:decoration-foreground"
@@ -503,7 +579,7 @@ export function ReformValidationView({
                   </td>
                   <td className="fig px-3 py-2 text-xs text-muted-foreground">
                     <span className="block max-w-40">
-                      {r.window || windowFromPeriod(r)}
+                      {r.window || periodLabel(r)}
                     </span>
                   </td>
                   <td className="fig whitespace-nowrap px-3 py-2 text-right">
@@ -541,7 +617,7 @@ export function ReformValidationView({
                   </td>
                 </tr>
                 {claim === r.claim_id && (
-                  <RowDetail row={r} path={yearPath(r, inCountry)} peLabel={peLabel} />
+                  <RowDetail row={r} path={yearPath(r, report)} peLabel={peLabel} />
                 )}
               </Fragment>
             ))}
@@ -695,7 +771,7 @@ function RowDetail({
                     {path.map((year) => (
                       <tr key={year.claim_id} className="border-t border-border">
                         <td className="fig py-1 pr-3">
-                          {year.window || windowFromPeriod(year)}
+                          {year.window || periodLabel(year)}
                         </td>
                         <td className="fig py-1 pr-3 text-right">
                           {fmtYear(year.external_value, year.value_kind, scale)}
@@ -739,13 +815,6 @@ function RowDetail({
       </td>
     </tr>
   );
-}
-
-function windowFromPeriod(r: PopulationRow): string {
-  if (r.time_basis === "fiscal_year" && r.conditions.fy)
-    return `FY${r.conditions.fy}`;
-  const basis = r.time_basis === "fiscal_year" ? "FY" : "";
-  return `${basis}${r.period}`;
 }
 
 // Currency follows value_kind, never a $ default: GBP and NZD rows use
