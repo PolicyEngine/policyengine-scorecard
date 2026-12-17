@@ -322,8 +322,8 @@
    "mode": 2,
    "stage": "computed",
    "running": false,
-   "updated": "2026-12-04",
-   "note": "102 of 765 claims computed \u2014 765 claims: OBBBA conv/dyn revenue + provision-level TCJA permanence + tariff tracker (July-2026 vintage) + CTC expansion options (Dec. 2026 vintage: conventional revenue 2027-2036 and 2036 distribution); state/district Datawrapper CSVs pending follow-up fetch"
+   "updated": "2026-12-15",
+   "note": "136 of 799 claims computed \u2014 799 claims: OBBBA conv/dyn revenue + provision-level TCJA permanence + tariff tracker (July-2026 vintage) + CTC expansion options and childless EITC options (Dec. 2026 vintage: conventional revenue 2027-2036 and 2036 distribution); state/district Datawrapper CSVs pending follow-up fetch"
   },
   {
    "id": "budget-lab-scores",

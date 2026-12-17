@@ -13,9 +13,11 @@ US families attach from sources/campaign-20260802/us, and their us-6.2.1
 recompute from sources/campaign-20261006/us (pipeline/campaign_us/). Families
 added after that recompute stage in their own campaign directory on the same
 bundle: sources/campaign-20261204/us holds the Tax Foundation CTC-expansion
-counterparts (pipeline/campaign_us/tf_ctc_expansion.py), and
+counterparts (pipeline/campaign_us/tf_ctc_expansion.py),
 sources/campaign-20261210/us the CBO budget-option counterparts
-(pipeline/campaign_us/cbo_budget_options.py). UK families
+(pipeline/campaign_us/cbo_budget_options.py) and
+sources/campaign-20261215/us the Tax Foundation childless-EITC ones
+(pipeline/campaign_us/tf_arpa_eitc.py). UK families
 attach from sources/campaign-20260802/uk_resolved — the DERIVED staging
 produce_campaign_uk builds from the frozen uk/ archive by resolving
 each row to a claim_id against the ingested UK claims (today:
@@ -57,7 +59,7 @@ from pathlib import Path
 
 from .db import EXHIBITS_SQL, RESULTS_SQL, ScorecardDB
 from .ingest_cbo_budget_options import BUDGET_OPTION_REFORMS
-from .ingest_tax_foundation import CTC_EXPANSION_REFORMS
+from .ingest_tax_foundation import OPTION_REFORMS
 from .models import BASELINE, ComparisonStatus, PEResult
 
 REPO = Path(__file__).resolve().parent.parent
@@ -76,6 +78,9 @@ STAGED_US_20261204 = REPO / "sources" / "campaign-20261204" / "us"
 # The CBO budget options of 2026-12-10 (publication 62259), same bundle
 # (pipeline/campaign_us/cbo_budget_options.py).
 STAGED_US_20261210 = REPO / "sources" / "campaign-20261210" / "us"
+# The Tax Foundation childless-EITC options of 2026-12-15, same bundle
+# (pipeline/campaign_us/tf_arpa_eitc.py).
+STAGED_US_20261215 = REPO / "sources" / "campaign-20261215" / "us"
 
 _CURRENT_LAW_KEY = BASELINE.baseline_key()
 
@@ -136,14 +141,14 @@ def _normalize(family: str, match: dict) -> tuple[dict, str | None]:
     elif family == "pwbm":
         pass
     elif family == "tf":
-        # Tax Foundation's CTC-expansion options share their conditions
-        # (one table, six worlds): the descriptor names the option by Tax
-        # Foundation's row label, which ingest_tax_foundation keys each
-        # option's policy on.
+        # Tax Foundation's CTC- and EITC-expansion options share their
+        # conditions within a piece (one table, several worlds): the
+        # descriptor names the option by Tax Foundation's row label, which
+        # ingest_tax_foundation keys each option's policy on.
         label = cond.pop("option")
-        if label not in CTC_EXPANSION_REFORMS:
+        if label not in OPTION_REFORMS:
             raise ValueError(f"tf: unknown option {label!r}")
-        reform_policy = CTC_EXPANSION_REFORMS[label]
+        reform_policy = OPTION_REFORMS[label]
     else:
         raise ValueError(f"no normalizer for family {family!r}")
     return cond, reform_policy
