@@ -371,6 +371,81 @@ def test_release_label():
     )
 
 
+@pytest.fixture(scope="module")
+def analysis_rows(tmp_path_factory):
+    directory = tmp_path_factory.mktemp("analysis")
+    db_path = directory / "test.db"
+    db = ScorecardDB(db_path)
+    for compared in (True, False):
+        key = "comparison" if compared else "context"
+        score = _claim(
+            "cbo",
+            key,
+            100.0,
+            conditions={
+                "analysis": "us/2025-supplemental-poverty-measure",
+                "analysis_claim": key,
+                "geography": "US",
+            },
+        )
+        score = replace(
+            score, publication={**score.publication, "registry": "analysis_comparables"}
+        )
+        db.upsert_scores([score])
+        results = []
+        for year in (2025, 2026):
+            result = _result(
+                score.claim_id(),
+                95.0,
+                f"{year} CPS ASEC public-use file, March release",
+                f"{year}-10-01",
+                status=ComparisonStatus.COMPARABLE
+                if compared
+                else ComparisonStatus.CONCEPT_MISMATCH,
+            )
+            results.append(
+                replace(
+                    result,
+                    pe_construction=json.dumps(
+                        {"compared": compared, "estimate": "test_estimate"}
+                    ),
+                )
+            )
+        db.add_results(results)
+    db.close()
+    path = directory / "populations.json"
+    export(db_path, path, built="2026-10-21")
+    return json.loads(path.read_text())["rows"]
+
+
+def test_only_compared_analysis_results_export_gaps(analysis_rows):
+    assert {r["conditions"]["analysis_claim"] for r in analysis_rows} == {
+        "comparison",
+        "context",
+    }
+    for row in analysis_rows:
+        latest = row["latest"]
+        for result in [*row["results"], latest]:
+            assert result["compared"] is json.loads(result["construction"])["compared"]
+        if row["conditions"]["analysis_claim"] == "comparison":
+            assert latest["compared"] is True
+            assert {"ratio", "delta"} <= latest.keys()
+        else:
+            assert latest["status"] == "concept_mismatch"
+            assert latest["compared"] is False
+            assert latest["value"] == 95.0
+            assert json.loads(latest["construction"])["estimate"] == "test_estimate"
+            assert not {"ratio", "delta"} & latest.keys()
+
+
+def test_spm_releases_use_the_complete_bundle_identifier(analysis_rows):
+    for row in analysis_rows:
+        assert len(row["results"]) == 2
+        for result in [*row["results"], row["latest"]]:
+            assert result["release"] == result["data_bundle"]
+            assert "CPS ASEC public-use file" in result["release"]
+
+
 @pytest.mark.skipif(not COMMITTED_DB.exists(), reason="no committed DB")
 def test_integration_committed_db(tmp_path):
     stats = export(COMMITTED_DB, out_path=tmp_path / "p.json", built="2026-08-05")

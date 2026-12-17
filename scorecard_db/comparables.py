@@ -56,6 +56,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import signs
+from .harvest import parse_window
 from .models import ComparisonStatus, Metric, TimeBasis, UnitConcept
 
 REPO = Path(__file__).resolve().parent.parent
@@ -139,7 +140,14 @@ OPEN_FINDERS = ("open_search", "academic")
 BANNED_SOURCES = ("open_search", "academic", "policyengine")
 # Everything that makes a claim and an estimate the same quantity.
 IDENTITY_FIELDS = ("metric", "unit_concept", "period", "time_basis", "world")
-IDENTITY_CONDITIONS = ("basis", "program", "prices", "price_base")
+IDENTITY_CONDITIONS = (
+    "basis",
+    "program",
+    "prices",
+    "price_base",
+    "window",
+    "window_kind",
+)
 # conditions.prices: the price base of a money figure. Absent means cash
 # (nominal); a figure in a base year's prices is "real", and a producer that
 # does not say is "unstated", which is never the same quantity as an estimate.
@@ -148,7 +156,15 @@ PRICE_BASES = ("cash", "real", "unstated")
 
 def _condition(row: dict, f: str):
     value = (row.get("conditions") or {}).get(f)
-    return "cash" if f == "prices" and value is None else value
+    if f == "prices" and value is None:
+        return "cash"
+    if f == "window" and isinstance(value, str):
+        try:
+            return parse_window(value)
+        except ValueError:
+            # _check_identity reports the invalid window separately.
+            return value
+    return value
 
 
 # What makes a policyengine.org entry publish an estimate, and when it may say
@@ -823,7 +839,40 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
         )
     elif prices != "real" and price_base is not None:
         errors.append(f"{where}: conditions.price_base is only for real prices")
+    window = conditions.get("window")
+    kind = conditions.get("window_kind")
     fy = conditions.get("fy")
+    value_kind = row.get("value_kind")
+    if window is not None or kind is not None or value_kind == "cumulative":
+        time_basis = row.get("time_basis")
+        if time_basis not in (TimeBasis.ANNUAL.value, TimeBasis.FISCAL_YEAR.value):
+            errors.append(
+                f"{where}: a multi-year window has annual or fiscal_year time_basis"
+            )
+        if fy is not None:
+            errors.append(f"{where}: conditions.fy cannot describe a multi-year window")
+        try:
+            _, end = parse_window(window or "")
+        except ValueError:
+            errors.append(f"{where}: conditions.window must name a multi-year window")
+        else:
+            if row.get("period") != end:
+                errors.append(f"{where}: period must equal the window end year {end}")
+            if (
+                window.strip().startswith("FY")
+                and time_basis != TimeBasis.FISCAL_YEAR.value
+            ):
+                errors.append(f"{where}: an FY window has time_basis fiscal_year")
+        if kind not in ("total", "annual_average"):
+            errors.append(
+                f"{where}: conditions.window_kind must be total or annual_average"
+            )
+        if value_kind == "cumulative" and kind != "total":
+            errors.append(
+                f"{where}: a cumulative claim has conditions.window_kind total"
+            )
+        if kind == "total" and value_kind not in (None, "cumulative"):
+            errors.append(f"{where}: a window total has value_kind cumulative")
     if fy is not None:
         end = _fiscal_end_year(fy)
         if end is None:
@@ -896,10 +945,16 @@ def _same_quantity(claim: dict, estimate: dict) -> bool:
 
 
 def _near(claim: dict, estimate: dict) -> bool:
-    """An estimate is near a claim when it is for the same period and, where the
-    claim names them, the same metric and unit: a claim on a published
-    quantity is either compared or set beside it with a stated mismatch."""
-    if claim.get("period") != estimate.get("period"):
+    """Near figures share a period and any named metric and unit."""
+    window = _condition(claim, "window")
+    if claim.get("period") != estimate.get("period") or window != _condition(
+        estimate, "window"
+    ):
+        return False
+    if window is not None and (
+        claim.get("time_basis") != estimate.get("time_basis")
+        or _condition(claim, "window_kind") != _condition(estimate, "window_kind")
+    ):
         return False
     for f in ("metric", "unit_concept"):
         if claim.get(f) is not None and claim.get(f) != estimate.get(f):
@@ -1033,7 +1088,11 @@ def validate(
         current = estimates.get(key)
         if current is None:
             errors.append(f"{where}: key {e.get('key')!r} is not a current estimate's")
-        elif not _same_quantity(e, current):
+        elif (
+            _string_map(e.get("conditions"))
+            and _string_map(current.get("conditions"))
+            and not _same_quantity(e, current)
+        ):
             errors.append(
                 f"{where}: history must describe the current estimate's quantity"
             )
@@ -1636,6 +1695,11 @@ def validate(
                         f"{where}: {key} is compared across worlds, so it is constructed, "
                         f"not {status}"
                     )
+            elif status == "pending":
+                if key not in must_annotate:
+                    errors.append(
+                        f"{where}: an uncompared pending claim needs a nearest estimate"
+                    )
             elif status not in MISMATCH_STATUSES:
                 errors.append(
                     f"{where}: {key} is not compared, so its status is one of {MISMATCH_STATUSES}"
@@ -1653,7 +1717,7 @@ def validate(
         if key not in annotated:
             errors.append(
                 f"{name}: claim {key} sits beside its nearest estimate uncompared, so an "
-                f"annotation with status {' or '.join(MISMATCH_STATUSES)} must say why"
+                f"annotation with status {' or '.join(MISMATCH_STATUSES)} or pending must say why"
             )
 
     # the gate ------------------------------------------------------------------------
@@ -1684,8 +1748,7 @@ def _gap_errors(record: AnalysisRecord, policy: dict) -> list[str]:
 
 
 def evaluate(record: AnalysisRecord, policy: dict | None = None) -> list[dict]:
-    """One row per staged claim: the comparison and its gap, or its nearest
-    estimate and that gap for information. Assumes a valid record."""
+    """One row per staged claim. Only a formal comparison has a gap."""
     policy = policy or load_policy()
     threshold = policy["gap_threshold"]
     country = record.analysis["country"]
@@ -1705,7 +1768,6 @@ def evaluate(record: AnalysisRecord, policy: dict | None = None) -> list[dict]:
             "nearest": c.get("nearest_estimate"),
             "relation": None,
             "gap": None,
-            "nearest_gap": None,
             "over": False,
             "sign_disagrees": False,
             "range_group": (c.get("conditions") or {}).get("range_group")
@@ -1740,9 +1802,6 @@ def evaluate(record: AnalysisRecord, policy: dict | None = None) -> list[dict]:
             )
         elif row["nearest"] and c.get("metric") is not None:
             row["relation"] = relation
-            row["nearest_gap"] = relative_gap(
-                estimates[row["nearest"]]["value"], c["value"], relation
-            )
         rows.append(row)
 
     # A range is over only when the estimate lies outside it by more than the
@@ -1852,6 +1911,16 @@ def _comparisons(record: AnalysisRecord, rows: list[dict]) -> list[dict]:
         c = claims[row["key"]]
         est = estimates.get(row["estimate"]) if row["estimate"] else None
         conditions = c.get("conditions") or {}
+        window = {}
+        if "window" in conditions:
+            start, end = parse_window(conditions["window"])
+            window = {
+                "window": conditions["window"],
+                "window_kind": conditions["window_kind"],
+                "period_start": start,
+                "period_end": end,
+                "time_basis": c["time_basis"],
+            }
         out.append(
             {
                 "claim": c["key"],
@@ -1865,6 +1934,7 @@ def _comparisons(record: AnalysisRecord, rows: list[dict]) -> list[dict]:
                 "basis": conditions.get("basis"),
                 "program": conditions.get("program"),
                 "period": c["period"],
+                **window,
                 "fy": conditions.get("fy"),
                 "value_kind": c["value_kind"],
                 "range_group": row["range_group"],
@@ -1883,8 +1953,7 @@ def _comparisons(record: AnalysisRecord, rows: list[dict]) -> list[dict]:
                 "nearest_pe_value": estimates[row["nearest"]]["value"]
                 if row["nearest"]
                 else None,
-                "nearest_gap": _round(row["nearest_gap"]),
-                "status": row["status"],
+                "status": row["status"] or ComparisonStatus.CONCEPT_MISMATCH.value,
                 "cause": causes.get(row["annotation"]),
                 "pe_missing": c.get("pe_missing"),
             }

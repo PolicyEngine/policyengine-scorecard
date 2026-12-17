@@ -44,7 +44,7 @@ from pathlib import Path
 from . import comparables as cmp
 from .baselines import BASELINES
 from .db import LANE_SQL, RESULTS_SQL, SCORES_SQL, ScorecardDB
-from .harvest import REPO, finish, policy_ref, with_baseline_condition
+from .harvest import REPO, finish, parse_window, policy_ref, with_baseline_condition
 from .models import (
     CURRENT_LAW_DESCRIPTOR,
     ComparisonStatus,
@@ -194,11 +194,20 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
             }
             if not row["estimate"] and not row["nearest"]:
                 publication["publish_without_result"] = True
+            period_start = period_end = None
+            window = conditions.get("window")
+            if window is not None:
+                publication["window"] = window
+                period_start, period_end = parse_window(window)
+                # Keep the public claim ID stable across equivalent spellings.
+                conditions["window"] = f"{period_start:04d}-{period_end:04d}"
             score = ExternalScore(
                 source=c["source"],
                 metric=Metric(c["metric"]),
                 unit_concept=UnitConcept(c["unit_concept"]),
                 period=c["period"],
+                period_start=period_start,
+                period_end=period_end,
                 time_basis=TimeBasis(c["time_basis"]),
                 value=float(c["value"]),
                 conditions=conditions,
@@ -227,15 +236,16 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
             if note:
                 annotations.append(f"{note['id']}: {note['cause']}")
                 if status == "pending":
-                    # pending is a state of the explanation, not of the
-                    # comparison: the comparison keeps its own status
-                    status = (
-                        ComparisonStatus.CONSTRUCTED.value
-                        if c["world"] != est["world"]
-                        else ComparisonStatus.COMPARABLE.value
-                    )
+                    # The index keeps the pending promotion hold. The
+                    # database describes the pairing itself.
+                    if not row["estimate"]:
+                        status = ComparisonStatus.CONCEPT_MISMATCH.value
+                    elif c["world"] != est["world"]:
+                        status = ComparisonStatus.CONSTRUCTED.value
+                    else:
+                        status = ComparisonStatus.COMPARABLE.value
                     annotations.append(
-                        f"gap unexplained, tracked at {note['tracking_issue']}"
+                        f"difference unresolved, tracked at {note['tracking_issue']}"
                     )
             world_baseline = a["worlds"].get(est["world"], {}).get("baseline")
             executed = _baseline_descriptor(world_baseline) or CURRENT_LAW_DESCRIPTOR
