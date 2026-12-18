@@ -123,6 +123,95 @@ def _result(
 
 
 @pytest.fixture()
+def memory_db(monkeypatch):
+    db = ScorecardDB(":memory:")
+    monkeypatch.setattr("scorecard_db.export_populations.ScorecardDB", lambda path: db)
+    monkeypatch.setattr("scorecard_db.export_populations.uk_measures", dict)
+    return db
+
+
+@pytest.mark.parametrize(("bundle", "expected"), [("buildo-a", 0), ("buildo-b", 1)])
+def test_release_counts_use_distinct_bundles(memory_db, tmp_path, bundle, expected):
+    # Two histories of length two. Even distinct bundles can share a release label.
+    claim = replace(
+        _claim("cbo", "rerun", 100),
+        publication={"registry": "analysis_comparables"},
+    )
+    archived = replace(
+        _claim(
+            "obr_pmd", "event", 100, conditions={"country": "UK", "fiscal_event": "x"}
+        ),
+        publication={"registry": PMD_REGISTRY},
+    )
+    memory_db.upsert_scores([claim, archived])
+    memory_db.add_results(
+        [
+            replace(
+                _result(claim.claim_id(), 85, "buildo-a", "2026-10-19"),
+                run_id="analysis:old",
+                pe_construction='{"compared":true,"superseded_on":"2026-10-20"}',
+            ),
+            replace(
+                _result(claim.claim_id(), 95, bundle, "2026-10-20"),
+                run_id="analysis:current",
+                pe_construction='{"compared":true}',
+            ),
+            _result(archived.claim_id(), 85, "buildo-a", "2026-10-19"),
+            _result(archived.claim_id(), 95, bundle, "2026-10-20"),
+        ]
+    )
+
+    out = tmp_path / "populations.json"
+    stats = export(memory_db.path, out)
+    payload = json.loads(out.read_text())
+    summary = payload["summary"]
+    assert (
+        stats["multi_release_claims"] == summary["multi_release_claims"] == 2 * expected
+    )
+    assert summary["by_country"]["US"]["multi_release_claims"] == expected
+    assert summary["by_country"]["UK"]["multi_release_claims"] == expected
+    assert payload["event_archives"][0]["multi_release_claims"] == expected
+    assert [len(row["results"]) for row in _all_rows(payload, tmp_path)] == [2, 2]
+
+
+def test_urban_alias_keeps_analysis_claims_outside_the_grid(memory_db, tmp_path):
+    grid = _claim("urban_sotsn", "grid", 100)
+    analysis = replace(
+        _claim("urban_sotsn", "analysis", 100, conditions={"analysis": "us/example"}),
+        publication={"registry": "analysis_comparables"},
+    )
+    pending = replace(
+        analysis,
+        conditions={**analysis.conditions, "analysis_claim": "pending"},
+        publication={**analysis.publication, "publish_without_result": True},
+    )
+    memory_db.upsert_scores([grid, analysis, pending])
+    memory_db.add_results(
+        [
+            replace(
+                _result(grid.claim_id(), 90, "B", "2026-10-19"),
+                run_id="platform-grid-2024",
+            ),
+            replace(
+                _result(analysis.claim_id(), 95, "B", "2026-10-20"),
+                run_id="analysis:example",
+                pe_construction='{"compared":true}',
+            ),
+        ]
+    )
+
+    out = tmp_path / "populations.json"
+    export(memory_db.path, out)
+    payload = json.loads(out.read_text())
+    assert {row["claim_id"]: row["latest"]["value"] for row in payload["rows"]} == {
+        analysis.claim_id(): 95,
+        pending.claim_id(): None,
+    }
+    assert payload["summary"]["by_source"] == {}
+    assert payload["summary"]["by_source_in_comparables_records"] == {"urban_sotsn": 2}
+
+
+@pytest.fixture()
 def small_db(tmp_path):
     db = ScorecardDB(tmp_path / "s.db")
     multi = _claim("jct", "multi", 2000.0)
@@ -411,11 +500,9 @@ def test_release_label():
     )
 
 
-@pytest.fixture(scope="module")
-def analysis_rows(tmp_path_factory):
-    directory = tmp_path_factory.mktemp("analysis")
-    db_path = directory / "test.db"
-    db = ScorecardDB(db_path)
+@pytest.fixture()
+def analysis_rows(memory_db, tmp_path):
+    db = memory_db
     for compared in (True, False):
         key = "comparison" if compared else "context"
         score = _claim(
@@ -452,9 +539,8 @@ def analysis_rows(tmp_path_factory):
                 )
             )
         db.add_results(results)
-    db.close()
-    path = directory / "populations.json"
-    export(db_path, path, built="2026-10-21")
+    path = tmp_path / "populations.json"
+    export(db.path, path, built="2026-10-21")
     return json.loads(path.read_text())["rows"]
 
 
@@ -469,12 +555,14 @@ def test_only_compared_analysis_results_export_gaps(analysis_rows):
             assert result["compared"] is json.loads(result["construction"])["compared"]
         if row["conditions"]["analysis_claim"] == "comparison":
             assert latest["compared"] is True
-            assert {"ratio", "delta"} <= latest.keys()
+            assert latest["ratio"] == pytest.approx(0.95)
+            assert latest["delta"] == pytest.approx(-5.0)
         else:
             assert latest["status"] == "concept_mismatch"
             assert latest["compared"] is False
             assert latest["value"] == 95.0
             assert json.loads(latest["construction"])["estimate"] == "test_estimate"
+            # The feed omits both null gaps for a side-by-side result.
             assert not {"ratio", "delta"} & latest.keys()
 
 
@@ -493,7 +581,8 @@ def test_integration_committed_db(tmp_path):
     db = ScorecardDB(COMMITTED_DB)
     expected = db.conn.execute(
         """SELECT COUNT(*) FROM external_scores s
-           WHERE source != 'urban_sotsn'
+           WHERE (source != 'urban_sotsn'
+                  OR json_extract(publication, '$.registry') = 'analysis_comparables')
              AND (EXISTS (SELECT 1 FROM pe_results r
                           WHERE r.claim_id = s.claim_id)
                   OR json_extract(s.publication,
@@ -596,9 +685,12 @@ def test_integration_committed_db(tmp_path):
         assert (
             REPO / "app" / "public" / "data" / relative
         ).read_bytes() == freshly_exported
-    # The reform-validation registry is in there with its release history.
-    rv_multi = [r for r in payload["rows"] if len(r["results"]) > 1]
-    assert payload["summary"]["multi_release_claims"] == len(rv_multi) > 0
+    # Reruns on the same bundle are history, not separate releases.
+    multi_release = sum(
+        len({result["data_bundle"] for result in row["results"]}) > 1
+        for row in all_rows
+    )
+    assert payload["summary"]["multi_release_claims"] == multi_release > 0
     # Rows without results carry a synthetic latest status for filtering, but
     # never a fabricated history entry.
     for row in payload["rows"]:

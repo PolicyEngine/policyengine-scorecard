@@ -1,6 +1,6 @@
 """Export DB-backed populations for the app -> data/populations.json.
 
-The Urban SotSN population reaches the app through the file-based
+The Urban SotSN grid reaches the app through the file-based
 pipeline/build_comparison.py export (data/comparison.json). Everything
 else lives only in scorecard.db: the reform-validation registry (issue
 #20, its 205 minted claims plus the 36 harvested JCX-35-25 provision
@@ -8,7 +8,8 @@ claims its OBBBA results attach to), the US campaign attaches, and —
 since the campaign-UK producer — the 14 uk_hmrc reckoner claims with
 campaign results; Belgium's honest concept-mismatch Axiom attachments
 to JRC EUROMOD-BE claims; and New Zealand's official budget scores. This
-module exports every non-Urban claim with a result plus claims that explicitly
+module exports every claim outside that grid with a result, including analysis
+comparables filed under the same Urban source, plus claims that explicitly
 opt in through publication.publish_without_result. That narrow gate
 lets newly registered official scores appear before their first model run
 without flooding the app with the entire uncomputed harvest. Available results
@@ -61,7 +62,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from . import signs
-from .db import CURRENT_LAW_KEY, LOCAL_AREA_DATASET, ScorecardDB, historical_pin_sql
+from .db import CURRENT_LAW_KEY, LATEST_RESULT_ID_SQL, ScorecardDB, historical_pin_sql
 from .ingest_harvest import sync_lane_feed
 
 REPO = Path(__file__).resolve().parent.parent
@@ -154,7 +155,9 @@ def _counts(rows: list[dict]) -> dict:
         "with_result": sum(bool(row["results"]) for row in rows),
         "with_value": sum(row["latest"]["value"] is not None for row in rows),
         "without_result": sum(not row["results"] for row in rows),
-        "multi_release_claims": sum(len(row["results"]) > 1 for row in rows),
+        "multi_release_claims": sum(
+            len({r["data_bundle"] for r in row["results"]}) > 1 for row in rows
+        ),
     }
 
 
@@ -209,10 +212,12 @@ def export(
     out_path = out_path or REPO / "data" / "populations.json"
     db = ScorecardDB(db_path)
     claims = db.conn.execute(
-        """SELECT s.*, d.diagnosis_class, d.rationale, d.action_link
+        f"""SELECT s.*, d.diagnosis_class, d.rationale, d.action_link,
+                  {LATEST_RESULT_ID_SQL} AS latest_result_id
            FROM external_scores s
            LEFT JOIN diagnoses d USING (claim_id)
-           WHERE s.source != ?
+           WHERE (s.source != ?
+                  OR json_extract(s.publication, '$.registry') = 'analysis_comparables')
              AND (EXISTS (SELECT 1 FROM pe_results r
                           WHERE r.claim_id = s.claim_id)
                   OR json_extract(s.publication,
@@ -232,7 +237,6 @@ def export(
     by_analysis_source: dict[str, int] = {}
     by_status: dict[str, int] = {}
     by_sign: dict[str, int] = {}
-    multi_release = 0
     archive_events: dict[str, tuple[str, str]] = {}
     historical_pin = historical_pin_sql("r")
     for c in claims:
@@ -242,8 +246,9 @@ def export(
         full_release = is_comparables and conditions.get("analysis") == (
             "us/2025-supplemental-poverty-measure"
         )
-        results = [
-            {
+        # Preserve history order independently of which result wins.
+        results_by_id = {
+            r["id"]: {
                 "value": r["computed_value"],
                 "status": r["status"],
                 "engine_version": r["engine_version"],
@@ -267,7 +272,7 @@ def export(
                 ),
             }
             for r in db.conn.execute(
-                f"""SELECT computed_value, status, engine_version,
+                f"""SELECT id, computed_value, status, engine_version,
                           data_bundle, pe_construction, computed_at,
                           annotations, baseline_key, policyengine_variables,
                           dataset
@@ -276,17 +281,13 @@ def export(
                             computed_at, {historical_pin}, id""",
                 (c["claim_id"],),
             )
-        ]
+        }
+        results = list(results_by_id.values())
         if is_comparables:
             for result in results:
                 result["compared"] = json.loads(result["construction"])["compared"]
-        # A state claim's latest result is its newest on the local-area
-        # dataset a state report runs on (db.LOCAL_AREA_DATASET), as in the
-        # comparisons view. The ingest refuses one a newer national release
-        # has overtaken, so it never outlives the registry or engine.
-        local_area = [r for r in results if r.get("dataset") == LOCAL_AREA_DATASET]
         latest = (
-            (local_area or results)[-1]
+            results_by_id[c["latest_result_id"]]
             if results
             else {
                 "value": None,
@@ -335,8 +336,6 @@ def export(
             or publication.get("title")
             or ""
         )
-        if len({r["data_bundle"] for r in results}) > 1:
-            multi_release += 1
         # A comparables record re-stages a producer's figure for one analysis
         # (docs/COMPARABLES.md); counting it again per source would count the
         # producer-level claim twice, so those claims are tallied apart.
@@ -456,6 +455,13 @@ def export(
             if stale.name not in emitted:
                 stale.unlink()
 
+    by_country = {
+        country: _counts(country_rows)
+        for country, country_rows in sorted(countries.items())
+    }
+    multi_release = sum(
+        counts["multi_release_claims"] for counts in by_country.values()
+    )
     payload = {
         "built": built or date.today().isoformat(),
         "note": (
@@ -483,10 +489,7 @@ def export(
             ),
             "by_latest_status": dict(sorted(by_status.items())),
             "by_sign_relative_to_pe": dict(sorted(by_sign.items())),
-            "by_country": {
-                country: _counts(country_rows)
-                for country, country_rows in sorted(countries.items())
-            },
+            "by_country": by_country,
         },
         "event_archives": archives,
         "rows": main_rows,
