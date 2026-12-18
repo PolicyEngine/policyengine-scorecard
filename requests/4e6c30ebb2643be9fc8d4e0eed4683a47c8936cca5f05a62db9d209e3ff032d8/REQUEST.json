@@ -1,0 +1,61 @@
+{
+ "attempt": 1,
+ "candidate": {
+  "data": {
+   "build_id": "uk-frs-calibration-attempt-20261211T015746Z-e735f9c8",
+   "dataset": "microcosm_uk_2024_25",
+   "path": "releases/microcosm-uk-2024-25-national/uk-frs-calibration-attempt-20261211T015746Z-e735f9c8/microcosm_uk_2024_25.h5",
+   "release_manifest_sha256": "d2a00e6de01bec6bde1d78ac1001109ccff5e2ac8bdc066bf7fbd6484478abfb",
+   "repo_id": "policyengine/populace-uk-private",
+   "repo_type": "dataset",
+   "revision": "18b2cf65b66df5c19ffe23e9b081eeeaf37f837b",
+   "sha256": "0171401220895e816b8e20a464b64e0ccd410f1645b70ddea10722c818e27ae7",
+   "size_bytes": 458422829
+  },
+  "expected_release_bundle": {
+   "bundle_id": "uk-6.28.4",
+   "certified_by": "policyengine.py bundle certification",
+   "certified_data_artifact_sha256": "0171401220895e816b8e20a464b64e0ccd410f1645b70ddea10722c818e27ae7",
+   "certified_data_build_id": "uk-frs-calibration-attempt-20261211T015746Z-e735f9c8",
+   "compatibility_basis": "compatibility_checked_exact_pair",
+   "country_id": "uk",
+   "data_build_fingerprint": null,
+   "data_build_model_git_sha": null,
+   "data_build_model_version": "2.180.0",
+   "data_package": "microcosm-data",
+   "data_version": "0.1.0",
+   "default_dataset": "microcosm_uk_2024_25",
+   "default_dataset_uri": "hf://policyengine/populace-uk-private/releases/microcosm-uk-2024-25-national/uk-frs-calibration-attempt-20261211T015746Z-e735f9c8/microcosm_uk_2024_25.h5@18b2cf65b66df5c19ffe23e9b081eeeaf37f837b",
+   "model_package": "policyengine-uk",
+   "model_version": "3.0.1",
+   "policyengine_version": "6.28.4"
+  },
+  "policyengine": {
+   "packaged_bundle_manifest_sha256": "ea64a4029b6b216e2b0923a781c24ce47a54f35b83e4b2688e05b45bcc75d509",
+   "source": {
+    "pypi": {
+     "wheel_sha256": "46ae516582debc72c6dc0b0308f85ceccbfc611820902b69d5850165380f18c8"
+    }
+   },
+   "version": "6.28.4"
+  },
+  "policyengine_core": {
+   "version": "3.43.0",
+   "wheel_sha256": "e9f80ec8937fd8e35ff7426a5620910365266b40d3d48f4e7aaefedc41b2b128"
+  },
+  "policyengine_uk": {
+   "version": "3.0.1",
+   "wheel_sha256": "d1c702dc082219d78bc905d52f7b4f49e68526b44271231755756fa9c6107b19"
+  }
+ },
+ "compare_to": "latest_certified",
+ "kind": "released_bundle",
+ "requested_by": {
+  "commit": "f0dfe1781e7340ff4da32f6b6fe8d767215d7a34",
+  "repository": "PolicyEngine/policyengine.py",
+  "run_attempt": 1,
+  "run_url": "https://github.com/PolicyEngine/policyengine.py/actions/runs/50308781514",
+  "workflow_run_id": 50308781514
+ },
+ "schema": "policyengine.uk-replay-qualification-request/v1"
+}
