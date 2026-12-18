@@ -6,7 +6,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "The dashboard builds a gross-collections proxy from calendar-year FUTA liability and the prior year's credit-reduction surcharge. CBO projects collections net of refunds, and the dashboard pins no corresponding net estimate.",
+    "cause": "The dashboard builds a fiscal-year proxy for IRS collections gross of refunds from calendar-year FUTA liability and the prior year's credit-reduction surcharge. CBO's workbook projects \"FUTA revenues\" on its own basis and does not say how refunds or deposit timing enter, and the dashboard pins no estimate built on that basis.",
     "basis": [
       {
         "kind": "document",

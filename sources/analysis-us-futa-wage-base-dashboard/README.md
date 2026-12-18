@@ -55,9 +55,10 @@ the then-current 0.8% net rate at $8.7 billion, with no year stated. It is logge
 
 ## Side-by-side figures
 
-CBO's January 2025 FY2025 projection is for collections net of refunds. The dashboard's
-fiscal-year proxy is built for gross collections, so the two figures appear side by side
-as a concept mismatch without a calculated gap.
+CBO's January 2025 workbook projects FY2025 "FUTA revenues" and does not say how refunds or
+deposit timing enter. The dashboard's fiscal-year proxy is built to match IRS collections
+gross of refunds, so the two figures appear side by side as a concept mismatch without a
+calculated gap.
 
 - The Budget Lab's $14,000 rows score a different policy. Each calendar year sits beside the
   dashboard's adjusted estimate for that year. Its three calendar 2026–2035 policy totals

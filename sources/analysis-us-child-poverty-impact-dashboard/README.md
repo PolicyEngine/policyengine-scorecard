@@ -6,7 +6,7 @@ producer.
 
 - **What is pinned.** The page has no default reform and no static results: the report wizard starts
   empty and every figure is computed on demand on the dashboard's Modal backend. The record pins the
-  figures the dashboard's own repository publishes, at the commit policyengine.org serves
+  figures the dashboard's own repository publishes, at the commit policyengine.org served on 21 October 2026
   (`PolicyEngine/child-poverty-impact-dashboard` at `d918ca2`):
   - `analysis/reform_scores/results.json`, its scorecard of seven representative reforms for 2026
     (restoring the 2021 CTC amounts, a $3,000 child allowance and the Working Parents Tax Relief Act,
@@ -29,8 +29,10 @@ producer.
   that sweep to every digit. The backend loaded the per-state CPS files from 29 May to 7 July 2026, then
   a sparse Populace pin, then Microcosm Build P from 20 August. The About page says results from before
   the August switch are not comparable with what the live page computes (live backend on 21 October:
-  policyengine-us 1.825.2, Build P release `592ae5d6`). The Build P figure is the only pinned one on the
-  current dataset.
+  policyengine-us 1.825.2, Build P release `592ae5d6`). The Build P figure was the only pinned one on that
+  dataset. child-poverty-impact-dashboard#148 (merged 17 December 2026) moves the backend to
+  policyengine-us 2.147.3 on the 17 October ACS-local release, so once that is deployed no pinned figure
+  is on the dataset the page computes on.
 - **Side-by-side figures.** ITEP's Working Parents Tax Relief Act table scores federal income
   tax in California, including the refundable EITC. The dashboard pins a combined budget
   effect across federal income tax, state income tax, and benefits. The two appear without
@@ -52,10 +54,11 @@ producer.
 - **The California poverty effects differ.** CBPP, Urban and PPIC put the 2021 design's effect, against
   the $2,000 credit, at about a third of child poverty (34%, 33.3%, 32%), against 14.1% in the June
   scorecard; Urban's 6.8 points compare with 3.4 in June and 4.2 on Build P. One difference is in the
-  dashboard's code: its "Restore 2021 expanded CTC" option sets only the ARPA amounts, refundability and
-  phase-out and leaves the credit's age limit at 17, so the restoration gives 17-year-olds nothing (they
-  keep the $500 credit for other dependents), although the option's description says ages 6-17. The 2021
-  design covered them, and the texts of all four producers of the 2021-design estimates (CBPP, Urban,
+  dashboard's code: in the pinned runs its "Restore 2021 expanded CTC" option set only the ARPA amounts,
+  refundability and phase-out and left the credit's age limit at 17, so the restoration gave 17-year-olds
+  nothing (they kept the $500 credit for other dependents), although the option's description said ages
+  6-17. child-poverty-impact-dashboard#147 (merged 16 December 2026) fixed the option; every pinned
+  figure predates it. The 2021 design covered them, and the texts of all four producers of the 2021-design estimates (CBPP, Urban,
   PPIC, ITEP) say their estimates do. The years, baselines and datasets also differ, and the gate does not
   compare across years, so the record does not size these differences.
 - **No estimate for California or New York** was found of the $3,000 child allowance, the $2,000 Young

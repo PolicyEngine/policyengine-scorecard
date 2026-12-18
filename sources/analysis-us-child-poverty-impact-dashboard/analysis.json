@@ -34,7 +34,7 @@
   "worlds": {
     "arpa_ctc_restored": {
       "policy": "us_ctc_arpa_amounts_restored_under_17",
-      "description": "The dashboard's 'Restore 2021 expanded CTC' option in 2026: it sets only the ARPA amounts ($3,600 under 6, $3,000 older), full refundability and the ARPA phase-out (frontend/lib/reforms.ts federal_ctc_expanded; gov.irs.credits.ctc.amount.arpa, refundable.fully_refundable, phase_out.arpa.in_effect). With full refundability each child's refundable maximum is the larger of the base and ARPA amounts (ctc_refundable_maximum). The age limit stays at 17: ctc_qualifying_child uses the top threshold of gov.irs.credits.ctc.amount.base, 17 from 2022, so 17-year-olds are not covered, although the option's description says ages 6-17 (policyengine-us at 1.729.5, commit 03b804dd)."
+      "description": "The dashboard's 'Restore 2021 expanded CTC' option in 2026, as the pinned runs used it: it set only the ARPA amounts ($3,600 under 6, $3,000 older), full refundability and the ARPA phase-out (frontend/lib/reforms.ts federal_ctc_expanded; gov.irs.credits.ctc.amount.arpa, refundable.fully_refundable, phase_out.arpa.in_effect). With full refundability each child's refundable maximum is the larger of the base and ARPA amounts (ctc_refundable_maximum). The age limit stayed at 17: ctc_qualifying_child uses the top threshold of gov.irs.credits.ctc.amount.base, 17 from 2022, so 17-year-olds were not covered, although the option's description said ages 6-17 (policyengine-us at 1.729.5, commit 03b804dd). PolicyEngine/child-poverty-impact-dashboard#147 (merged 16 December 2026) sets that threshold to 18 in the option; every pinned figure predates it."
     },
     "arpa_ctc_2021": {
       "policy": "us_ctc_arpa_2021_design",
@@ -1348,7 +1348,7 @@
           "policyengine-us": "1.808.0"
         },
         "dataset": "populace-us-2024-buildp-acs-local-592ae5d6-20260819T020303Z (Microcosm Build P, per-state slices)",
-        "note": "A figure printed in the dashboard's Build P production audit (commit 8145950, 2026-08-20), which ran policyengine-us 1.808.0 on the Build P release the live page still serves (backend /healthz on 2026-10-21: policyengine-us 1.825.2, same dataset release). No results file records this run; computed_at is the audit's commit time."
+        "note": "A figure printed in the dashboard's Build P production audit (commit 8145950, 2026-08-20), which ran policyengine-us 1.808.0 on the Build P release the live page served when this record was made (backend /healthz on 2026-10-21: policyengine-us 1.825.2, same dataset release). PolicyEngine/child-poverty-impact-dashboard#148 (merged 17 December 2026) moves the backend to policyengine-us 2.147.3 on the 17 October ACS-local release. No results file records this run; computed_at is the audit's commit time."
       }
     }
   ]
