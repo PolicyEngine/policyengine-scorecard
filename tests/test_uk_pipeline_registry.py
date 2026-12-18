@@ -699,17 +699,34 @@ def test_a_missing_file_is_refused(tmp_path, monkeypatch):
         uk.verified_artifact_path()
 
 
-def test_the_digest_check_cannot_be_skipped():
+def test_the_digest_check_cannot_be_skipped(tmp_path, monkeypatch):
     """The danger this module warned about was a bare Microsimulation on
     its DEFAULT dataset — an uncertified world wearing the same class
     name. What makes the explicit route admissible is that
     certification is asserted by EVIDENCE: the artifact's own digest
     and the engine the artifact declares. So there must be no path from
     the env var to a Simulation that skips either check."""
-    src = inspect.getsource(uk.verified_artifact_path)
-    assert "_sha256(path)" in src
-    assert 'importlib.metadata.version("policyengine-uk")' in src
-    assert "no digest, no run" in src
+    artifact = tmp_path / "sample.h5"
+    artifact.write_bytes(b"data")
+    monkeypatch.setenv(uk.UK_ARTIFACT_ENV, str(artifact))
+    bundle = {
+        "size_bytes": 4,
+        "sha256": uk._sha256(artifact),
+        "revision": "test",
+        "compatible_model_packages": [
+            {"name": "policyengine-uk", "specifier": "==1.0"}
+        ],
+    }
+    monkeypatch.setattr(uk, "certified_bundle", lambda: bundle)
+    monkeypatch.setattr(uk.importlib.metadata, "version", lambda name: "1.0")
+    assert uk.verified_artifact_path() == (artifact, bundle["sha256"], bundle)
+    bundle["compatible_model_packages"][0]["specifier"] = "==2.0"
+    with pytest.raises(SystemExit, match="certified bundle declares ==2.0"):
+        uk.verified_artifact_path()
+    bundle["compatible_model_packages"][0]["specifier"] = "==1.0"
+    artifact.write_bytes(b"edit")
+    with pytest.raises(SystemExit, match=f"sha256 {uk._sha256(artifact)} != certified"):
+        uk.verified_artifact_path()
     build = inspect.getsource(uk.build_sim)
     # the bare Microsimulation is reachable ONLY through the verified path
     assert "from policyengine_uk import Microsimulation" in build

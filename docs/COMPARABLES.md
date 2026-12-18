@@ -17,10 +17,13 @@ validator below fails it on seven rows.
 
 ## How it is enforced
 
-This repository validates submitted UK and US records. Authors and reviewers verify that
-the searches were run, that they cover the analysis, and that the quotes and pinned figures
-match their sources. The validator checks the entries, pin references and gap explanations
-in the record. An index listing certifies that those checks passed.
+An index listing certifies that the submitted record is internally consistent. Before
+publication, every recorded comparison with a gap over 25% in either direction or with
+opposite signs must have a cited explanation. After publication, the index flags any
+new differences still pending on a tracking issue and blocks promotion until resolution.
+An index listing does not certify that the figures match their sources or that the search
+was complete. Authors and reviewers check the sources, the choice of metric, period and
+basis, and the coverage of the search.
 
 1. **The search** runs before publishing, as the `policyengine-comparables-review` skill
    (PolicyEngine/policyengine-skills#100), or as a research job built from that skill's brief. It
@@ -127,7 +130,8 @@ in `pe_missing` that the calculator publishes no aggregate.
 producer whose `added` date is on or before the search date, with one of:
 
 - `found`: the claim keys it found;
-- `none_found`: with the queries run or pages checked;
+- `none_found` requires at least one query with two or more words or at least eight characters,
+  even when pages were checked.
 - `found_not_staged`: a comparable exists but its primary cannot be read (harvest rule 8), so the
   note says what it is and the pages it was seen on;
 - `not_applicable`: only when the producer's `applies_to` excludes the analysis's scope (the
@@ -146,7 +150,10 @@ no earlier than the country's producer list. Their kinds follow the analysis's l
 Each search records `results_pins`, the results files it compared (`repo@commit:sha256`; `python
 -m scorecard_db.comparables pins <source>` prints them). The latest search's pins are the
 estimates' current pins: a new results file needs a new search. A search may cite only results
-computed by its date in UTC.
+computed by its date in UTC. List each pin once. A repository, commit and path identify
+one file digest, and a field in that file has one value across estimates. Repeated-character
+SHA-256 placeholders, reserved example or test hosts, localhost and empty URL fragments
+are rejected. Reviewers still open the links and verify the hashes.
 
 `open_search` and `academic` are on every list: a comparable from a producer not on the list
 when the search ran is found under them and keeps its producer's own slug as `source`. A claim
@@ -166,7 +173,18 @@ mechanically where they can be:
   to the other, for a chart reading too. `quote` must print the value as a whole number with its
   sign, except for a chart reading. A claim is never re-signed: its sign convention travels in
   `conditions.sign_convention`, in words `scorecard_db/signs.py` reads. A compared change metric
-  needs a convention that starts `positive =` and says one thing.
+  needs a convention that starts `positive =` and says one thing. Spell out a gain or cost
+  directly. A phrase like “positive = cost reduction” is ambiguous to the classifier.
+  A currency conversion must agree with the currency in `unit_concept`. Period labels
+  such as `FY2027` and `2027-28` cannot supply values.
+- **Chart readings.** For `value_kind: approx_chart_reading`, name a chart or figure in
+  `publication.locator` and explain the method in `note`, for example interpolation
+  between gridlines or reading coordinates from a vector file. A table locator is ineligible.
+- **Repeated figures.** When claims from one publication share a quote and `value_raw`,
+  use distinct `publication.locator` entries for distinct rows or passages. For repeated
+  numbers in the same row, name distinct `source_column` entries and quote each occurrence.
+  If one printed value serves multiple claims, add `shared_value_reason` to each reuse
+  after the first and explain why in at least ten characters.
 - **The same identity as an estimate**: `metric`, `unit_concept`, `period`, `time_basis`,
   `conditions.basis`, `conditions.program` and `conditions.prices` (`cash` when absent, `real`,
   or `unstated` when the producer does not say), with matching `conditions.price_base` for
@@ -176,18 +194,22 @@ mechanically where they can be:
   an estimate, so it can only sit beside one with a stated mismatch.
 - **Registered vocabulary** for `metric` and `unit_concept`, or `null` with a proposal (such a
   claim is staged but waits for its vocabulary decision before it reaches the database).
+  Use `proposed_metric` or `proposed_unit` only for new vocabulary.
 - **Named baselines**: `baseline_policy` is a label in `scorecard_db/baselines.py`, or null for
-  current law. A world in `analysis.json` may name its `baseline` the same way.
+  current law. The label `current_law` and null are equivalent. A world in `analysis.json`
+  may name its `baseline` the same way. Two keys with identical definitions
+  refer to the same world. A policy can have separate definitions for different scopes.
 - **Attribution and benchmark class.** Only a producer's own estimate (`attribution: own`) is
   compared. An administrative level is calibration material and belongs in a producer-level
   source, where `relationships.py` assigns it.
 - **Primaries, hashed**: `publication.primary_sha256` is a line in `manifest.jsonl`, and
   `publication.date` is no later than the day the claim was found.
 - **Ranges**: a printed range is two claims, `value_kind` `range_low` and `range_high`, sharing a
-  `conditions.range_group`, the same identity, orientation and `compare_to`. A hyphen-minus or en dash
-  can separate range bounds only when the other bound is printed, as staged, directly before
-  the dash. A pair of named scenarios may also define an envelope if that is how the comparison
-  is interpreted. A one-sided figure
+  `conditions.range_group`, the same identity, orientation and `compare_to`. A hyphen-minus,
+  en dash or em dash can separate range bounds only when the other bound is printed, as
+  staged, directly before the dash. A separator cannot supply the sign of a point estimate.
+  A pair of named scenarios may also define an envelope if that is how the comparison is
+  interpreted. A one-sided figure
   ("over £1 billion") is `lower_bound` or `upper_bound`, and like a `cumulative` total it is set
   beside an estimate, never compared with one. A multi-year figure carries its full
   `conditions.window` (for example `2026-2035`) and its `conditions.window_kind` (`total` or
@@ -209,7 +231,9 @@ A claim either names the PolicyEngine estimate it is compared with (`compare_to`
   `comparable`.
 - An uncompared claim that has an estimate near it names that estimate in `nearest_estimate`.
   Near figures share a period and any named metric and unit. A multi-year figure also needs
-  the same window, time basis, and aggregation. An annotation with status `concept_mismatch`
+  the same window, time basis, and aggregation. An estimate also counts as near if only
+  one identity field differs, including the period, metric or unit. An annotation with
+  status `concept_mismatch`
   (or `pe_gap`) explains the difference and cites its basis. The scorecard displays the two
   figures beside each other with the mismatch label and without a calculated gap. A claim
   that measures the same quantity as any estimate must be compared with it.

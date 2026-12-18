@@ -54,10 +54,17 @@ import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from . import signs
 from .harvest import parse_window
-from .models import ComparisonStatus, Metric, TimeBasis, UnitConcept
+from .models import (
+    CURRENT_LAW_DESCRIPTOR,
+    ComparisonStatus,
+    Metric,
+    TimeBasis,
+    UnitConcept,
+)
 
 REPO = Path(__file__).resolve().parent.parent
 SOURCES = REPO / "sources"
@@ -139,7 +146,7 @@ OPEN_FINDERS = ("open_search", "academic")
 # never PolicyEngine, which is not its own comparable.
 BANNED_SOURCES = ("open_search", "academic", "policyengine")
 # Everything that makes a claim and an estimate the same quantity.
-IDENTITY_FIELDS = ("metric", "unit_concept", "period", "time_basis", "world")
+IDENTITY_FIELDS = ("metric", "unit_concept", "period", "time_basis")
 IDENTITY_CONDITIONS = (
     "basis",
     "program",
@@ -244,28 +251,27 @@ NORMALIZATIONS = {
     "USD bn x 1e9 -> USD": (1e9, "bn"),
     "USD tn x 1e12 -> USD": (1e12, "tn"),
 }
-_SCALE_WORDS = (
-    (re.compile(r"^\s*(?:bn|billion)\b", re.IGNORECASE), "bn"),
-    (re.compile(r"^\s*(?:tn|trillion)\b", re.IGNORECASE), "tn"),
-    (re.compile(r"^\s*(?:m|mn|million)\b", re.IGNORECASE), "m"),
-    (re.compile(r"^\s*(?:k|thousand)\b", re.IGNORECASE), "k"),
-    (
-        re.compile(
-            r"^\s*(?:%|per\s?cent\b|percent\b|pp\b|percentage points?\b)", re.IGNORECASE
-        ),
-        "pct",
-    ),
-)
-
-_NUMBER = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?|\.\d+")
-_MINUS = "-−–‒－"
-_SIGN_BEFORE = re.compile(r"[" + _MINUS + r"]\s*[£$€]?\s*$")
-_MINUS_WORD_BEFORE = re.compile(r"\bminus\s*[£$€]?\s*$", re.IGNORECASE)
-_PAREN_BEFORE = re.compile(r"\(\s*[£$€]?\s*$")
-_PAREN_AFTER = re.compile(
-    r"^\s*(?:bn|billion|mn|m|million|k|thousand|tn|trillion|%|per\s?cent|percent|pp|percentage points?)?\s*\)",
+# "$64B" and "$1.2T" (US sources' usual spelling) are billions and trillions
+# only as an uppercase letter touching the number; a spaced or lowercase b/t
+# stays unsupported.
+_SHORT_SCALE = {"b": "bn", "t": "tn"}
+_SCALE = re.compile(
+    r"(?:(?P<b>(?-i:B))|(?P<t>(?-i:T)))\b|"
+    r"\s*(?:(?P<bn>bn|billion)\b|(?P<tn>tn|trillion)\b|"
+    r"(?P<m>m|mn|million)\b|(?P<k>k|thousand)\b|"
+    r"(?P<pct>%|(?:per\s?cent|pp|percentage points?)\b))",
     re.IGNORECASE,
 )
+_UNSUPPORTED_SCALE = re.compile(
+    r"[a-z]+|\s+(?:thousands|millions|billions|trillions|b|t|mm|bln|mln|trn)\b",
+    re.IGNORECASE,
+)
+_NUMBER = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?|\.\d+")
+_MINUS = "-−﹣－‐‑‒–—―﹘⁻₋➖˗⁃⸺⸻︱︲֊\u00ad"
+_CURRENCY = r"(?:[£$€¥₹₩₽₺₦₱₫₪₴₿]|[A-Z]{3}|(?i:gbp|usd|eur|nzd|cad|aud))"
+_SIGN_BEFORE = re.compile(rf"(?:[{_MINUS}]\ufe0f?|\b(?i:minus))\s*{_CURRENCY}?\s*$")
+_PAREN_BEFORE = re.compile(rf"\(\s*{_CURRENCY}?\s*$")
+_PAREN_AFTER = re.compile(rf"(?:{_SCALE.pattern})?\s*\)", re.IGNORECASE)
 
 
 def _number_match(value_raw: str) -> re.Match:
@@ -286,7 +292,7 @@ def parse_printed(value_raw: str) -> float:
     "£0.80bn" -> 0.8, "-800m" -> -800, "13,360" -> 13360, "(0.4)" -> -0.4,
     "£(0.4)bn" -> -0.4, "−£1.2 billion" -> -1.2, "2.1 per cent" -> 2.1,
     "post-tax £0.8bn" -> 0.8. A minus sign counts only directly before the
-    number (a currency symbol may sit between them). Exactly one number must
+    number (a currency code or symbol may intervene). Exactly one number must
     appear; a string with two ("£1.2bn to £1.5bn") is two claims (range_low,
     range_high), never one.
     """
@@ -300,7 +306,6 @@ def parse_printed(value_raw: str) -> float:
 def _printed_negative(before: str, after: str) -> bool:
     return bool(
         _SIGN_BEFORE.search(before)
-        or _MINUS_WORD_BEFORE.search(before)
         or (_PAREN_BEFORE.search(before) and _PAREN_AFTER.match(after))
     )
 
@@ -316,29 +321,34 @@ def _scale_after(before: str, after: str) -> str | None:
     suffix = after.lstrip()
     if suffix.startswith(")") and _PAREN_BEFORE.search(before):
         after = suffix[1:]
-    for pattern, scale in _SCALE_WORDS:
-        if pattern.match(after):
-            return scale
+    scale = _SCALE.match(after)
+    if scale:
+        return _SHORT_SCALE.get(scale.lastgroup, scale.lastgroup)
+    unsupported = _UNSUPPORTED_SCALE.match(after)
+    if unsupported:
+        raise ValueError(f"unsupported scale {unsupported.group().strip()!r}")
     return None
 
 
+# A dash touching the left amount or spaced on both sides can be a
+# separator. Whitespace only on its left is common in signed table cells.
 _RANGE_DASH_BEFORE = re.compile(
     rf"(?<![\d.,])(?<!\d[-–/])(?P<number>{_NUMBER.pattern})"
-    r"(?:\s*(?:bn|billion|mn|m|million|k|thousand|tn|trillion|%))?"
-    r"(?P<separator>[-–]\s*|\s+[-–]\s+)[£$€]?\s*$",
+    rf"(?P<scale>{_SCALE.pattern})?"
+    rf"(?P<separator>[-–—]\s*|\s+[-–—]\s+)(?P<currency>{_CURRENCY})?\s*$",
     re.IGNORECASE,
 )
-_FISCAL_YEAR_PREFIX = re.compile(
-    r"(?:\b(?:FY|(?:fiscal|financial|tax) year)|(?<!\d)[0-9]{4}\s*[-–/])\s*$",
+_PERIOD_END = rf"\s*(?:[{_MINUS}/]|to|through|thru)\s*(?:\d{{4}}|\d{{1,2}})\b"
+_PERIOD = re.compile(
+    r"\b(?:[fs]?fy|[cta]y|fye|(?:fiscal|financial|tax|calendar|academic) years?)"
+    rf"\s*['’]?(?:\d{{4}}|\d{{2}})\b(?:{_PERIOD_END})?"
+    rf"|(?<![\d.,])\d{{4}}{_PERIOD_END}",
     re.IGNORECASE,
 )
 
 
-def _range_dash(before: str, other_bound: str | None) -> bool:
+def _range_dash(before: str, match: re.Match, other_bound: str | None) -> bool:
     if not isinstance(other_bound, str):
-        return False
-    match = _RANGE_DASH_BEFORE.search(before)
-    if match is None or _FISCAL_YEAR_PREFIX.search(before[: match.start()]):
         return False
     raw = " ".join(other_bound.split())
     try:
@@ -369,27 +379,62 @@ def quote_contains(
     """Whether the quote prints this value as a whole number, sign included:
     "0.07" is not in "10.07", and "800m" is not in "-800m". A dash between two
     numbers can separate a range: "3.4bn" is in "£3-3.4bn" when staged as a
-    range endpoint with other bound "£3". Only a hyphen or en dash directly
+    range endpoint with other bound "£3". Only a dash directly
     after the other bound as staged can separate a range."""
+    return _quote_count(quote, value_raw, range_endpoint, other_bound) > 0
+
+
+def _quote_count(
+    quote: str,
+    value_raw: str,
+    range_endpoint: bool = False,
+    other_bound: str | None = None,
+) -> int:
     q = " ".join(str(quote).split())
     raw = " ".join(str(value_raw).split())
     try:
         number = _number_match(raw)
+        suffix = raw[number.end() :]
+        raw_before = raw[: number.start()]
+        scale = _scale_after(raw_before, suffix)
     except ValueError:
-        return False
-    suffix = raw[number.end() :]
-    raw_before = raw[: number.start()]
+        return 0
     negative = _printed_negative(raw_before, suffix)
-    scale = _scale_after(raw_before, suffix)
+    count = 0
+    periods = [m.span() for m in _PERIOD.finditer(q)]
     for match in re.finditer(rf"(?<![\d.,]){re.escape(raw)}(?!\d|[.,]\d)", q):
-        before = q[: match.start() + number.start()]
+        start = match.start() + number.start()
+        if any(lo <= start < hi for lo, hi in periods):
+            continue
+        before = q[:start]
         after = q[match.start() + number.end() :]
-        quote_negative = _printed_negative(before, after) and not _range_dash(
-            before, other_bound if range_endpoint else None
-        )
-        if quote_negative == negative and _scale_after(before, after) == scale:
-            return True
-    return False
+        dash = _RANGE_DASH_BEFORE.search(before)
+        if dash and not any(lo <= dash.start() < hi for lo, hi in periods):
+            # "Table 4.1 - £800m" has a label, not a first amount.
+            left_amount = (
+                dash["scale"]
+                or not dash["separator"].startswith(" ")
+                or not dash["currency"]
+                or re.search(rf"{_CURRENCY}\s*$", before[: dash.start()])
+            )
+            if left_amount:
+                if (
+                    negative
+                    or not range_endpoint
+                    or not _range_dash(before, dash, other_bound)
+                ):
+                    continue
+            elif not negative:
+                continue
+        elif _printed_negative(before, after) != negative:
+            continue
+        try:
+            stated = _scale_after(before, after)
+        except ValueError:
+            continue
+        if stated == scale:
+            count += 1
+    return count
 
 
 def check_value(row: dict, where: str, signed: bool = False) -> list[str]:
@@ -419,6 +464,12 @@ def check_value(row: dict, where: str, signed: bool = False) -> list[str]:
             )
         ]
     factor, scale = NORMALIZATIONS[normalization]
+    currency = normalization.partition(" -> ")[2]
+    unit = row.get("unit_concept")
+    if currency in ("GBP", "USD") and str(unit).partition("_")[0] != currency.lower():
+        errors.append(
+            f"{where}: normalization declares {currency} but unit_concept is {unit!r}"
+        )
     value = row.get("value")
     if not isinstance(value, (int, float)) or isinstance(value, bool):
         return [f"{where}: value must be a number, got {value!r}"]
@@ -446,9 +497,14 @@ def check_value(row: dict, where: str, signed: bool = False) -> list[str]:
 
 # --- the gap -----------------------------------------------------------------
 
-# Words that turn a "positive = ..." phrase around, which signs.py's substring
-# match would otherwise read as the plain phrase ("positive = yield forgone").
-_INVERTING_WORDS = ("forgone", "foregone", "lost")
+# Only modifiers outside a recognized phrase reverse it. For example,
+# "reduction in borrowing" is a direction, "cost reduction" inverts "cost".
+_INVERTING_WORDS = re.compile(
+    r"\b(?:forgone|foregone|lost|loss(?:es)?|reductions?|reduc(?:e[ds]?|ing)|"
+    r"decreas(?:e[ds]?|ing)|cuts?|cutting|sav(?:ings?|e[ds]?)|avoid(?:ed|ance|ing)?|"
+    r"lower(?:ed|ing)?|falls?|falling|fell|less|fewer|declin(?:e[ds]?|ing)|"
+    r"drops?|dropped|diminished|eliminat(?:ed|ion)|not|no)\b"
+)
 # signs.py reads "positive = increase in ..." as the same direction for these
 # families whatever follows; a convention naming the other side of the
 # ledger ("positive = increase in federal revenue" for a spending metric)
@@ -478,10 +534,16 @@ def orientation(claim: dict, country: str) -> tuple[str, str]:
         _, opposite, same = signs._PHRASES[family]
         hits_opposite = any(p in text for p in opposite)
         hits_same = any(p in text for p in same)
+        # Ignore explanatory notes and the negative leg when looking for
+        # qualifiers. Keep checking the entire convention for conflicting hits.
+        direction = re.split(r";|\bnegative\b|\s+\(printed\b", text, maxsplit=1)[0]
+        for phrase in opposite + same:
+            if phrase in direction and _INVERTING_WORDS.search(
+                direction.replace(phrase, " ")
+            ):
+                return signs.UNKNOWN, "convention turns its phrase around"
         if hits_opposite and hits_same:
             return signs.UNKNOWN, "convention matches both directions"
-        if hits_same and any(w in text for w in _INVERTING_WORDS):
-            return signs.UNKNOWN, "convention turns its phrase around"
         if hits_same and any(w in text for w in _OTHER_SIDE_WORDS.get(family, ())):
             return signs.UNKNOWN, "convention names the other side of the ledger"
     return signs.classify(
@@ -544,7 +606,7 @@ def today_utc() -> str:
 
 
 def _is_date(value) -> bool:
-    if not (isinstance(value, str) and _DATE.match(value)):
+    if not (isinstance(value, str) and _DATE.fullmatch(value)):
         return False
     try:
         dt.date.fromisoformat(value)
@@ -747,10 +809,13 @@ def _string_list(value) -> bool:
     return isinstance(value, list) and all(isinstance(v, str) for v in value)
 
 
-def _baseline_labels() -> set[str]:
+def _baseline_descriptors() -> dict[str | None, dict]:
     from .baselines import BASELINES
 
-    return {label for _, label, *_ in BASELINES}
+    return {
+        None: CURRENT_LAW_DESCRIPTOR,
+        **{label: descriptor for descriptor, label, *_ in BASELINES},
+    }
 
 
 def _repo_file(ref: str) -> bool:
@@ -760,6 +825,27 @@ def _repo_file(ref: str) -> bool:
     path = (REPO / path_part).resolve()
     root = REPO.resolve()
     return path.is_file() and root in path.parents
+
+
+def _placeholder_url(url: str) -> bool:
+    try:
+        host = (urlsplit(url).hostname or "").lower().rstrip(".")
+    except ValueError:
+        return True
+    reserved = (
+        "example.com",
+        "example.org",
+        "example.net",
+        "example",
+        "invalid",
+        "test",
+        "localhost",
+    )
+    return (
+        not host
+        or url.endswith("#")
+        or any(host == suffix or host.endswith("." + suffix) for suffix in reserved)
+    )
 
 
 def _check_basis(basis: dict, where: str) -> list[str]:
@@ -773,11 +859,13 @@ def _check_basis(basis: dict, where: str) -> list[str]:
     if not _nonempty_str(ref) or ref.strip() in ("#", ".", "/"):
         return [f"{where}: basis ref is empty or a placeholder"]
     if kind == "issue":
-        if not _GITHUB_ISSUE.match(ref):
+        if not _GITHUB_ISSUE.fullmatch(ref):
             return [f"{where}: an issue basis is a GitHub issue or pull URL: {ref!r}"]
         return []
+    if _URL.fullmatch(ref) and _placeholder_url(ref):
+        return [f"{where}: citation has a reserved host or empty fragment: {ref!r}"]
     if kind == "engine_metadata":
-        if _GITHUB_PINNED.match(ref) or _repo_file(ref):
+        if _GITHUB_PINNED.fullmatch(ref) or _repo_file(ref):
             return []
         return [
             (
@@ -785,7 +873,7 @@ def _check_basis(basis: dict, where: str) -> list[str]:
                 f"(github.com/<org>/<repo>/blob/<40-hex>/<path>) or a file in this repo: {ref!r}"
             )
         ]
-    if _URL_WITH_PATH.match(ref) or _repo_file(ref):
+    if _URL_WITH_PATH.fullmatch(ref) or _repo_file(ref):
         return []
     return [
         f"{where}: {kind} basis {ref!r} is neither an https page URL nor a file in this repo"
@@ -824,7 +912,7 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
         return [f"{where}: conditions must map strings to strings"]
     if conditions.get("basis") not in bases:
         errors.append(f"{where}: conditions.basis must be one of {bases}")
-    if not _SLUG.match(conditions.get("program", "")):
+    if not _SLUG.fullmatch(conditions.get("program", "")):
         errors.append(f"{where}: conditions.program must name the programme (a slug)")
     prices = conditions.get("prices")
     allowed_prices = PRICE_BASES if "unstated" in bases else ("cash", "real")
@@ -921,11 +1009,11 @@ def _check_estimate(e: dict, where: str, world_keys: set) -> list[str]:
     errors.extend(_check_identity(e, where))
     errors.extend(check_value(e, where, signed=True))
     prov = e.get("provenance") or {}
-    if not (isinstance(prov.get("repo"), str) and _REPO.match(prov["repo"])):
+    if not (isinstance(prov.get("repo"), str) and _REPO.fullmatch(prov["repo"])):
         errors.append(f"{where}: provenance.repo must be <org>/<repo>")
-    if not (isinstance(prov.get("commit"), str) and _COMMIT.match(prov["commit"])):
+    if not (isinstance(prov.get("commit"), str) and _COMMIT.fullmatch(prov["commit"])):
         errors.append(f"{where}: provenance.commit must be a 40-hex commit")
-    if not (isinstance(prov.get("sha256"), str) and _SHA256.match(prov["sha256"])):
+    if not (isinstance(prov.get("sha256"), str) and _SHA256.fullmatch(prov["sha256"])):
         errors.append(f"{where}: provenance.sha256 must be the results file's SHA-256")
     for f in ("path", "field", "dataset"):
         if not _nonempty_str(prov.get(f)):
@@ -938,14 +1026,35 @@ def _check_estimate(e: dict, where: str, world_keys: set) -> list[str]:
     return errors
 
 
-def _same_quantity(claim: dict, estimate: dict) -> bool:
-    return all(claim.get(f) == estimate.get(f) for f in IDENTITY_FIELDS) and all(
-        _condition(claim, f) == _condition(estimate, f) for f in IDENTITY_CONDITIONS
+def _world_definition(row: dict, worlds: dict) -> dict | None:
+    # The same policy can describe different scopes (e.g. GB vs UK).
+    # Compare the definition, with the scoring baseline handled separately.
+    world = worlds.get(row.get("world"))
+    if isinstance(world, dict):
+        return {k: v for k, v in world.items() if k != "baseline"}
+    return None
+
+
+def _identity(row: dict, worlds: dict, baselines: dict, *, claim=False) -> tuple:
+    label = (
+        row.get("baseline_policy")
+        if claim
+        else worlds.get(row.get("world"), {}).get("baseline")
+    )
+    return (
+        _world_definition(row, worlds),
+        baselines.get(label),
+        *(row.get(f) for f in IDENTITY_FIELDS),
+        *(_condition(row, f) for f in IDENTITY_CONDITIONS),
     )
 
 
-def _near(claim: dict, estimate: dict) -> bool:
-    """Near figures share a period and any named metric and unit."""
+def _near(claim: dict, estimate: dict, worlds: dict, baselines: dict) -> bool:
+    """Also require a cited mismatch when just one identity field differs."""
+    mine = _identity(claim, worlds, baselines, claim=True)
+    theirs = _identity(estimate, worlds, baselines)
+    if sum(a != b for a, b in zip(mine, theirs)) <= 1:
+        return True
     window = _condition(claim, "window")
     if claim.get("period") != estimate.get("period") or window != _condition(
         estimate, "window"
@@ -960,6 +1069,38 @@ def _near(claim: dict, estimate: dict) -> bool:
         if claim.get(f) is not None and claim.get(f) != estimate.get(f):
             return False
     return True
+
+
+_READING_METHOD = re.compile(
+    r"\b(?:by eye|visually|interpolat\w*|digitis\w*|digitiz\w*|gridlines?|"
+    r"pixels?|coordinates?|vector|axis|axes|tick marks?|data labels?)\b",
+    re.IGNORECASE,
+)
+
+
+def _check_shared_value(
+    name: str, group: list[dict], quote: str, raw: str
+) -> list[str]:
+    """Distinct locators can quote identical rows. Within one row each
+    occurrence must have a distinct column, or the reuse needs a reason."""
+    by_locator = defaultdict(list)
+    for claim in group:
+        if not _nonempty_str(claim.get("shared_value_reason"), 10):
+            by_locator[str((claim.get("publication") or {}).get("locator"))].append(
+                claim
+            )
+    errors = []
+    for claims in by_locator.values():
+        if len(claims) <= 1:
+            continue
+        columns = {str(c.get("source_column")) for c in claims}
+        if len(columns) == len(claims) and _quote_count(quote, raw) >= len(claims):
+            continue
+        keys = ", ".join(c["key"] for c in claims)
+        errors.append(
+            f"{name}: claims {keys} reuse the same printed value {raw!r}; explain in shared_value_reason"
+        )
+    return errors
 
 
 def validate(
@@ -979,7 +1120,7 @@ def validate(
         return errors
     name = record.name
     a = record.analysis
-    labels = _baseline_labels()
+    baselines = _baseline_descriptors()
 
     # analysis.json -----------------------------------------------------------
     if a.get("schema") != ANALYSIS_SCHEMA:
@@ -992,7 +1133,7 @@ def validate(
     kind, slug = registry.get("kind"), registry.get("slug")
     if kind not in REGISTRY_KINDS:
         errors.append(f"{name}: registry.kind must be one of {REGISTRY_KINDS}")
-    if not (isinstance(slug, str) and _REGISTRY_SLUG.match(slug)):
+    if not (isinstance(slug, str) and _REGISTRY_SLUG.fullmatch(slug)):
         errors.append(f"{name}: registry.slug {slug!r} is not a policyengine.org slug")
     if registry.get("country_id") != country.lower():
         errors.append(f"{name}: registry.country_id must be {country.lower()!r}")
@@ -1006,7 +1147,7 @@ def validate(
     deployments = a.get("deployments", [])
     if not (
         _string_list(deployments)
-        and all(_PAGE_URL.match(u) for u in deployments)
+        and all(_PAGE_URL.fullmatch(u) for u in deployments)
         and len(set(deployments)) == len(deployments)
     ):
         errors.append(
@@ -1025,7 +1166,8 @@ def validate(
         errors.append(f"{name}: search_terms must be a nonempty list of strings")
     owner = a.get("owner") or {}
     if not (
-        isinstance(owner.get("author"), str) and _REGISTRY_SLUG.match(owner["author"])
+        isinstance(owner.get("author"), str)
+        and _REGISTRY_SLUG.fullmatch(owner["author"])
     ):
         errors.append(f"{name}: owner.author must be the app-v2 authors.json key")
     published = a.get("published")
@@ -1039,14 +1181,16 @@ def validate(
         errors.append(f"{name}: worlds must map a world key to its policy slug")
         worlds = {}
     for wkey, world in worlds.items():
-        if wkey == BASELINE_WORLD or not _KEY.match(wkey):
+        if wkey == BASELINE_WORLD or not _KEY.fullmatch(wkey):
             errors.append(f"{name}: world key {wkey!r} is reserved or malformed")
-        if not (isinstance(world, dict) and _SLUG.match(str(world.get("policy", "")))):
+        if not (
+            isinstance(world, dict) and _SLUG.fullmatch(str(world.get("policy", "")))
+        ):
             errors.append(f"{name}: world {wkey!r} needs a policy slug")
             continue
         if not _nonempty_str(world.get("description"), 10):
             errors.append(f"{name}: world {wkey!r} needs a description")
-        if world.get("baseline") is not None and world["baseline"] not in labels:
+        if world.get("baseline") is not None and world["baseline"] not in baselines:
             errors.append(
                 f"{name}: world {wkey!r} baseline {world['baseline']!r} is not "
                 "registered in scorecard_db/baselines.py"
@@ -1056,7 +1200,7 @@ def validate(
     estimates: dict[str, dict] = {}
     for i, e in enumerate(a.get("pe_estimates") or []):
         key = e.get("key")
-        if not (isinstance(key, str) and _KEY.match(key)) or key in estimates:
+        if not (isinstance(key, str) and _KEY.fullmatch(key)) or key in estimates:
             errors.append(
                 f"{name}: pe_estimates[{i}]: key {key!r} missing, malformed or repeated"
             )
@@ -1091,7 +1235,7 @@ def validate(
         elif (
             _string_map(e.get("conditions"))
             and _string_map(current.get("conditions"))
-            and not _same_quantity(e, current)
+            and _identity(e, worlds, baselines) != _identity(current, worlds, baselines)
         ):
             errors.append(
                 f"{where}: history must describe the current estimate's quantity"
@@ -1115,12 +1259,23 @@ def validate(
                         f"{where}: computed_at must be distinct and sort before the current estimate"
                     )
                 superseded_times[key].add(old_instant)
-    pins_now = set()
+    pins_now: list[str] = []
     pin_computed_dates: dict[str, str] = {}
     if not any("provenance" in err for err in errors):
-        pins_now = {pin(e["provenance"]) for e in estimates.values()}
+        pins_now = sorted({pin(e["provenance"]) for e in estimates.values()})
+        digests = {}
+        field_values = {}
         for e in (*estimates.values(), *superseded):
             provenance = e["provenance"]
+            file = (provenance["repo"], provenance["commit"], provenance["path"])
+            digest = provenance["sha256"]
+            if len(set(digest)) == 1:
+                errors.append(f"{name}: estimate {e['key']}: degenerate SHA-256")
+            if digests.setdefault(file, digest) != digest:
+                errors.append(f"{name}: conflicting SHA-256 for pinned file {file}")
+            cell = (*file, provenance["field"])
+            if field_values.setdefault(cell, e.get("value")) != e.get("value"):
+                errors.append(f"{name}: conflicting values for pinned field {cell}")
             instant = computed_at_utc(provenance["computed_at"])
             assert instant is not None  # checked by _check_estimate
             result_pin = pin(provenance)
@@ -1132,11 +1287,15 @@ def validate(
     manifest: dict[str, dict] = {}
     for i, m in enumerate(record.manifest):
         where = f"{name}: manifest.jsonl line {i + 1}"
-        if not (isinstance(m.get("sha256"), str) and _SHA256.match(m["sha256"])):
+        if not (isinstance(m.get("sha256"), str) and _SHA256.fullmatch(m["sha256"])):
             errors.append(f"{where}: sha256 must be 64 hex")
             continue
-        if not (isinstance(m.get("url"), str) and _URL.match(m["url"])):
+        if len(set(m["sha256"])) == 1:
+            errors.append(f"{where}: degenerate SHA-256")
+        if not (isinstance(m.get("url"), str) and _URL.fullmatch(m["url"])):
             errors.append(f"{where}: url is not a URL")
+        elif _placeholder_url(m["url"]):
+            errors.append(f"{where}: citation has a reserved host or empty fragment")
         for f in ("title", "publisher", "retrieved", "access"):
             if not _nonempty_str(m.get(f)):
                 errors.append(f"{where}: {f} is empty")
@@ -1216,12 +1375,16 @@ def validate(
                 "(results_pins: [])"
             )
         elif not no_results and not (
-            _string_list(pins) and pins and all(_PIN.match(p) for p in pins)
+            _string_list(pins) and pins and all(_PIN.fullmatch(p) for p in pins)
         ):
             errors.append(
                 f"{where}: results_pins must list the results files compared "
                 "(repo@commit:sha256; `comparables pins` prints them)"
             )
+        elif len(set(pins)) != len(pins):
+            errors.append(f"{where}: duplicate results_pins in one search")
+        elif any(len(set(p.rsplit(":", 1)[1])) == 1 for p in pins):
+            errors.append(f"{where}: degenerate SHA-256 in results_pins")
         elif pins_now and not set(pins) <= pin_computed_dates.keys():
             errors.append(
                 f"{where}: results_pins name a results file no estimate is read from"
@@ -1270,8 +1433,12 @@ def validate(
                 continue
             if not all(_nonempty_str(q) for q in queries):
                 errors.append(f"{pwhere}: queries must be nonempty strings")
-            if not all(_URL.match(u) for u in checked):
+            if not all(_URL.fullmatch(u) for u in checked):
                 errors.append(f"{pwhere}: checked must be URLs")
+            elif any(_placeholder_url(url) for url in checked):
+                errors.append(
+                    f"{pwhere}: checked URL has a reserved host or empty fragment"
+                )
             producer = by_slug.get(slug_)
             if result == "not_applicable":
                 if producer is not None and applies(producer, scope):
@@ -1285,6 +1452,12 @@ def validate(
             if not (queries or checked):
                 errors.append(
                     f"{pwhere}: {result} with no query run and no page checked"
+                )
+            if result == "none_found" and not any(
+                len(q.strip()) >= 8 or len(re.findall(r"\w+", q)) >= 2 for q in queries
+            ):
+                errors.append(
+                    f"{pwhere}: none_found needs a query of two words or eight characters"
                 )
             if result == "none_found" and claims:
                 errors.append(f"{pwhere}: none_found with claims")
@@ -1309,10 +1482,10 @@ def validate(
                 claim_found[key] = (date, skind, slug_)
     if searches and pins_now:
         latest = searches[-1].get("results_pins")
-        if _string_list(latest) and set(latest) != pins_now:
+        if _string_list(latest) and sorted(latest) != pins_now:
             errors.append(
                 f"{name}: the latest search compared {sorted(latest)}, but the estimates "
-                f"are now read from {sorted(pins_now)}; a new results file needs a new search"
+                f"are now read from {pins_now}; a new results file needs a new search"
             )
 
     # claims ----------------------------------------------------------------------
@@ -1324,13 +1497,13 @@ def validate(
     for i, c in enumerate(record.claims):
         key = c.get("key")
         where = f"{name}: claim {key or i + 1}"
-        if not (isinstance(key, str) and _KEY.match(key)) or key in claims_by_key:
+        if not (isinstance(key, str) and _KEY.fullmatch(key)) or key in claims_by_key:
             errors.append(f"{where}: key missing, malformed or repeated")
             continue
         claims_by_key[key] = c
         if c.get("value_kind") in RANGE_KINDS:
             group = (c.get("conditions") or {}).get("range_group")
-            if not (isinstance(group, str) and _SLUG.match(group)):
+            if not (isinstance(group, str) and _SLUG.fullmatch(group)):
                 errors.append(
                     f"{where}: a range bound names its range_group in conditions"
                 )
@@ -1345,6 +1518,7 @@ def validate(
             other_bounds[first["key"]] = second.get("value_raw")
             other_bounds[second["key"]] = first.get("value_raw")
 
+    citations = defaultdict(list)
     for key, c in claims_by_key.items():
         where = f"{name}: claim {key}"
         found = claim_found.get(key)
@@ -1361,7 +1535,7 @@ def validate(
                 )
         source = c.get("source")
         found_by = c.get("found_by")
-        if not (isinstance(source, str) and _SLUG.match(source)):
+        if not (isinstance(source, str) and _SLUG.fullmatch(source)):
             errors.append(f"{where}: source must be a producer slug")
         elif source in BANNED_SOURCES:
             errors.append(
@@ -1382,6 +1556,13 @@ def validate(
                     f"{where}: {source!r} is not on the {country} list; log it under "
                     "open_search or academic"
                 )
+        for proposal, vocabulary in (
+            ("proposed_metric", Metric),
+            ("proposed_unit", UnitConcept),
+        ):
+            proposed = c.get(proposal)
+            if isinstance(proposed, str) and _registered(vocabulary, proposed.strip()):
+                errors.append(f"{where}: {proposal} {proposed!r} is already registered")
         metric = c.get("metric")
         if metric is None:
             if not _nonempty_str(c.get("proposed_metric")):
@@ -1403,8 +1584,17 @@ def validate(
             errors.append(f"{where}: value_kind {value_kind!r} not in {VALUE_KINDS}")
         errors.extend(check_value(c, where))
         if value_kind == "approx_chart_reading":
-            if not _nonempty_str(c.get("note"), 10):
-                errors.append(f"{where}: a chart reading says how it was read in note")
+            locator = str((c.get("publication") or {}).get("locator", ""))
+            if not re.search(
+                r"\b(?:chart|fig(?:ure)?)\b", locator, re.IGNORECASE
+            ) or re.search(r"\btable\b", locator, re.IGNORECASE):
+                errors.append(
+                    f"{where}: chart reading needs a chart or figure locator, not a table"
+                )
+            if not _nonempty_str(c.get("note"), 10) or not _READING_METHOD.search(
+                c["note"]
+            ):
+                errors.append(f"{where}: chart reading needs a reading method in note")
         elif not quote_contains(
             c.get("quote", ""),
             c.get("value_raw", ""),
@@ -1450,7 +1640,7 @@ def validate(
                 "under a producer-level source, where relationships.py assigns it"
             )
         baseline = c.get("baseline_policy")
-        if baseline is not None and baseline not in labels:
+        if baseline is not None and baseline not in baselines:
             errors.append(
                 f"{where}: baseline_policy {baseline!r} is not registered in "
                 "scorecard_db/baselines.py (harvest rule 7: register it first)"
@@ -1483,6 +1673,10 @@ def validate(
         for f in ("source_table", "source_column", "quote"):
             if not _nonempty_str(c.get(f)):
                 errors.append(f"{where}: {f} is empty")
+        if all(_nonempty_str(c.get(f)) for f in ("quote", "value_raw")):
+            citations[
+                sha, " ".join(c["quote"].split()), " ".join(c["value_raw"].split())
+            ].append(c)
         if c.get("parse_confidence") not in PARSE_CONFIDENCE:
             errors.append(f"{where}: parse_confidence not in {PARSE_CONFIDENCE}")
         if c.get("status") != "ok":
@@ -1492,12 +1686,13 @@ def validate(
         if compare is None:
             if not _nonempty_str(c.get("pe_missing"), 10):
                 errors.append(f"{where}: not compared, so pe_missing must say why")
-            near = sorted(k for k, e in estimates.items() if _near(c, e))
+            near = sorted(
+                k for k, e in estimates.items() if _near(c, e, worlds, baselines)
+            )
             if near and nearest not in near:
                 errors.append(
-                    f"{where}: estimates {', '.join(near)} are for the same period"
-                    + (" and metric" if metric else "")
-                    + "; compare it (compare_to), or name the nearest in "
+                    f"{where}: estimates {', '.join(near)} are near this claim"
+                    "; compare it (compare_to), or name the nearest in "
                     "nearest_estimate and annotate why they differ"
                 )
             elif not near and nearest is not None:
@@ -1509,9 +1704,9 @@ def validate(
                 if c.get("attribution") == "own" and value_kind not in UNCOMPARED_KINDS:
                     for candidate in near:
                         est = estimates[candidate]
-                        if _same_quantity(c, est) and baseline == worlds.get(
-                            est.get("world"), {}
-                        ).get("baseline"):
+                        if _identity(c, worlds, baselines, claim=True) == _identity(
+                            est, worlds, baselines
+                        ):
                             errors.append(
                                 f"{where}: it is the same quantity as {candidate} (metric, unit, "
                                 "period, time basis, world, basis and programme); compare it"
@@ -1539,7 +1734,7 @@ def validate(
                 f"{where}: a {value_kind} figure is not compared with a single-year "
                 "estimate; set it beside the nearest one"
             )
-        if c.get("world") != est.get("world"):
+        if _world_definition(c, worlds) != _world_definition(est, worlds):
             across = compare.get("across_worlds")
             if not isinstance(across, dict):
                 errors.append(
@@ -1553,7 +1748,7 @@ def validate(
                         f"{where}: across_worlds.reason must say why the quantities match"
                     )
                 errors.extend(_check_bases(across.get("basis"), where))
-        for f in ("metric", "unit_concept", "period", "time_basis"):
+        for f in IDENTITY_FIELDS:
             if c.get(f) != est.get(f):
                 errors.append(
                     f"{where}: {f} {c.get(f)!r} differs from {est['key']}'s {est.get(f)!r}; "
@@ -1568,7 +1763,7 @@ def validate(
                     "a different quantity is not compared"
                 )
         executed = worlds.get(est.get("world"), {}).get("baseline")
-        if baseline != executed:
+        if baselines.get(baseline) != baselines.get(executed):
             errors.append(
                 f"{where}: scored against baseline {baseline or 'current law'}, but "
                 f"{est['key']} against {executed or 'current law'}"
@@ -1582,6 +1777,10 @@ def validate(
             )
         elif relation == signs.UNKNOWN:
             errors.append(f"{where}: the value cannot be oriented ({why})")
+
+    for (_, quote, raw), group in citations.items():
+        if len(group) > 1:
+            errors.extend(_check_shared_value(name, group, quote, raw))
 
     for key in claim_found:
         if key not in claims_by_key:
@@ -1611,17 +1810,10 @@ def validate(
             )
             continue
         low, high = members
-        shared = (
-            "source",
-            "metric",
-            "unit_concept",
-            "period",
-            "time_basis",
-            "world",
-            "compare_to",
-        )
-        if any(low.get(f) != high.get(f) for f in shared) or any(
-            _condition(low, f) != _condition(high, f) for f in IDENTITY_CONDITIONS
+        if any(
+            low.get(f) != high.get(f) for f in ("source", "compare_to")
+        ) or _identity(low, worlds, baselines, claim=True) != _identity(
+            high, worlds, baselines, claim=True
         ):
             errors.append(
                 f"{name}: range_group {group}'s bounds measure different things"
@@ -1641,7 +1833,7 @@ def validate(
     for i, n in enumerate(record.annotations):
         nid = n.get("id")
         where = f"{name}: annotation {nid or i + 1}"
-        if not (isinstance(nid, str) and _SLUG.match(nid)) or nid in ids:
+        if not (isinstance(nid, str) and _SLUG.fullmatch(nid)) or nid in ids:
             errors.append(f"{where}: id missing, malformed or repeated")
             continue
         ids.add(nid)
@@ -1660,7 +1852,7 @@ def validate(
                 )
             if not (
                 isinstance(n.get("tracking_issue"), str)
-                and _GITHUB_ISSUE.match(n["tracking_issue"])
+                and _GITHUB_ISSUE.fullmatch(n["tracking_issue"])
             ):
                 errors.append(
                     f"{where}: pending needs the tracking_issue opened for the owner"
@@ -1687,7 +1879,9 @@ def validate(
                         f"{COMPARED_STATUSES}; a concept mismatch is not compared"
                     )
                 est = estimates[c["compare_to"]["pe_estimate"]]
-                if c.get("world") != est.get("world") and status in (
+                if _world_definition(c, worlds) != _world_definition(
+                    est, worlds
+                ) and status in (
                     ComparisonStatus.COMPARABLE.value,
                     ComparisonStatus.PE_GAP.value,
                 ):
@@ -1789,7 +1983,8 @@ def evaluate(record: AnalysisRecord, policy: dict | None = None) -> list[dict]:
             # construction, never plainly comparable
             default = (
                 ComparisonStatus.CONSTRUCTED.value
-                if c["world"] != est["world"]
+                if _world_definition(c, record.analysis["worlds"])
+                != _world_definition(est, record.analysis["worlds"])
                 else ComparisonStatus.COMPARABLE.value
             )
             row.update(
