@@ -13,6 +13,10 @@
     "https://uk-childcare-100k-threshold.vercel.app/uk/childcare-100k-threshold"
   ],
   "published": "2026-10-12",
+  "withdrawn": {
+    "on": "2026-10-21",
+    "ref": "https://github.com/PolicyEngine/policyengine-app-v2/pull/1379"
+  },
   "owner": {
     "author": "vahid-ahmadi"
   },

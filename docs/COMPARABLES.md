@@ -94,6 +94,14 @@ a dashboard taken off policyengine.org cannot be promoted through its deployment
 scored on the state legislative tracker, which no registry lists, is recorded with
 `registry.kind: tracker`; `due` lists such records by their `published` date.
 
+An analysis that PolicyEngine took down after publishing it keeps its record, and
+`analysis.json` gives `withdrawn`: the date it came down (`on`, no earlier than `published`)
+and an https URL that records the takedown (`ref`). Its figures stay on the scorecard as that
+publication's, the index entry carries `withdrawn`, and each result's construction carries
+`withdrawn_on`, so no reader takes them for PolicyEngine's current estimate. The childcare
+record is one: the dashboard came down on 21 October 2026
+([policyengine-app-v2#1379](https://github.com/PolicyEngine/policyengine-app-v2/pull/1379)).
+
 ### The estimates
 
 Each estimate in `pe_estimates` names its `world`, `metric`, `unit_concept`, `period` and

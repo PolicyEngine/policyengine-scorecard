@@ -247,6 +247,11 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
                     annotations.append(
                         f"difference unresolved, tracked at {note['tracking_issue']}"
                     )
+            # A publication PolicyEngine took down keeps its figures as that
+            # publication's, and each result says so.
+            withdrawn = (
+                {"withdrawn_on": a["withdrawn"]["on"]} if a.get("withdrawn") else {}
+            )
             world_baseline = a["worlds"].get(est["world"], {}).get("baseline")
             executed = _baseline_descriptor(world_baseline) or CURRENT_LAW_DESCRIPTOR
             history = [
@@ -275,6 +280,7 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
                                 "relation": row["relation"],
                                 "compared": bool(row["estimate"]),
                                 "superseded_on": version.get("superseded_on"),
+                                **withdrawn,
                             },
                             sort_keys=True,
                         ),

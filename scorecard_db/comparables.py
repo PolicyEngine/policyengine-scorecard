@@ -1176,6 +1176,21 @@ def validate(
             f"{name}: published must be a real date no later than today, or null"
         )
         published = None
+    withdrawn = a.get("withdrawn")
+    if withdrawn is not None and not (
+        isinstance(withdrawn, dict)
+        and set(withdrawn) == {"on", "ref"}
+        and _is_date(withdrawn["on"])
+        and published is not None
+        and published <= withdrawn["on"] <= today
+        and isinstance(withdrawn["ref"], str)
+        and _PAGE_URL.fullmatch(withdrawn["ref"])
+    ):
+        errors.append(
+            f"{name}: withdrawn gives the date PolicyEngine took the published "
+            "analysis down (on: no earlier than published, no later than today) "
+            "and the https URL that records it (ref), or is absent"
+        )
     worlds = a.get("worlds")
     if not isinstance(worlds, dict):
         errors.append(f"{name}: worlds must map a world key to its policy slug")
@@ -2073,6 +2088,7 @@ def index_entry(record: AnalysisRecord, policy: dict) -> dict:
         "deployments": a.get("deployments", []),
         "owner": a["owner"]["author"],
         "published": a.get("published"),
+        "withdrawn": a.get("withdrawn"),
         "current_pins": current_pins(a),
         "searches": [_search_summary(s) for s in record.search_log["searches"]],
         "claims": len(rows),

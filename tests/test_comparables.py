@@ -692,7 +692,9 @@ def review_case(monkeypatch, capsys):
         assert status == int(bool(diagnostics)), output
 
     assert errors_of(record) == []
+    # Before publication there is nothing to withdraw.
     record.analysis["published"] = None
+    del record.analysis["withdrawn"]
     record.search_log["searches"][0]["kind"] = "prepublish"
     assert errors_of(record) == []
     return record, check
@@ -2557,6 +2559,55 @@ def test_deployments_are_https_pages_listed_once():
     assert entry["deployments"] == [
         "https://uk-childcare-100k-threshold.vercel.app/uk/childcare-100k-threshold"
     ]
+
+
+def test_a_withdrawn_analysis_keeps_its_figures_and_says_so(tmp_path):
+    ref = "https://github.com/PolicyEngine/test/pull/1"
+    record = synthetic(-100.0, -105.0)
+    record.analysis["published"] = "2026-10-12"
+    record.search_log["searches"][0]["kind"] = "backfill"
+    assert errors_of(record) == []
+    (tmp_path / "live").mkdir()
+    _write_record(record, tmp_path / "live")
+    _, live, _ = ingest_analysis_comparables.stage(tmp_path / "live")
+    assert live and all(
+        "withdrawn_on" not in json.loads(r.pe_construction) for r in live
+    )
+    assert cmp.index_entry(record, POLICY)["withdrawn"] is None
+
+    record.analysis["withdrawn"] = {"on": "2026-10-21", "ref": ref}
+    assert errors_of(record) == []
+    assert cmp.index_entry(record, POLICY)["withdrawn"] == {
+        "on": "2026-10-21",
+        "ref": ref,
+    }
+    (tmp_path / "gone").mkdir()
+    _write_record(record, tmp_path / "gone")
+    _, gone, _ = ingest_analysis_comparables.stage(tmp_path / "gone")
+    assert [r.computed_value for r in gone] == [r.computed_value for r in live]
+    assert all(
+        json.loads(r.pe_construction)["withdrawn_on"] == "2026-10-21" for r in gone
+    )
+
+    for bad in (
+        "2026-10-21",
+        {"on": "2026-10-21"},
+        {"on": "2026-10-11", "ref": ref},
+        {"on": "2999-01-01", "ref": ref},
+        {"on": "21 October 2026", "ref": ref},
+        {"on": "2026-10-21", "ref": "http://example.org/takedown"},
+        {"on": "2026-10-21", "ref": ref, "why": "a third key"},
+    ):
+        record.analysis["withdrawn"] = bad
+        assert any("withdrawn gives" in e for e in errors_of(record)), bad
+    record.analysis.update(published=None, withdrawn={"on": "2026-10-21", "ref": ref})
+    assert any("withdrawn gives" in e for e in errors_of(record))
+
+    entry = json.loads(cmp.INDEX_PATH.read_text())["analyses"][CHILDCARE.name]
+    assert entry["withdrawn"] == {
+        "on": "2026-10-21",
+        "ref": "https://github.com/PolicyEngine/policyengine-app-v2/pull/1379",
+    }
 
 
 def test_a_tracker_bill_is_recorded_and_due(tmp_path):
