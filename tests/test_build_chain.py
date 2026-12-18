@@ -66,6 +66,7 @@ STEPS = (
     "uk_two_child_limit_poverty",
     "fiscal_lab",
     "nz_budget_scores",
+    "analysis_comparables",
     "be_pit_reform",
     "be_jrc",
 )

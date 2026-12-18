@@ -63,6 +63,15 @@ const SOURCE_SPECIAL: Record<string, string> = {
   loughborough_crsp: "Loughborough CRSP",
   trussell_wpi: "Trussell / WPI Economics",
   niesr: "NIESR",
+  // Pre-publish comparables (docs/COMPARABLES.md): producers on
+  // data/comparables/producers.json that no earlier lane staged.
+  dfe: "DfE",
+  lse_case: "LSE CASE",
+  landman_economics: "Landman Economics",
+  urban: "Urban Institute",
+  cbpp: "CBPP",
+  itep: "ITEP",
+  crfb: "CRFB",
 };
 
 export function sourceLabel(s: string): string {
