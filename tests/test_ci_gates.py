@@ -163,10 +163,27 @@ def overreach(workflow: dict, needs_more=NEEDS_MORE) -> list[str]:
 
 
 def test_the_gates_ci_defines_are_still_there():
-    """These two lines are what a green tick is supposed to mean."""
+    """A green tick should cover determinism, drift and a clean tree."""
     text = CI.read_text()
     assert "git diff --exit-code" in text, "the no-drift gate is gone"
     assert "nondeterministic" in text, "the determinism check is gone"
+    assert '- run: test -z "$(git status --porcelain)"' in text, (
+        "the clean-tree gate is gone"
+    )
+
+
+def test_the_freshness_pattern_matches_each_ci_gate():
+    """Rewording a gate can leave it in CI but invisible to the guard."""
+    match = re.search(r"^\s*grep -E '([^']+)'", FRESHNESS.read_text(), re.M)
+    assert match, "could not find the gate pattern"
+    pattern = re.compile(match.group(1))
+    lines = CI.read_text().splitlines()
+    selected = {line.strip() for line in lines if pattern.search(line)}
+    assert any(
+        line.startswith("assert ") and "nondeterministic" in line for line in selected
+    )
+    assert "- run: git diff --exit-code" in selected
+    assert '- run: test -z "$(git status --porcelain)"' in selected
 
 
 def test_the_freshness_guard_exists():
@@ -188,7 +205,8 @@ def test_it_runs_from_the_base_branch():
 def test_it_never_executes_pull_request_code():
     """pull_request_target runs in the base repo's context, so checking
     out and running PR code would be a privilege-escalation hole. This
-    job reads git metadata only."""
+    job reads the PR head's ci.yml as text and checks whether its tree
+    contains data/scorecard.db."""
     text = FRESHNESS.read_text()
     assert "ref: ${{ github.event.pull_request.base.sha }}" in text
     assert "ref: ${{ github.event.pull_request.head.sha }}" not in text
@@ -218,6 +236,11 @@ def test_it_also_catches_the_committed_database():
     text = FRESHNESS.read_text()
     assert "data/scorecard.db" in text
     assert "still TRACKED" in text
+
+
+def test_success_does_not_claim_the_pr_runs_the_gates():
+    """Finding a line in ci.yml cannot prove that the PR runs it."""
+    assert "runs every gate" not in FRESHNESS.read_text().lower()
 
 
 def test_the_failure_message_says_what_to_do():

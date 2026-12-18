@@ -22,9 +22,11 @@ name: gate freshness
 # main and applies to every PR regardless of what its own .github looks
 # like.
 #
-# SECURITY: pull_request_target runs in the context of the base repo, so
-# this job NEVER checks out or executes pull-request code. It reads git
-# metadata only — commit ancestry — and holds read-only permissions.
+# SECURITY: `pull_request_target` runs in the base repo's context.
+# This job has `contents: read` and fetches the PR head as Git objects.
+# It treats the head commit as data, reading `.github/workflows/ci.yml`
+# as text and checking whether `data/scorecard.db` is in its tree.
+# It never checks out, builds or runs the head commit.
 
 on:
   pull_request_target:
@@ -59,12 +61,14 @@ jobs:
           set -euo pipefail
 
           # The gate set is DERIVED FROM THE BASE, not hardcoded here, so
-          # a gate added to ci.yml later is enforced on every open PR
-          # without anyone remembering to update this file. A "gate" is a
-          # line of the base workflow that makes the build prove
-          # something: the determinism assertion and the no-drift checks.
+          # every open PR is held to its base branch's ci.yml. A "gate" is
+          # a base line this pattern selects: the determinism assertion, the
+          # no-drift step (`git diff --exit-code`) and the clean-tree step
+          # (`git status --porcelain`). A gate whose wording the pattern
+          # misses is not enforced, so tests/test_ci_gates.py checks that
+          # it selects each of them.
           git show "$BASE_SHA:.github/workflows/ci.yml" > /tmp/base-ci.yml
-          grep -E 'nondeterministic|git diff --exit-code' /tmp/base-ci.yml \
+          grep -E 'nondeterministic|git diff --exit-code|git status --porcelain' /tmp/base-ci.yml \
             | sed 's/^[[:space:]]*//' | sort -u > /tmp/required-gates.txt
 
           echo "Gates defined by the base branch:"
@@ -124,4 +128,5 @@ jobs:
             exit 1
           fi
 
-          echo "This PR runs every gate the base branch defines."
+          echo "The PR's ci.yml contains every gate line listed above from the base branch's ci.yml."
+          echo "The PR branch does not track data/scorecard.db."
