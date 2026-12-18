@@ -40,6 +40,13 @@ test("comparabilityFigure suppresses figures for concept_mismatch", () => {
   expect(comparabilityFigure("concept_mismatch", "—", () => "0.99")).toBe("—");
 });
 
+test("comparabilityFigure suppresses table and history gaps for an explicit side-by-side result", () => {
+  for (const fallback of ["not comparable", "—"]) {
+    expect(comparabilityFigure("pe_gap", fallback, () => "1.23", false)).toBe(fallback);
+    expect(comparabilityFigure("pe_gap", fallback, () => "1.23", true)).toBe("1.23");
+  }
+});
+
 test("comparabilityFigure computes for every other status", () => {
   for (const status of ["comparable", "constructed", "baseline_unvalidated"]) {
     expect(comparabilityFigure(status, "not comparable", () => "1.23")).toBe("1.23");
