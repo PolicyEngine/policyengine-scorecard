@@ -76,7 +76,9 @@ def bl():
 
 class TestJCT:
     def test_full_count(self, jct):
-        assert len(jct) == 6771
+        # 6,771 from the harvest + 149 JCX-56-26 tax-expenditure claims
+        # (sources/jct-tax-expenditures-2026)
+        assert len(jct) == 6771 + 149
 
     def test_enacted_title_vii_net_total(self, jct):
         net = [
@@ -129,7 +131,9 @@ class TestJCT:
 
     def test_window_rows_follow_convention(self, jct):
         windows = [s for s in jct if s.period_start is not None]
-        assert len(windows) == 911
+        # 911 harvest windows + JCX-56-26's 25 printed totals and its
+        # 2026-2030 charitable sum
+        assert len(windows) == 911 + 26
         assert all(s.period == s.period_end for s in windows)
         assert all(s.conditions["window_kind"] == "total" for s in windows)
 
@@ -137,8 +141,9 @@ class TestJCT:
 class TestTaxFoundation:
     def test_count_after_twin_merge(self, tf):
         # 663 from the harvest + 102 from the December 2026 CTC-expansion
-        # piece (sources/tax-foundation-ctc-expansion)
-        assert len(tf) == 663 + 102
+        # piece (sources/tax-foundation-ctc-expansion) + 34 from the December
+        # 2026 childless-EITC piece (sources/tax-foundation-arpa-eitc)
+        assert len(tf) == 663 + 102 + 34
         assert sum(1 for s in tf if "also_published" in s.publication) == 2
 
     def test_obbba_enacted_ten_year_totals(self, tf):
@@ -164,7 +169,7 @@ class TestTaxFoundation:
 
     def test_pct_rows_are_percent_units(self, tf):
         pct = [s for s in tf if s.metric is Metric.PCT_CHANGE_AFTER_TAX_INCOME]
-        assert len(pct) == 174 + 36
+        assert len(pct) == 174 + 36 + 12
         assert all(s.unit_concept is UnitConcept.PERCENT for s in pct)
 
 
@@ -583,21 +588,28 @@ class TestFullIngest:
             )
         }
         assert by_source == {
-            "jct": 6771,
+            "jct": 6771 + 149,
             "tpc": 1057,
             "budget_lab": 1229,
             "cpsp": 1033,
-            "cbo": 1046,
+            "cbo": 1286,
             "pwbm": 717,
-            "tax_foundation": 765,
+            "tax_foundation": 799,
         }
         # 12,937 staged (12,850 harvested - 48 defective T26-0009 rows
         # + 135 re-parsed) = claims + twin merges (2+48+18) + the TPC
         # benefit-family drop. The CBO ingest also stages 115 period-window
         # claims from sources/cbo-pl119-21, and the Tax Foundation ingest
-        # 102 CTC-expansion claims from sources/tax-foundation-ctc-expansion,
+        # 102 CTC-expansion claims from sources/tax-foundation-ctc-expansion
+        # and 34 childless-EITC claims from sources/tax-foundation-arpa-eitc,
+        # the CBO budget-options ingest 240 claims from
+        # sources/cbo-budget-options-2026, and the JCT ingest 149 JCX-56-26
+        # tax-expenditure claims from sources/jct-tax-expenditures-2026,
         # which the harvest never staged.
-        assert sum(by_source.values()) - 115 - 102 + 2 + 48 + 18 + 468 == 12_937
+        assert (
+            sum(by_source.values()) - 115 - 102 - 34 - 240 - 149 + 2 + 48 + 18 + 468
+            == 12_937
+        )
 
     def test_lanes_ingested_and_feed_synced(self, ingested):
         db, _, feed = ingested
@@ -614,6 +626,7 @@ class TestFullIngest:
             "tax-foundation-scores",
             "budget-lab-scores",
             "cpsp-poverty",
+            "cbo-budget-options",
         }
         assert {k for k, v in lanes.items() if v == "ingested"} == expected
         feed_stages = {lane["id"]: lane["stage"] for lane in feed["lanes"]}
