@@ -147,5 +147,45 @@
         "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/app/(shell)/page.tsx#L671-L705"
       }
     ]
+  },
+  {
+    "id": "fiscal-year-futa-collections-later-years",
+    "claims": [
+      "cbo_jan2025_futa_revenues_fy2026",
+      "cbo_jan2025_futa_revenues_fy2027",
+      "cbo_jan2025_futa_revenues_fy2028",
+      "cbo_jan2025_futa_revenues_fy2029",
+      "cbo_jan2025_futa_revenues_fy2030",
+      "cbo_jan2025_futa_revenues_fy2031",
+      "cbo_jan2025_futa_revenues_fy2032",
+      "cbo_jan2025_futa_revenues_fy2033",
+      "cbo_jan2025_futa_revenues_fy2034",
+      "cbo_jan2025_futa_revenues_fy2035"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/app/(shell)/page.tsx#L540-L546"
+      },
+      {
+        "kind": "document",
+        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/app/(shell)/page.tsx#L656-L661"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.cbo.gov/system/files/2025-01/60776-data.xlsx"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/lib/results.json"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/lib/adjustments.json"
+      }
+    ]
   }
 ]
