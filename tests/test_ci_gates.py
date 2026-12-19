@@ -1,18 +1,14 @@
-"""The CI gates, and the guard that stops a stale branch skipping them.
+"""These tests pin the gates ci.yml defines.
 
-GitHub runs a `pull_request` workflow from the PULL REQUEST'S OWN
-branch, not from the base. A branch that forked before a gate was added
-therefore keeps running the older workflow — and its green tick looks
-identical to a full one while meaning strictly less.
+A `pull_request` run checks out GitHub's test merge of the PR into its
+base branch (refs/pull/N/merge), so it runs ci.yml as merged with the
+base's tip: even a branch that forked before main gained a gate runs that gate on
+its next push. Run 38733671647 did exactly that, three minutes after #163
+added the clean-tree step.
 
-That happened here: #74 made the database a derived artifact and added a
-determinism check and a no-drift gate, and branches forked before it
-were reviewed and approved on the understanding that both had run
-against them when neither had.
-
-`gate-freshness.yml` closes it by running from the BASE via
-`pull_request_target`. These tests keep that guard honest — a workflow
-nobody can weaken by accident is the point of it.
+Two cases stay open. A PR whose last run predates a gate keeps its old
+tick until its next push, and GitHub runs no `pull_request` CI on a PR
+with merge conflicts.
 
 They also pin the token ci.yml's jobs hold: the repository's default
 GITHUB_TOKEN is write, so a job the file does not narrow would hold it.
@@ -33,7 +29,6 @@ ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = ROOT / ".github" / "workflows"
 CI = WORKFLOWS / "ci.yml"
 DETERMINISM = WORKFLOWS / "uk-replay-determinism.yml"
-FRESHNESS = WORKFLOWS / "gate-freshness.yml"
 PUBLISH = WORKFLOWS / "publish-db.yml"
 
 READ = {"contents": "read"}
@@ -163,7 +158,8 @@ def overreach(workflow: dict, needs_more=NEEDS_MORE) -> list[str]:
 
 
 def test_the_gates_ci_defines_are_still_there():
-    """A green tick should cover determinism, drift and a clean tree."""
+    """A `pull_request` run checks out the test merge of the PR into main.
+    This test reads the merged ci.yml and fails if the PR drops a gate."""
     text = CI.read_text()
     assert "git diff --exit-code" in text, "the no-drift gate is gone"
     assert "nondeterministic" in text, "the determinism check is gone"
@@ -172,99 +168,14 @@ def test_the_gates_ci_defines_are_still_there():
     )
 
 
-def test_the_freshness_pattern_matches_each_ci_gate():
-    """Rewording a gate can leave it in CI but invisible to the guard."""
-    match = re.search(r"^\s*grep -E '([^']+)'", FRESHNESS.read_text(), re.M)
-    assert match, "could not find the gate pattern"
-    pattern = re.compile(match.group(1))
-    lines = CI.read_text().splitlines()
-    selected = {line.strip() for line in lines if pattern.search(line)}
-    assert any(
-        line.startswith("assert ") and "nondeterministic" in line for line in selected
-    )
-    assert "- run: git diff --exit-code" in selected
-    assert '- run: test -z "$(git status --porcelain)"' in selected
-
-
-def test_the_freshness_guard_exists():
-    assert FRESHNESS.exists(), (
-        "gate-freshness.yml is what stops a branch that forked before a "
-        "gate from skipping it"
-    )
-
-
-def test_it_runs_from_the_base_branch():
-    """`pull_request` would run it from the PR's own branch, which is the
-    exact failure it exists to prevent — a stale branch would simply not
-    have the guard."""
-    text = FRESHNESS.read_text()
-    assert "pull_request_target:" in text
-    assert not re.search(r"^on:\s*\n\s+pull_request:", text, re.M)
-
-
-def test_it_never_executes_pull_request_code():
-    """pull_request_target runs in the base repo's context, so checking
-    out and running PR code would be a privilege-escalation hole. This
-    job reads the PR head's ci.yml as text and checks whether its tree
-    contains data/scorecard.db."""
-    text = FRESHNESS.read_text()
-    assert "ref: ${{ github.sha }}" in text
-    assert "ref: ${{ github.event.pull_request.head.sha }}" not in text
-    assert "contents: read" in text
-    # Scan only the EXECUTABLE part: the failure message is a heredoc
-    # that tells the author to run pytest, which is help text, not
-    # something this job does.
-    body = text.split("Fetch the head commit as data", 1)[1]
-    executable = re.sub(r"cat <<'MSG'.*?\n\s*MSG\n", "", body, flags=re.S)
-    for danger in ("pip install", "pytest ", "uv run", "python -m scorecard_db"):
-        assert danger not in executable, f"the guard must not run {danger!r}"
-    # ...and the help text really is still there
-    assert "pytest tests/ -q" in body
-
-
-def test_the_gate_set_is_derived_from_main_not_hardcoded():
-    """A gate added to main's ci.yml must apply to every open PR
-    without anyone remembering to update the guard."""
-    text = FRESHNESS.read_text()
-    assert 'git show "$MAIN_SHA:.github/workflows/ci.yml"' in text
-    assert "required-gates.txt" in text
-
-
-def test_gate_freshness_never_uses_the_pr_base_sha():
-    """The payload's base sha can lag main by days: pushes to #269 still
-    carried main as of the day it opened. A PR opened before a gate was
-    added would then be held to the old gate set."""
-    used = [e for e in templates(FRESHNESS.read_text()) if "base.sha" in e]
-    assert not used, f"the guard reads the payload's base sha: {used}"
-
-
-def test_main_sha_comes_from_github_sha():
-    """On pull_request_target, github.sha is main's tip at event time."""
-    workflow = yaml.safe_load(FRESHNESS.read_text())
-    steps = workflow["jobs"]["freshness"]["steps"]
-    (check,) = [step for step in steps if "required-gates.txt" in step.get("run", "")]
-    assert check["env"].get("MAIN_SHA") == "${{ github.sha }}"
-
-
-def test_it_also_catches_the_committed_database():
-    """A branch that still tracks data/scorecard.db forked before #74, so
-    its build cannot have been from-scratch."""
-    text = FRESHNESS.read_text()
-    assert "data/scorecard.db" in text
-    assert "still TRACKED" in text
-
-
-def test_success_does_not_claim_the_pr_runs_the_gates():
-    """Finding a line in ci.yml cannot prove that the PR runs it."""
-    assert "runs every gate" not in FRESHNESS.read_text().lower()
-
-
-def test_the_failure_message_says_what_to_do():
-    """A gate that fails without a fix is a gate people learn to ignore."""
-    text = FRESHNESS.read_text()
-    assert "git merge origin/main" in text
-    assert "rm -f data/scorecard.db" in text
-    assert "nothing about your own changes needs to move" in text.lower()
+def test_no_workflow_runs_on_pull_request_target():
+    """`pull_request_target` runs in the base repo's context on PR events,
+    including PRs from forks. Without an Actions policy, GitHub blocks it
+    here, so the workflow fails at startup. Checking the PR head for
+    main's gates was redundant because `pull_request` runs use the test
+    merge into main."""
+    for name, workflow in workflows().items():
+        assert "pull_request_target" not in triggers(workflow), name
 
 
 def test_every_ci_job_reads_the_repository_and_nothing_more():
@@ -384,7 +295,7 @@ def test_no_workflow_that_runs_on_pull_requests_names_a_secret():
         for name, workflow in workflows().items()
         if triggers(workflow) & PULL_REQUEST_EVENTS
     }
-    assert {"ci.yml", "gate-freshness.yml"} <= set(found)
+    assert "ci.yml" in found
     assert {name: names for name, names in found.items() if names} == {}
 
 
