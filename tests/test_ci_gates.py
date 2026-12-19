@@ -208,7 +208,7 @@ def test_it_never_executes_pull_request_code():
     job reads the PR head's ci.yml as text and checks whether its tree
     contains data/scorecard.db."""
     text = FRESHNESS.read_text()
-    assert "ref: ${{ github.event.pull_request.base.sha }}" in text
+    assert "ref: ${{ github.sha }}" in text
     assert "ref: ${{ github.event.pull_request.head.sha }}" not in text
     assert "contents: read" in text
     # Scan only the EXECUTABLE part: the failure message is a heredoc
@@ -222,12 +222,28 @@ def test_it_never_executes_pull_request_code():
     assert "pytest tests/ -q" in body
 
 
-def test_the_gate_set_is_derived_from_the_base_not_hardcoded():
-    """A gate added to ci.yml later must be enforced on every open PR
+def test_the_gate_set_is_derived_from_main_not_hardcoded():
+    """A gate added to main's ci.yml must apply to every open PR
     without anyone remembering to update the guard."""
     text = FRESHNESS.read_text()
-    assert 'git show "$BASE_SHA:.github/workflows/ci.yml"' in text
+    assert 'git show "$MAIN_SHA:.github/workflows/ci.yml"' in text
     assert "required-gates.txt" in text
+
+
+def test_gate_freshness_never_uses_the_pr_base_sha():
+    """The payload's base sha can lag main by days: pushes to #269 still
+    carried main as of the day it opened. A PR opened before a gate was
+    added would then be held to the old gate set."""
+    used = [e for e in templates(FRESHNESS.read_text()) if "base.sha" in e]
+    assert not used, f"the guard reads the payload's base sha: {used}"
+
+
+def test_main_sha_comes_from_github_sha():
+    """On pull_request_target, github.sha is main's tip at event time."""
+    workflow = yaml.safe_load(FRESHNESS.read_text())
+    steps = workflow["jobs"]["freshness"]["steps"]
+    (check,) = [step for step in steps if "required-gates.txt" in step.get("run", "")]
+    assert check["env"].get("MAIN_SHA") == "${{ github.sha }}"
 
 
 def test_it_also_catches_the_committed_database():
