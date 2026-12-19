@@ -2,13 +2,19 @@
 
 A `pull_request` run checks out GitHub's test merge of the PR into its
 base branch (refs/pull/N/merge), so it runs ci.yml as merged with the
-base's tip: even a branch that forked before main gained a gate runs that gate on
-its next push. Run 38733671647 did exactly that, three minutes after #163
-added the clean-tree step.
+base's tip: even a branch that forked before main gained a gate runs that
+gate on its next push. Run 38733671647 did exactly that, three minutes
+after #163 added the clean-tree step.
 
-Two cases stay open. A PR whose last run predates a gate keeps its old
-tick until its next push, and GitHub runs no `pull_request` CI on a PR
-with merge conflicts.
+Three cases stay open:
+- A PR's tick reflects its base branch as it was at its last push or
+  reopen; re-running that run reuses the original merge SHA and does not
+  refresh it.
+- GitHub runs no `pull_request` CI on a PR with merge conflicts.
+- A PR that removes a gate from ci.yml and its assertion here in the same
+  change passes CI; only review catches it (closing it mechanically takes
+  CODEOWNERS on `.github/**` and `tests/test_ci_gates.py`, or an org
+  ruleset's required workflow).
 
 They also pin the token ci.yml's jobs hold: the repository's default
 GITHUB_TOKEN is write, so a job the file does not narrow would hold it.
@@ -158,8 +164,9 @@ def overreach(workflow: dict, needs_more=NEEDS_MORE) -> list[str]:
 
 
 def test_the_gates_ci_defines_are_still_there():
-    """A `pull_request` run checks out the test merge of the PR into main.
-    This test reads the merged ci.yml and fails if the PR drops a gate."""
+    """A `pull_request` run checks out the test merge of the PR into its
+    base branch. This test reads the merged ci.yml and fails if the PR
+    drops a gate without also dropping its assertion here."""
     text = CI.read_text()
     assert "git diff --exit-code" in text, "the no-drift gate is gone"
     assert "nondeterministic" in text, "the determinism check is gone"
@@ -170,10 +177,11 @@ def test_the_gates_ci_defines_are_still_there():
 
 def test_no_workflow_runs_on_pull_request_target():
     """`pull_request_target` runs in the base repo's context on PR events,
-    including PRs from forks. Without an Actions policy, GitHub blocks it
-    here, so the workflow fails at startup. Checking the PR head for
-    main's gates was redundant because `pull_request` runs use the test
-    merge into main."""
+    including PRs from forks. Without an Actions policy, gate-freshness.yml
+    ended in startup_failure on every run from 4 December (e.g. run
+    47405244677). Checking the PR head for main's gates was redundant for
+    stale branches because `pull_request` runs use the test merge into the
+    PR's base branch."""
     for name, workflow in workflows().items():
         assert "pull_request_target" not in triggers(workflow), name
 
@@ -295,7 +303,7 @@ def test_no_workflow_that_runs_on_pull_requests_names_a_secret():
         for name, workflow in workflows().items()
         if triggers(workflow) & PULL_REQUEST_EVENTS
     }
-    assert "ci.yml" in found
+    assert {"ci.yml", "baseline-probe.yml"} <= set(found)
     assert {name: names for name, names in found.items() if names} == {}
 
 
