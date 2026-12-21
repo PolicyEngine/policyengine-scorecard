@@ -9,9 +9,16 @@
    "at": "2026-12-21T19:17:32Z",
    "run_url": "https://github.com/PolicyEngine/policyengine-scorecard/actions/runs/50878475812",
    "status": "running"
+  },
+  {
+   "at": "2026-12-21T19:19:37Z",
+   "run_url": "https://github.com/PolicyEngine/policyengine-scorecard/actions/runs/50878475812",
+   "status": "failed"
   }
  ],
+ "receipt_commit": "25fe8e3f0533fa9e150406c31236a185c416477f",
+ "receipt_sha256": "8bc67644f4151966c0b4385d6f65ac78bf42d27bb0ea205b2ef766d427cbff2b",
  "request_id": "ebaee8e2d089ed801dfec1a20625ca482c1df394575f7cb1bb23a6e925372a80",
  "schema": "policyengine.uk-replay-status/v1",
- "status": "running"
+ "status": "failed"
 }
