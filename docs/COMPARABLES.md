@@ -322,9 +322,10 @@ A claim either names the PolicyEngine estimate it is compared with (`compare_to`
 - A compared claim has the estimate's full identity and baseline, and is the producer's own. When
   other estimates are the same quantity (variants of one figure) and the claim is within the
   threshold of the one it names but not of another, `compare_to.reason` says why that one is its
-  counterpart. An estimate that names another place is not a variant. When the two score different
-  policy worlds, `compare_to.across_worlds` gives the reason the quantities match and its basis, and
-  the comparison is `constructed`, not `comparable`.
+  counterpart. If the claim and its estimate name the same place, an estimate that names another is
+  not a variant. When a claim and its estimate score different policy worlds,
+  `compare_to.across_worlds` gives the reason the quantities match and its basis, and the comparison
+  is `constructed`, not `comparable`.
 - An uncompared claim that has an estimate near it names that estimate in `nearest_estimate`. Near
   figures share a period and any named metric and unit. A multi-year figure also needs the same
   window, time basis, and aggregation. An estimate also counts as near if it differs in one thing
