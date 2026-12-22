@@ -28,8 +28,8 @@ validator below fails it on seven rows.
     A default that stands in for an absent label is shown as `(not stated)`: a claim without
     `prices` is compared as cash, and one without `statistic` as a mean, whatever its unit;
   - `printed`: the quote, with the staged figure marked «like this» everywhere it is printed;
-  - `source`: the publication, table and column the figure comes from, the producer's model, and
-    who found it and when;
+  - `source`: the publication, the hash of the version cited, the table and column the figure
+    comes from, the producer's model, and who found it and when;
   - `note` and `reform`: the claim's scope note and the producer's words for the policy;
   - `beside`: the estimate it is compared with and the gap; or, for an uncompared claim,
     `pe_missing`, the estimate its author names, if any (`Named`), and the one whose labels are
@@ -45,9 +45,9 @@ validator below fails it on seven rows.
     top-level fields, including `baseline_policy` and `compare_to`, are omitted when null or
     empty. Blank condition labels remain visible here. Where a default applies, `labels` shows it.
 
-  Fields that a line prints directly use JSON for structured values, blanks, strings that parse as
-  JSON, and text that needs escaping. In `other`, nonempty lists and objects are expanded into
-  indexed and named fields.
+  The field formatter uses JSON for structured values, blanks, strings that parse as JSON, and text
+  that needs escaping. In `other`, nonempty lists and objects are expanded into indexed and named
+  fields. Marks, and references to a field printed elsewhere, may repeat its text as written.
 
   Printed once each at the top of the record, in full: the policy worlds, the annotations with
   what kind of evidence each citation is, and every estimate that a claim is compared with or set
