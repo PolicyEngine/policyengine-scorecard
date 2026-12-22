@@ -1505,6 +1505,17 @@ def _near(claim: dict, estimate: dict) -> bool:
     )
 
 
+def _may_sit_beside(claim: dict, estimate: dict) -> bool:
+    """Whether an author may set an uncompared claim beside the estimate. A near one
+    must be named. One of the same metric and unit for another year may be, so a claim
+    keeps its source's own period. A window total has no counterpart in a single year."""
+    return _near(claim, estimate) or (
+        claim.get("metric") == estimate.get("metric")
+        and claim.get("unit_concept") == estimate.get("unit_concept")
+        and not any(_condition(r, "window") for r in (claim, estimate))
+    )
+
+
 _READING_METHOD = re.compile(
     r"\b(?:by eye|visually|interpolat\w*|digitis\w*|digitiz\w*|gridlines?|"
     r"pixels?|coordinates?|vector|axis|axes|tick marks?|data labels?)\b",
@@ -2190,11 +2201,13 @@ def validate(
                     "; compare it (compare_to), or name the nearest in "
                     "nearest_estimate and annotate why they differ"
                 )
-            elif not near and nearest is not None:
+            elif nearest is not None and not (
+                nearest in estimates and _may_sit_beside(c, estimates[nearest])
+            ):
                 errors.append(
                     f"{where}: nearest_estimate {nearest!r} is not near this claim"
                 )
-            elif near:
+            elif nearest is not None:
                 must_annotate.append(key)
                 if c.get("attribution") == "own" and value_kind not in ONE_SIDED_KINDS:
                     for candidate in near:

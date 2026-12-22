@@ -327,8 +327,10 @@ A claim either names the PolicyEngine estimate it is compared with (`compare_to`
   the same window, time basis, and aggregation. An estimate also counts as near if it differs in
   one thing only, such as the period, metric or unit. The fields that date a figure count as one
   thing, and so do its price fields. A different policy world or baseline is not counted at all,
-  so filing a claim under another world does not hide it. An annotation with
-  status `concept_mismatch`
+  so filing a claim under another world does not hide it. A claim keeps its source's own period:
+  the year it covers, else the year of its prices or rates, else the year it was published. One
+  that is not near may still name an estimate of the same metric and unit for another year, unless
+  either is a window total. An annotation with status `concept_mismatch`
   (or `pe_gap`) explains the difference and cites its basis. The scorecard displays the two
   figures beside each other with the mismatch label and without a calculated gap. A claim
   that measures the same quantity as any estimate, for the same place, must be compared with it.
