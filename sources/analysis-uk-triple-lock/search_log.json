@@ -772,6 +772,477 @@
           "note": "Staged the Intergenerational Foundation’s Table 1 medians and middle 80% ranges for 2035-36 and 2039-40. The £9bn and £2bn–£18bn prose summarise those cells. Tables 2–3 compare earlier implementation or an OECD alternative. The 2045-46 columns and Hymans Robertson’s 2050 projection exceed the horizon. AJ Bell’s page of 1 October carries the £600 (new State Pension) and £490 (basic) examples in the October notes, with the rule applied since 2011. They are not staged. The page could be read only through a web tool, so there is no file to hash (direct downloads returned 403 and the archive had no capture), and the scorecard has no metric for a change in the statutory pension rate. The dashboard’s April 2012 replay implies about £779 and £597 a year, 30% and 22% more. The difference is unexplained. The Commons briefing, committee evidence, Full Fact, Age UK and PPI yielded no new in-scope estimate. Parliamentary and Commons HTML and AJ Bell read via the web tool where curl returned 403."
         }
       ]
+    },
+    {
+      "date": "2026-12-22",
+      "kind": "reharvest",
+      "by": "PolicyEngine automated search",
+      "results_pins": [
+        "PolicyEngine/uk-triple-lock@ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d:22c572480c57e6fe69e5f09aa89c95c83594f7ccd077fbf1ad54466b57fa7b1c"
+      ],
+      "producers": [
+        {
+          "producer": "obr",
+          "result": "found",
+          "queries": [
+            "site:obr.uk \"adjusted triple lock\" State Pension uprating Budget 2026 savings 2030",
+            "site:obr.uk triple lock cost 2030s policy measures database briefing working papers December 2026",
+            "site:obr.uk \"Long-term economic determinants\" October 2026 triple lock forecast December 2026 GDP March 2026",
+            "site:obr.uk \"triple lock\" state pension uprating forecast 2027 2031-32 December 2026 after:2026-12-18"
+          ],
+          "checked": [
+            "https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/",
+            "https://obr.uk/forecasts-in-depth/policy/",
+            "https://obr.uk/frs/fiscal-risks-and-sustainability-july-2026/",
+            "https://obr.uk/publications/",
+            "https://obr.uk/forecasts-in-depth/analytical-and-discussion-papers/",
+            "https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-policy/",
+            "https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-expenditure/",
+            "https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/",
+            "https://obr.uk/download/policy-measures-database/",
+            "https://obr.uk/docs/dlm_uploads/Long-term-economic-determinants-March-2026-EFO.xlsx",
+            "https://obr.uk/download/october-2026-economic-and-fiscal-outlook-charts-and-tables-annex-a/",
+            "https://obr.uk/data/",
+            "https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/"
+          ],
+          "claims": [
+            "obr_march_2026_triple_lock_fy2027",
+            "obr_march_2026_triple_lock_fy2028",
+            "obr_march_2026_triple_lock_fy2029",
+            "obr_march_2026_triple_lock_fy2030",
+            "obr_march_2026_triple_lock_fy2031",
+            "obr_march_2026_triple_lock_fy2032",
+            "obr_march_2026_triple_lock_fy2033",
+            "obr_march_2026_triple_lock_fy2034",
+            "obr_march_2026_triple_lock_fy2035",
+            "obr_march_2026_triple_lock_fy2036",
+            "obr_march_2026_triple_lock_fy2037",
+            "obr_march_2026_triple_lock_fy2038",
+            "obr_march_2026_triple_lock_fy2039"
+          ],
+          "note": "Row 19 of the March 2026 long-term determinants gives 13 annual triple-lock rises omitted from the earlier searches. Used the workbook's two decimal places and the following April, as in October Tables A.3 and A.4. October raised the April 2028 guarantee by 0.9 points. July's long-term premium and October's rates are already covered. No further score in the policy database, detailed forecast tables, publications or discussion papers. The March release notice appeared in search results. Read the workbook and the July and October reports from the archived copies cited in the manifest."
+        },
+        {
+          "producer": "hm_treasury",
+          "result": "none_found",
+          "queries": [
+            "site:gov.uk \"HM Treasury\" \"adjusted triple lock\" savings 2030s Budget 2026",
+            "site:gov.uk \"HM Treasury\" state pension uprating cost Spending Review impact on households Budget 2026 December"
+          ],
+          "checked": [
+            "https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html",
+            "https://www.gov.uk/government/publications/supporting-documents-for-budget-2026",
+            "https://www.gov.uk/government/publications/further-information-on-budget-2026-policy-costings",
+            "https://www.gov.uk/government/publications/spending-review-2025-document",
+            "https://www.gov.uk/government/publications/government-response-to-the-2026-fiscal-risks-and-sustainability-report/government-response-to-the-2026-fiscal-risks-and-sustainability-report",
+            "https://assets.publishing.service.gov.uk/media/6ae1850f16428df53760627d/Impact_on_households.pdf",
+            "https://assets.publishing.service.gov.uk/media/6ae1883fe4367e5c8b0467df/AB26_Policy_Costing.pdf",
+            "https://assets.publishing.service.gov.uk/media/6ae1e9a2460c1346f7be77ff/Budget_2026_-_Data_Sources.pdf",
+            "https://assets.publishing.service.gov.uk/media/6ae187a2779378370fd80a9a/Table_6.1_and_6.2_Budget_2026_Policy_Decisions.xlsx",
+            "https://questions-statements-api.parliament.uk/api/writtenquestions/questions/1950231"
+          ],
+          "claims": [],
+          "note": "Budget paragraph 1.29, its data sources and HL4281 still lead to DWP. The household analysis, spending review, fiscal risks response, policy costings and decision tables add no separate score. The rise over this Parliament is a change in the annual pension rate over several years."
+        },
+        {
+          "producer": "uk_hmrc",
+          "result": "none_found",
+          "queries": [
+            "site:gov.uk \"tax information and impact note\" adjusted triple lock State Pension uprating Budget 2026",
+            "site:gov.uk HMRC tax effects triple lock reform 2030 pensioners tax receipts estimate December 2026"
+          ],
+          "checked": [
+            "https://www.gov.uk/government/collections/tax-information-and-impact-notes-tiins",
+            "https://www.gov.uk/government/statistics/direct-effects-of-illustrative-tax-changes",
+            "https://www.gov.uk/government/organisations/hm-revenue-customs/about/statistics",
+            "https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/budget-2026-overview-of-tax-legislation-and-rates-ootlar",
+            "https://www.gov.uk/government/publications/pension-tax-allowance-explainer/pension-tax-allowance-explainer",
+            "https://www.gov.uk/government/publications/income-tax-reduction-for-eligible-pensioners/reduction-in-income-tax-for-eligible-pensioners"
+          ],
+          "claims": [],
+          "note": "The tax note on eligible pensioners concerns the Pension Tax Allowance. No separate income tax estimate for the adjustment in the notes, October tax overview, statistics or ready reckoner."
+        },
+        {
+          "producer": "dwp",
+          "result": "none_found",
+          "queries": [
+            "site:gov.uk \"impact assessment\" DWP adjusted triple lock 2030 savings pensioner poverty triple lock equality",
+            "site:parliament.uk \"adjusted triple lock\" assumptions savings State Pension December 2026",
+            "site:gov.uk DWP \"triple lock\" after:2026-12-18 cost reform 2030",
+            "site:questions-statements.parliament.uk \"adjusted Triple Lock\" \"benefits\" AME Pension Credit expenditure offset 2039",
+            "site:parliament.uk \"adjusted Triple Lock\" \"Pension Credit\" savings \"2039\" DWP £15 billion benefit expenditure",
+            "site:gov.uk \"adjusted Triple Lock\" \"AME\" spending other benefits pension savings 2039-40"
+          ],
+          "checked": [
+            "https://www.gov.uk/government/publications/state-pension-uprating-analysis-2026/state-pension-uprating",
+            "https://www.gov.uk/government/publications/state-pension-uprating-analysis-2026/triple-lock-reform-factsheet",
+            "https://www.gov.uk/government/publications/benefit-expenditure-and-caseload-tables-2026",
+            "https://www.gov.uk/search/policy-papers-and-consultations?keywords=state+pension+uprating+impact+assessment+equality&organisations%5B%5D=department-for-work-pensions",
+            "https://hansard.parliament.uk/Lords/2026-11-23/debates/D1C83146-16E5-4578-A662-3A14E32D8FB9/a",
+            "https://assets.publishing.service.gov.uk/media/6abbac623fe1a15db6aff25e/Adjusted_TL_poverty_chart.svg",
+            "https://questions-statements-api.parliament.uk/api/writtenquestions/questions/1944151?expandMember=true",
+            "https://questions-statements-api.parliament.uk/api/writtenquestions/questions/1950232",
+            "https://assets.publishing.service.gov.uk/media/6b00617707e86cba56db9779/Benefit-Expenditure-and-Caseloads-Tables-Autumn-2026..xlsx",
+            "https://questions-statements.parliament.uk/written-questions/detail/2026-10-14/34752",
+            "https://questions-statements.parliament.uk/written-questions/detail/2026-10-14/34753",
+            "https://questions-statements.parliament.uk/written-questions/detail/2026-10-14/34761",
+            "https://questions-statements.parliament.uk/written-questions/detail/2026-10-12/33739",
+            "https://questions-statements-api.parliament.uk/api/writtenquestions/questions?uin=34761&tabledWhenFrom=2026-10-14&tabledWhenTo=2026-10-14",
+            "https://questions-statements-api.parliament.uk/api/writtenquestions/questions?uin=34761",
+            "https://questions-statements-api.parliament.uk/api/writtenquestions/questions/1948974"
+          ],
+          "claims": [],
+          "note": "Rechecked both tables, the poverty chart, factsheet, impact and equality search and autumn expenditure tables. No new figure. Answer 34761 says relevant DWP benefits enter the estimates but gives no breakdown. The publication describes direct pension savings. Retained the GB comparison and unresolved issue 13. Answers 34752, 34753 and 33739 give no new annual impacts. Searches of Parliament's API by keyword timed out. Used search results, individual answers and Hansard."
+        },
+        {
+          "producer": "dfe",
+          "result": "none_found",
+          "queries": [
+            "site:gov.uk \"Department for Education\" impact assessment childcare State Pension uprating Budget 2026 triple lock",
+            "site:explore-education-statistics.service.gov.uk funded early education take-up \"triple lock\" pensioner poverty",
+            "site:parliament.uk \"Department for Education\" \"adjusted triple lock\" savings 2030 written question FOI"
+          ],
+          "checked": [
+            "https://www.gov.uk/search/policy-papers-and-consultations?keywords=childcare+impact+assessment&organisations%5B%5D=department-for-education",
+            "https://explore-education-statistics.service.gov.uk/find-statistics/education-provision-children-under-5",
+            "https://www.gov.uk/search/transparency-and-freedom-of-information-releases?keywords=triple+lock&organisations%5B%5D=department-for-education"
+          ],
+          "claims": [],
+          "note": "Checked the childcare impact assessment listings, funded early education statistics and FOI results. The parliamentary part rests on search results because both direct API queries timed out. No DfE estimate of this reform."
+        },
+        {
+          "producer": "scottish_fiscal_commission",
+          "result": "not_applicable",
+          "queries": [
+            "site:fiscalcommission.scot adjusted triple lock 2030 savings policy costings State Pension uprating Budget 2026"
+          ],
+          "checked": [
+            "https://fiscalcommission.scot/publications/",
+            "https://fiscalcommission.scot/16-december-2026-a-budget-with-more-spending-than-funding/",
+            "https://fiscalcommission.scot/wp-content/uploads/2026/02/Scotlands-Economic-and-Fiscal-Forecasts-January-2026-revised-11-02-2026.pdf",
+            "https://fiscalcommission.scot/wp-content/uploads/2026/12/Scotlands-Economic-and-Fiscal-Forecasts-December-2026-Summary.pdf"
+          ],
+          "claims": [],
+          "note": "The remit on the list is Scotland only. Also searched the Commission and checked its forecasts, policy costings and December update for the UK-wide change."
+        },
+        {
+          "producer": "ifs",
+          "result": "none_found",
+          "queries": [
+            "site:ifs.org.uk adjusted triple lock 2030 savings pensioner poverty Budget 2026 after:2026-12-18",
+            "site:ifs.org.uk \"triple lock\" savings 2030s working paper Green Budget 2026 earnings link",
+            "site:ifs.org.uk Burnham triple lock cost social care reform 2039-40",
+            "site:ifs.org.uk \"triple lock\" UK State Pension uprating working paper indexation IFS 2026 cost"
+          ],
+          "checked": [
+            "https://ifs.org.uk/articles/autumn-budget-2026-initial-response",
+            "https://ifs.org.uk/collections/autumn-budget-2026",
+            "https://ifs.org.uk/publications/outlook-public-finances-1",
+            "https://ifs.org.uk/publications",
+            "https://ifs.org.uk/articles/has-triple-lock-been-fixed",
+            "https://ifs.org.uk/articles/how-will-new-triple-lock-work-and-what-effects-will-it-have",
+            "https://ifs.org.uk/articles/savings-triple-lock-reform-could-be-large-will-not-be-able-fund-social-care",
+            "https://ifs.org.uk/system/files/2026-09/Triple%20lock%20datafile.xlsx",
+            "https://ifs.org.uk/articles/what-do-you-need-know-about-triple-lock",
+            "https://ifs.org.uk/publications/public-service-spending-plans-and-pressures",
+            "https://ifs.org.uk/publications/future-state-pension"
+          ],
+          "claims": [],
+          "note": "Reread the September comment and savings statement from the archived copies and checked the data workbook. Its series are growth since 2010 and an illustration. The £9bn replay, £4bn expectation and £4bn to £20bn range are covered. No further estimate in the Budget response, Green Budget outlook, research list or working paper search. Checked the podcast listing only."
+        },
+        {
+          "producer": "resolution_foundation",
+          "result": "found",
+          "queries": [
+            "site:resolutionfoundation.org adjusted triple lock 2030 savings after:2026-12-18",
+            "site:resolutionfoundation.org \"smoothed triple lock\" since 2012 net cost State Pension",
+            "site:resolutionfoundation.org Burnham triple lock alternatives 2030s Budget 2026 poverty saving"
+          ],
+          "checked": [
+            "https://www.resolutionfoundation.org/publications/",
+            "https://www.resolutionfoundation.org/publications/spread-thin/",
+            "https://www.resolutionfoundation.org/publications/revisiting-the-state-pension-age/",
+            "https://www.resolutionfoundation.org/publications/what-a-ratchet/",
+            "https://www.resolutionfoundation.org/app/uploads/2026/06/What-a-ratchet.pdf",
+            "https://www.resolutionfoundation.org/comment/why-nobody-knows-how-much-well-save-from-the-triple-lock-announcement/",
+            "https://www.resolutionfoundation.org/press-releases/recycling-savings-from-ending-the-triple-lock-into-social-care-is-good-news-for-vulnerable-pensioners/",
+            "https://www.resolutionfoundation.org/app/uploads/2026/10/Spread-thin-1.pdf",
+            "https://www.resolutionfoundation.org/app/uploads/2026/12/09-10-year-plan-spotlight.pdf"
+          ],
+          "claims": [
+            "rf_smoothed_triple_lock_since_2012_net_fy2026"
+          ],
+          "note": "Confirmed the missed £6.5 billion annual net saving on page 7 of What a ratchet! Pages 5 and 6 distinguish a smoothed triple lock from smoothed earnings. The year is inferred from the current-year discussion. Reread the September release and October comment. Their pension levels, decade examples and earnings comparisons were covered earlier. Spread thin reports the OBR forecast. The December spotlight excludes the adjustment."
+        },
+        {
+          "producer": "centax",
+          "result": "none_found",
+          "queries": [
+            "site:centax.org.uk \"triple lock\" State Pension uprating Budget 2026 pensioners income tax reform 2030"
+          ],
+          "checked": [
+            "https://centax.org.uk/research/",
+            "https://centax.org.uk/policy/"
+          ],
+          "claims": [],
+          "note": "The site query returned no results. Checked the research list and policy briefings directly. No estimate of the new uprating rule or its income tax effects."
+        },
+        {
+          "producer": "centre_for_british_progress",
+          "result": "found",
+          "queries": [
+            "\"Centre for British Progress\" Burnham triple lock savings 2030s after:2026-12-18",
+            "site:britishprogress.org \"triple lock\" reform 2030 savings methodology",
+            "site:britishprogress.substack.com \"triple lock\" 2039 pension savings adjusted"
+          ],
+          "checked": [
+            "https://britishprogress.org/reports",
+            "https://britishprogress.org/reports/fix-the-triple-lock-to-save-it",
+            "https://britishprogress.substack.com/p/how-much-will-the-governments-triple",
+            "https://triple-lock.britishprogress.org/data/tool_data.json",
+            "https://triple-lock.britishprogress.org/methodology",
+            "https://triple-lock.britishprogress.org/solutions.html",
+            "https://britishprogress.org/api/media/file/britishprogress.org-A%20Budget%20for%20progress.pdf"
+          ],
+          "claims": [
+            "cbp_tool_gross_fy2027",
+            "cbp_tool_gross_fy2028",
+            "cbp_tool_gross_fy2029",
+            "cbp_tool_gross_fy2030",
+            "cbp_tool_net_fy2027",
+            "cbp_tool_net_fy2028",
+            "cbp_tool_net_fy2029",
+            "cbp_tool_net_fy2030",
+            "cbp_tool_income_tax_fy2034",
+            "cbp_tool_income_tax_fy2039"
+          ],
+          "note": "The October calculator file matches the earlier hash. Its annual means include zero before and after income tax in 2027-28 to 2030-31. The earlier claims started with the first nonzero amount. The file also gives income tax lost in both years for which the dashboard shows this component. These ten means sit beside individual central scenarios. Rechecked the post, methodology and Solutions. The earlier search covered the other annual means and identified the percentiles. The reports propose a different lookback rule."
+        },
+        {
+          "producer": "ippr",
+          "result": "none_found",
+          "queries": [
+            "site:ippr.org \"triple lock\" reform 2030 Burnham State Pension savings Budget 2026",
+            "site:ippr.org \"adjusted triple lock\" impact pensioner poverty December 2026"
+          ],
+          "checked": [
+            "https://www.ippr.org/articles",
+            "https://www.ippr.org/media-office/unfinished-business-on-economic-reform-after-sound-budget-says-ippr",
+            "https://www.ippr.org/media-office/national-care-service-will-finally-tackle-one-of-our-greatest-injustices-says-ippr",
+            "https://www.ippr.org/articles/saving-social-care"
+          ],
+          "claims": [],
+          "note": "No further estimate in the research library, Budget response or National Care Service comment. Saving social care looks at another funding proposal."
+        },
+        {
+          "producer": "fabian_society",
+          "result": "none_found",
+          "queries": [
+            "site:fabians.org.uk \"triple lock\" Burnham State Pension uprating Budget 2026 savings 2030s",
+            "site:fabians.org.uk \"triple lock\" poverty social care December 2026"
+          ],
+          "checked": [
+            "https://fabians.org.uk/publications/",
+            "https://fabians.org.uk/budget-2026/",
+            "https://fabians.org.uk/joe-dromey-reacts-to-burnhams-speech/"
+          ],
+          "claims": [],
+          "note": "The publications list, Budget response and response to Burnham's speech provide no adjustment costing. Earlier poverty studies in the search results predate the proposal."
+        },
+        {
+          "producer": "niesr",
+          "result": "none_found",
+          "queries": [
+            "site:niesr.ac.uk \"triple lock\" reform 2030 cost adjusted pension living standards households Budget 2026",
+            "site:niesr.ac.uk pensioner poverty triple lock Burnham savings December 2026"
+          ],
+          "checked": [
+            "https://niesr.ac.uk/publications",
+            "https://niesr.ac.uk/blog/ending-triple-lock-welcome-step-it-must-happen-sooner-rather-later",
+            "https://niesr.ac.uk/blog/breathing-space-not-strategy",
+            "https://niesr.ac.uk/reports/economic-outlook-autumn-2026"
+          ],
+          "claims": [],
+          "note": "The October comment's £5.8bn uses a CPI-only alternative. No adjustment figure in the publications list, autumn outlook page or Budget comment."
+        },
+        {
+          "producer": "ukmod",
+          "result": "none_found",
+          "queries": [
+            "site:microsimulation.ac.uk \"triple lock\" adjusted State Pension uprating Budget 2026",
+            "UKMOD CeMPA working paper triple lock reform 2030 pensioner poverty UKMOD country report",
+            "site:iser.essex.ac.uk CeMPA Budget 2026 \"state pension\" triple lock savings"
+          ],
+          "checked": [
+            "https://www.microsimulation.ac.uk/publications/",
+            "https://www.microsimulation.ac.uk/ukmod/",
+            "https://www.microsimulation.ac.uk/about/news/2026/04/15/ukmod-country-report-2023-2030-released/",
+            "https://www.microsimulation.ac.uk/publications/publication-589289/",
+            "https://www.microsimulation.ac.uk/publications/publication-589013/",
+            "https://www.iser.essex.ac.uk/wp-content/uploads/files/working-papers/cempa/cempa13-26.pdf",
+            "https://www.iser.essex.ac.uk/wp-content/uploads/files/working-papers/cempa/cempa8-26.pdf"
+          ],
+          "claims": [],
+          "note": "Checked CeMPA publications, the model page, Budget paper 13/26 and country report 8/26. One costs the Pension Tax Allowance and the other describes the existing triple lock. Neither estimates the adjustment."
+        },
+        {
+          "producer": "lse_case",
+          "result": "none_found",
+          "queries": [
+            "site:sticerd.lse.ac.uk/case \"triple lock\" State Pension uprating reform 2030",
+            "LSE CASE paper \"adjusted triple lock\" cost pensioner poverty Budget 2026"
+          ],
+          "checked": [
+            "https://sticerd.lse.ac.uk/case/",
+            "https://sticerd.lse.ac.uk/case/_new/publications/"
+          ],
+          "claims": [],
+          "note": "Checked the CASE site and current publications list. The older directory link failed. The paper search rests on indexed results and yielded no estimate of the adjusted rule."
+        },
+        {
+          "producer": "jrf",
+          "result": "none_found",
+          "queries": [
+            "site:jrf.org.uk \"triple lock\" Burnham state pension plan pensioner poverty 2030",
+            "site:jrf.org.uk State Pension uprating Budget 2026 adjusted triple lock households"
+          ],
+          "checked": [
+            "https://www.jrf.org.uk/",
+            "https://www.jrf.org.uk/income-savings-and-debt/a-minimum-income-standard-for-the-united-kingdom-in-2026",
+            "https://www.jrf.org.uk/search?search=triple%20lock",
+            "https://www.jrf.org.uk/cost-of-living/budget-relief-not-enough-to-prevent-falling-living-standards"
+          ],
+          "claims": [],
+          "note": "The 2026 Minimum Income Standard and Budget response give no effect of switching rules. No further estimate in the JRF search."
+        },
+        {
+          "producer": "landman_economics",
+          "result": "none_found",
+          "queries": [
+            "\"Landman Economics\" \"triple lock\" State Pension uprating Budget 2026 savings",
+            "site:landmaneconomics.co.uk \"triple lock\" reform 2030",
+            "\"Landman Economics\" \"triple lock\" Howard Reed pensioner poverty site:ippr.org OR site:resolutionfoundation.org OR site:jrf.org.uk OR site:neweconomics.org OR site:tuc.org.uk"
+          ],
+          "checked": [
+            "https://www.nefconsulting.com/our-people/associates/howard-reed/",
+            "https://neweconomics.org/search?q=triple%20lock",
+            "https://www.tuc.org.uk/research-analysis/reports/modelling-economic-benefits-employment-rights-bill",
+            "https://www.ippr.org/articles",
+            "https://www.resolutionfoundation.org/publications/",
+            "https://www.jrf.org.uk/cost-of-living/budget-relief-not-enough-to-prevent-falling-living-standards"
+          ],
+          "claims": [],
+          "note": "The listed domain did not resolve. Used search results for Howard Reed and commissioning organisations, plus NEF, TUC, IPPR, Resolution Foundation and JRF pages. No commissioned estimate found."
+        },
+        {
+          "producer": "tax_policy_associates",
+          "result": "none_found",
+          "queries": [
+            "site:taxpolicy.org.uk \"triple lock\" Burnham state pension plan reform cost 2030",
+            "site:taxpolicy.org.uk \"State Pension\" Budget 2026 tax savings December"
+          ],
+          "checked": [
+            "https://taxpolicy.org.uk/",
+            "https://taxpolicy.org.uk/2026/10/28/budget-2026-what-it-means/",
+            "https://taxpolicy.org.uk/2026/07/03/andy-burnham-tax-rises-47bn/"
+          ],
+          "claims": [],
+          "note": "The Budget article discusses tax liability and the July article considers means testing. No costing of the adjusted lock in those articles or more recent listings."
+        },
+        {
+          "producer": "academic",
+          "result": "none_found",
+          "queries": [
+            "Google Scholar \"adjusted triple lock\" State Pension 2030 savings UK after:2021-12-21",
+            "SSRN \"triple lock\" UK pension reform cost earnings link after:2021-12-21",
+            "IZA discussion papers UK state pension uprating \"triple lock\" after:2021-12-21",
+            "CEPR / VoxEU \"triple lock\" State Pension uprating UK savings after:2021-12-21",
+            "Institute for Social and Economic Research working papers \"triple lock\" UK pensioners poverty reform 2030 after:2021-12-21",
+            "site:papers.ssrn.com \"triple lock\" UK pension forecast reform 2030 after:2021-12-21",
+            "site:iza.org \"triple lock\" state pension UK after:2021-12-21",
+            "site:cepr.org \"triple lock\" State Pension reform UK after:2021-12-21",
+            "site:iser.essex.ac.uk \"triple lock\" working papers after:2021-12-21"
+          ],
+          "checked": [
+            "https://www.iza.org/publications/dp",
+            "https://www.iser.essex.ac.uk/research/publications/working-papers/iser",
+            "https://api.crossref.org/works?query.title=triple%20lock%20state%20pension&filter=from-pub-date:2021-12-22&rows=15&select=title,URL",
+            "https://api.openalex.org/works?search=UK%20state%20pension%20%22triple%20lock%22&filter=from_publication_date:2021-12-22&select=title,doi&per_page=25",
+            "https://api.crossref.org/works/10.2139/ssrn.7740480",
+            "https://api.crossref.org/works/10.1111/1467-923x.13330",
+            "https://www.iser.essex.ac.uk/research/working-papers"
+          ],
+          "claims": [],
+          "note": "Checked five years of Crossref and OpenAlex results, the ISER and IZA lists and DOI metadata. The forecast uncertainty paper is by the analysis authors. Portes predates the reform. Scholar, SSRN and CEPR searches rely on indexed results because direct requests returned 403. No independent estimate found."
+        },
+        {
+          "producer": "open_search",
+          "result": "none_found",
+          "queries": [
+            "\"adjusted triple lock\" after:2026-12-18 UK cost savings estimate impact households poverty 2030",
+            "\"triple lock\" Burnham state pension plan pensioner poverty savings 2030s after:2026-12-18",
+            "\"adjusted triple lock\" \"2039\" estimate UK pension savings -site:gov.uk -site:obr.uk -site:ifs.org.uk",
+            "\"triple lock\" \"2039-40\" estimates changes pensioner income 2030s analysis consultancy think tank after:2026-10-28",
+            "\"triple lock\" \"since 2012\" smoothed pension savings net replay 2017 UK 2026 change estimate",
+            "\"adjusted triple lock\" amount £ a year lower pensioners Burnham state pension plan Hymans Robertson LCP AJ Bell",
+            "\"triple lock\" \"£490\" \"£600\" 2030 pension reform estimate AJ Bell",
+            "\"triple lock\" \"2030\" savings 2035 impact after:2026-09-28 site:tuc.org.uk OR site:ageuk.org.uk OR site:pensionspolicyinstitute.org.uk OR site:if.org.uk",
+            "site:parliament.uk \"adjusted triple lock\" savings estimates impact 2030 Commons Library select committee pensioner poverty",
+            "\"triple lock\" 2030 adjusted pension savings estimate modelling analysis think tank charity union -site:gov.uk -site:ifs.org.uk",
+            "\"smoothed triple lock\" analysis government 2030 UK reform pension spending net \"billion\" -site:resolutionfoundation.org -site:policyengine.org",
+            "\"triple lock\" reform Burnham \"by 2035\" forecast savings impact pensioners 2039 research -site:gov.uk",
+            "\"adjusted triple lock\" model estimated cost state pension retirement 2030s savings -site:gov.uk -site:parliament.uk -site:obr.uk after:2026-11-19",
+            "\"triple lock\" \"just over £3 billion\" Burnham 2030 adjusted pension social care",
+            "\"adjusted triple lock\" \"up to\" savings 2039 households pensioners £bn independent calculation 2030 -site:gov.uk",
+            "\"triple lock\" \"2034/35\" 2030 changes mean saving estimate research \"Burnham\" retirement cost",
+            "\"triple lock\" savings 2039 \"2035\" pensions LCP Quilter Royal London consultancy social care \"2030\" independent estimate",
+            "site:parliament.uk \"adjusted triple lock\" saving social care state pension costs written answers after:2026-12-01",
+            "\"adjusted triple lock\" \"2017\" 2012 replay spending pension bill replacement net UK",
+            "\"earnings link\" State Pension \"adjusted triple lock\" modelling saving 2030 household retirement reform",
+            "site:questions-statements.parliament.uk \"triple lock\" 34752 Secretary of State pensions social care adjusted",
+            "\"London Economics\" \"adjusted triple lock\" report People’s Partnership October 2026 income retirement replacement modelling",
+            "site:peoplespartnership.co.uk \"triple lock\" 2026 55% London Economics pensions modelling 2030"
+          ],
+          "checked": [
+            "https://if.org.uk/research/triple-lock-reform-delay/",
+            "https://commonslibrary.parliament.uk/research-briefings/cbp-11126/",
+            "https://committees.parliament.uk/oralevidence/18301/html/",
+            "https://fullfact.org/government-tracker/adjusted-triple-lock/",
+            "https://if.org.uk/wp-content/uploads/2026/11/IF-policy-briefing-final.pdf",
+            "https://if.org.uk/wp-content/uploads/2026/11/IF-Press-release-final.pdf",
+            "https://www.ajbell.co.uk/group/news/will-triple-lock-reforms-leave-retirement-shortfall-and-what-can-you-do-about-it",
+            "https://www.ajbell.co.uk/group/news/will-scrapping-triple-lock-fund-burnhams-social-care-plans",
+            "https://moneyweek.com/personal-finance/state-pensions/state-pension-triple-lock-unsustainable-changing-mechanism-overdue",
+            "https://www.hymans.co.uk/media-centre-insights/state-pension-could-reach-33-000-a-year-and-reduce-government-spending-by-46-by-2050-under-adjusted-triple-lock-model",
+            "https://www.professionalpensions.com/opinion/4539929/ppi-steps-triple-lock",
+            "https://www.ageuk.org.uk/information-advice/money-legal/pensions/state-pension/",
+            "https://www.pensionspolicyinstitute.org.uk/research-library/",
+            "https://commonslibrary.parliament.uk/research-briefings/cbp-7812/",
+            "https://researchbriefings.files.parliament.uk/documents/CBP-12268/CBP-12268.pdf",
+            "https://mooreks.co.uk/insights/financial-planning-winter-bulletin-2026/",
+            "https://www.fjpinvestment.co.uk/state-pension-triple-lock-changes-2030/",
+            "https://fullfact.org/economy/budget-2026-fact-checked/",
+            "https://www.wtwco.com/en-gb/insights/2026/10/uk-autumn-budget-2026",
+            "https://forsetiwealthpartners.co.uk/news/triple-lock-pension-changes/",
+            "https://www.gov.uk/government/publications/budget-2026-a-gad-technical-bulletin/budget-2026-a-gad-technical-bulletin",
+            "https://www.gov.uk/government/publications/welfare-cap-report-december-2026/welfare-cap-report-2026",
+            "https://questions-statements.parliament.uk/written-questions/detail/2026-10-12/34099/",
+            "https://assets.publishing.service.gov.uk/media/6b28f62b79d576f302ed29c8/Hope_for_Britain_-_accessible.pdf",
+            "https://if.org.uk/2026/10/07/old-for-old-how-burnhams-triple-lock-adjustment-exclusively-benefits-pensioners/",
+            "https://www.forvismazars.com/uk/en/insights/personal-wealth-and-tax-planning-insights/triple-lock-reform-implications-for-retirement",
+            "https://hansard.parliament.uk/Commons/2026-10-13/debates/72F06588-BF33-4C21-8542-EE9E1293D7C9/PensionsTripleLock",
+            "https://www.ii.co.uk/analysis-commentary/autumn-budget-preview-and-triple-lock-change-explained-ii540584",
+            "https://ilcuk.org.uk/wp-content/uploads/2026/10/Buget-Briefing-2026-2.pdf",
+            "https://archive.org/wayback/available?url=www.ajbell.co.uk/group/news/will-triple-lock-reforms-leave-retirement-shortfall-and-what-can-you-do-about-it",
+            "https://if.org.uk/research/time-to-unlock-why-its-time-to-reform-the-triple-lock-on-the-state-pension/",
+            "https://questions-statements.parliament.uk/written-questions/detail/2026-10-14/34752",
+            "https://peoplespartnership.co.uk/wp-content/uploads/2026/10/What-next-for-automatic-enrolment-in-workplace-pensions-London-Economics-Peoples-Pension.pdf",
+            "https://committees.parliament.uk/writtenevidence/170895/html/"
+          ],
+          "claims": [],
+          "note": "No new independent figure. Reread the Intergenerational Foundation briefing and release. Table 1 is covered. Tables 2 and 3 cost a different start or a double lock. Commons Library, committee and parliamentary material, the ten-year plan, GAD, ILC, Age UK, PPI and press checks gave no new in-scope estimate. The PPI column and Hope for Britain repeat DWP. London Economics uses simple earnings indexation after 2030 to illustrate private pension replacement rates. FJP uses invented inputs. Forseti cites PolicyEngine. Hymans Robertson projects to 2050. AJ Bell's previously identified £600 and £490 annual rate differences are visible in the web text and MoneyWeek. Both direct AJ Bell downloads returned 403 and the archive had no copy of the first. No new claim for these statutory rates."
+        }
+      ]
     }
   ]
 }

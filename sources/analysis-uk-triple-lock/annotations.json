@@ -39,6 +39,10 @@
       {
         "kind": "engine_metadata",
         "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/src/triple_lock/rules.py#L108-L129"
+      },
+      {
+        "kind": "document",
+        "ref": "https://questions-statements-api.parliament.uk/api/writtenquestions/questions/1948974"
       }
     ],
     "tracking_issue": "https://github.com/PolicyEngine/uk-triple-lock/issues/13"
@@ -63,6 +67,10 @@
       {
         "kind": "issue",
         "ref": "https://github.com/PolicyEngine/uk-triple-lock/issues/13"
+      },
+      {
+        "kind": "document",
+        "ref": "https://questions-statements-api.parliament.uk/api/writtenquestions/questions/1948974"
       }
     ]
   },
@@ -74,7 +82,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "Both figures are for pensioner relative poverty after housing costs. DWP projects the 2024-25 poverty line for Great Britain forward with average earnings. The Microcosm UK a6299504 rates cover the UK. The dashboard shows absolute rates and reports a relative change only when it is large enough. DWP's rate falls from 10.3% to 9.2% between 2034-35 and 2039-40, while the Microcosm UK a6299504 rate rises from 11.1% to 11.4%. The PolicyEngine rate is about 8% above DWP's in 2034-35 and 24% above it in 2039-40. Coverage alone is unlikely to account for this. The cause is not established.",
+    "cause": "DWP projects the Great Britain poverty line from 2024-25 with earnings. PolicyEngine covers the UK. Both measure pensioner relative poverty after housing costs under the adjusted rule. DWP's chart gives about 10.3% in 2034-35 and 9.2% in 2039-40, against 11.09% and 11.37% for the UK. The UK rates are about 0.79 and 2.17 percentage points higher (8% and 24%). DWP's 1.1 point fall accounts for about four fifths of the widening. The UK rate rises by 0.28 points. Switching rules moves the UK rate by only 0.02 and 0.03 points in those years. The difference is mainly in the projected poverty levels. The evidence does not isolate the effects of geography, the poverty line or other modelling assumptions.",
     "basis": [
       {
         "kind": "document",
@@ -99,6 +107,10 @@
     "claims": [
       "cbp_post_mean_fy2034",
       "cbp_post_pretax_fy2039",
+      "cbp_tool_gross_fy2027",
+      "cbp_tool_gross_fy2028",
+      "cbp_tool_gross_fy2029",
+      "cbp_tool_gross_fy2030",
       "cbp_tool_gross_fy2031",
       "cbp_tool_gross_fy2032",
       "cbp_tool_gross_fy2033",
@@ -134,6 +146,10 @@
   {
     "id": "cbp-net-after-income-tax-only",
     "claims": [
+      "cbp_tool_net_fy2027",
+      "cbp_tool_net_fy2028",
+      "cbp_tool_net_fy2029",
+      "cbp_tool_net_fy2030",
       "cbp_tool_net_fy2031",
       "cbp_tool_net_fy2032",
       "cbp_tool_net_fy2033",
@@ -420,6 +436,93 @@
       {
         "kind": "document",
         "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/src/triple_lock/central.py"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      }
+    ]
+  },
+  {
+    "id": "obr-march-forecast-and-long-term-rates",
+    "claims": [
+      "obr_march_2026_triple_lock_fy2027",
+      "obr_march_2026_triple_lock_fy2028",
+      "obr_march_2026_triple_lock_fy2029",
+      "obr_march_2026_triple_lock_fy2030",
+      "obr_march_2026_triple_lock_fy2031",
+      "obr_march_2026_triple_lock_fy2032",
+      "obr_march_2026_triple_lock_fy2033",
+      "obr_march_2026_triple_lock_fy2034",
+      "obr_march_2026_triple_lock_fy2035",
+      "obr_march_2026_triple_lock_fy2036",
+      "obr_march_2026_triple_lock_fy2037",
+      "obr_march_2026_triple_lock_fy2038",
+      "obr_march_2026_triple_lock_fy2039"
+    ],
+    "status": "comparable",
+    "explains_gap": true,
+    "cause": "The OBR's March figures in row 19 apply the following April. For April 2027 the dashboard uses published readings. For April 2028 it uses the October outlook. Table A.4 shows a 0.9 point increase in the guarantee since March. Tables 1.6 and 1.7 give 3.30% pay growth in 2027 Q2 and 3.38% CPI inflation in Q3. Inflation sets the 3.4% rise, 36% above March's 2.5% floor. The two forecasts agree for April 2029 to 2031. From April 2032 the OBR row starts to include an allowance for past volatility. The central path takes the highest of calendar earnings growth, CPI and 2.5% each year. The separate long-term scenario uses the OBR row, but the dashboard publishes annual uprating rates only for the central path.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://obr.uk/docs/dlm_uploads/Long-term-economic-determinants-March-2026-EFO.xlsx"
+      },
+      {
+        "kind": "document",
+        "ref": "https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://obr.uk/download/october-2026-economic-and-fiscal-outlook-charts-and-tables-annex-a/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://obr.uk/frs/fiscal-risks-and-sustainability-july-2026/"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/src/triple_lock/central.py#L149-L194"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/src/triple_lock/rules.py#L108-L129"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      }
+    ]
+  },
+  {
+    "id": "cbp-income-tax-mean-vs-central-path",
+    "claims": [
+      "cbp_tool_income_tax_fy2034",
+      "cbp_tool_income_tax_fy2039"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "CBP gives mean income tax losses over 10,000 paths. PolicyEngine gives the change in receipts on one central path. CBP's £803m and £3,172m losses exceed the central £76.5m and £103.7m by about £726.5m and £3,068.3m in 2034-35 and 2039-40. The main difference is the fall in pension payments. Gross savings average £3.906bn and £14.901bn at CBP, against £0.367bn and £0.478bn on the central path. Income tax offsets about 21% of the saving in both models. CBP simulates shocks to prices and pay and applies full rates to projected caseloads. On the central path only the April 2032 rise differs between rules.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://triple-lock.britishprogress.org/data/tool_data.json"
+      },
+      {
+        "kind": "document",
+        "ref": "https://triple-lock.britishprogress.org/methodology"
+      },
+      {
+        "kind": "document",
+        "ref": "https://triple-lock.britishprogress.org/solutions.html"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/src/triple_lock/central.py#L149-L194"
       },
       {
         "kind": "engine_metadata",

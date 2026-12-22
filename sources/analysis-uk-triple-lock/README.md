@@ -102,9 +102,9 @@ The April 2022 earnings suspension applies to both rules.
 
 ## External claims and outstanding differences
 
-The record has 64 claims: 35 from the October search, 28 from the search of 19 December and one
-from the search of 22 December. There are 11 comparisons, 50 contextual pairings and three without a
-matching metric or window. The gap is the PolicyEngine figure divided by the external figure
+The record has 87 claims. The October search found 35, the 19 December search found 28
+and the 22 December search found 24. We compare 24 directly and show 60 side by side.
+Three have no matching measure or period. The gap is the PolicyEngine figure divided by the external figure
 in the same orientation, less one.
 
 - **DWP** estimates £15bn of direct Great Britain savings in 2039-40. On Microcosm UK
@@ -118,8 +118,17 @@ in the same orientation, less one.
   blocks promotion. The issue was last updated on 1 October, before the current release.
   Its central (£0.66bn) and expected (£8.4bn) savings come from earlier runs and no longer
   apply. The current release gives £0.465bn for Great Britain on the central path and
-  publishes no expected value. Table 2 uses 2025-26 prices. Chart 1 covers
-  relative poverty in Great Britain and sits beside the UK relative levels.
+  publishes no expected value. Table 2 uses 2025-26 prices.
+  [Written answer 34761](https://questions-statements-api.parliament.uk/api/writtenquestions/questions/1948974)
+  says the figures include spending on relevant DWP benefits. DWP gives no breakdown.
+  The dashboard's Great Britain figure covers the basic and new State Pension alone.
+  [Chart 1](https://www.gov.uk/government/publications/state-pension-uprating-analysis-2026/state-pension-uprating)
+  puts relative pensioner poverty after housing costs in Great Britain at about 10.3% in
+  2034-35 and 9.2% in 2039-40. The UK figures are 11.09% and 11.37%, about 0.79 and
+  2.17 percentage points higher. We show these figures side by side. Most of the widening
+  comes from the fall in DWP's projection. Changing the rule moves the UK rate by only
+  0.02 and 0.03 points. DWP raises its 2024-25 poverty line with earnings. We cannot tell
+  how much of the difference comes from the poverty line or the countries covered.
 - **HM Treasury** cites DWP in Budget paragraph 1.29, footnote 61. Its £15bn is a
   restatement. Neither the policy costings nor Table 6.1 gives a separate score.
 - **OBR** reports 2.5% increases under both rules in both 2030-31 and 2031-32 and no
@@ -128,10 +137,18 @@ in the same orientation, less one.
   rules pay different rises on the central path only in that year, so the whole central
   saving comes from it. The historical average for 1990–2025 has no matching window. The
   release publishes no expected premium over earnings to set beside the OBR's 0.56 and
-  0.6 points.
+  0.6 points. The [March 2026 projections](https://obr.uk/docs/dlm_uploads/Long-term-economic-determinants-March-2026-EFO.xlsx)
+  put the April 2028 rise at 2.5%. The dashboard uses the October forecast of 3.4%,
+  0.9 percentage points or 36% higher. Forecast inflation of 3.38% overtook pay growth
+  of 3.30%. From April 2032 the March projections allow for swings in prices and pay.
+  The central path applies the rule to smooth growth each year.
 - **Centre for British Progress** reports simulation means in its post and calculator.
   Each is paired with the central path in its own year. The dashboard omits the
   corresponding expectation. CBP deducts income tax alone from gross savings.
+  Both show zero savings through 2030-31. CBP estimates £803m less income tax in
+  2034-35 and £3.172bn less in 2039-40. The central path gives £76.5m and £103.7m.
+  In both models the tax loss is about a fifth of gross savings. The main difference
+  is that pension payments fall much more on average across CBP's 10,000 simulations.
 - **IFS** gives an expectation and a range without specifying a price base.
   Its historical replay starts from 2010–11 and compares with actual spending, which
   includes the 2011 RPI rise.
@@ -148,7 +165,7 @@ in the same orientation, less one.
 - **AJ Bell** estimates that the full new State Pension would be about £600 a year lower today, and
   the full basic State Pension about £490 lower, had the rule applied since 2011
   ([MoneyWeek](https://moneyweek.com/personal-finance/state-pensions/state-pension-triple-lock-unsustainable-changing-mechanism-overdue),
-  2 October 2026). These figures are not among the 64 claims. AJ Bell's page could be read only
+  2 October 2026). These figures are not among the 87 claims. AJ Bell's page could be read only
   through a web tool, so no copy could be saved and checked, and the scorecard has no metric for a
   change in the statutory pension rate. The April 2012 replay implies about £779 and £597 a year,
   30% and 22% more. The difference is unexplained.
@@ -158,16 +175,24 @@ in the same orientation, less one.
 
 ## Search history
 
-The 21 October 2026 backfill covered every listed UK producer. It opened the
+The 21 October 2026 search covered every listed UK producer. It opened the
 Resolution Foundation's June 2026 report but missed the report's £6.5bn figure, and the
-search of 19 December repeated the miss. The search of 22 December staged it. The primary hashes are in `manifest.jsonl`. The original search is
-preserved with its original results pin. The 24 estimates that were rerun retain their
+search of 19 December repeated the miss. The record keeps a checksum for each source
+and the version of the results used in the original search. The 24 estimates that were rerun retain their
 Enhanced FRS 1.58.0 values only as superseded estimates, dated 30 October.
 
-On 19 December 2026 the re-harvest checked all 20 UK entries against the 30 October
-results on Microcosm UK a6299504. It added 274 estimates and staged 28 new claims.
+On 19 December 2026 the search checked all 20 UK entries against the 30 October
+results on Microcosm UK a6299504. It added 274 estimates and 28 new claims.
 Nine came from the [October outlook](https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/),
 one from the [Budget](https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html)
 and 18 from the [November briefing](https://if.org.uk/wp-content/uploads/2026/11/IF-policy-briefing-final.pdf).
-No new claim exceeded 25%. The two larger gaps above concern October claims.
+No new gap exceeded 25%. The larger gaps for DWP and the Resolution Foundation concern October claims.
 The search log records the sources checked, earlier findings, access limits and exclusions.
+
+On 22 December 2026 we searched all 20 UK entries again and reread the sources of
+the earlier figures. We found no new estimate published since 19 December. We added
+24 figures from earlier publications. [What a ratchet!](https://www.resolutionfoundation.org/app/uploads/2026/06/What-a-ratchet.pdf#page=7)
+gives the £6.5bn annual net saving. The OBR's March projections give 13 annual rises
+from April 2027 to April 2039. The [Centre for British Progress calculator](https://triple-lock.britishprogress.org/solutions.html)
+gives eight zero savings before and after income tax for 2027-28 to 2030-31 and two
+income tax losses. Only the April 2028 rise differed by more than 25%.
