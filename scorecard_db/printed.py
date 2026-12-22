@@ -21,14 +21,16 @@ import math
 import re
 import unicodedata
 from dataclasses import dataclass
+from itertools import pairwise
 
 
 class Unreadable(ValueError):
     """The printed form has more than one meaning, or none this module knows.
 
-    ``scale`` and ``currency`` are what is printed plainly beside the number even
+    ``sign``, ``scale`` and ``currency`` are what is printed plainly beside the number even
     so: a stated reading may add what the print lacks, never override this."""
 
+    sign: int | None = None
     scale: str | None = None
     currency: str | None = None
 
@@ -197,14 +199,16 @@ def _before(text: str, start: int, end: int) -> tuple[int, str | None]:
     spaced = touching != rest
     mark = touching[-1:]
     word = re.search(
-        r"(?<![\w-])(?:minus|negative)(?P<more>(?: [a-z]+){0,3})$",
+        r"(?<![\w-])(?:minus|negative)(?P<more>(?: [a-z]+\.?){0,3})$",
         touching,
         re.IGNORECASE,
     )
-    if word and spaced:
-        about = r"(?: (?:about|around|roughly|approximately|some))?"
+    if word and (spaced or touching.endswith(".")):
+        about = r"(?: (?:about|around|roughly|approximately|some|approx\.|c\.))?"
         if not re.fullmatch(about, word["more"], re.IGNORECASE):
-            raise Unreadable(f"{word.group()!r} before it may give its sign")
+            reason = Unreadable(f"{word.group()!r} before it may give its sign")
+            reason.sign = -1
+            raise reason
         if re.search(r"\d\S*\s+$", touching[: word.start()]):
             raise Unreadable("'minus' before it may subtract it from another figure")
         return -1, currency
@@ -212,9 +216,6 @@ def _before(text: str, start: int, end: int) -> tuple[int, str | None]:
         raise Unreadable("a dash before the abbreviation may be a minus")
     if re.search(rf"\(\s?[{_DASH}]\s?\)$", touching):
         raise Unreadable("a dash in brackets before it may be a minus")
-    if currency is None and re.search(r"[£$€]\s?\d{1,3}(?: \d{3})* $", left):
-        if re.match(r"\d{3}(?!\d)", text[start:end]):
-            raise Unreadable("it may be the end of a longer number")
     if mark and mark in _LONG_DASH:
         raise Unreadable("an em dash before it may be punctuation, a range or a minus")
     if mark and mark in _MINUS:
@@ -313,7 +314,8 @@ def _refuse_accounting(after: str) -> None:
 def _beside(text: str, start: int, end: int) -> tuple[str | None, str | None]:
     """The scale and currency printed beside a number that is not plain."""
     after = text[end:].lstrip(")")
-    found = _SCALE.match(after)
+    # A joined footnote makes the print uncertain, not its unit.
+    found = _SCALE.match(re.sub(r"^([ -]*[a-zA-Z%]+)\d+", r"\1", after))
     if not found:
         # "£1–3bn": printed once, after the second number
         partner = re.match(rf"(?:{_SEPARATOR})[^\s\d]{{0,4}}\s?{_TOKEN.pattern}", after)
@@ -349,6 +351,18 @@ def _refuse_period(text: str, start: int, end: int, figure: Figure) -> None:
         raise Unreadable("it reads as a year or part of a period")
 
 
+def _retain(reason: Unreadable, text: str, start: int, end: int) -> None:
+    reason.scale, reason.currency = _beside(text, start, end)
+    try:
+        sign, _ = _before(text, start, end)
+    except Unreadable as before:
+        reason.sign = before.sign
+    else:
+        left = _CURRENCY.sub("", text[:start].rstrip())
+        if sign < 0 or left.endswith("+"):
+            reason.sign = sign
+
+
 def _read(text: str, start: int, end: int, *, quoted: bool) -> Figure:
     try:
         size = _number(text[start:end])
@@ -358,7 +372,7 @@ def _read(text: str, start: int, end: int, *, quoted: bool) -> Figure:
         if quoted:
             _refuse_period(text, start, end, figure)
     except Unreadable as reason:
-        reason.scale, reason.currency = _beside(text, start, end)
+        _retain(reason, text, start, end)
         raise
     return figure
 
@@ -377,6 +391,33 @@ def parse(value_raw) -> Figure:
     return _read(text, *numbers[0].span(), quoted=False)
 
 
+_SPACED = re.compile(r"(?<![\d.,])[1-9]\d{0,2}(?:,? \d{3})+(?:\.\d+)?(?![.,]?\d)")
+
+
+def _spaced(quote: str):
+    """Distinguish thousands from plausible columns, which need a reading."""
+    for group in _SPACED.finditer(quote):
+        before, after = quote[: group.start()], quote[group.end() :]
+        # A citation before a percentage, as in "studies 2, 100% capitalisation".
+        if "," in group[0] and after.startswith("%"):
+            continue
+        table = (
+            "," not in group[0]
+            and " 000" not in group[0]
+            and not re.search(r"[£$€] ?$", before)
+            and (
+                re.search(rf"\d (?:[{_DASH}] |[+-])?$", before)
+                or re.match(r" [+-]?\d", after)
+                or (group[0].count(" ") >= 2 and not after)
+            )
+        )
+        repeated = re.fullmatch(r"(\d{3}) \1", group[0]) and re.search(
+            r"\d [£$€]$", before
+        )
+        if not repeated:
+            yield group.span(), bool(table)
+
+
 def _spans(quote: str, raw: str) -> list[tuple[int, int]]:
     """Where a normalised quote prints ``raw``. Every number in ``raw`` is a whole
     number of the quote, not part of a longer one or the end of a period label.
@@ -386,7 +427,11 @@ def _spans(quote: str, raw: str) -> list[tuple[int, int]]:
     printed = {t.span() for t in _TOKEN.finditer(quote)}
     own = [t.span() for t in _TOKEN.finditer(raw)]
     out = []
+    groups = [span for span, table in _spaced(quote) if not table]
+    groups.extend(m.span() for m in _RATIO.finditer(quote))
     for m in re.finditer(pattern + tail, quote):
+        if any(lo < m.start() < hi or lo < m.end() < hi for lo, hi in groups):
+            continue
         spans = [(m.start() + lo, m.start() + hi) for lo, hi in own]
         if printed.issuperset(spans) and not (
             len(spans) == 1 and _ends_a_period(quote, *spans[0])
@@ -400,36 +445,47 @@ def _ends_a_period(text: str, start: int, end: int) -> bool:
     return bool(label and _next_year(label[1], text[start:end]))
 
 
+_LABEL_CURRENCY = "|".join(map(re.escape, _NAMES))
 _LABEL = re.compile(
-    r"(?P<currency>£|\$|€|\b(?:GBP|USD|EUR))\s?(?:in )?(?:(?P<k>k|thousands?|['’]?000s?)|(?P<m>mn?|millions?)"
-    r"|(?P<bn>bn|billions?)|(?P<tn>tn|trillions?))(?![a-z0-9])",
+    rf"(?<![a-z])(?P<currency>{_LABEL_CURRENCY})\s?(?:in )?"
+    r"(?:(?P<k>k|thousands?|['’]?000s?)|(?P<m>mn?|mln|millions?)"
+    r"|(?P<bn>bn|bln|(?-i:B)|billions?)|(?P<tn>tn|trn|(?-i:T)|trillions?))(?![a-z0-9])"
+    rf"|(?<![a-z])(?P<alone>{_LABEL_CURRENCY})(?=\s*[)\]|:])"
+    r"|\b(?P<power>thousand|million|billion|trillion)s? of "
+    r"(?P<money>pounds|(?:us )?dollars|euros)\b",
     re.IGNORECASE,
 )
 
 
-def labels(quote) -> set[tuple[str, str]]:
-    """The currency and scale each heading or label gives, as in "Exchequer impact
-    (£ million)"."""
-    return {
-        (m["currency"].upper(), m.lastgroup or "")
-        for m in _LABEL.finditer(normalise(quote))
-    }
+def labels(quote) -> set[tuple[str, str | None]]:
+    """Money headings in either order, including currency alone."""
+    out = set()
+    for m in _LABEL.finditer(normalise(quote)):
+        if m["alone"]:
+            out.add((m["alone"].upper(), None))
+        elif m["money"]:
+            currency = {"pounds": "£", **_CURRENCY_WORDS}[m["money"].lower()]
+            out.add((currency, _LABEL_SCALES[m["power"].lower()]))
+        else:
+            out.add((m["currency"].upper(), m.lastgroup))
+    return out
 
 
 def same_size(quote, size: float) -> list[Figure | Unreadable]:
-    """Each figure of this size that the quote prints with a scale or currency."""
+    """Each figure of this size that the quote prints with a scale, currency or heading."""
     q = normalise(quote)
     out: list[Figure | Unreadable] = []
+    labelled = bool(labels(q))
     for token in _TOKEN.finditer(q):
         try:
             if _number(token.group()) != size:
                 continue
             figure = _read(q, *token.span(), quoted=True)
         except Unreadable as reason:
-            if reason.scale or reason.currency:
+            if reason.scale or reason.currency or labelled:
                 out.append(reason)
             continue
-        if figure.scale or figure.currency:
+        if figure.scale or figure.currency or labelled:
             out.append(figure)
     return out
 
@@ -452,13 +508,22 @@ def quoted(quote, value_raw, other_bound=None) -> list[Figure | Unreadable]:
     for lo, hi in _spans(q, raw):
         try:
             if len(numbers) != 1:
-                raise Unreadable(f"{value_raw!r} is not one plainly printed number")
+                reason = Unreadable(f"{value_raw!r} is not one plainly printed number")
+                if numbers:
+                    _retain(reason, q, lo + numbers[0].start(), lo + numbers[-1].end())
+                raise reason
             if (lo, hi) in pairs:
                 out.append(_read_bound(q, raw, pairs[lo, hi]))
                 continue
             if (lo, hi) in loose:
-                raise Unreadable("the dash beside it may join a range or be a minus")
+                reason = Unreadable("the dash beside it may join a range or be a minus")
+                _retain(reason, q, lo + numbers[0].start(), lo + numbers[0].end())
+                raise reason
             start, end = (lo + i for i in numbers[0].span())
+            if any(table and a <= start and end <= b for (a, b), table in _spaced(q)):
+                reason = Unreadable("spaces may group digits or separate cells")
+                _retain(reason, q, start, end)
+                raise reason
             out.append(_read(q, start, end, quoted=True))
         except Unreadable as reason:
             out.append(reason)
@@ -485,6 +550,36 @@ def _joined(quote: str, raw: str, other: str, separator: str = _SEPARATOR) -> di
     return out
 
 
+def neighbours(quote, value_raw):
+    """Figures linked by words or a dash, with their signs and units.
+    Whitespace alone separates cells, so it is never a link."""
+    q, raw = normalise(quote), normalise(value_raw)
+    spans = _spans(q, raw)
+    if not spans:
+        return
+    for a, b in pairwise(_TOKEN.finditer(q)):
+        first = _CURRENCY.search(q[: a.start()].rstrip())
+        start = first.start() if first else a.start()
+        if start and q[start - 1] in "+" + _MINUS:
+            start -= 1
+        scale = _SCALE.match(q, a.end())
+        end = scale.end() if scale else a.end()
+        link = re.fullmatch(
+            rf"({_SEPARATOR}| (?:in|out of) )([+{_MINUS}]?(?:{_LABEL_CURRENCY})?\s?)",
+            q[end : b.start()],
+            re.IGNORECASE,
+        )
+        if not link:
+            continue
+        if link[1] == " in " and re.match(r"(?:19|20)\d\d\b", q[b.start() :]):
+            continue  # "£850 million in 2026-27" is dated
+        scale = _SCALE.match(q, b.end())
+        pair = ((start, end), (end + link.end(1), scale.end() if scale else b.end()))
+        for i, (lo, hi) in enumerate(pair):
+            if any(left < hi and right > lo for left, right in spans):
+                yield tuple(q[l:h] for l, h in pair), i
+
+
 def prints_range(quote, one, other) -> bool:
     """Whether the quote prints the two values as one range: "£3-3.4bn",
     "£1 to £3 billion", "between 2% and 4%". Words that also join two separate
@@ -492,19 +587,27 @@ def prints_range(quote, one, other) -> bool:
     from £1bn to £3bn". Nor does a pair that runs down ("37% to 33%")."""
     q, raw = normalise(quote), normalise(one)
     for pair in _joined(q, raw, normalise(other)).values():
-        (lo1, hi1), (lo2, _), is_first = pair
-        joiner = q[hi1:lo2].split()[:1]
-        lead = q[:lo1].lower()
+        (lo1, hi1), (lo2, _), _ = pair
+        joiner = q[hi1:lo2].lower().split()[:1]
+        lead = re.sub(rf"\b{_ABOUT}\s+$", "", q[:lo1].lower())
         if joiner == ["or"]:
             continue
         if joiner == ["and"] and not re.search(rf"\bbetween\s+(?:{_ABOUT}\s+)?$", lead):
             continue
-        if joiner in (["to"], ["up"]) and re.search(r"\bfrom\s+$", lead):
-            if not re.search(r"\brang\w*\s+from\s+$", lead):
-                continue
+        if (
+            joiner in (["to"], ["up"])
+            and re.search(r"\bfrom\s+$", lead)
+            and not re.search(r"\brang\w*\s+from\s+$", lead)
+        ):
+            continue
+        # "up by 35% to £301" ends at a level in another unit.
+        if re.search(r"%|per ?cent", q[lo1:hi1], re.IGNORECASE) and re.match(
+            rf"[+{_MINUS}]?(?:{_LABEL_CURRENCY})", q[lo2:], re.IGNORECASE
+        ):
+            continue
         try:
-            first = _size(_read_bound(q, raw, (*pair[:2], True)))
-            second = _size(_read_bound(q, raw, (*pair[:2], False)))
+            a, b = _bounds(q, pair)
+            first, second = _size(a), _size(b)
         except Unreadable:
             return True
         if not (first > second and abs(first) > abs(second)):
@@ -520,14 +623,20 @@ def _size(figure: Figure) -> float:
 
 
 def _read_bound(quote: str, raw: str, pair: tuple) -> Figure:
-    (lo1, hi1), (lo2, _), is_first = pair
+    (first, _), (second, _), is_first = pair
     try:
         return _bounds(quote, pair)[0 if is_first else 1]
     except Unreadable as reason:
         n = _TOKEN.search(raw)
-        at = lo1 if is_first else lo2
         if n:
-            reason.scale, reason.currency = _beside(quote, at + n.start(), at + n.end())
+            # The joining dash cannot supply a sign to the second bound.
+            at = first if is_first else 0
+            _retain(
+                reason,
+                quote if is_first else quote[second:],
+                at + n.start(),
+                at + n.end(),
+            )
         raise
 
 
@@ -574,7 +683,7 @@ def _fraction(text: str) -> float | None:
 _COUNTS = {
     word: float(n)
     for n, words in enumerate(
-        "zero|no|nil|none one two three four five six seven eight nine ten eleven "
+        "zero|no|nil|none|nothing one two three four five six seven eight nine ten eleven "
         "twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
     )
     for word in words.split("|")
@@ -592,15 +701,26 @@ _PARTS |= {
     + (("eighth", 8), ("tenth", 10))
     for plural in ("", "s")
 }
-_POWERS = {"thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12}
+_LABEL_SCALES = {"thousand": "k", "million": "m", "billion": "bn", "trillion": "tn"}
+_POWERS = {word: _MULTIPLE[scale] for word, scale in _LABEL_SCALES.items()}
+
+
+_COUNT = "|".join([r"\d+", *_COUNTS])
+_RATIO = re.compile(
+    rf"\b({_COUNT})[ -](?:in|out[ -]of)[ -](?:every[ -])?(?![12]\d{{3}}\b)({_COUNT})\b(?![.,]\d)",
+    re.IGNORECASE,
+)
+
+
+def proportion(raw: str) -> bool:
+    return bool(_RATIO.search(normalise(raw)))
 
 
 def _in_words(text: str) -> float | None:
     """The number printed in words: 500,000 for "half a million children", 0.75
     for "three quarters", 0.25 for "one in four" or "1 in 4"."""
     text = text.lower()
-    word = "|".join([r"\d+", *_COUNTS])
-    share = re.search(rf"\b({word}) (?:in|out of) (?:every )?({word})\b", text)
+    share = _RATIO.search(text)
     if share:
         top, bottom = (
             float(w) if w.isdigit() else _COUNTS[w] for w in share.group(1, 2)
@@ -640,24 +760,29 @@ def same_number(value_raw: str, reading: str) -> bool:
     raw = normalise(value_raw)
     worded = _in_words(raw)
     if worded is not None:
-        if math.isclose(abs(_size(figure)), worded, rel_tol=1e-9):
+        # A percentage must be converted before comparing it to a proportion.
+        ratio = _RATIO.search(raw)
+        if not ratio and math.isclose(abs(_size(figure)), worded, rel_tol=1e-9):
             return True
-        # a share, as a fraction or a percentage: "two-thirds" is 66.7%
         share = size / 100 if figure.scale == "pct" else size
         return (
-            worded < 1 and figure.scale in ("pct", None) and abs(share - worded) < 6e-4
+            (ratio is not None or worded < 1)
+            and figure.scale in ("pct", None)
+            and abs(share - worded) < 6e-4
         )
     fraction = _fraction(raw)
     if fraction is not None:
         return abs(size - fraction) < 0.006
-    raw = re.sub(r"(?<=\d) (?=\d{3}(?!\d))", "", raw)  # "10 000"
+    raw = _SPACED.sub(lambda m: m[0].replace(",", "").replace(" ", ""), raw)
     numbers = _TOKEN.findall(raw)
     if len(numbers) != 1:
         return False
     if _PLAIN_NUMBER.fullmatch(numbers[0]):
         number = _number(numbers[0])
         hundredths = re.search(
-            r"\d\s?(?:(?P<pence>p|pence|cents)|basis points?|bps?)(?![a-z])", raw, re.I
+            r"\d\s?(?:(?P<pence>p|pence|cents)|basis points?|bps?)(?![a-z])",
+            raw,
+            re.IGNORECASE,
         )
         if hundredths and math.isclose(size, number / 100):
             wanted = figure.currency if hundredths["pence"] else figure.scale == "pp"
@@ -675,40 +800,99 @@ def same_number(value_raw: str, reading: str) -> bool:
 
 # --- for the reviewer -------------------------------------------------------------
 
-_ONE_SIDED = re.compile(
-    r"\b(?:up to|at least|at most|(?:no |not )?(?:more|less) than|over|under|above|below|"
-    r"nearly|almost)\s*$",
+# A bound sits within a few words of its figure, with no other number between:
+# "up to an additional £575", but not "Under 18 years 12.4".
+_BOUND_BEFORE = re.compile(
+    r"\b(up to|at least|at most|(?:no |not )?(?:more|less|fewer) than|(?:just )?(?:over|under)"
+    r"|above|below|nearly|almost|exceed(?:s|ed|ing)?)(?: [^\s\d]+){0,4} ?[^\w\s]?$",
     re.IGNORECASE,
 )
-_PER_PERIOD = re.compile(
-    r"^\s*(?:\+(?!\s?\d)|(?:a|per|each|every) (?:month|week|day|quarter)\b|p[wm]\b"
-    r"|(?:a year )?(?:over|across) (?:the )?(?:next |last |first )?[\w-]+ years\b)",
+_BOUND_AFTER = re.compile(
+    r"^(?:[^\s\d]* ){0,2}(or (?:more|less|fewer|over|under)|\+(?!\s?\d))"
+)
+_PERIOD_WORDS = re.compile(
+    r"\b(?:(?:a|per|each|every) (?:month|week|day|quarter|year|annum)|p\.?a\b"
+    r"|weekly|monthly|quarterly|daily|annually|yearly"
+    r"|(?:over|across) (?:the )?(?:(?:next |last |first )?[\w-]+ years|forecast))\b"
+    r"|(?<![a-z])p[wm]\b",
     re.IGNORECASE,
 )
+_BOUNDARY = re.compile(r"[|;!?]|(?<!approx)(?<!\bc)\.(?=\s)", re.IGNORECASE)
+
+
+def _cells(quote, value_raw):
+    q, raw = normalise(quote), normalise(value_raw)
+    for lo, hi in _spans(q, raw):
+        left = _BOUNDARY.split(q[:lo])[-1]
+        right = _BOUNDARY.split(q[hi:], maxsplit=1)[0]
+        yield left, q[lo:hi], right
+
+
+# They qualify a total over a window, and say nothing new about one year.
+YEARLY = {f"{w} {y}" for w in ("a", "per", "each", "every") for y in ("year", "annum")}
+YEARLY |= {"annually", "yearly", "p.a", "pa"}
 
 
 def qualifiers(quote, value_raw) -> list[str]:
-    """Words beside the figure that make it something other than one year's point
-    estimate: "up to", "a month", "over five years"."""
-    q, raw = normalise(quote), normalise(value_raw)
-    found = set()
-    for lo, _ in _spans(q, raw):
-        number = _TOKEN.search(raw)
-        if number is None:
-            continue
-        start, end = lo + number.start(), lo + number.end()
-        left = _CURRENCY.sub("", q[:start].rstrip()).rstrip(f" (+{_DASH}")
-        scale = _SCALE.match(q, end)
-        before = _ONE_SIDED.search(left)
-        after = _PER_PERIOD.match(q[scale.end() if scale else end :])
-        found |= {m.group().strip().lower() for m in (before, after) if m}
-    return sorted(found)
+    """Words that may make the figure something other than one year's point estimate:
+    a bound just before or after it, or a period anywhere in its sentence or cell."""
+    words = set()
+    for left, raw, right in _cells(quote, value_raw):
+        words.update(m[0].lower() for m in _PERIOD_WORDS.finditer(left + raw + right))
+        for m in (_BOUND_BEFORE.search(left), _BOUND_AFTER.match(right)):
+            if m:
+                words.add(m[1].lower())
+    return sorted(words)
 
 
-def context(quote, value_raw, width: int = 45) -> str:
+# A dash that stands alone up to two words before the figure. The hyphen in
+# "Triple-lock" and the dash between two numbers are not signs.
+_LONE_DASH = re.compile(
+    rf"(?<!\d )(?<![\w])[{_DASH}](?!\w)(?: ?[^\s\d]+){{0,2}} ?$", re.IGNORECASE
+)
+
+
+def cautions(quote, raw, *, positive: bool, ranged: bool = False) -> list[str]:
+    """Clues for review only. They never change the staged value."""
+    marks = []
+    if positive and any(
+        re.search(r"\b(?:minus|negative)\b", left, re.IGNORECASE)
+        or _LONE_DASH.search(left)
+        for left, _, _ in _cells(quote, raw)
+    ):
+        marks.append("Check the sign before this positive figure.")
+    if not ranged and (any(neighbours(quote, raw)) or proportion(raw)):
+        marks.append("Check how the linked figures relate.")
+    q = normalise(quote)
+    found = quoted(q, raw)
+    # An explicit percentage cannot take a currency from another column.
+    # Nor does "£175" take the scale of the "£2 billion" beside it.
+    has_scale = any(f.scale or f.currency for f in found)
+    has_money = any(f.currency or f.scale in ("pct", "pp") for f in found)
+    if (
+        not has_scale
+        and (
+            re.search(rf"(?<![a-z])(?:{_SCALE_WORDS})\b|%", q, re.IGNORECASE)
+            or any(scale for _, scale in labels(q))
+        )
+    ) or (
+        not has_money
+        and re.search(
+            rf"[£$€¥₹]|\b(?:{_LABEL_CURRENCY}|{'|'.join(_CURRENCY_WORDS)}|pounds)\b",
+            q,
+            re.IGNORECASE,
+        )
+    ):
+        marks.append("Check the scale or currency printed elsewhere.")
+    return marks
+
+
+def context(quote, value_raw, width: int | None = None) -> str:
     """The first place the quote prints the value, marked, with what is around it."""
     q, raw = normalise(quote), normalise(value_raw)
     spans = _spans(q, raw)
+    if width is None:
+        width = len(q)
     if not spans:
         return q if len(q) <= 2 * width else q[: 2 * width] + "…"
     lo, hi = spans[0]

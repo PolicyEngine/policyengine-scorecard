@@ -843,3 +843,29 @@ def test_export_attaches_the_measure_block_to_uk_rows_only(tmp_path):
     assert by_col["uk_measure"]["measure"] == uk_measures()[key]
     assert by_col["uk_unknown"]["measure"] is None
     assert by_col["us_same_key"]["measure"] is None
+
+
+@pytest.mark.parametrize("legacy", ["grid", "null", "[]", "{}"])
+def test_mixed_constructions(memory_db, tmp_path, legacy):
+    claim = replace(
+        _claim("cbo", "legacy", 100), publication={"registry": "analysis_comparables"}
+    )
+    memory_db.upsert_scores([claim])
+    memory_db.add_results(
+        [
+            replace(
+                _result(claim.claim_id(), 9, "grid", "2026-10-19"),
+                pe_construction=legacy,
+            ),
+            replace(
+                _result(claim.claim_id(), 10, "current", "2026-10-20"),
+                pe_construction='{"compared":true}',
+            ),
+        ]
+    )
+    out = tmp_path / "populations.json"
+    export(memory_db.path, out)
+    row = json.loads(out.read_text())["rows"][0]
+    assert row["latest"]["value"] == 10 and row["latest"]["compared"]
+    assert "compared" not in row["results"][0]
+    assert "unit_concept" not in row["latest"] and "value_kind" not in row["latest"]

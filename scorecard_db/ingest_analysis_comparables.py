@@ -263,6 +263,11 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
             ]
             for version in [est, *history]:
                 prov = version["provenance"]
+                details = {}
+                if version["unit_concept"] != c["unit_concept"]:
+                    details["unit_concept"] = version["unit_concept"]
+                if place := version["conditions"].get("geography"):
+                    details["geography"] = place
                 computed_at = cmp.computed_at_utc(prov["computed_at"])
                 assert computed_at is not None  # validated before staging
                 results.append(
@@ -285,6 +290,7 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
                                 "compared": bool(row["estimate"]),
                                 "superseded_on": version.get("superseded_on"),
                                 **withdrawn,
+                                **details,
                             },
                             sort_keys=True,
                         ),

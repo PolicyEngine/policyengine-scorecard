@@ -54,6 +54,7 @@ import re
 import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
+from decimal import Decimal
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -110,9 +111,7 @@ RANGE_KINDS = ("range_low", "range_high")
 # scored on the state legislative tracker (/reform-pipeline's tracker route),
 # which no registry lists.
 REGISTRY_KINDS = ("app", "post", "tracker")
-# A figure that is not a single year's estimate of the quantity: a total over
-# years, or a one-sided bound ("over £1 billion"). It is set beside an
-# estimate, never compared with one.
+# One-sided bounds, including totals over years, are never compared.
 ONE_SIDED_KINDS = ("lower_bound", "upper_bound")
 ATTRIBUTIONS = ("own", "restated", "same_assumptions")
 BENCHMARK_CLASSES = ("different_model", "administrative_fact", "same_assumptions")
@@ -332,7 +331,9 @@ def _check_reading(row: dict, where: str) -> list[str]:
     ]
 
 
-def _check_currency(figure: printed.Figure, unit, where: str) -> list[str]:
+def _check_currency(
+    figure: printed.Figure | printed.Unreadable, unit, where: str
+) -> list[str]:
     if figure.currency is None or not isinstance(unit, str):
         return []
     if unit.partition("_")[0] in printed.CURRENCIES[figure.currency]:
@@ -347,6 +348,15 @@ def _check_quote(c: dict, where: str, other_bound: str | None) -> list[str]:
     the printed form is not plain, the claim states how it reads. A reading adds
     what the print lacks and never overrides what it prints."""
     raw, quote = c.get("value_raw", ""), c.get("quote", "")
+    if c.get("value_kind") in ("point", "central"):
+        for pair, i in printed.neighbours(quote, raw):
+            if printed.prints_range(quote, *pair):
+                if not _nonempty_str(c.get("range_reason"), 20):
+                    return [
+                        f"{where}: the quote prints a range. Please stage the two ends, or explain the single figure in range_reason (20+ characters)"
+                    ]
+                other_bound = pair[1 - i]
+                break
     found = printed.quoted(quote, raw, other_bound)
     plain = [f for f in found if isinstance(f, printed.Figure)]
     unclear = [f for f in found if not isinstance(f, printed.Figure)]
@@ -383,12 +393,14 @@ def _check_quote(c: dict, where: str, other_bound: str | None) -> list[str]:
     return [f"{missing} plainly: {unclear[0]}; {SAY_HOW}"]
 
 
-def _check_labels(c: dict, figure: printed.Figure, where: str) -> list[str]:
+def _check_labels(
+    c: dict, figure: printed.Figure | printed.Unreadable, where: str
+) -> list[str]:
     """A money figure printed bare takes the scale and currency of the one label
     the quote gives, such as "£ million"."""
     unit = str(c.get("unit_concept"))
     labels = printed.labels(c["quote"]) if _MONEY_UNIT.match(unit) else set()
-    scales = {scale for _, scale in labels}
+    scales = {scale for _, scale in labels if scale}
     errors = []
     if figure.scale is None and len(scales) == 1 and scales != {_normal_scale(c)}:
         errors.append(
@@ -399,11 +411,23 @@ def _check_labels(c: dict, figure: printed.Figure, where: str) -> list[str]:
     if figure.currency is None and labels:
         fits = [
             _check_currency(printed.Figure(0.0, None, currency), unit, where)
-            for currency, _ in sorted(labels)
+            for currency in sorted({currency for currency, _ in labels})
         ]
         if all(fits):
             errors += fits[0]
     return errors
+
+
+def _reading_scale(stated: printed.Figure, claim: dict) -> str | None:
+    # A percent and a percentage point use the same normalization, but a
+    # reading or chart caption cannot substitute one for the other.
+    if stated.scale:
+        return stated.scale
+    return (
+        "pp"
+        if claim.get("unit_concept") == "percentage_points"
+        else _normal_scale(claim)
+    )
 
 
 def _check_reading_fits(c: dict, plain: list, unclear: list, where: str) -> list[str]:
@@ -413,7 +437,7 @@ def _check_reading_fits(c: dict, plain: list, unclear: list, where: str) -> list
         stated = stated_figure(c)
     except ValueError:
         return []  # reported by check_value
-    scale = stated.scale or _normal_scale(c)
+    scale = _reading_scale(stated, c)
     if any(
         f.value == -stated.value != 0 and _same_scale(f.scale, scale) for f in plain
     ):
@@ -423,9 +447,13 @@ def _check_reading_fits(c: dict, plain: list, unclear: list, where: str) -> list
         ]
     problems = []
     for place in unclear:
-        beside = printed.Figure(0.0, place.scale, place.currency)
-        errors = _check_currency(beside, c.get("unit_concept"), where)
-        if place.scale is not None and not _same_scale(place.scale, scale):
+        errors = _check_currency(place, c.get("unit_concept"), where)
+        errors += _check_labels(c, place, where)
+        if place.sign and place.sign * stated.value < 0:
+            errors.append(
+                f"{where}: the quote prints the other sign beside {c['value_raw']!r}"
+            )
+        if place.scale is not None and place.scale != scale:
             errors.append(
                 f"{where}: the quote prints the scale {place.scale!r} beside "
                 f"{c['value_raw']!r}; a reading cannot change it to {scale or 'none'}"
@@ -443,24 +471,27 @@ def _check_chart_quote(c: dict, where: str) -> list[str]:
         stated = stated_figure(c)
     except ValueError:
         return []  # reported by check_value
-    scale = stated.scale or _normal_scale(c)
+    scale = _reading_scale(stated, c)
     raw = printed.quoted(c.get("quote", ""), c.get("value_raw", ""))
     labels = printed.same_size(c.get("quote", ""), abs(stated.value))
-    for found, scaled in ((raw, False), (labels, True)):
-        plain = [f for f in found if isinstance(f, printed.Figure)]
-        if (
-            plain
-            and len(plain) == len(found)
-            and all(
-                f.value != stated.value
-                or (scaled and scale and f.scale and not _same_scale(f.scale, scale))
-                for f in plain
-            )
-        ):
-            return [
-                f"{where}: the quote prints {c['value_raw']!r} with the other sign or "
-                "another scale"
-            ]
+    for found in (raw, labels):
+        for f in found:
+            if _check_currency(f, c.get("unit_concept"), where) or _check_labels(
+                c, f, where
+            ):
+                continue
+            if f.scale is not None and f.scale != scale:
+                continue
+            if isinstance(f, printed.Figure):
+                if f.value == stated.value:
+                    break
+            elif not f.sign or f.sign * stated.value >= 0:
+                break
+        else:
+            if found:
+                return [
+                    f"{where}: the quote prints {c['value_raw']!r} with the other sign or another scale or currency"
+                ]
     return []
 
 
@@ -519,13 +550,21 @@ def check_value(row: dict, where: str, signed: bool = False) -> list[str]:
     except ValueError as exc:
         return [f"{where}: {exc}" + ("" if signed else f"; {SAY_HOW}")]
     parsed, stated = figure.value, figure.scale
+    if (
+        "reading" in row
+        and printed.proportion(row.get("value_raw"))
+        and not stated
+        and ((unit == "percent" and factor != 100) or (unit == "share" and factor != 1))
+    ):
+        errors.append(
+            f"{where}: normalize the printed proportion as a share or a percentage"
+        )
     errors.extend(_check_currency(figure, unit, where))
-    if stated == "pp" and unit is not None and unit in PERCENT_UNITS:
-        if unit != "percentage_points":
-            errors.append(
-                f"{where}: value_raw {row.get('value_raw')!r} is in percentage points, "
-                f"but unit_concept is {unit!r}"
-            )
+    if stated == "pp" and unit in PERCENT_UNITS and unit != "percentage_points":
+        errors.append(
+            f"{where}: value_raw {row.get('value_raw')!r} is in percentage points, "
+            f"but unit_concept is {unit!r}"
+        )
     if stated is not None and {"pp": "pct"}.get(stated, stated) != scale:
         errors.append(
             f"{where}: value_raw {row.get('value_raw')!r} states the scale "
@@ -792,13 +831,17 @@ def _turns_around(note: str, family: str, relation: str) -> bool:
     is not a note but another convention."""
     note = re.sub(r"\bnegative = the (?:reverse|opposite)\b", "", note)
     first = re.split(r"[);:,]", note, maxsplit=1)[0].strip()
+    wording = re.sub(r"^an? ", "", first).strip(" .'’\"")
     turning = (
         r"\b(?:sav|cut|reduc|decreas|lower|less|fewer|avoid|forgon|foregon|"
         r"fall|shortfall|negat|sign changed)"
     )
     return bool(
         re.search(r"\b(?:revers|opposite|invert|flipped)", note)
-        or _direction(first, family) == _REVERSE[relation]
+        or any(
+            wording == opposite or wording.startswith(opposite + " ")
+            for opposite in CONVENTIONS[family][_REVERSE[relation]]
+        )
         or re.match(
             r"to (?:the )?(?:household|famil|taxpayer|claimant|individual|people|"
             r"pensioner|business|employer|billpayer)",
@@ -808,7 +851,6 @@ def _turns_around(note: str, family: str, relation: str) -> bool:
             relation == signs.SAME
             and family in ("exchequer", "household_gain")
             and re.match(r"(?:an? )?(?:net )?(?:loss|lost|cost)\b", first)
-            and len(first.split()) <= 3
         )
         or (
             len(first.split()) <= 2
@@ -821,7 +863,7 @@ def _turns_around(note: str, family: str, relation: str) -> bool:
 def convention_note(row: dict) -> str | None:
     """What a stated convention says after its wording."""
     text = signs.convention_text(row.get("conditions") or {})
-    phrase, *note = re.split(r"\s*(?=[(;:,])", text, maxsplit=1)
+    _, *note = re.split(r"\s*(?=[(;:,])", text, maxsplit=1)
     return note[0].strip() if note else None
 
 
@@ -918,7 +960,11 @@ def relative_gap(pe_value: float, external_value: float, relation: str) -> float
 
 
 def over_threshold(gap: float | None, threshold: float) -> bool:
-    return gap is not None and abs(gap) > threshold
+    return (
+        gap is not None
+        and abs(gap) > threshold
+        and not math.isclose(abs(gap), threshold, rel_tol=1e-9)
+    )
 
 
 def sign_disagrees(pe_value: float, external_value: float | None) -> bool:
@@ -1251,6 +1297,8 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
     conditions = row.get("conditions")
     if not _string_map(conditions):
         return [f"{where}: conditions must map strings to strings"]
+    if "geography" in conditions and not conditions["geography"].strip():
+        errors.append(f"{where}: conditions.geography must name a place")
     if conditions.get("basis") not in bases:
         errors.append(f"{where}: conditions.basis must be one of {bases}")
     if not _SLUG.fullmatch(conditions.get("program", "")):
@@ -1310,8 +1358,10 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
             errors.append(
                 f"{where}: a cumulative claim has conditions.window_kind total"
             )
-        if kind == "total" and value_kind not in (None, "cumulative"):
-            errors.append(f"{where}: a window total has value_kind cumulative")
+        if kind == "total" and value_kind in ("point", "central"):
+            errors.append(
+                f"{where}: a window total has value_kind cumulative, a bound or a chart reading"
+            )
     if fy is not None:
         end = _fiscal_end_year(fy)
         if end is None:
@@ -1417,8 +1467,8 @@ def _identity(row: dict, worlds: dict, baselines: dict, *, claim=False) -> tuple
     )
 
 
-def _differences(claim: dict, estimate: dict) -> set[str]:
-    """What sets two figures apart apart from the policy world, which is
+def _different_fields(claim: dict, estimate: dict) -> list[str]:
+    """What sets two figures apart from each other, ignoring the policy world, which is
     reported on its own: relabelling the policy never hides a comparison."""
     fields = [f for f in IDENTITY_FIELDS if claim.get(f) != estimate.get(f)]
     fields += [
@@ -1426,7 +1476,11 @@ def _differences(claim: dict, estimate: dict) -> set[str]:
         for f in IDENTITY_CONDITIONS
         if _condition(claim, f) != _condition(estimate, f)
     ]
-    return {ONE_DIFFERENCE.get(f, f) for f in fields}
+    return fields
+
+
+def _differences(claim: dict, estimate: dict) -> set[str]:
+    return {ONE_DIFFERENCE.get(f, f) for f in _different_fields(claim, estimate)}
 
 
 def _near(claim: dict, estimate: dict) -> bool:
@@ -1467,7 +1521,7 @@ def _bound_identity(row: dict, worlds: dict, baselines: dict) -> tuple:
     return (
         row.get("source"),
         (row.get("compare_to") or {}).get("pe_estimate"),
-        conditions.get("geography"),
+        _place(row),
         *_identity(row, worlds, baselines, claim=True),
     )
 
@@ -1670,7 +1724,11 @@ def validate(
         elif (
             _string_map(e.get("conditions"))
             and _string_map(current.get("conditions"))
-            and _identity(e, worlds, baselines) != _identity(current, worlds, baselines)
+            and (
+                _place(e) != _place(current)
+                or _identity(e, worlds, baselines)
+                != _identity(current, worlds, baselines)
+            )
         ):
             errors.append(
                 f"{where}: history must describe the current estimate's quantity"
@@ -2359,13 +2417,16 @@ def validate(
             )
 
     # the gate ------------------------------------------------------------------------
-    if errors or not check_gaps:
-        return errors
-    return _gap_errors(record, policy)
+    if not errors:
+        errors.extend(_chosen_estimate_errors(record, policy))
+    if check_gaps and not errors:
+        errors.extend(_gap_errors(record, policy))
+    return errors
 
 
 def _place(row: dict) -> str | None:
-    return (row.get("conditions") or {}).get("geography")
+    label = (row.get("conditions") or {}).get("geography")
+    return " ".join(label.casefold().split()) if isinstance(label, str) else None
 
 
 def _other_place(claim: dict, estimate: dict) -> bool:
@@ -2430,100 +2491,203 @@ def _chosen_estimate_errors(record: AnalysisRecord, policy: dict) -> list[str]:
     return errors
 
 
-def on_trust(record: AnalysisRecord, policy: dict | None = None) -> list[str]:
-    """What a passing record states and no rule can check. ``check`` prints it, and
-    the reviewer reads each line against the source."""
-    a = record.analysis
-    estimates = {e["key"]: e for e in a.get("pe_estimates") or []}
-    policy = policy or load_policy()
-    out = []
-    for c in record.claims:
-        lines = []
-        quote, raw = c["quote"], c["value_raw"]
+def _display(row: dict) -> str:
+    """Show full units and the author's original wording on either side."""
+    unit = row.get("unit_concept") or row.get("proposed_unit")
+    value = Decimal(str(row["value"]))
+    if unit == "share":
+        value *= 100
+    number = f"{value:,f}"
+    if "." in number:
+        number = number.rstrip("0").rstrip(".")
+    if unit in ("share", "percent"):
+        amount = f"{number}%" + (" (share)" if unit == "share" else "")
+    else:
+        amount = f"{number} {str(unit).replace('_', ' ')}"
+    conditions = row["conditions"]
+    parts = [amount]
+    if "value_kind" in row:
+        period = conditions.get("window", row["period"])
+        parts.extend(
+            [
+                f"{period} {row['time_basis']}",
+                conditions.get("window_kind"),
+                row["value_kind"],
+            ]
+        )
+    parts.extend(
+        [
+            conditions.get("geography", "place unstated"),
+            conditions.get("population"),
+            conditions.get("subgroup"),
+            conditions.get("sign_convention"),
+        ]
+    )
+    return " · ".join(p for p in parts if p)
+
+
+def _apart(c: dict, e: dict, worlds: dict) -> dict:
+    """Show the actual differences, before grouping date and price fields."""
+    diff = {}
+    for key in _different_fields(c, e):
+        a, b = (
+            r.get(key) if key in IDENTITY_FIELDS else _condition(r, key) for r in (c, e)
+        )
+        if key == "window":
+            a, b = (r["conditions"].get(key) for r in (c, e))
+        diff[key] = (a, b)
+    if _place(c) != _place(e):
+        diff["geography"] = (
+            c["conditions"].get("geography"),
+            e["conditions"].get("geography"),
+        )
+    if _world_definition(c, worlds) != _world_definition(e, worlds):
+        diff["world"] = (c["world"], e["world"])
+    a = c.get("baseline_policy") or "current_law"
+    b = worlds.get(e["world"], {}).get("baseline") or "current_law"
+    if a != b:
+        diff["baseline_policy"] = (a, b)
+    return diff
+
+
+def _distance(diff):
+    return len({ONE_DIFFERENCE.get(f, f) for f in diff})
+
+
+def _rivals(claim, row, estimates, values, threshold, worlds) -> str | None:
+    """Estimates one label away from a claim whose own counterpart is within the
+    threshold, and which would be over it. A mislabelled claim shows up here."""
+    if row["over"]:
+        return None
+    rivals = defaultdict(list)
+    for key, e in estimates.items():
+        diff = _apart(claim, e, worlds)
+        if (
+            key != row["estimate"]
+            and _distance(diff) == 1
+            and _gap(e["value"], values, row["relation"], threshold)[1]
+        ):
+            rivals[", ".join(diff)].append(key)
+    listed = (
+        f"{len(keys)} apart only in {fields} ({', '.join(keys[:3])}"
+        + (", …)" if len(keys) > 3 else ")")
+        for fields, keys in rivals.items()
+    )
+    return "over the threshold: " + "; ".join(listed) if rivals else None
+
+
+def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
+    """Every staged claim in file order, including claims without an estimate.
+
+    An entry prints all that the author states. A mark is a reason to read one more
+    closely than its neighbours, so what most claims have in common is not one."""
+    worlds = record.analysis["worlds"]
+    estimates = {e["key"]: e for e in record.analysis.get("pe_estimates") or []}
+    rows = evaluate(record, policy)
+    ranges = defaultdict(list)
+    for row, c in zip(rows, record.claims):
+        if row["range_group"]:
+            ranges[row["range_group"]].append(c["value"])
+    sheet = []
+    for row, c in zip(rows, record.claims):
+        quote, raw, kind = c["quote"], c["value_raw"], c["value_kind"]
         seen = printed.context(quote, raw)
+        also = None
+        marks = printed.cautions(
+            quote, raw, positive=c["value"] > 0, ranged=kind in RANGE_KINDS
+        )
+        words = printed.qualifiers(quote, raw)
+        if "window" not in c["conditions"]:
+            words = [w for w in words if w not in printed.YEARLY]
+        if words:
+            marks.append(f"Check {kind} against {', '.join(words)!r}.")
+        elif kind in ONE_SIDED_KINDS:
+            marks.append(f"Check {kind} without a printed qualifier.")
         if "reading" in c:
             reading = c["reading"]
-            lines.append(
-                f"{raw!r} read as {reading['value']!r}: {reading['reason']} [{seen}]"
-            )
-        if c["value_kind"] == "approx_chart_reading":
-            lines.append(f"{raw!r} read off {c['publication']['locator']}: {c['note']}")
-        if "range_reason" in c:
-            lines.append(f"one end of a range: {c['range_reason']} [{seen}]")
-        if c["value_kind"] in ("point", "central"):
-            words = printed.qualifiers(quote, raw)
-            if words:
-                lines.append(f"staged as a {c['value_kind']}, beside {words} [{seen}]")
-        if c["value_kind"] in ONE_SIDED_KINDS and not printed.qualifiers(quote, raw):
-            lines.append(f"staged as a {c['value_kind']} [{seen}]")
+            marks.append(f"{raw!r} read as {reading['value']!r}. {reading['reason']}")
+        if kind == "approx_chart_reading":
+            marks.append(f"Check {raw!r} read off {c['publication']['locator']}.")
+            seen = f"{seen} · {c['note']}"
+        if c.get("range_reason"):
+            marks.append(f"Range interpretation. {c['range_reason']}")
         if c.get("shared_value_reason"):
-            lines.append(f"reuses a printed value: {c['shared_value_reason']}")
+            marks.append(f"Reused figure. {c['shared_value_reason']}")
         compare = c.get("compare_to")
         if compare:
-            est = estimates[compare["pe_estimate"]]
-            said = convention_note(c)
-            if said and c["metric"] in signs.ORIENTATION:
-                lines.append(f"sign convention: {c['conditions']['sign_convention']}")
-            theirs, mine = (signs.convention_text(r["conditions"]) for r in (est, c))
-            if c["metric"] not in signs.ORIENTATION and mine and mine != theirs:
-                lines.append(f"sign convention {mine!r}; the estimate's is {theirs!r}")
+            e = estimates[row["estimate"]]
+            gap = row["group_gap"] if row["range_group"] else row["gap"]
+            shown = "unbounded" if gap is None or math.isinf(gap) else f"{gap:+.1%}"
+            label = "range gap" if row["range_group"] else "gap"
+            beside = f"{e['key']} · {_display(e)} · {label} {shown}"
+            mine = signs.convention_text(c["conditions"])
+            if (
+                c["metric"] not in signs.ORIENTATION
+                and mine
+                and mine != signs.convention_text(e["conditions"])
+            ):
+                marks.append("The sign conventions differ.")
             if compare.get("reason"):
-                lines.append(f"compared with {est['key']}: {compare['reason']}")
+                marks.append(f"Counterpart choice. {compare['reason']}")
             if compare.get("across_worlds"):
-                lines.append(
-                    f"another policy than {est['key']}: "
-                    f"{compare['across_worlds']['reason']}"
+                marks.append(
+                    f"Different policy worlds. {compare['across_worlds']['reason']}"
                 )
-            if _place(c) != _place(est):
-                lines.append(
-                    f"for {_place(c) or 'an unnamed place'}; {est['key']} is for "
-                    f"{_place(est) or 'an unnamed place'}"
+            if _place(c) != _place(e):
+                marks.append("The places differ.")
+            values = ranges[row["range_group"]] if row["range_group"] else [c["value"]]
+            also = _rivals(c, row, estimates, values, policy["gap_threshold"], worlds)
+        else:
+            named = c.get("nearest_estimate")
+            chunks = []
+            if estimates:
+                apart = {k: _apart(c, e, worlds) for k, e in estimates.items()}
+
+                closest = min(
+                    estimates, key=lambda k: (_distance(apart[k]), k != named, k)
                 )
-            lines += _rivals(c, est, estimates, a["country"], policy)
-        elif estimates:
-            apart = {k: _differences(c, e) for k, e in estimates.items()}
-            closest = min(apart, key=lambda k: (len(apart[k]), k))
-            differs = ", ".join(sorted(apart[closest]))
-            beside = c.get("nearest_estimate")
-            if beside is None and len(apart[closest]) <= 3:
-                lines.append(
-                    f"compared with nothing, though {closest} differs only in "
-                    f"{differs}: {c['pe_missing']}"
-                )
-            elif beside and len(apart[closest]) < len(apart[beside]):
-                lines.append(
-                    f"set beside {beside}, though {closest} differs only in {differs or 'its policy'}"
-                )
-        out += [f"{c['key']}: {line}" for line in lines]
-    return out
+                if _distance(apart[closest]) <= 1:
+                    marks.append("Check why this nearby estimate is uncompared.")
+                for label, key in (
+                    ("Named", named),
+                    ("Closest", closest if closest != named else None),
+                ):
+                    if key:
+                        e = estimates[key]
+                        chunks.append(f"{label} {key} · {_display(e)}")
+                        for name, (left, right) in apart[key].items():
+                            chunks.append(
+                                f"{name} {left or 'unstated'} vs {right or 'unstated'}"
+                            )
+            chunks.append(c["pe_missing"])
+            beside = " · ".join(chunks)
+        sheet.append(
+            {
+                "key": c["key"],
+                "stored": f"{_display(c)} · {c['normalization']}",
+                "printed": seen,
+                "beside": beside,
+                "also": also,
+                "marks": marks,
+            }
+        )
+    return sheet
 
 
-def _rivals(
-    claim: dict, chosen: dict, estimates: dict, country: str, policy: dict
-) -> list[str]:
-    """Estimates that one label sets apart from a claim, and that are over the
-    threshold although its chosen estimate is within it."""
-    relation, threshold = orientation(claim, country)[0], policy["gap_threshold"]
-    if _gap(chosen["value"], [claim["value"]], relation, threshold)[1]:
-        return []
-    labels = set(IDENTITY_CONDITIONS)
-    rivals = [
-        f"{k} ({', '.join(differs)})"
-        for k, e in estimates.items()
-        if len(differs := _differences(claim, e)) == 1
-        and differs <= labels
-        and _gap(e["value"], [claim["value"]], relation, threshold)[1]
-    ]
-    if not rivals:
-        return []
-    return [
-        f"within the threshold of {chosen['key']}; over it for {'; '.join(rivals)}, "
-        "which differs in that label only"
-    ]
+def _print_sheet(name: str, sheet: list[dict]) -> None:
+    n = sum(bool(entry["marks"]) for entry in sheet)
+    print(f"ok   {name} ({len(sheet)} claims, {n} marked)")
+    for entry in sorted(sheet, key=lambda e: not e["marks"]):
+        print(f"  {entry['key']}")
+        for label in ("stored", "printed", "beside", "also"):
+            if entry[label]:
+                print(f"    {label:<7} {entry[label]}")
+        for mark in entry["marks"]:
+            print(f"    * {mark}")
 
 
 def _gap_errors(record: AnalysisRecord, policy: dict) -> list[str]:
-    errors = _chosen_estimate_errors(record, policy)
+    errors = []
     for row in evaluate(record, policy):
         if not row["over"]:
             continue
@@ -3213,16 +3377,7 @@ def _main(argv: list[str]) -> int:
                 for e in errors:
                     print(f"  {e}")
             else:
-                print(f"ok   {d.name}")
-                stated = on_trust(record, policy)
-                if stated:
-                    print("  taken on trust; check each against the source:")
-                same: dict[str, list[str]] = {}
-                for line in stated:
-                    key, text = line.split(": ", 1)
-                    same.setdefault(text, []).append(key)
-                for text, keys in same.items():
-                    print(f"  - {', '.join(keys)}: {text}")
+                _print_sheet(d.name, review_sheet(record, policy))
         return 1 if failed else 0
     if args.cmd == "index":
         text = render_index(build_index())
@@ -3252,6 +3407,12 @@ def _main(argv: list[str]) -> int:
             print("\n".join(errors), file=sys.stderr)
             return 1
         if args.cmd == "record":
+            if record.analysis.get("withdrawn"):
+                print(
+                    f"{record.name} was withdrawn and cannot be registered",
+                    file=sys.stderr,
+                )
+                return 1
             print(
                 json.dumps(
                     app_record(record, args.search_date, args.search_kind),

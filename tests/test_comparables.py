@@ -2365,43 +2365,37 @@ def test_a_magnitude_is_not_negative():
         # nothing that a rule can check is wrong with these, so the reviewer sees them
         (
             lambda r: claim0(r).update(quote="up to -105.0 a month"),
-            "staged as a point, beside",
-        ),
-        (
-            lambda r: claim0(r)["conditions"].update(
-                sign_convention="positive = yield (as the notes to Table 2 say)"
-            ),
-            "sign convention: positive = yield (as the notes",
+            "Check point against",
         ),
         (
             lambda r: claim0(r)["compare_to"].update(reason="It is the headline."),
-            "compared with pe_cost_fy2027: It is the headline.",
+            "Counterpart choice. It is the headline.",
         ),
         (
             lambda r: claim0(r)["conditions"].update(geography="Wales"),
-            "for Wales; pe_cost_fy2027 is for an unnamed place",
+            "The places differ.",
         ),
         (
             lambda r: (
                 claim0(r).pop("compare_to"),
                 claim0(r).update(
-                    metric="benefit_cost_change", pe_missing="Another concept."
+                    nearest_estimate="pe_cost_fy2027", pe_missing="Another concept."
                 ),
-                claim0(r)["conditions"].update(
-                    statistic="median", sign_convention="positive = saving"
+                claim0(r)["conditions"].update(statistic="median"),
+                r.annotations.append(
+                    note("median", ["ext_cost_fy2027"], "concept_mismatch")
                 ),
             ),
-            "compared with nothing, though pe_cost_fy2027 differs only in "
-            "metric, statistic: Another concept.",
+            "nearby estimate is uncompared",
         ),
     ],
 )
-def test_check_lists_what_it_takes_on_trust(change, listed):
+def test_sheet_marks_trusted_statements(change, listed):
     record = synthetic(-100.0, -105.0)
-    assert cmp.on_trust(record, POLICY) == []
+    assert cmp.review_sheet(record, POLICY)[0]["marks"] == []
     change(record)
     assert errors_of(record) == []
-    stated = cmp.on_trust(record, POLICY)
+    stated = cmp.review_sheet(record, POLICY)[0]["marks"]
     assert any(listed in line for line in stated), stated
 
 
@@ -2411,10 +2405,9 @@ def test_check_lists_a_range_reason_and_a_rival_one_label_away():
         claim["quote"] = "2028 -100.0 -200.0"
     claim0(record)["range_reason"] = "The table gives a low and a high scenario."
     assert errors_of(record) == []
-    assert any(
-        "one end of a range: The table gives a low" in s and "«-100.0»" in s
-        for s in cmp.on_trust(record, POLICY)
-    )
+    entry = cmp.review_sheet(record, POLICY)[0]
+    assert "«-100.0»" in entry["printed"]
+    assert any("The table gives a low" in s for s in entry["marks"])
 
     record = synthetic(-100.0, -105.0)
     rival = copy.deepcopy(record.analysis["pe_estimates"][0])
@@ -2423,28 +2416,41 @@ def test_check_lists_a_range_reason_and_a_rival_one_label_away():
     rival["conditions"]["program"] = "other_programme"
     record.analysis["pe_estimates"].append(rival)
     assert errors_of(record) == []
-    assert any("over it for pe_cost_other (program)" in s for s in cmp.on_trust(record))
+    entry = cmp.review_sheet(record, POLICY)[0]
+    assert entry["also"] == (
+        "over the threshold: 1 apart only in program (pe_cost_other)"
+    )
+    assert entry["marks"] == []  # shown, and no reason to doubt this claim
     rival.update(value=-101.0, value_raw="101.0")
-    assert cmp.on_trust(record) == []
+    assert cmp.review_sheet(record, POLICY)[0]["also"] is None
 
 
 def test_check_lists_every_other_statement():
     def listed(record):
         assert errors_of(record) == []
-        return " | ".join(cmp.on_trust(record, POLICY))
+        entry = cmp.review_sheet(record, POLICY)[0]
+        return " | ".join(
+            [entry["printed"], entry["stored"], entry["beside"], *entry["marks"]]
+        )
 
     chart = {"value_kind": "approx_chart_reading", "note": "Read by eye off gridlines."}
     record = _printed_claim("Net effect by year", "-434", -434e6, **chart)
     claim0(record)["publication"]["locator"] = "Figure 2"
-    assert "'-434' read off Figure 2: Read by eye off gridlines." in listed(record)
+    assert "'-434' read off Figure 2" in listed(record)
+    assert "Net effect by year · Read by eye off gridlines." in listed(record)
 
     record = synthetic(5.0, 5.0)
     estimate = record.analysis["pe_estimates"][0]
     for row, text in ((claim0(record), "shortfall"), (estimate, "headroom")):
         row["metric"] = "fiscal_headroom"
         row["conditions"]["sign_convention"] = f"positive = {text}"
-    assert "'positive = shortfall'; the estimate's is 'positive = headroom'" in (
-        listed(record)
+    assert all(
+        word in listed(record)
+        for word in (
+            "positive = shortfall",
+            "positive = headroom",
+            "conventions differ",
+        )
     )
 
     record = synthetic(-100.0, -105.0)
@@ -2457,7 +2463,7 @@ def test_check_lists_every_other_statement():
         "reason": "The two reforms move the same tax by the same amount.",
         "basis": note("x", [], "comparable")["basis"],
     }
-    assert "another policy than pe_cost_fy2027: The two reforms" in listed(record)
+    assert "Different policy worlds. The two reforms" in listed(record)
 
     # set beside one estimate while another is closer
     record = synthetic(-100.0, -105.0)
@@ -2471,8 +2477,14 @@ def test_check_lists_every_other_statement():
     )
     claim0(record)["conditions"]["basis"] = "post_behavioural"
     record.annotations.append(note("b", ["ext_cost_fy2027"], "concept_mismatch"))
-    assert "set beside pe_cost_far, though pe_cost_fy2027 differs only in basis" in (
-        listed(record)
+    assert all(
+        word in listed(record)
+        for word in (
+            "Named pe_cost_far",
+            "Closest pe_cost_fy2027",
+            "basis post_behavioural vs static",
+            "Another basis.",
+        )
     )
 
     record = synthetic(-100.0, -105.0)
@@ -2483,19 +2495,18 @@ def test_check_lists_every_other_statement():
         pe_missing="A one-sided figure.",
     )
     record.annotations.append(note("b", ["ext_cost_fy2027"], "concept_mismatch"))
-    assert "staged as a lower_bound [Cost «-105.0»]" in listed(record)
+    assert "Check lower_bound without a printed qualifier" in listed(record)
+    assert "Cost «-105.0»" in listed(record)
     claim0(record)["quote"] = "at least -105.0"
-    assert "staged as a lower_bound" not in listed(record)
+    assert "without a printed qualifier" not in listed(record)
 
 
 def test_check_lists_a_reused_cell():
     record = childcare()
     claim = next(c for c in record.claims if c["key"] == CENTAX)
     claim["shared_value_reason"] = "The table gives one cost for both."
-    assert any(
-        f"{CENTAX}: reuses a printed value: The table gives" in s
-        for s in cmp.on_trust(record, POLICY)
-    )
+    entry = next(e for e in cmp.review_sheet(record, POLICY) if e["key"] == CENTAX)
+    assert any("Reused figure. The table gives" in s for s in entry["marks"])
 
 
 def test_a_rival_differs_in_one_label_from_a_claim_within_the_threshold():
@@ -2510,10 +2521,10 @@ def test_a_rival_differs_in_one_label_from_a_claim_within_the_threshold():
         else:
             rival["conditions"][field] = value
         record.analysis["pe_estimates"].append(rival)
-        return [s for s in cmp.on_trust(record, POLICY) if "over it for" in s]
+        return cmp.review_sheet(record, POLICY)[0]["also"]
 
     assert rivals(-100.0, "program", "other_programme")
-    assert not rivals(-100.0, "metric", "benefit_cost_change")
+    assert rivals(-100.0, "metric", "benefit_cost_change")
     # a gap the record already explains needs no second line
     assert not rivals(-200.0, "program", "other_programme")
 
@@ -2843,7 +2854,8 @@ def test_check_lists_the_readings(capsys, monkeypatch):
     monkeypatch.setattr(cmp, "load_analysis", lambda directory: record)
     assert cmp._main(["check", "analysis-uk-test-analysis"]) == 0
     out = capsys.readouterr().out
-    assert f"'(£434m)' read as '-£434m': {WHY} [Net cost «(£434m)»]" in out
+    assert f"'(£434m)' read as '-£434m'. {WHY}" in out
+    assert "Net cost «(£434m)»" in out
 
 
 def test_a_chart_reading_keeps_the_printed_sign():
@@ -3673,3 +3685,604 @@ def test_childcare_result_is_the_published_figure(db):
     assert row["value"] == -800e6
     assert row["status"] == "constructed"
     assert row["run_id"] == "analysis:uk/childcare-100k-threshold@f25f0db"
+
+
+@pytest.mark.parametrize(
+    "raw,part,size",
+    [
+        ("£10 000", "10", 10),
+        ("10 000 children", "000", 0),
+        ("124, 000", "124", 124),
+        ("£12 345", "345", 345),
+        ("10 000 children", "10", 10),
+    ],
+)
+def test_spaced_digits(raw, part, size):
+    record = synthetic(size, size)
+    c = claim0(record)
+    c.update(quote=f"Cost {raw}", value_raw=part)
+    assert any("does not print" in e for e in errors_of(record))
+    c["reading"] = {"value": part, "reason": WHY}
+    assert any("does not print" in e for e in errors_of(record))
+    whole = int("".join(x for x in raw if x.isdigit()))
+    record = synthetic(whole, whole)
+    claim0(record).update(
+        quote=f"Cost {raw}", value_raw=raw, reading={"value": str(whole), "reason": WHY}
+    )
+    assert errors_of(record) == []
+
+
+def test_spaced_table_cells():
+    r = synthetic(597, 597)
+    claim0(r).update(quote="Decile 5 £597 597", value_raw="£597")
+    assert errors_of(r) == []
+
+
+@pytest.mark.parametrize(
+    "form", ["minus approx. £100", "minus c.£100", "negative an estimated c. £100"]
+)
+def test_sign_abbreviation(form):
+    record = synthetic(100, 100)
+    claim0(record)["quote"] = "Net effect: " + form
+    assert any("does not print" in e for e in errors_of(record))
+    claim0(record)["quote"] = "Net effect: approx. £100"
+    assert errors_of(record) == []
+
+
+@pytest.mark.parametrize(
+    "label,diagnostic",
+    [
+        ("[Billions of Dollars]", "labels its figures 'bn'"),
+        ("Millions of pounds", "labels its figures 'm'"),
+        ("$ in billions", "labels its figures 'bn'"),
+        ("Tax (USD)", "prints USD"),
+        ("£bln", "labels its figures 'bn'"),
+    ],
+)
+def test_heading_constrains_bare_cell(label, diagnostic):
+    r = synthetic(100, 100)
+    claim0(r)["quote"] = f"{label} | 100"
+    assert any(diagnostic in e for e in errors_of(r))
+    claim0(r)["quote"] = "Tax (GBP) | 100"
+    assert errors_of(r) == []
+
+
+def test_jct_dollar_heading():
+    r = synthetic(15.8, 15.8)
+    for row in [claim0(r), r.analysis["pe_estimates"][0]]:
+        row.update(metric="tax_expenditure", unit_concept="usd")
+    claim0(r)["quote"] = "[Billions of Dollars]\nLow-income housing credit 15.8 16.1"
+    assert any("labels its figures 'bn'" in e for e in errors_of(r))
+    for row in [claim0(r), r.analysis["pe_estimates"][0]]:
+        row.update(value=15.8e9, normalization="USD bn x 1e9 -> USD")
+    assert errors_of(r) == []
+
+
+@pytest.mark.parametrize(
+    "bad,good,raw,message",
+    [
+        ("£ billion | (434)", "£ million | (434)", "(434)", "labels its figures"),
+        ("USD million | (434)", "£ million | (434)", "(434)", "prints USD"),
+        ("+£434 million1", "−£434 million1", "£434 million", "other sign"),
+        ("−£434 billion1", "−£434 million1", "£434", "prints the scale"),
+        ("−$434 million1", "−£434 million1", "434", "prints $"),
+    ],
+)
+def test_reading_keeps_visible_attributes(bad, good, raw, message):
+    r = _printed_claim(
+        "Net effect " + bad, raw, -434e6, reading={"value": "-£434m", "reason": WHY}
+    )
+    assert any(message in e for e in errors_of(r)), errors_of(r)
+    claim0(r)["quote"] = "Net effect " + good
+    assert errors_of(r) == []
+
+
+@pytest.mark.parametrize(
+    "caption,raw,value",
+    [
+        ("Impact (£ million): −434", "£434m", 434e6),
+        ("Impact $434m", "£434m", 434e6),
+        ("Impact £434 million", "434", 434),
+        ("Impact (£ billion): 434", "£434m", 434e6),
+    ],
+)
+def test_chart_caption_agrees(caption, raw, value):
+    r = synthetic(value, value)
+    c = claim0(r)
+    c.update(
+        quote=caption,
+        value_raw=raw,
+        value_kind="approx_chart_reading",
+        note="Read by eye off gridlines.",
+        normalization="as printed" if value == 434 else "GBP m x 1e6 -> GBP",
+    )
+    c["publication"]["locator"] = "Figure 2"
+    assert any(
+        "other sign or another scale" in e
+        or "prints $" in e
+        or "labels its figures" in e
+        for e in errors_of(r)
+    ), errors_of(r)
+    c["quote"] = "Impact " + raw
+    assert errors_of(r) == []
+
+
+def test_qualified_change_is_not_a_range():
+    r = _range_pair(150, 100, 250)
+    claim0(r)["quote"] = "Low: 100"
+    r.claims[1]["quote"] = "Revenue rose from around 100 to +250 by 2028"
+    assert any("range_reason" in e for e in errors_of(r))
+    r.claims[1]["quote"] = "Revenue ranging from around 100 to +250"
+    assert errors_of(r) == []
+
+
+@pytest.mark.parametrize(
+    "quote",
+    [
+        "Cost £100m–£250m",
+        "Between £100m and £250m",
+        "Cost £100m to £250m",
+        "£100m up to £250m",
+    ],
+)
+@pytest.mark.parametrize(
+    "raw,kind,value", [("£100m", "point", 100e6), ("£250m", "central", 250e6)]
+)
+def test_point_range_end(quote, raw, kind, value):
+    r = synthetic(value, value)
+    c = claim0(r)
+    c.update(
+        quote=quote, value_kind=kind, value_raw=raw, normalization="GBP m x 1e6 -> GBP"
+    )
+    assert any("stage the two ends" in e for e in errors_of(r))
+    c["range_reason"] = "The two values refer to different policies."
+    assert errors_of(r) == []
+
+
+@pytest.mark.parametrize(
+    "raw,share",
+    [
+        ("1 in 4", 0.25),
+        ("one in four", 0.25),
+        ("around one-in-eight", 0.125),
+        ("two out of three", 2 / 3),
+    ],
+)
+def test_printed_proportion(raw, share):
+    r = synthetic(share, share)
+    c = claim0(r)
+    for row in (c, r.analysis["pe_estimates"][0]):
+        row.update(unit_concept="share", metric="poverty_rate")
+    c.update(
+        quote=raw + " of all households.",
+        value_raw=raw,
+        reading={"value": str(share), "reason": WHY},
+    )
+    assert errors_of(r) == []
+    assert any("linked" in mark for mark in cmp.review_sheet(r, POLICY)[0]["marks"])
+    c.update(
+        normalization="percent / 100 -> fraction",
+        reading={"value": f"{share * 100}%", "reason": WHY},
+    )
+    assert errors_of(r) == []
+    c.update(value=share / 100, reading={"value": f"{share}%", "reason": WHY})
+    assert any("changes the digits" in e for e in errors_of(r))
+    c.update(value=1, value_raw=raw.split()[0], normalization="as printed")
+    c.pop("reading")
+    assert any("does not print" in e for e in errors_of(r))
+
+
+@pytest.mark.parametrize(
+    "kind", ["lower_bound", "upper_bound", "approx_chart_reading", "point"]
+)
+def test_window_total_kinds(kind):
+    r = _cumulative_record()
+    c = claim0(r)
+    c.update(value_kind=kind)
+    if kind == "point":
+        assert any("a window total" in e for e in errors_of(r))
+        return
+    if kind == "approx_chart_reading":
+        c["publication"]["locator"] = "Figure 2"
+        c["note"] = "Read by eye off gridlines."
+    else:
+        c.update(
+            quote="over £20 billion over the forecast",
+            value_raw="£20 billion",
+            value=20e9,
+            normalization="GBP bn x 1e9 -> GBP",
+        )
+        for row in [c, r.analysis["pe_estimates"][0]]:
+            row.update(time_basis="fiscal_year", period=2032)
+            row["conditions"].update(window="2027-2032", program="same")
+    assert errors_of(r) == []
+
+
+def test_window_range():
+    r = _range_pair(150, 100, 250)
+    for row in [*r.claims, *r.analysis["pe_estimates"]]:
+        row["conditions"].pop("fy")
+        row["conditions"].update(window="2026-2028", window_kind="total")
+    assert errors_of(r) == []
+
+
+def _variant(r, value):
+    e = copy.deepcopy(r.analysis["pe_estimates"][0])
+    e.update(key="variant", value=value, value_raw=str(abs(value)))
+    e["provenance"]["field"] = "other"
+    r.analysis["pe_estimates"].append(e)
+    return e
+
+
+def test_place_spacing_and_blanks():
+    r = synthetic(-100, -100)
+    for row in (claim0(r), r.analysis["pe_estimates"][0]):
+        row["conditions"]["geography"] = "UK"
+    variant = _variant(r, -300)
+    variant["conditions"]["geography"] = " uk "
+    assert any("but not of variant" in e for e in errors_of(r))
+    for place in ("", "  "):
+        variant["conditions"]["geography"] = place
+        assert any("geography must" in e for e in errors_of(r))
+    variant["conditions"]["geography"] = "England"
+    assert errors_of(r) == []
+
+
+def test_history_place():
+    r = synthetic(-100, -100)
+    e = r.analysis["pe_estimates"][0]
+    old = copy.deepcopy(e)
+    old["provenance"]["computed_at"] = "2026-10-19"
+    old.update(superseded_on="2026-10-21")
+    r.analysis["superseded_estimates"] = [old]
+    old["conditions"]["geography"] = "Wales"
+    assert any("history must describe" in e for e in errors_of(r))
+    e["conditions"]["geography"] = " WALES "
+    assert errors_of(r) == []
+
+
+@pytest.mark.parametrize("side", ["claim", "estimate"])
+def test_contradictory_convention_note(side):
+    r = synthetic(100, 100)
+    row = claim0(r) if side == "claim" else r.analysis["pe_estimates"][0]
+    row["conditions"]["sign_convention"] = "positive = yield (a cost to the Exchequer)"
+    assert any("turn the convention" in e for e in errors_of(r)), errors_of(r)
+    row["conditions"]["sign_convention"] = "positive = yield (as stated in Table 1)"
+    assert errors_of(r) == []
+
+
+@pytest.mark.parametrize(
+    "factory", [lambda x: synthetic(x, 0.4), lambda x: _range_pair(x, 0.4, 0.6)]
+)
+def test_inclusive_threshold(factory):
+    assert errors_of(factory(0.3)) == []
+    assert any(cmp.UNEXPLAINED in e for e in errors_of(factory(0.299999)))
+
+
+def test_report_needs_counterpart_reason(monkeypatch, capsys):
+    r = synthetic(-100, -100)
+    _variant(r, -300)
+    monkeypatch.setattr(cmp, "load_analysis", lambda _: r)
+    args = ["report", r.name, "--since", "2026-10-01"]
+    assert cmp._main(args) == 1
+    assert "compare_to.reason" in capsys.readouterr().err
+    claim0(r)["compare_to"]["reason"] = "This is the headline estimate."
+    assert cmp._main(args) == 0
+
+
+def test_record_refuses_withdrawal(monkeypatch, capsys):
+    r = childcare()
+    monkeypatch.setattr(cmp, "load_analysis", lambda _: r)
+    assert cmp._main(["record", r.name]) == 1
+    output = capsys.readouterr()
+    assert "withdrawn" in output.err and "reviewed" not in output.out
+    del r.analysis["withdrawn"]
+    assert cmp._main(["record", r.name]) == 0
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "up to an additional £575 per year",
+        "a £575 weekly shortfall",
+        "just over £575",
+        "exceeds the estimate of £575",
+        "£575 or more",
+        "£575 per week",
+        "£575pw",
+        "£575 monthly",
+        "£575 over the forecast",
+        "£575 over five years",
+        "minus the effect of the cap £575",
+        "negative amounts are shown above £575",
+        "Net effect — estimated at £575",
+        "£575 and £600",
+        "£575 or £600",
+        "rose from £575 to £600",
+    ],
+)
+def test_sheet_cues(text):
+    r = synthetic(575, 575)
+    claim0(r).update(value_raw="£575", quote=text)
+    if text.endswith("pw"):
+        claim0(r)["reading"] = {"value": "£575", "reason": WHY}
+    entry = cmp.review_sheet(r, POLICY)[0]
+    assert entry["marks"] and "«£575»" in entry["printed"]
+    assert any("read as" not in m for m in entry["marks"])
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Under 18 years | £575",
+        "Under 18 years £575",
+        "having income below 60 per cent of the median: £575",
+        "the ‘Triple-lock’ guarantee £575",
+        "PEp10 - SE 0 9353 £575",
+        "the £2 billion scheme pays £575 per household",
+        "around £575 in 2026-27",
+        "£575 a year",
+    ],
+)
+def test_ordinary_print_is_not_marked(text):
+    r = synthetic(575, 575)
+    claim0(r).update(value_raw="£575", quote=text)
+    assert cmp.review_sheet(r, POLICY)[0]["marks"] == []
+
+
+def test_a_yearly_word_qualifies_a_window_total():
+    r = synthetic(575, 575)
+    claim0(r).update(value_raw="£575", quote="£575 a year")
+    claim0(r)["conditions"]["window"] = "2026-2028"
+    assert any("a year" in m for m in cmp.review_sheet(r, POLICY)[0]["marks"])
+
+
+def test_sheet_headings_and_cells():
+    r = synthetic(575, 575)
+    c = claim0(r)
+    c.update(quote="£ million | " + "2018 | " * 30 + "575")
+    line = cmp.review_sheet(r, POLICY)[0]
+    assert "£ million" in line["printed"] and "«575»" in line["printed"]
+    assert any("scale" in mark for mark in line["marks"])
+    c.update(quote="up to 300 | 575 | 600 weekly")
+    assert not cmp.review_sheet(r, POLICY)[0]["marks"]
+
+
+def test_sheet_each_claim_and_counterpart(monkeypatch, capsys):
+    r = childcare()
+    sheet = cmp.review_sheet(r, POLICY)
+    assert [e["key"] for e in sheet] == [c["key"] for c in r.claims]
+    for entry, c in zip(sheet, r.claims):
+        assert "«" in entry["printed"]
+        assert c["value_kind"] in entry["stored"]
+        assert "fiscal_year" in entry["stored"]
+        if c.get("nearest_estimate"):
+            assert c["nearest_estimate"] in entry["beside"]
+            assert c["pe_missing"] in entry["beside"]
+    monkeypatch.setattr(cmp, "load_analysis", lambda _: r)
+    assert cmp._main(["check", r.name]) == 0
+    out = capsys.readouterr().out
+    assert f"22 claims, {sum(bool(e['marks']) for e in sheet)} marked" in out
+    assert [
+        line.strip()
+        for line in out.splitlines()
+        if line.startswith("  ") and not line.startswith("    ")
+    ] == [e["key"] for e in sorted(sheet, key=lambda e: not e["marks"])]
+
+
+def test_sheet_conventions_and_quote():
+    r = synthetic(300e6, 300e6)
+    c = claim0(r)
+    c.update(
+        quote="Removing the cap would reduce the depth of poverty for 300,000 children at a cost of £300 million.",
+        value_raw="£300 million",
+        normalization="GBP m x 1e6 -> GBP",
+    )
+    e = r.analysis["pe_estimates"][0]
+    e["conditions"]["sign_convention"] = "positive = yield (Table 1)"
+    c["compare_to"]["reason"] = "This is the headline estimate."
+    assert errors_of(r) == []
+    entry = cmp.review_sheet(r, POLICY)[0]
+    assert EXCHEQUER in entry["stored"] and "300,000,000" in entry["stored"]
+    assert "positive = yield (Table 1)" in entry["beside"] and "0.0%" in entry["beside"]
+    assert "cost of «£300 million»" in entry["printed"]
+    assert "GBP m x 1e6 -> GBP" in entry["stored"]
+    assert any("headline" in mark for mark in entry["marks"])
+
+
+@pytest.mark.parametrize(
+    "label", ["period", "time_basis", "window", "geography", "unit_concept"]
+)
+def test_sheet_rival_labels(label):
+    r = synthetic(-100, -100)
+    e = _variant(r, -300)
+    if label == "period":
+        e.update(period=2029)
+        e["conditions"]["fy"] = "2028-29"
+    elif label == "time_basis":
+        e["conditions"].pop("fy")
+        e.update(time_basis="annual")
+    elif label == "window":
+        e["conditions"].pop("fy")
+        e["conditions"].update(window="2026-2028", window_kind="total")
+    elif label == "unit_concept":
+        e.update(unit_concept="usd")
+    else:
+        e["conditions"]["geography"] = "Wales"
+    assert errors_of(r) == []
+    also = cmp.review_sheet(r, POLICY)[0]["also"]
+    assert "variant" in also and label in also
+
+
+def test_sheet_names_three_rivals_and_counts_the_rest():
+    r = synthetic(-100, -100)
+    e = _variant(r, -300)
+    for n in range(4):
+        other = copy.deepcopy(e)
+        other["key"] = f"pe_state_{n}"
+        other["provenance"]["field"] = f"state_{n}"
+        other["conditions"]["geography"] = f"State {n}"
+        r.analysis["pe_estimates"].append(other)
+    r.analysis["pe_estimates"].remove(e)
+    assert errors_of(r) == []
+    also = cmp.review_sheet(r, POLICY)[0]["also"]
+    assert "4 apart only in geography" in also
+    assert "pe_state_2, …" in also and "pe_state_3" not in also
+
+
+def test_sheet_range_rivals():
+    r = _range_pair(200.0, 100.0, 300.0)
+    e = _variant(r, 600.0)
+    e["conditions"]["program"] = "other"
+    assert errors_of(r) == []
+    assert all("variant" in entry["also"] for entry in cmp.review_sheet(r, POLICY))
+    r.analysis["pe_estimates"][0].update(value=100.0, value_raw="100.0")
+    e.update(value=300.0, value_raw="300.0")
+    assert not any(entry["also"] for entry in cmp.review_sheet(r, POLICY))
+
+
+def test_sheet_uncompared_place():
+    r = synthetic(-100, -5)
+    c = claim0(r)
+    c["conditions"]["geography"] = "Wales"
+    c.update(
+        compare_to=None,
+        nearest_estimate="pe_cost_fy2027",
+        pe_missing="PolicyEngine publishes no estimate for Wales.",
+    )
+    r.annotations.append(note("place", [c["key"]], "concept_mismatch"))
+    assert errors_of(r) == []
+    entry = cmp.review_sheet(r, POLICY)[0]
+    assert entry["marks"] and "Wales" in entry["stored"]
+    assert all(
+        word in entry["beside"]
+        for word in ["geography", "Wales", "-100", "pe_cost_fy2027", c["pe_missing"]]
+    )
+
+
+def test_mismatch_unit_in_feed(tmp_path, monkeypatch):
+    r = synthetic(12, 0.1)
+    c = claim0(r)
+    c.update(
+        metric="poverty_rate",
+        unit_concept="share",
+        value_raw="10%",
+        quote="Poverty rate 10%",
+        normalization="percent / 100 -> fraction",
+        compare_to=None,
+        nearest_estimate="pe_cost_fy2027",
+        pe_missing="The estimate gives percent.",
+    )
+    e = r.analysis["pe_estimates"][0]
+    e.update(metric="poverty_rate", unit_concept="percent")
+    for row in [c, e]:
+        row["conditions"]["geography"] = "Wales"
+    old = copy.deepcopy(e)
+    old.update(superseded_on="2026-10-21")
+    old["provenance"].update(computed_at="2026-10-19", dataset="older")
+    r.analysis["superseded_estimates"] = [old]
+    r.annotations.append(note("units", [c["key"]], "concept_mismatch"))
+    assert errors_of(r) == []
+    (tmp_path / r.name).mkdir()
+    monkeypatch.setattr(cmp, "load_analysis", lambda _: r)
+    scores, results, _ = ingest_analysis_comparables.stage(tmp_path)
+    for res in results:
+        construction = json.loads(res.pe_construction)
+        assert construction["unit_concept"] == "percent"
+        assert construction["geography"] == "Wales"
+    db = ScorecardDB(tmp_path / "mismatch.db")
+    db.upsert_scores(scores)
+    db.add_results(results)
+    db.close()
+    path = tmp_path / "out.json"
+    export_populations.export(tmp_path / "mismatch.db", path)
+    row = json.loads(path.read_text())["rows"][0]
+    assert row["value_kind"] == "share" and row["external_value"] == 0.1
+    for result in [row["latest"], *row["results"]]:
+        assert result["value_kind"] == result["unit_concept"] == "percent"
+        assert result["value"] == 12 and "ratio" not in result
+
+
+def test_sheet_sorted_blocks(capsys, monkeypatch):
+    r = _range_pair(150, 100, 250)
+    for claim in r.claims:
+        claim["quote"] = "Cost " + claim["value_raw"]
+    r.claims[1]["range_reason"] = "These are the high and low scenarios."
+    monkeypatch.setattr(cmp, "load_analysis", lambda _: r)
+    assert cmp._main(["check", r.name]) == 0
+    out = capsys.readouterr().out
+    assert "2 claims, 1 marked" in out
+    assert out.index(r.claims[1]["key"]) < out.index(r.claims[0]["key"])
+    assert out.count("range gap +0.0%") == 2
+
+
+def test_ratio_cannot_change_unit():
+    r = synthetic(0.25, 0.25)
+    c = claim0(r)
+    for row in (c, r.analysis["pe_estimates"][0]):
+        row.update(metric="poverty_rate", unit_concept="percent")
+    c.update(
+        quote="one in four",
+        value_raw="one in four",
+        reading={"value": "0.25", "reason": WHY},
+    )
+    assert any("proportion" in e for e in errors_of(r))
+    c.update(value=25, normalization="fraction x 100 -> percent")
+    r.analysis["pe_estimates"][0].update(value=25, value_raw="25")
+    assert errors_of(r) == []
+
+
+def test_sheet_window_and_percentage_points():
+    r = _cumulative_record()
+    c = claim0(r)
+    c.update(unit_concept="percentage_points", value=-3.4)
+    stored = cmp.review_sheet(r, POLICY)[0]["stored"]
+    assert all(
+        word in stored
+        for word in (
+            "-3.4 percentage points",
+            "2026-2035 annual",
+            "total",
+            "cumulative",
+        )
+    )
+
+
+@pytest.mark.parametrize("chart", [False, True])
+def test_percentage_points_survive_a_reading(chart):
+    r = synthetic(3.4, 3.4)
+    c = claim0(r)
+    for row in (c, r.analysis["pe_estimates"][0]):
+        row.update(metric="poverty_rate_change", unit_concept="percent")
+        row["conditions"]["sign_convention"] = "positive = increase in poverty"
+    c.update(quote="Change (3.4pp)", normalization="percent as printed")
+    if chart:
+        c.update(
+            value_kind="approx_chart_reading",
+            value_raw="3.4%",
+            note="Read by eye off gridlines.",
+        )
+        c["publication"]["locator"] = "Figure 2"
+    else:
+        c.update(value_raw="(3.4pp)", reading={"value": "3.4%", "reason": WHY})
+    assert any("scale" in e for e in errors_of(r))
+    for row in (c, r.analysis["pe_estimates"][0]):
+        row["unit_concept"] = "percentage_points"
+    if chart:
+        c["value_raw"] = "3.4pp"
+    else:
+        c["reading"]["value"] = "3.4pp"
+    assert errors_of(r) == []
+
+
+def test_long_opposite_convention():
+    r = synthetic(-100, 100)
+    c = claim0(r)
+    c["conditions"]["sign_convention"] = (
+        "positive = cost (a yield to the Exchequer over five years)"
+    )
+    assert any("turn the convention" in e for e in errors_of(r))
+    c["conditions"]["sign_convention"] = (
+        "positive = cost (the source shows this over five years)"
+    )
+    assert errors_of(r) == []

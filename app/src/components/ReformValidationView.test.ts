@@ -5,6 +5,9 @@ import {
   conditionValues,
   filterRows,
   fmtYear,
+  formatFigure,
+  historyKey,
+  releaseCount,
   pathScale,
   yearPath,
 } from "./ReformValidationView";
@@ -326,5 +329,63 @@ describe("a window total's year path", () => {
     expect(yearPath(rows[1], rows)).toEqual([]);
     const average = { ...total, conditions: { ...conditions, window_kind: "annual_average" } };
     expect(yearPath(average, rows)).toEqual([]);
+  });
+});
+
+describe("figures and releases", () => {
+  test("percentage points stay distinct from percentages", () => {
+    const point = row({
+      claim_id: "change",
+      external_value: 3.4,
+      unit_concept: "percentage_points",
+      value_kind: "percent",
+    });
+    expect(formatFigure(point)).toBe("3.4pp");
+    expect(formatFigure(point, { ...point.latest, value: 3.4 })).toBe("3.4pp");
+  });
+
+  test("a nearby estimate has its own unit, including in history", () => {
+    const rate = row({
+      claim_id: "rate",
+      unit_concept: "share",
+      value_kind: "share",
+      external_value: 0.1,
+    });
+    const estimate = {
+      ...rate.latest,
+      value: 12,
+      unit_concept: "percent",
+      value_kind: "percent",
+    };
+    expect(formatFigure(rate)).toBe("10.0%");
+    expect(formatFigure(rate, estimate)).toBe("12.0%");
+    expect(formatFigure(rate, { ...estimate, value: null })).toBe("—");
+    expect(formatFigure(rate, { ...estimate, unit_concept: "percentage_points" })).toBe(
+      "12.0pp",
+    );
+    expect(formatFigure(rate, estimate, [1, "", 1])).toBe("12.0%");
+    expect(formatFigure(rate, { ...estimate, unit_concept: "gbp", value_kind: "gbp" })).toBe(
+      "£12",
+    );
+  });
+
+  test("reruns have distinct keys and count as one release", () => {
+    const r = row({ claim_id: "rerun" });
+    const first = { ...r.latest, data_bundle: "a", computed_at: "2026-10-19" };
+    const next = { ...first, computed_at: "2026-10-20" };
+    r.results = [first, next];
+    const filters = {
+      source: "all",
+      status: "all",
+      releasesOnly: true,
+      fiscalEvent: "all",
+      benchmarkClass: "all",
+    };
+    expect(releaseCount(r)).toBe(1);
+    expect(filterRows([r], filters)).toEqual([]);
+    expect(historyKey(first, 0)).not.toBe(historyKey(next, 1));
+    r.results.push({ ...next, data_bundle: "b" });
+    expect(filterRows([r], filters)).toEqual([r]);
+    expect(releaseCount(r)).toBe(2);
   });
 });

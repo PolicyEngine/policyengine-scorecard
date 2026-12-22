@@ -284,7 +284,6 @@ def test_a_range_may_qualify_its_bounds(quote, low, high):
         ("45p for every pound", "45p"),
         ("a cost of £434 (thousands)", "£434"),
         ("a cost of £434 grand", "£434"),
-        ("£1 434m", "434m"),
         ("0,434 %", "0,434 %"),
         ("£1 1⁄2 billion", "£1 1⁄2 billion"),
     ],
@@ -297,6 +296,7 @@ def test_a_print_with_two_meanings_needs_a_reading(quote, raw):
     "quote, raw",
     [
         # half of a number is not the number
+        ("£1 434m", "434m"),
         ("£1.434bn a year", ".434bn"),
         ("£1.434bn a year", "£1."),
         ("£1\u00a0434m", "434m"),
@@ -378,7 +378,7 @@ def test_a_reading_gives_the_number_the_words_give(raw, reading, same):
         ("at least £434m", True),
         ("£434m a month", True),
         ("£434m over five years", True),
-        ("£434m a year", False),
+        ("£434m a year", True),
         ("costs £434m in 2027-28", False),
     ],
 )
@@ -604,3 +604,57 @@ def test_no_label_or_dash_changes_a_sign():
                 wrong.append((quote, value_raw, bound, expected))
     assert cells > 250_000
     assert not wrong, f"{len(wrong)} wrong cells, including {wrong[:3]}"
+
+
+@pytest.mark.parametrize(
+    "raw,reading", [("nothing", "0"), ("no households", "0"), ("124, 000", "124000")]
+)
+def test_zero_and_grouped_readings(raw, reading):
+    assert printed.same_number(raw, reading)
+    assert not printed.same_number(raw, "124")
+
+
+@pytest.mark.parametrize(
+    "label,scale",
+    [("£bln", "bn"), ("USD mln", "m"), ("£trn", "tn"), ("£B", "bn"), ("£T", "tn")],
+)
+def test_heading_abbreviations(label, scale):
+    assert printed.labels(label) == {(label.split()[0] if " " in label else "£", scale)}
+
+
+def test_a_date_is_not_a_linked_figure_and_a_count_like_a_year_is():
+    assert not list(printed.neighbours("£850 million in 2026-27", "£850 million"))
+    assert list(printed.neighbours("1500 to 2000 children", "1500"))
+
+
+def test_change_to_a_cash_level():
+    assert not printed.prints_range("increases by 35% to £301", "35%", "£301")
+    assert printed.prints_range("35% to 40%", "35%", "40%")
+
+
+def test_a_table_row_of_three_digit_cells_needs_a_reading():
+    quote = "Total estimated properties in scope 165 166 167"
+    assert read(quote, "166") == [None]
+    assert printed.same_number("166", "166")
+    assert not printed.quoted("Cost £12 345 678", "£12")
+    assert not printed.quoted("Cost £12 345 678", "345")
+    assert not printed.quoted("Cost £12 345 678", "678")
+    assert not printed.quoted("Cost £12 345.67", "£12")
+
+
+def test_sheet_cues_for_bare_numbers():
+    for quote in (
+        "Amounts in millions | 575",
+        "Tax in USD | 575",
+        "Only £1 is cash. Hours 575",
+    ):
+        assert any("scale" in m for m in printed.cautions(quote, "575", positive=True))
+    assert not printed.cautions("Decile 5 £15 20%", "20%", positive=True)
+    assert not printed.cautions("£1 – £3bn", "£3bn", positive=True, ranged=True)
+    assert not printed.qualifiers("up to 1. Cost 575 | 3 weekly", "575")
+
+
+def test_a_year_is_not_a_group_of_digits_or_a_denominator():
+    assert not printed.same_number("In May 2025, 124,000 families", "2025124000")
+    assert not printed.same_number("£554 in 2025-26", str(554 / 2025))
+    assert printed.same_number("124, 000 families", "124000")
