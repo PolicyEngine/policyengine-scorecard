@@ -311,14 +311,16 @@ def _refuse_accounting(after: str) -> None:
         raise Unreadable("CR or DR after it gives its sign")
 
 
-def _beside(text: str, start: int, end: int) -> tuple[str | None, str | None]:
+def _beside(
+    text: str, start: int, end: int, separator: str
+) -> tuple[str | None, str | None]:
     """The scale and currency printed beside a number that is not plain."""
     after = text[end:].lstrip(")")
     # A joined footnote makes the print uncertain, not its unit.
     found = _SCALE.match(re.sub(r"^([ -]*[a-zA-Z%]+)\d+", r"\1", after))
     if not found:
         # "£1–3bn": printed once, after the second number
-        partner = re.match(rf"(?:{_SEPARATOR})[^\s\d]{{0,4}}\s?{_TOKEN.pattern}", after)
+        partner = re.match(rf"(?:{separator})[^\s\d]{{0,4}}\s?{_TOKEN.pattern}", after)
         found = partner and _SCALE.match(after[partner.end() :])
     name = found.lastgroup if found else None
     before = _CURRENCY.search(text[:start].rstrip(f" (+~≈{_DASH}"))
@@ -351,8 +353,10 @@ def _refuse_period(text: str, start: int, end: int, figure: Figure) -> None:
         raise Unreadable("it reads as a year or part of a period")
 
 
-def _retain(reason: Unreadable, text: str, start: int, end: int) -> None:
-    reason.scale, reason.currency = _beside(text, start, end)
+def _retain(
+    reason: Unreadable, text: str, start: int, end: int, separator: str | None = None
+) -> None:
+    reason.scale, reason.currency = _beside(text, start, end, separator or _SEPARATOR)
     try:
         sign, _ = _before(text, start, end)
     except Unreadable as before:
@@ -472,9 +476,12 @@ def labels(quote) -> set[tuple[str, str | None]]:
 
 
 def same_size(quote, size: float) -> list[Figure | Unreadable]:
-    """Each figure of this size that the quote prints with a scale, currency or heading."""
+    """Each figure of this size that the quote prints with a scale, currency or heading.
+    Where it also prints a bare one with a sign, every bare one counts."""
     q = normalise(quote)
     out: list[Figure | Unreadable] = []
+    bare: list[Figure | Unreadable] = []
+    signed = False
     labelled = bool(labels(q))
     for token in _TOKEN.finditer(q):
         try:
@@ -482,12 +489,15 @@ def same_size(quote, size: float) -> list[Figure | Unreadable]:
                 continue
             figure = _read(q, *token.span(), quoted=True)
         except Unreadable as reason:
-            if reason.scale or reason.currency or labelled:
-                out.append(reason)
+            named = reason.scale or reason.currency or labelled
+            (out if named else bare).append(reason)
             continue
         if figure.scale or figure.currency or labelled:
             out.append(figure)
-    return out
+        else:
+            bare.append(figure)
+            signed |= figure.value < 0 or q[: token.start()].endswith("+")
+    return out + bare if signed else out
 
 
 def count(quote, value_raw) -> int:
@@ -526,6 +536,7 @@ def quoted(quote, value_raw, other_bound=None) -> list[Figure | Unreadable]:
                     q[at:],
                     lo - at + numbers[0].start(),
                     lo - at + numbers[0].end(),
+                    _LOOSE_SEPARATOR,
                 )
                 raise reason
             start, end = (lo + i for i in numbers[0].span())
@@ -838,7 +849,8 @@ _BOUND_BEFORE = re.compile(
     re.IGNORECASE,
 )
 _BOUND_AFTER = re.compile(
-    r"^(?:[^\s\d]* ){0,2}(or (?:more|less|fewer|over|under)|\+(?!\s?\d))"
+    r"^(?:[^\s\d]* ){0,2}(or (?:more|less|fewer|over|under)\b|\+(?!\s?\d))",
+    re.IGNORECASE,
 )
 _PERIOD_WORDS = re.compile(
     r"\b(?:(?:a|per|each|every) (?:month|week|day|quarter|year|annum)|p\.?a\b"
@@ -924,17 +936,11 @@ def cautions(quote, raw, *, positive: bool, ranged: bool = False) -> list[str]:
     return marks
 
 
-def context(quote, value_raw, width: int | None = None) -> str:
-    """The first place the quote prints the value, marked, with what is around it."""
+def context(quote, value_raw) -> str:
+    """The quote, with every place it prints the value marked."""
     q, raw = normalise(quote), normalise(value_raw)
-    spans = _spans(q, raw)
-    if width is None:
-        width = len(q)
-    if not spans:
-        return q if len(q) <= 2 * width else q[: 2 * width] + "…"
-    lo, hi = spans[0]
-    left, right = max(0, lo - width), hi + width
-    return (
-        f"{'…' if left else ''}{q[left:lo]}«{q[lo:hi]}»{q[hi:right]}"
-        f"{'…' if right < len(q) else ''}"
-    )
+    out, at = [], 0
+    for lo, hi in _spans(q, raw):
+        out.append(f"{q[at:lo]}«{q[lo:hi]}»")
+        at = hi
+    return "".join(out) + q[at:]

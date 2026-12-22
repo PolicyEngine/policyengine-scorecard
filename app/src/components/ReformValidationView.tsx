@@ -844,8 +844,21 @@ export function fmtYear(
 }
 
 
+/** A published figure that is only a bound says so. */
+const BOUNDS: Record<string, string> = { lower_bound: "≥ ", upper_bound: "≤ " };
+
 /** The claim supplies defaults for results recorded in the same unit. */
 export function formatFigure(
+  row: PopulationRow,
+  result?: ReleaseResult,
+  scale?: PathScale,
+): string {
+  const figure = figureInUnit(row, result, scale);
+  if (result || figure === "—") return figure;
+  return (BOUNDS[row.conditions.estimate_kind ?? ""] ?? "") + figure;
+}
+
+function figureInUnit(
   row: PopulationRow,
   result?: ReleaseResult,
   scale?: PathScale,

@@ -24,22 +24,31 @@ validator below fails it on seven rows.
   claim, and the reviewer reads each entry against the source:
   - `stored`: the value at full scale with its unit, period, kind, place, sign convention and
     normalization;
-  - `labels`: every other label the claim carries, from its metric and price base to its notes.
+  - `labels`: every other label the claim carries, such as its metric, price base and scenario.
     A default that stands in for an absent label is shown as `(not stated)`: a claim without
     `prices` is compared as cash, and one without `statistic` as a mean, whatever its unit;
-  - `printed`: the quote, with the staged figure marked «like this»;
+  - `printed`: the quote, with the staged figure marked «like this» everywhere it is printed;
+  - `source`: the publication, table and column the figure comes from, the producer's model, and
+    who found it and when;
+  - `note` and `reform`: the claim's scope note and the producer's words for the policy;
   - `beside`: the estimate it is compared with and the gap, or the estimates it is set beside,
     what differs and `pe_missing`;
-  - `theirs`: the labels of the estimate it is compared with;
-  - `also`: estimates that one label sets apart from the claim and that would be over the
-    threshold, when its own is within it. A mislabelled claim shows up here.
+  - `theirs`: the compared estimate's own label, the figure in its results file, any reversal of
+    its sign and the reason, its other labels, and the dataset, code and date behind it;
+  - `also`: when the claim is within the threshold of its own estimate, others that one label sets
+    apart. It lists those that would be over the threshold, after converting shares and
+    percentages, and those with no gap to measure, such as one in another currency. A mislabelled
+    claim shows up here;
+  - `why`: the annotation on the claim. Annotations and policy worlds are printed in full once,
+    at the top of the record.
 - **Marked:** entries that need a closer look come first, each with its reasons: a `reading`, a
   `range_reason`, a chart reading, `shared_value_reason`, `compare_to.reason`, a comparison across
   places or policy worlds, an uncompared claim one label from an estimate, a bound or period word
   near the figure ("up to", "a month"), words that contradict a label ("in today's prices" on a
-  cash figure, "typical" on a mean, "behavioural" on a static cost), "minus" or a lone dash before a positive figure, a scale
-  or currency printed elsewhere in the quote, and figures joined as a range, ratio or list. An
-  entry with no mark is still read.
+  cash figure, "typical" on a mean, "behavioural" on a static cost), a
+  sign convention that a comparison would refuse, "minus" or a lone dash before a positive figure,
+  a scale or currency printed elsewhere in the quote, and figures joined as a range, ratio or
+  list. An entry with no mark is still read.
 - **Stageable:** a figure the source prints in a form the validator cannot read is staged with a
   statement of how it reads. A statement adds what the print lacks and never overrides it.
 
@@ -231,17 +240,19 @@ mechanically where they can be:
 
   A reading may state the sign or the scale, and give a fraction or a number in words, pence or
   basis points as a decimal ("half a million" as "0.5 million", "45p" as "£0.45"). A proportion
-  such as "1 in 4" or "one in 15" is one figure, 0.25 or 25%, and "no households" is 0. A reading
-  may not change the number, or a sign, scale or currency the quote prints for it, and it is
+  is one figure: "1 in 4" is 0.25 or 25%, and "one in 15" is 0.0667 or 6.67%. "No households" is
+  0. A reading may not change the number, or a sign, scale or currency the quote prints for it, and it is
   refused where the quote prints the figure plainly. `check` marks every reading, and the database keeps it with the publication.
 - **Sign conventions.** A change metric's `conditions.sign_convention` is `positive = ` and one of
   the wordings in `CONVENTIONS` (`scorecard_db/comparables.py`), such as "yield to the Exchequer",
-  "cost to the Exchequer", "increase in poverty" or "gain to households". The list is closed, and
-  the error message gives the wordings for the metric. To add one, add it there and to
+  "cost to the Exchequer", "increase in poverty" or "gain to households". For a compared claim
+  the list is closed, and the error message gives the wordings for the metric. To add one, add it there and to
   `scorecard_db/signs.py`. A note may follow in brackets or after a comma, colon or semicolon, to
   say where the convention comes from. It may not turn the convention round or name someone else:
-  the validator refuses "cost (reduction)", "cost (to households)", "yield (a cost to the
-  Exchequer)" and "sign reversed", and `check` prints both conventions in full. If the convention has a `negative = ` leg, it must be a
+  on a compared claim the validator refuses "cost (reduction)", "cost (to households)", "yield (a cost to the
+  Exchequer)" and "sign reversed", and `check` prints both conventions in full. An
+  uncompared claim may use the producer's own words, and `check` marks any that a comparison would
+  refuse. If the convention has a `negative = ` leg, it must be a
   listed wording for the other direction, or "the reverse".
 - **Chart readings.** For `value_kind: approx_chart_reading`, name a chart or figure in
   `publication.locator` and explain the method in `note`, for example interpolation
@@ -291,8 +302,8 @@ mechanically where they can be:
   `conditions.window` as `YYYY-YYYY` (for example `2026-2035`) and its `conditions.window_kind`
   (`total` or `annual_average`). For financial years the window gives end years: 2026-27 to
   2030-31 is `2027-2031`. A claim for a window total uses `value_kind: cumulative`, a bound, an
-  end of a range or `approx_chart_reading`, never `point` or `central`. Unless it is a one-sided
-  bound, it is compared with an estimate that is a total for the same window. The final year
+  end of a range or `approx_chart_reading`, never `point` or `central`. When it is compared,
+  its estimate is a total for the same window. A one-sided bound is never compared. The final year
   stays in `period` for sorting, and the database and feeds carry both window bounds. Multi-year
   figures use `time_basis: annual` or `time_basis: fiscal_year`. An `FY` prefix requires the
   fiscal-year basis. Reserve `conditions.fy` for a single fiscal year; a window such as
