@@ -2,11 +2,11 @@
   {
     "id": "levy-scope-120-assumption",
     "claims": [
-      "cbp_ro_fit_cost_fy2027"
+      "cbp_ro_fit_cost_2026"
     ],
-    "status": "comparable",
-    "explains_gap": true,
-    "cause": "The dashboard does not price the two levies. It sets the cut so that it takes £120 off a typical 2027-28 electricity bill of 2,500 kWh, a figure it takes from press reports with a £3.2bn price tag (a fixed £120 in the dashboard's code, citing the Guardian of 6 October and the FT of 11 October 2026), and applies that share, 12.6%, to every GB household's electricity bill. Average bills are higher than the typical one, so the cut averages about £134 across the 28.68m households helped. That adds about £0.4bn to the £3.44bn that a flat £120 would cost, and puts the option above the £3.2bn in the press reports. The remaining 25% of the Renewables Obligation and the Feed-in Tariffs are worth far less: CBP prices them together at c. £1.5bn and £53 a household (£780m and £730m), RF at £42 a year and, as mean averages, £26 and £24 a year, Good Energy at £0.61bn and £0.57bn (£20.45 and £19.25 on a typical bill), and HM Treasury's costing of the 75% of the domestic RO already funded (-£2,100m in 2027-28) puts the remaining quarter near £0.7bn. £120 is nearer to what producers give for removing a wider set of levies, but their figures vary: RF's average of £128 (which also counts the Carbon Price Support and levies on gas bills), the MCS Foundation's £120 (at a higher use of 3,955 kWh), the REA's £112 on a typical bill, the Electricity Bills Taskforce's £100, Octopus's £75, and JRF's £60 for the two levies plus the Warm Home Discount. So the option's size is closer to that of a wider change than to the two levies it names (see the note on the wider set of levies). RF's £3.75bn prices every remaining policy cost plus the Carbon Price Support. The REA and the MCS Foundation also price wider sets of levies. The year does not close the gap: the producers' figures are at 2026 levy rates, the RO part falls in 2027-28 (the Treasury's 75% costing goes from £2,580m in 2026-27 to £2,100m), and the FiT part (£0.57bn in Good Energy's table to c. £0.73bn in CBP's) is too small to make up a difference of about £2.3bn whatever its indexation.",
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "CBP's £1.5bn is a yearly cost at 2026 levy rates and the dashboard's £3.83bn is for 2027-28, so the two are shown side by side and not compared. The dashboard does not price the two levies. It sets the cut so that it takes £120 off a typical 2027-28 electricity bill of 2,500 kWh, a figure it takes from press reports with a £3.2bn price tag (a fixed £120 in the dashboard's code, citing the Guardian of 6 October and the FT of 11 October 2026), and applies that share, 12.6%, to every GB household's electricity bill. Average bills are higher than the typical one, so the cut averages about £134 across the 28.68m households helped. That adds about £0.4bn to the £3.44bn that a flat £120 would cost, and puts the option above the £3.2bn in the press reports. The remaining 25% of the Renewables Obligation and the Feed-in Tariffs are worth far less: CBP prices them together at c. £1.5bn and £53 a household (£780m and £730m), RF at £42 a year and, as mean averages, £26 and £24 a year, Good Energy at £0.61bn and £0.57bn (£20.45 and £19.25 on a typical bill), and HM Treasury's costing of the 75% of the domestic RO already funded (-£2,100m in 2027-28) puts the remaining quarter near £0.7bn. £120 is nearer to what producers give for removing a wider set of levies, but their figures vary: RF's average of £128 (which also counts the Carbon Price Support and levies on gas bills), the MCS Foundation's £120 (at a higher use of 3,955 kWh), the REA's £112 on a typical bill, the Electricity Bills Taskforce's £100, Octopus's £75, and JRF's £60 for the two levies plus the Warm Home Discount. So the option's size is closer to that of a wider change than to the two levies it names (see the note on the wider set of levies). RF's £3.75bn prices every remaining policy cost plus the Carbon Price Support. The REA and the MCS Foundation also price wider sets of levies. The year does not close the gap: the producers' figures are at 2026 levy rates, the RO part falls in 2027-28 (the Treasury's 75% costing goes from £2,580m in 2026-27 to £2,100m), and the FiT part (£0.57bn in Good Energy's table to c. £0.73bn in CBP's) is too small to make up a difference of about £2.3bn whatever its indexation.",
     "basis": [
       {
         "kind": "engine_metadata",
@@ -69,7 +69,7 @@
   {
     "id": "cbp-saving-great-britain-average",
     "claims": [
-      "cbp_ro_fit_saving_fy2027"
+      "cbp_ro_fit_saving_2026"
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
@@ -135,16 +135,16 @@
   {
     "id": "wider-levy-scope",
     "claims": [
-      "rf_remaining_levies_cost_fy2027",
-      "mcs_all_levies_cost_fy2027",
-      "mcs_all_levies_saving_fy2027",
-      "rea_all_levies_cost_fy2027",
-      "rea_all_levies_saving_fy2027",
-      "jrf_ro_fit_whd_saving_fy2027",
-      "ebt_ro_fit_whd_nuclear_saving_fy2027",
-      "octopus_all_levies_saving_fy2027",
-      "rf_all_policy_costs_saving_fy2027",
-      "rf_policy_costs_cost_fy2027"
+      "rf_remaining_levies_cost_2026",
+      "mcs_all_levies_cost_2026",
+      "mcs_all_levies_saving_2026",
+      "rea_all_levies_cost_2027",
+      "rea_all_levies_saving_2027",
+      "jrf_ro_fit_whd_saving_2026",
+      "ebt_ro_fit_whd_nuclear_saving_2026",
+      "octopus_all_levies_saving_2026",
+      "rf_all_policy_costs_saving_2026",
+      "rf_policy_costs_cost_2026"
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
@@ -187,12 +187,12 @@
   {
     "id": "levy-components",
     "claims": [
-      "rf_ro_remainder_saving_fy2027",
-      "rf_fit_saving_fy2027",
-      "good_energy_ro_remainder_cost_fy2027",
-      "good_energy_ro_remainder_saving_fy2027",
-      "good_energy_fit_cost_fy2027",
-      "good_energy_fit_saving_fy2027"
+      "rf_ro_remainder_saving_2026",
+      "rf_fit_saving_2026",
+      "good_energy_ro_remainder_cost_2026",
+      "good_energy_ro_remainder_saving_2026",
+      "good_energy_fit_cost_2026",
+      "good_energy_fit_saving_2026"
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
@@ -249,8 +249,8 @@
   {
     "id": "cap-freeze-unstated-period",
     "claims": [
-      "jrf_epg_style_cap_cost_fy2026",
-      "green_party_cap_freeze_cost_fy2026"
+      "jrf_epg_style_cap_cost_2026",
+      "green_party_cap_freeze_cost_2026"
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
@@ -319,7 +319,7 @@
   {
     "id": "rf-ro-fit-saving-fy2027",
     "claims": [
-      "rf_ro_fit_saving_fy2027"
+      "rf_ro_fit_saving_2026"
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
@@ -665,6 +665,25 @@
       {
         "kind": "engine_metadata",
         "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L236-L241"
+      }
+    ]
+  },
+  {
+    "id": "rf-discount-budget-and-income-test",
+    "claims": [
+      "rf_ted_cost_fy2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "RF chooses a £2bn budget and divides it into an average discount of £175. The dashboard takes the £175 from RF and multiplies it by the households it finds eligible, 12.25m against the 11.4m or so that RF's figures imply, which gives £2.14bn. RF tests income over the previous three months and the dashboard over a year, so the two can pick different households. The figures are shown side by side and not compared.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/app/uploads/2026/10/Hitting-the-buffers.pdf#page=29"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
       }
     ]
   }

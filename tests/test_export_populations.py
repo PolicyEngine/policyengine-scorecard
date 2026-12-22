@@ -727,7 +727,7 @@ def test_claims_on_the_same_quantity_export_their_gap(
     [
         ("itep_wptra_cost_ca_2026", "wptra_cost_2026"),
         # averages over Great Britain households, beside averages over UK ones
-        ("cbp_ro_fit_saving_fy2027", "remove_levies_avg_gain_fy2027"),
+        ("cbp_ro_fit_saving_2026", "remove_levies_avg_gain_fy2027"),
         ("rf_ted_share_fy2026", "rf_targeted_discount_share_fy2026"),
         ("dwp_ame_real_fy2039", "central_gb_gross_fy2039"),
         ("desnz_whd_rebates_fy2026", "whd_top_up_households_fy2026"),

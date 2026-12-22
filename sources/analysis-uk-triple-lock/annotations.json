@@ -6,7 +6,7 @@
     ],
     "status": "pending",
     "explains_gap": false,
-    "cause": "Unexplained; tracked in https://github.com/PolicyEngine/uk-triple-lock/issues/13",
+    "cause": "DWP's figure includes spending on relevant DWP benefits, and the dashboard's covers the State Pension alone. That is not enough to account for £15bn against £0.465bn. The rest is unexplained and tracked in https://github.com/PolicyEngine/uk-triple-lock/issues/13",
     "basis": [
       {
         "kind": "document",
@@ -54,7 +54,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "Both figures cover Great Britain. Table 2 uses 2025-26 prices. The central path on Microcosm UK a6299504 gives £0.465bn in cash, so Table 1 is the direct comparison. Restating the PolicyEngine figure in 2025-26 prices would lower it, so prices do not account for the difference. The Table 1 gap is unexplained and tracked in https://github.com/PolicyEngine/uk-triple-lock/issues/13.",
+    "cause": "Both figures cover Great Britain. Table 2 uses 2025-26 prices. The central path on Microcosm UK a6299504 gives £0.465bn in cash, so Table 1 is the closer figure. DWP also includes relevant DWP benefits. Restating the PolicyEngine figure in 2025-26 prices would lower it, so prices do not account for the difference. The Table 1 difference is unexplained and tracked in https://github.com/PolicyEngine/uk-triple-lock/issues/13.",
     "basis": [
       {
         "kind": "document",
@@ -375,7 +375,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "HM Treasury repeats DWP’s GB nominal projection. Footnote 61 and the answer to HL4281 identify the same source and year. The direct comparison to Microcosm UK a6299504 belongs to DWP Table 1. That gap is unexplained and tracked in https://github.com/PolicyEngine/uk-triple-lock/issues/13.",
+    "cause": "HM Treasury repeats DWP’s GB nominal projection. Footnote 61 and the answer to HL4281 identify the same source and year. The figure closest to Microcosm UK a6299504 is DWP Table 1. That difference is unexplained and tracked in https://github.com/PolicyEngine/uk-triple-lock/issues/13.",
     "basis": [
       {
         "kind": "document",
