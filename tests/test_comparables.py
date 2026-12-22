@@ -4419,8 +4419,12 @@ def _edited(record, part, edit):
         row.update(saved)
 
 
+_NONE = re.compile(r"\bNone\b")
+
+
 def _tell_apart(record, edits, whole=None):
-    """Two records the validator passes never print the same sheet. The sheet is
+    """Two records the validator passes never print the same sheet, and no sheet
+    prints a field it lost as ``None``. The sheet is
     ``record``'s; ``whole`` is the valid record it is a part of."""
     whole = whole or record
     assert errors_of(whole) == []
@@ -4432,7 +4436,7 @@ def _tell_apart(record, edits, whole=None):
                 after = _sheet_text(record)
             except (AttributeError, KeyError, TypeError, ValueError, ArithmeticError):
                 after = before
-        if after == before:
+        if after == before or _NONE.search(after):
             with _edited(whole, part, edit):
                 try:
                     refused = bool(errors_of(whole))
@@ -4558,6 +4562,90 @@ def test_worlds_that_differ_never_print_alike(mine, theirs):
     assert texts[0] != texts[1]
 
 
+# Text made of what the sheet itself writes with
+_ODD = st.lists(
+    st.sampled_from(
+        ["a", "b", " ", " · ", "·", '"', "\\", ".", "[0]", "[", "]", ",", "\n", "null"]
+        + ["1", "{}", "[]", "true", "\\u00b7"]
+    ),
+    max_size=5,
+).map("".join)
+_ODD_VALUE = st.recursive(
+    st.none() | st.booleans() | st.integers(0, 2) | _ODD,
+    lambda inner: (
+        st.lists(inner, max_size=3) | st.dictionaries(_ODD, inner, max_size=3)
+    ),
+    max_leaves=6,
+)
+_ODD_ROW = st.dictionaries(st.sampled_from("ab") | _ODD, _ODD_VALUE, max_size=4)
+
+
+def _exactly(row):
+    """A row with its types: True is not 1."""
+    return json.dumps(row, sort_keys=True)
+
+
+@pytest.mark.parametrize("titled", [(), ("a",), ("a", "b")])
+@settings(max_examples=1500, deadline=None)
+@given(one=_ODD_ROW, other=_ODD_ROW)
+@example({"a": "x · b y"}, {"a": '"x', "b": 'y"'})
+@example({"a": None}, {"a": "null"})
+@example({"a": []}, {"a": "[]"})
+@example({"a": ["x"]}, {"a": '["x"]'})
+@example({"a": ["x"]}, {"a[0]": "x"})
+@example({"a": {"b": "x"}}, {"a.b": "x"})
+@example({"a": "1"}, {"a": 1})
+@example({"a": " "}, {})
+def test_no_two_rows_print_alike(titled, one, other):
+    def shown(row):
+        entry = cmp._Entry(row)
+        said = [entry.say(f, title=f) for f in titled]
+        return cmp._join([*said, entry.rest()])
+
+    if _exactly(one) != _exactly(other):
+        assert shown(one) != shown(other)
+
+
+@settings(max_examples=1500, deadline=None)
+@given(row=_ODD_ROW)
+@example({"a": "· x"})
+@example({"a": "x ·", "b": "y"})
+def test_a_printed_row_reads_back(row):
+    """Splitting a line at its separators gives one field each, and no value holds
+    one, so a value can't pass itself off as another field."""
+
+    def leaves(node):
+        inside = node.values() if isinstance(node, dict) else node
+        if isinstance(node, (dict, list)) and node:
+            return sum(map(leaves, inside))
+        return 1
+
+    line = cmp._Entry(row).rest()
+    fields = line.split(cmp.SEPARATOR)
+    assert len(fields) == leaves(row) and not any("·" in f for f in fields)
+    assert "\n" not in line
+
+
+@pytest.mark.parametrize(
+    "path", ["compare_to.reason", "range_reason", "shared_value_reason", "sign_basis"]
+)
+def test_a_reason_that_is_not_text_is_printed_where_it_belongs(path):
+    r = synthetic(100, 100)
+    why = ["The other year uses a different baseline."]
+    e = r.analysis["pe_estimates"][0]
+    row = e if path == "sign_basis" else claim0(r)
+    *above, last = path.split(".")
+    _at(row, above)[last] = why
+    sheet = cmp.review_sheet(r, POLICY)
+    text = "\n".join([*sheet[0]["marks"], *cmp.sheet_preamble(r, sheet)])
+    assert json.dumps(why) in text and not _NONE.search(text)
+
+
+@pytest.mark.parametrize("path", cmp.analysis_dirs(), ids=lambda p: p.name)
+def test_no_committed_sheet_prints_none(path):
+    assert not _NONE.search(_sheet_text(cmp.load_analysis(path)))
+
+
 def test_a_blank_label_shows_the_default_it_leaves():
     r = synthetic(100, 100)
     for row in (claim0(r), r.analysis["pe_estimates"][0]):
@@ -4610,7 +4698,7 @@ def test_check_prints_each_statement_the_author_makes(capsys, monkeypatch):
     (theirs,) = [part for part in lines if part.startswith("    estimate ")]
     for said in (
         "Cost, 2027-28",
-        "100 at cost",
+        '100" at cost',
         "sign reversed: printed as a positive",
         "2028 fiscal_year",
         "the second run",
@@ -4937,7 +5025,7 @@ def test_every_place_the_figure_is_printed_is_marked():
     assert errors_of(r) == []
     entry = cmp.review_sheet(r, POLICY)[0]
     assert entry["printed"].count("«£100»") == 2
-    assert "column 2028" in entry["source"]
+    assert 'column "2028"' in entry["source"]
     assert any("sign" in m for m in entry["marks"])
 
 
