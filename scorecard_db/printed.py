@@ -134,11 +134,15 @@ _SCALE = re.compile(
 _SCALE_NAMES = {"B": "bn", "T": "tn", "pp2": "pp", "pct2": "pct"}
 # Words after a number that change its size and that no normalization covers.
 _SCALE_WORDS = (
-    "hundred|thousands?|millions?|billions?|trillions?|bn|bln|tn|trn|mn|mln|mm|"
+    "hundred|grand|thousands?|millions?|billions?|trillions?|bn|bln|tn|trn|mn|mln|mm|"
     "bil|mil|mio|mrd|crore|lakh|dozen|b|t|m(?!/m)|k(?!-\\d)|ppts?|pp|per ?cent|"
     "basis points?|bps?|pence|cents"
 )
-_OTHER_SCALE = re.compile(rf"[\s*†‡§]*-?(?:{_SCALE_WORDS})(?![a-z0-9])", re.IGNORECASE)
+_OTHER_SCALE = re.compile(
+    rf"[\s*†‡§]*-?(?:(?:{_SCALE_WORDS})(?![a-z0-9])"
+    r"|\((?:in )?[£$€]?\s?(?:thousands?|['’]?000s?|millions?|billions?|trillions?)\))",
+    re.IGNORECASE,
+)
 _AFTER = " ,.;:!?)]}\"'’”|…*†‡§"
 _ABOUT = r"(?:up to|as much as|around|about|roughly|approximately|nearly|almost|some)"
 _RANGE_WORD = rf"\s+(?:(?:to|and|or)(?:\s+{_ABOUT})?|up to)\s+"
@@ -399,15 +403,19 @@ def _ends_a_period(text: str, start: int, end: int) -> bool:
 
 
 _LABEL = re.compile(
-    r"(?:£|\$|€|\b(?:GBP|USD|EUR))\s?(?:(?P<k>k|thousands?|['’]?000s?)|(?P<m>mn?|millions?)"
+    r"(?P<currency>£|\$|€|\b(?:GBP|USD|EUR))\s?(?:in )?(?:(?P<k>k|thousands?|['’]?000s?)|(?P<m>mn?|millions?)"
     r"|(?P<bn>bn|billions?)|(?P<tn>tn|trillions?))(?![a-z0-9])",
     re.IGNORECASE,
 )
 
 
-def label_scales(quote) -> set[str]:
-    """The scales a heading or label gives, as in "Exchequer impact (£ million)"."""
-    return {m.lastgroup or "" for m in _LABEL.finditer(normalise(quote))}
+def labels(quote) -> set[tuple[str, str]]:
+    """The currency and scale each heading or label gives, as in "Exchequer impact
+    (£ million)"."""
+    return {
+        (m["currency"].upper(), m.lastgroup or "")
+        for m in _LABEL.finditer(normalise(quote))
+    }
 
 
 def same_size(quote, size: float) -> list[Figure | Unreadable]:
@@ -675,7 +683,7 @@ _ONE_SIDED = re.compile(
     re.IGNORECASE,
 )
 _PER_PERIOD = re.compile(
-    r"^\s*(?:(?:a|per|each|every) (?:month|week|day|quarter)\b|p[wm]\b"
+    r"^\s*(?:\+(?!\s?\d)|(?:a|per|each|every) (?:month|week|day|quarter)\b|p[wm]\b"
     r"|(?:a year )?(?:over|across) (?:the )?(?:next |last |first )?[\w-]+ years\b)",
     re.IGNORECASE,
 )

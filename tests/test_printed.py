@@ -282,6 +282,8 @@ def test_a_range_may_qualify_its_bounds(quote, low, high):
         ("4.34 × 10^8", "4.34"),
         ("a rise of 50 basis points", "50"),
         ("45p for every pound", "45p"),
+        ("a cost of £434 (thousands)", "£434"),
+        ("a cost of £434 grand", "£434"),
         ("£1 434m", "434m"),
         ("0,434 %", "0,434 %"),
         ("£1 1⁄2 billion", "£1 1⁄2 billion"),
@@ -372,6 +374,7 @@ def test_a_reading_gives_the_number_the_words_give(raw, reading, same):
     "quote, listed",
     [
         ("up to £434m", True),
+        ("£434m+ a year", True),
         ("at least £434m", True),
         ("£434m a month", True),
         ("£434m over five years", True),
@@ -383,10 +386,11 @@ def test_qualifiers_beside_a_figure(quote, listed):
     assert bool(printed.qualifiers(quote, "£434m")) is listed
 
 
-def test_label_scales():
-    assert printed.label_scales("Exchequer impact (£ million) | 1,045") == {"m"}
-    assert printed.label_scales("£ thousand | £bn") == {"k", "bn"}
-    assert printed.label_scales("It costs £434 million") == set()
+def test_labels():
+    assert printed.labels("Exchequer impact (£ million) | 1,045") == {("£", "m")}
+    assert printed.labels("£ thousand | £bn") == {("£", "k"), ("£", "bn")}
+    assert printed.labels("($m): 434; £'000") == {("$", "m"), ("£", "k")}
+    assert printed.labels("It costs £434 million") == set()
 
 
 # --- properties -------------------------------------------------------------------

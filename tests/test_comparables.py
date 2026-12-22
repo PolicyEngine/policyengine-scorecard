@@ -2255,6 +2255,7 @@ def test_a_reading_never_overrides_what_is_printed(
         ("-434 million dollars", "-434 million", -434e6, "millions x 1e6", "unit_conc"),
         ("Yield, £ thousand | -434", "-434", -434e6, "GBP m x 1e6 -> GBP", "labels"),
         ("Yield (£ million) | -434", "-434", -434e9, "GBP bn x 1e9 -> GBP", "labels"),
+        ("Yield ($m): -434", "-434", -434e6, "GBP m x 1e6 -> GBP", "source prints $"),
     ],
 )
 def test_the_quote_fixes_the_sign_scale_and_currency(

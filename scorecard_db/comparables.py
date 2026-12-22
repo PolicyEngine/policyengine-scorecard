@@ -371,26 +371,39 @@ def _check_quote(c: dict, where: str, other_bound: str | None) -> list[str]:
                 ]
         elif figure.scale != wanted.scale:
             continue
-        labels = printed.label_scales(quote) if figure.scale is None else set()
-        if (
-            _MONEY_UNIT.match(str(c.get("unit_concept")))
-            and len(labels) == 1
-            and labels != {_normal_scale(c)}
-        ):
-            if "reading" in c:
-                return []
-            return [
-                f"{where}: the quote labels its figures {labels.pop()!r}, but "
-                f"normalization is {c.get('normalization')!r}; {SAY_HOW}"
-            ]
         if "reading" in c:
             return [f"{where}: the quote prints {raw!r} plainly; drop the reading"]
-        return _check_currency(figure, c.get("unit_concept"), where)
+        return _check_currency(figure, c.get("unit_concept"), where) + _check_labels(
+            c, figure, where
+        )
     if not unclear:
         return [f"{missing} (as a whole number, sign and scale included)"]
     if "reading" in c:
         return _check_reading_fits(c, plain, unclear, where)
     return [f"{missing} plainly: {unclear[0]}; {SAY_HOW}"]
+
+
+def _check_labels(c: dict, figure: printed.Figure, where: str) -> list[str]:
+    """A money figure printed bare takes the scale and currency of the one label
+    the quote gives, such as "£ million"."""
+    unit = str(c.get("unit_concept"))
+    labels = printed.labels(c["quote"]) if _MONEY_UNIT.match(unit) else set()
+    scales = {scale for _, scale in labels}
+    errors = []
+    if figure.scale is None and len(scales) == 1 and scales != {_normal_scale(c)}:
+        errors.append(
+            f"{where}: the quote labels its figures {scales.pop()!r}, but normalization "
+            f"is {c.get('normalization')!r}; if the label is not for this figure, "
+            "quote only the figure's own row"
+        )
+    if figure.currency is None and labels:
+        fits = [
+            _check_currency(printed.Figure(0.0, None, currency), unit, where)
+            for currency, _ in sorted(labels)
+        ]
+        if all(fits):
+            errors += fits[0]
+    return errors
 
 
 def _check_reading_fits(c: dict, plain: list, unclear: list, where: str) -> list[str]:
