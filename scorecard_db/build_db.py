@@ -28,6 +28,7 @@ Chain order is dependency order and is part of the contract:
     aspe_welfare_indicators  ASPE Indicator 4 (TRIM3/FNS) + PE counterparts
     census_stc  Census STC State income tax collections + PE counterparts
     ca_fiscal_notes  CA FTB fiscal notes (YCTC bills) + PE counterparts
+    student_debt_payments  printed household bills and PE counterparts
     diagnoses_batch3  diagnosis batch 3 on the FNS, EITC and ASPE lanes
     us_admin_outturns  US admin outturns -> data/ledger (Chronicle; no claims)
     uk_externals five UK primary-source families + Chronicle staging
@@ -90,6 +91,7 @@ from . import (
     ingest_platform,
     ingest_reform_validation,
     ingest_solo,
+    ingest_student_debt_payments,
     ingest_uk_deductions,
     ingest_uk_externals,
     ingest_dwp_pensions,
@@ -234,6 +236,7 @@ def build(db_path: Path) -> dict:
         ),
         ("census_stc", lambda: ingest_census_stc.ingest(db_path)),
         ("ca_fiscal_notes", lambda: ingest_ca_fiscal_notes.ingest(db_path)),
+        ("student_debt_payments", lambda: ingest_student_debt_payments.ingest(db_path)),
         # Diagnosis batch 3 (FNS, EITC, ASPE lanes): after their claims exist.
         ("diagnoses_batch3", lambda: ingest_diagnoses.ingest_batch3(db_path)),
         # US administrative outturns staged for Chronicle (boundary rule

@@ -147,6 +147,7 @@ export const METRIC_LABELS: Record<string, string> = {
   poverty_rate_relative_change_fullpart: "Poverty change, full participation",
   poverty_count_change_fullpart: "People lifted, full participation",
   operating_cost_change: "Operating cost change",
+  monthly_student_loan_payment: "Monthly student loan payment",
 };
 
 export const STATUS_LABELS: Record<Status, string> = {
