@@ -239,10 +239,11 @@ mechanically where they can be:
   ```
 
   A reading may state the sign or the scale, and give a fraction or a number in words, pence or
-  basis points as a decimal ("half a million" as "0.5 million", "45p" as "£0.45"). A proportion
-  is one figure: "1 in 4" is 0.25 or 25%, and "one in 15" is 0.0667 or 6.67%. "No households" is
-  0. A reading may not change the number, or a sign, scale or currency the quote prints for it, and it is
-  refused where the quote prints the figure plainly. `check` marks every reading, and the database keeps it with the publication.
+  basis points as a decimal ("half a million" as "0.5 million", "45p" as "£0.45"). A proportion is
+  one figure: "1 in 4" is 0.25 or 25%, and "one in 15" is 0.0667 or 6.67%. "No households" is 0. A
+  reading may not change the number, or a sign, scale or currency the quote prints for it, and it is
+  refused where the quote prints the figure plainly. `check` marks every reading, and the database
+  keeps it with the publication.
 - **Sign conventions.** A change metric's `conditions.sign_convention` is `positive = ` and one of
   the wordings in `CONVENTIONS` (`scorecard_db/comparables.py`), such as "yield to the Exchequer",
   "cost to the Exchequer", "increase in poverty" or "gain to households". For a compared claim
@@ -289,27 +290,26 @@ mechanically where they can be:
 - **Primaries, hashed**: `publication.primary_sha256` is a line in `manifest.jsonl`, and
   `publication.date` is no later than the day the claim was found.
 - **Ranges**: a printed range is two claims, `value_kind` `range_low` and `range_high`, sharing a
-  `conditions.range_group`, the same publication, identity, orientation and `compare_to` (a
-  range between percentiles of one distribution differs in `statistic`). One quote prints the two
-  values as a range: "£1–3bn", "£1bn to £3bn", "between £1bn and £3bn", "ranging from £1bn to £3bn".
-  When the scale is printed once ("£1–3bn"), both bounds use its `normalization`. "From £1bn to
-  £3bn" may be a change, and "£1bn and £3bn" or "£1bn or £3bn" may be two figures. For those, and
-  for the ends of a source's own scenarios or confidence interval, one bound carries a
-  `range_reason` of 20 or more characters that says how the source gives them as one estimate;
-  `check` marks it. A `point` or `central` claim cannot take one end of a printed range: stage
-  both ends, or say in `range_reason` why the source gives one figure. A one-sided figure ("over £1 billion") is `lower_bound` or `upper_bound`, set
-  beside an estimate and never compared with one. A multi-year figure carries its full
-  `conditions.window` as `YYYY-YYYY` (for example `2026-2035`) and its `conditions.window_kind`
-  (`total` or `annual_average`). For financial years the window gives end years: 2026-27 to
-  2030-31 is `2027-2031`. A claim for a window total uses `value_kind: cumulative`, a bound, an
-  end of a range or `approx_chart_reading`, never `point` or `central`. When it is compared,
-  its estimate is a total for the same window. A one-sided bound is never compared. The final year
-  stays in `period` for sorting, and the database and feeds carry both window bounds. Multi-year
-  figures use `time_basis: annual` or `time_basis: fiscal_year`. An `FY` prefix requires the
-  fiscal-year basis. Reserve `conditions.fy` for a single fiscal year; a window such as
-  `2027-28` is refused as one. The scorecard claim ID
-  uses the normalized window and the time basis. Publication metadata retains the window as
-  written.
+  `conditions.range_group`, the same publication, identity, orientation and `compare_to` (a range
+  between percentiles of one distribution differs in `statistic`). One quote prints the two values
+  as a range: "£1–3bn", "£1bn to £3bn", "between £1bn and £3bn", "ranging from £1bn to £3bn". When
+  the scale is printed once ("£1–3bn"), both bounds use its `normalization`. "From £1bn to £3bn" may
+  be a change, and "£1bn and £3bn" or "£1bn or £3bn" may be two figures. For those, and for the ends
+  of a source's own scenarios or confidence interval, one bound carries a `range_reason` of 20 or
+  more characters that says how the source gives them as one estimate; `check` marks it. A `point`
+  or `central` claim cannot take one end of a printed range: stage both ends, or say in
+  `range_reason` why the source gives one figure. A one-sided figure ("over £1 billion") is
+  `lower_bound` or `upper_bound`, set beside an estimate and never compared with one. A multi-year
+  figure carries its full `conditions.window` as `YYYY-YYYY` (for example `2026-2035`) and its
+  `conditions.window_kind` (`total` or `annual_average`). For financial years the window gives end
+  years: 2026-27 to 2030-31 is `2027-2031`. A claim for a window total uses `value_kind:
+  cumulative`, a bound, an end of a range or `approx_chart_reading`, never `point` or `central`.
+  When it is compared, its estimate is a total for the same window. A one-sided bound is never
+  compared. The final year stays in `period` for sorting, and the database and feeds carry both
+  window bounds. Multi-year figures use `time_basis: annual` or `time_basis: fiscal_year`. An `FY`
+  prefix requires the fiscal-year basis. Reserve `conditions.fy` for a single fiscal year; a window
+  such as `2027-28` is refused as one. The scorecard claim ID uses the normalized window and the
+  time basis. Publication metadata retains the window as written.
 
 ### The comparison
 
@@ -319,21 +319,22 @@ A claim either names the PolicyEngine estimate it is compared with (`compare_to`
 - A compared claim has the estimate's full identity and baseline, and is the producer's own. When
   other estimates are the same quantity (variants of one figure) and the claim is within the
   threshold of the one it names but not of another, `compare_to.reason` says why that one is its
-  counterpart. An estimate that names another place is not a variant. When the two score different policy worlds, `compare_to.across_worlds` gives
-  the reason the quantities match and its basis, and the comparison is `constructed`, not
-  `comparable`.
-- An uncompared claim that has an estimate near it names that estimate in `nearest_estimate`.
-  Near figures share a period and any named metric and unit. A multi-year figure also needs
-  the same window, time basis, and aggregation. An estimate also counts as near if it differs in
-  one thing only, such as the period, metric or unit. The fields that date a figure count as one
-  thing, and so do its price fields. A different policy world or baseline is not counted at all,
-  so filing a claim under another world does not hide it. A claim keeps its source's own period:
-  the year it covers, else the year of its prices or rates, else the year it was published. One
-  that is not near may still name an estimate of the same metric and unit for another year, unless
-  either is a window total. So may one that is near only estimates of other policies. An annotation with status `concept_mismatch`
-  (or `pe_gap`) explains the difference and cites its basis. The scorecard displays the two
-  figures beside each other with the mismatch label and without a calculated gap. A claim
-  that measures the same quantity as any estimate, for the same place, must be compared with it.
+  counterpart. An estimate that names another place is not a variant. When the two score different
+  policy worlds, `compare_to.across_worlds` gives the reason the quantities match and its basis, and
+  the comparison is `constructed`, not `comparable`.
+- An uncompared claim that has an estimate near it names that estimate in `nearest_estimate`. Near
+  figures share a period and any named metric and unit. A multi-year figure also needs the same
+  window, time basis, and aggregation. An estimate also counts as near if it differs in one thing
+  only, such as the period, metric or unit. The fields that date a figure count as one thing, and so
+  do its price fields. A different policy world or baseline is not counted at all, so filing a claim
+  under another world does not hide it. A claim keeps its source's own period: the year it covers,
+  else the year of its prices or rates, else the year it was published. One that is not near may
+  still name an estimate of the same metric and unit for another year, unless either is a window
+  total. So may one that is near only estimates of other policies. An annotation with status
+  `concept_mismatch` (or `pe_gap`) explains the difference and cites its basis. The scorecard
+  displays the two figures beside each other with the mismatch label and without a calculated gap. A
+  claim that measures the same quantity as any estimate, for the same place, must be compared with
+  it.
 
 The gap is PolicyEngine's value over the external value, minus one, with the external value in
 PolicyEngine's orientation (`signs.py`; an unsigned level compares absolute values). A

@@ -4456,6 +4456,45 @@ def test_a_rival_with_another_sense_has_no_gap():
     assert "over the threshold" in cmp.review_sheet(r, POLICY)[0]["also"]
 
 
+def test_an_estimate_two_labels_away_is_no_rival():
+    r = synthetic(-100, -100)
+    rival = _variant(r, -500)
+    rival["period"] = 2029
+    assert "over the threshold" in cmp.review_sheet(r, POLICY)[0]["also"]
+    rival["metric"] = "benefit_cost_change"
+    assert cmp.review_sheet(r, POLICY)[0]["also"] is None
+
+
+def test_a_chart_reading_may_not_flip_a_bare_label():
+    r = synthetic(-434, -434)
+    c = claim0(r)
+    c.update(
+        quote="Impact 434 | 500",
+        value_raw="434",
+        value_kind="approx_chart_reading",
+        note="Read by eye off gridlines.",
+        reading={"value": "-434", "reason": WHY},
+    )
+    c["publication"]["locator"] = "Figure 2"
+    assert any("other sign or another scale" in e for e in errors_of(r))
+
+
+def test_the_sheet_names_the_source_apart_from_who_found_it():
+    r = synthetic(100, 100)
+    claim0(r).update(source="ifs", found_by="open_search")
+    source = cmp.review_sheet(r, POLICY)[0]["source"]
+    assert "source ifs" in source and "by open_search" in source
+
+
+def test_a_metric_with_no_orientation_is_not_marked_for_its_convention():
+    r = synthetic(-100, -100)
+    _uncompared(r)
+    claim0(r)["conditions"]["sign_convention"] = "positive = whatever the source says"
+    assert any("convention" in m for m in cmp.review_sheet(r, POLICY)[0]["marks"])
+    claim0(r)["metric"] = "poverty_rate"
+    assert not any("convention" in m for m in cmp.review_sheet(r, POLICY)[0]["marks"])
+
+
 def test_every_place_the_figure_is_printed_is_marked():
     r = synthetic(100, 100)
     c = claim0(r)
@@ -4594,7 +4633,7 @@ def test_sheet_window_and_percentage_points():
     assert all(
         word in stored
         for word in (
-            "-3.4 percentage points",
+            "-3.4 percentage_points",
             "2026-2035 annual",
             "total",
             "cumulative",

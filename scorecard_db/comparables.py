@@ -2525,7 +2525,7 @@ def _display(row: dict) -> str:
     if unit in ("share", "percent"):
         amount = f"{number}%" + (" (share)" if unit == "share" else "")
     else:
-        amount = f"{number} {str(unit).replace('_', ' ')}"
+        amount = f"{number} {unit}"
     conditions = row["conditions"]
     parts = [amount]
     if "value_kind" in row:
