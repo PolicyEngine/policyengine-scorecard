@@ -718,11 +718,6 @@ def test_supplemental_poverty_changes_are_in_points(deployed_analysis_rows):
     ("claim", "estimate", "gap"),
     [
         (
-            "cbo_jan2025_futa_revenues_fy2025",
-            "futa_collections_model_adjusted_fy2025",
-            -0.14,
-        ),
-        (
             "budget_lab_baseline_futa_revenue_cy2026_2035",
             "baseline_revenue_adjusted_cy2026_2035",
             -0.05,

@@ -95,6 +95,37 @@
     ]
   },
   {
+    "id": "cbo-fy2025-after-refunds",
+    "claims": [
+      "cbo_jan2025_futa_revenues_fy2025"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "CBO projects FUTA revenue after refunds, and the dashboard's fiscal-year figures are built to match IRS collections before refunds. CBO's workbook does not mention refunds, but its FY2024 figure, $8.005 billion, equals Treasury's net receipts for that year: $8.129 billion collected less $0.124 billion refunded. Refunds do not account for the difference. The IRS refunded $0.15 billion in FY2025, and taking that off the dashboard's $7.30 billion would move it further below CBO's $8.46 billion. The dashboard's headline series is also 17% below IRS collections for FY2025 ($8.78 billion). The cause of that shortfall is not established here.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://fiscaldata.treasury.gov/static-data/published-reports/mts/MonthlyTreasuryStatement_202409.pdf#page=10"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.cbo.gov/system/files/2025-01/60776-data.xlsx"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/analysis/futa_adjustments.py#L297-L311"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/lib/results.json"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/lib/adjustments.json"
+      }
+    ]
+  },
+  {
     "id": "fiscal-year-futa-collections-later-years",
     "claims": [
       "cbo_jan2025_futa_revenues_fy2026",
@@ -110,7 +141,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established.",
+    "cause": "The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established.",
     "basis": [
       {
         "kind": "document",
@@ -139,6 +170,10 @@
       {
         "kind": "document",
         "ref": "https://oui.doleta.gov/unemploy/pdf/prez_budget_27.pdf#page=16"
+      },
+      {
+        "kind": "document",
+        "ref": "https://fiscaldata.treasury.gov/static-data/published-reports/mts/MonthlyTreasuryStatement_202409.pdf#page=10"
       }
     ]
   },

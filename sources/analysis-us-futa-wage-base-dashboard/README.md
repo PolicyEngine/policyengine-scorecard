@@ -69,14 +69,15 @@ the then-current 0.8% net rate at $8.7 billion, with no year stated. It is logge
 ## Side-by-side figures
 
 CBO's January 2025 workbook projects FY2025 FUTA revenues of $8.46 billion. The dashboard's
-fiscal-year figure is $7.30 billion adjusted (14% lower) and $8.49 billion unadjusted (0.4%
-higher). The workbook does not say whether revenues are net of refunds, but its FY2024 figure
-($8.005 billion) is close to IRS collections after refunds ($7.997 billion). So CBO's figure
-appears to be after refunds, which were $0.15 billion in FY2025; the dashboard's is built to
-match collections before refunds.
+fiscal-year figure is $7.30 billion adjusted and $8.49 billion unadjusted. No gap is
+calculated, because CBO's figure is after refunds and the dashboard's is built to match IRS
+collections before them. The workbook does not mention refunds, but its FY2024 figure ($8.005
+billion) equals Treasury's net receipts for that year ($8.129 billion less $0.124 billion of
+refunds). Refunds do not account for the difference: the IRS paid $0.15 billion in FY2025, and
+taking that off the dashboard's figure would move it further below CBO's.
 
 The Budget Lab's current-law total, about $64 billion, compares with $61.0 billion adjusted
-and $69.9 billion unadjusted.
+and $69.9 billion unadjusted. It is the record's only calculated gap.
 
 The other claims sit beside a dashboard figure, or stand alone, without a calculated gap:
 
@@ -96,7 +97,10 @@ The other claims sit beside a dashboard figure, or stand alone, without a calcul
 - CBO's FY2026–FY2035 baseline projections are fiscal-year collections. For those years the
   dashboard publishes calendar-year liability without surcharges. CBO's ten years total $143.3
   billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction
-  surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established.
+  surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to
+  FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so
+  surcharges of that size would explain about half of it if CBO counts them (inferred). The
+  cause of the rest is not established.
 
 ## Registry note
 
