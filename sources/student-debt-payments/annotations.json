@@ -1,0 +1,17 @@
+{
+  "MARRIED-004": "FSA deducts the two-person allowance on a separate return. With no dependents, §685.209(b)(9)(i)(B) excludes the spouse. Entry terms are unknown.",
+  "CAPO-010": "CAP's prose appears approximate. The stated income and undergraduate rate with the 2026 one-person guideline do not yield the quoted amount.",
+  "TCF26-004": "The printed SAVE amount is before the small-payment adjustment. Under the 2023 §685.209(g)(1)(iii), a calculated bill from $5 to below $10 becomes $10.",
+  "SBPS-019": "The federal component in note 3 implies 10%. Under §685.209(b)(2), $95,680 falls in the 9% band. Private borrowing is excluded.",
+  "SBPS-021": "The standard annuity on the printed principal and rate rounds a cent lower. An unrounded principal or upward rounding could explain the difference.",
+  "AEI-001": "The printed amount is consistent with 8%. Under §685.209(b)(2), $80,000 is still in the 7% band.",
+  "AEI-002": "Unresolved. The illustration gives insufficient timing or poverty-line detail to reconcile the first bill using the 2025 guideline and undergraduate debt.",
+  "AEI-004": "Unresolved. The first bill may reflect a different guideline or first-payment year. Here starting income is AGI and the guideline is 2025.",
+  "AEI-005": "The printed amount is consistent with 3%. Under §685.209(b)(2), $30,000 is still in the 2% band.",
+  "AEI-007": "The printed amount is consistent with 6%. Under §685.209(b)(2), $60,000 is still in the 5% band.",
+  "AEI-008": "Unresolved. Original loan mix and guideline are unclear. All graduate debt and the 2025 guideline are a sensitivity check for the master's case.",
+  "AEI-010": "Unresolved. Original loan mix and guideline are unclear. All graduate debt and the 2025 guideline are a sensitivity check for the law case.",
+  "EDPAY-013": "The prose exceeds the 120-payment annuity at 6.39% on $39,547. The same page's ten-year grid supports the annuity.",
+  "EDPAY-014": "The prose exceeds the 120-payment annuity. The ten-year table on the same page prints $226 for the identical $20,000 loan at 6.39% (EDPAY-001).",
+  "IL-031": "Likely table error. At $80,000 the 7% band applies before subtracting $100 for two dependents. The multistate webinar, p. 24, prints $367."
+}
