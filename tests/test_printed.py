@@ -447,6 +447,7 @@ def test_small_marks_read(quote, raw, value, scale):
         ("a+0.4%", "0.4%"),
         ("(£5) million", "£5"),
         ("(£5 million)", "£5 million"),
+        ("(£434m²)", "£434m"),  # a footnote mark inside the bracket
         ("0.4%-", "0.4%"),
         ("5/6", "5"),
         ("5/6", "6"),

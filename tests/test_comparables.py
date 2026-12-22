@@ -2857,6 +2857,9 @@ def test_a_chart_reading_keeps_the_printed_sign():
         "positive = cost to the Exchequer"
     )
     assert any("with the other sign" in e for e in errors_of(flipped))
+    # an unclear print beside it is not read as the other sign
+    claim0(flipped)["quote"] = "Net effect: -434 (434)"
+    assert not any("with the other sign" in e for e in errors_of(flipped))
     # one place that prints it as staged is enough
     claim0(flipped)["quote"] = "Net effect: -434 (a cost of 434)"
     assert not any("with the other sign" in e for e in errors_of(flipped))
@@ -3061,6 +3064,12 @@ def test_no_family_accepts_a_wording_in_both_directions():
         ("revenue_change", "positive = yield (lost receipts)"),
         ("revenue_change", "positive = yield (negated)"),
         ("revenue_change", "positive = yield (increase in borrowing)"),
+        ("revenue_change", "positive = yield (cost to the Exchequer)"),
+        ("primary_deficit_change", "positive = cost (yield)"),
+        (
+            "poverty_rate_change",
+            "positive = increase in poverty (reduction in poverty)",
+        ),
         # both legs the same way, whatever joins them
         ("revenue_change", "positive = yield, negative = gain to the Exchequer"),
         ("revenue_change", "positive = yield; and negative = higher receipts."),
