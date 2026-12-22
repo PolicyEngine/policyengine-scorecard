@@ -50,7 +50,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "Both figures cover Great Britain. Table 2 uses 2025-26 prices. The central path on Microcosm UK a6299504 reports cash, so Table 1 is the direct comparison.",
+    "cause": "Both figures cover Great Britain. Table 2 uses 2025-26 prices. The central path on Microcosm UK a6299504 gives £0.465bn in cash, so Table 1 is the direct comparison. Restating the PolicyEngine figure in 2025-26 prices would lower it, so prices do not account for the difference. The Table 1 gap is unexplained and tracked in https://github.com/PolicyEngine/uk-triple-lock/issues/13.",
     "basis": [
       {
         "kind": "document",
@@ -59,6 +59,10 @@
       {
         "kind": "engine_metadata",
         "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      },
+      {
+        "kind": "issue",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/issues/13"
       }
     ]
   },
@@ -70,7 +74,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "Both levels now refer to pensioner relative poverty after housing costs. DWP projects a Great Britain HBAI line from FYE 2025 with earnings. The Microcosm UK a6299504 inputs to the poverty card cover the UK. The page shows absolute rates and reports relative changes only when the movement passes its threshold.",
+    "cause": "Both figures are for pensioner relative poverty after housing costs. DWP projects the 2024-25 poverty line for Great Britain forward with average earnings. The Microcosm UK a6299504 rates cover the UK. The dashboard shows absolute rates and reports a relative change only when it is large enough. DWP's rate falls from 10.3% to 9.2% between 2034-35 and 2039-40, while the Microcosm UK a6299504 rate rises from 11.1% to 11.4%. The PolicyEngine rate is about 8% above DWP's in 2034-35 and 24% above it in 2039-40. Coverage alone is unlikely to account for this. The cause is not established.",
     "basis": [
       {
         "kind": "document",
@@ -107,7 +111,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "The CBP article and calculator report simulation means. The calculator applies full weekly rates to DWP caseloads on 10,000 paths. The Microcosm UK a6299504 central path supplies one cash scenario for every matching year. Its first gross saving is in 2032-33. No expected value is published. The two earnings averages condition on shifts to pay growth.",
+    "cause": "The CBP article and calculator report simulation means. The calculator applies full weekly rates to DWP caseloads on 10,000 paths. The Microcosm UK a6299504 central path supplies one cash scenario for every matching year. Its first gross saving is in 2032-33. No expected value is published. PolicyEngine's two earnings scenarios are averages of 160 runs each, with earnings growth 0.5 points higher or lower. For 2039-40 the calculator's mean is £14.9bn and the central path gives £0.478bn.",
     "basis": [
       {
         "kind": "document",
@@ -142,7 +146,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "CBP’s mean across 10,000 paths deducts income tax alone. Each same-year Microcosm UK a6299504 central estimate is one scenario and includes other taxes and benefits. The net account includes Pension Credit and Housing Benefit. No expectation is published.",
+    "cause": "CBP’s mean across 10,000 paths deducts income tax alone. Each same-year Microcosm UK a6299504 central estimate is one scenario and includes other taxes and benefits. The net account includes Pension Credit and Housing Benefit. No expectation is published. For 2039-40 CBP's mean is £11.7bn and the central path gives £0.327bn.",
     "basis": [
       {
         "kind": "document",
@@ -165,7 +169,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "IFS gives an expected saving without specifying the price base or whether it is before or after tax. The nearest Microcosm UK a6299504 figure is a gross cash saving on the OBR central path. The binding release omits expected values.",
+    "cause": "IFS gives the saving it expects, and adds that the saving could be nothing if earnings growth is strong. The nearest Microcosm UK a6299504 figure is one gross cash saving, £0.37bn, on the smooth OBR central path, and the release publishes no expected value. IFS does not state its price base or tax treatment, but neither would account for a difference this large. IFS publishes no method with its £4bn, so the difference is not explained here.",
     "basis": [
       {
         "kind": "document",
@@ -185,7 +189,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "IFS gives a range of possible savings without a price base. The Microcosm UK a6299504 central path gives one gross cash outcome. The scenarios have no probability weights, so the IFS bounds cannot be assessed against it.",
+    "cause": "IFS gives a range of possible savings without a price base. The Microcosm UK a6299504 central path gives one gross cash outcome. The central path's £0.478bn is below IFS's lower bound of £4bn on either price basis. IFS does not publish the analysis behind its range, so the difference is not explained here. The other PolicyEngine scenarios give £10.9bn to £11.9bn.",
     "basis": [
       {
         "kind": "document",
@@ -204,7 +208,7 @@
     ],
     "status": "comparable",
     "explains_gap": true,
-    "cause": "RF’s cash illustration repeats the volatile decade after 2016. Its adjusted pension ends 8.3% below the triple lock. Applying that difference to its £286bn projected bill gives about £24bn. On the Microcosm UK a6299504 central path only April 2032 has different upratings (2.7% versus 2.5%). The full new pension therefore ends about 0.195% below the triple lock. The smooth path generates much less compounding. RF uses the total bill while the model changes only the basic and new flat rates. The 2039-40 year is inferred from RF’s ten-year illustration.",
+    "cause": "RF’s cash illustration repeats the volatile decade after 2016. Its adjusted pension ends 8.3% below the triple lock. RF does not print the calculation, but 8.3% of its £286bn projected bill is £23.7bn, which matches. RF also finds no saving if the 2030s repeat the 1990s or 2000s. On the Microcosm UK a6299504 central path only April 2032 has different upratings (2.7% versus 2.5%). The full new pension therefore ends about 0.195% below the triple lock. The smooth path generates much less compounding. RF uses the total bill while the model changes only the basic and new flat rates. The 2039-40 year is inferred from RF’s ten-year illustration.",
     "basis": [
       {
         "kind": "document",
@@ -231,7 +235,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "RF reconstructs the government's figure by applying an average premium to the total projected State Pension bill. The UK OBR-wedge scenario on Microcosm UK a6299504 gives a gross saving of £10.87 billion in 2039-40. It applies the OBR long-term triple lock rate from April 2032 and changes only basic and new State Pension spending between rules. RF's reconstruction is a restatement.",
+    "cause": "RF reconstructs the government's figure by applying an average premium to the total projected State Pension bill. The UK OBR long-term triple lock path on Microcosm UK a6299504 gives a gross saving of £10.87 billion in 2039-40. It applies the OBR long-term triple lock rate from April 2032 and changes only basic and new State Pension spending between rules. This is RF's arithmetic. DWP has not said that it used this method, so it does not explain the gap between DWP's £15bn and the central path, which is unexplained and tracked in https://github.com/PolicyEngine/uk-triple-lock/issues/13.",
     "basis": [
       {
         "kind": "document",
@@ -244,6 +248,10 @@
       {
         "kind": "engine_metadata",
         "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      },
+      {
+        "kind": "issue",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/issues/13"
       }
     ]
   },
@@ -274,7 +282,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "IFS starts from 2010–11 and excludes the 2022 earnings suspension and the use of RPI in 2011 from its old-lock path. The Microcosm UK a6299504 replay starts the adjustment in April 2012, uses CPI for both rules in April 2022 and scales actual flat rates by the ratio of the two replayed indices.",
+    "cause": "IFS compares the new rule since 2011 with what the State Pension actually costs in 2026–27. Its new-rule path matches the one replayed on Microcosm UK a6299504. The comparators differ: the pension actually rose 4.6% with RPI in April 2011, while the replay uses CPI (3.1%) under both rules. That alone would put the new rule about 7.6% below the rate paid. The rises paid from 2012 to 2026 add up to about 0.4% less than the replayed triple lock, which uses the latest earnings data, and this brings it to 7.2%. The new rule leaves the basic State Pension about 7.2% below the rate paid, against 6.2% below the triple lock in the replay. IFS does not publish the calculation, so this is inferred from its datafile and the rates paid. IFS gives £9bn and the replay gives £7.85bn.",
     "basis": [
       {
         "kind": "document",
@@ -297,7 +305,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "RF reports the fall from the triple lock in percent. The indexed full pension income on Microcosm UK a6299504 is 93.793% of the comparator. StepTripleLock displays the complement, a 6.207% fall. RF does not specify the 2022 suspension treatment. The registered level is distinct from the proposed reduction metric.",
+    "cause": "Both figures give the State Pension in 2026-27 had the rule applied since 2012. RF says 5.9% lower; the replay on Microcosm UK a6299504 gives 6.2% lower. RF states a reduction and the results file stores a level (93.793%), so the scorecard shows no calculated gap. RF does not say how it treats the 2022 suspension.",
     "basis": [
       {
         "kind": "document",
@@ -320,7 +328,7 @@
     ],
     "status": "comparable",
     "explains_gap": true,
-    "cause": "OBR Table A.3 uses Q2 pay and Q3 CPI for the following April. For the 2031 input year the Microcosm UK a6299504 central path switches to calendar growth from the March long-term determinants. Earnings of 2.6839% exceed CPI and the floor, rounding to 2.7% against the OBR’s 2.6%.",
+    "cause": "OBR Table A.3 uses Q2 pay and Q3 CPI for the following April. For the 2031 input year the Microcosm UK a6299504 central path switches to calendar growth from the March long-term determinants. Earnings of 2.6839% exceed CPI and the floor, rounding to 2.7% against the OBR’s 2.6%. April 2032 is the only year in which the two rules pay different rises on the central path (2.7% against 2.5%), so the whole central saving comes from that year. At the OBR's 2.6% the April 2032 difference would be half as large, but the adjusted rule would then pay 2.9% against 3.0% in April 2033. The pension would still end about 0.19% below the triple lock, as it does now. This applies the two rules to the published inputs; it is not a model run.",
     "basis": [
       {
         "kind": "document",
@@ -351,7 +359,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "HM Treasury repeats DWP’s GB nominal projection. Footnote 61 and the answer to HL4281 identify the same source and year. The direct comparison to Microcosm UK a6299504 belongs to DWP Table 1.",
+    "cause": "HM Treasury repeats DWP’s GB nominal projection. Footnote 61 and the answer to HL4281 identify the same source and year. The direct comparison to Microcosm UK a6299504 belongs to DWP Table 1. That gap is unexplained and tracked in https://github.com/PolicyEngine/uk-triple-lock/issues/13.",
     "basis": [
       {
         "kind": "document",
@@ -372,6 +380,10 @@
       {
         "kind": "engine_metadata",
         "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      },
+      {
+        "kind": "issue",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/issues/13"
       }
     ]
   },
@@ -399,7 +411,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "Table 1 reports medians and middle 80% ranges in 2025-26 prices over 20,000 simulations at each volatility. The Foundation uses the March forecast and adds correlated earnings and inflation shocks. The Microcosm UK a6299504 central path uses October inputs, has no shocks and reports cash. The release supplies no matching distribution.",
+    "cause": "Table 1 reports medians and middle 80% ranges in 2025-26 prices over 20,000 simulations at each volatility. The Foundation uses the OBR's March 2026 forecast to 2031-32 and its July 2026 long-run assumptions after that, and adds correlated earnings and inflation shocks. The Microcosm UK a6299504 central path uses the OBR's October 2026 outlook for April 2028 to April 2031 and its March 2026 long-term assumptions after that, has no shocks and reports cash. The release supplies no matching distribution. For 2039-40 the medians are £5.6bn, £8.8bn and £10.1bn, and the central path gives £0.478bn. Restating the central path in 2025-26 prices would lower it and widen the difference.",
     "basis": [
       {
         "kind": "document",

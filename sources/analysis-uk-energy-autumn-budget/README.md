@@ -19,8 +19,13 @@ Both files match the run's receipt (`reproducibility.json`, 12 October 2026: pol
 
 Some published figures are not pinned:
 
-- The breakdowns by decile, household type and region. The search found no producer that
-  publishes them for these options.
+- The breakdowns by decile, household type and region. RF publishes a split of the electricity VAT
+  cut now in force: 25% goes to the richest fifth of households and 16% to the poorest. The
+  dashboard gives the average gain from extending that cut through 2027-28 and not the shares: £44
+  in the lowest tenth of its income ranking and £58 in the highest. RF also charts the gain from
+  removing policy costs by income decile (Power struggle, Figure 4). PolicyEngine's Middle East war
+  dashboard gives 18.8% to each of the richest and poorest fifths for a full-year cut in 2027-28;
+  the Middle East war record sets that beside RF's shares.
 - The bill levels: a mean of £1,649 and £1,789, and a typical bill of £1,996 and £2,170. The
   vocabulary has no metric for an energy bill level, only `energy_bill_change`.
 - The quarterly price path. It is the dashboard's input (Ofgem caps and forecasts), not an
@@ -29,54 +34,76 @@ Some published figures are not pinned:
 
 ## What the search found
 
-The search covered every UK producer and staged 30 claims from 11 producers.
+The search covered every UK producer and staged 32 claims from 11 producers.
 
 | Producer | What was staged |
 |---|---|
-| Resolution Foundation | The targeted discount's cost, reach and average; the levies in total and one by one; the VAT rate's annual cost; a £570 Warm Home Discount increase |
+| Resolution Foundation | The targeted discount's cost, reach and average; the levies in total and one by one; the VAT rate's annual cost; how the VAT cut splits between the richest and poorest fifths |
 | IFS | A permanent 0% VAT rate on electricity |
 | Centre for British Progress | The remaining 25% of the Renewables Obligation (RO) and the Feed-in Tariffs (FiT), the option's exact scope |
 | JRF | A wider levy scope; an EPG-style cap |
-| Open search | DESNZ's Warm Home Discount caseload and the VAT cut's average saving; Good Energy's levy components and its £300 to Warm Home Discount recipients; wider-levy costings (MCS Foundation, REA, the Electricity Bills Taskforce, Octopus Energy); the Green Party's freeze |
+| Open search | DESNZ's Warm Home Discount caseload, its estimate of households on a qualifying benefit, and the VAT cut's average saving; Good Energy's levy components and its £300 to Warm Home Discount recipients; wider-levy costings (MCS Foundation, REA, the Electricity Bills Taskforce, Octopus Energy); the Green Party's freeze |
+
+No comparable is recorded for the average extra energy cost (£246 in 2026-27 and £386 in 2027-28).
+RF's figures for the rise in the typical capped bill against April 2026 (£130, £230 and £440 for
+July 2026, and about £500 if prices were sustained) are in the Middle East war record. They are for
+a typical household at a point in time, not an average over a year.
 
 Two figures were logged as found but not staged, because neither has a readable primary:
 the Treasury's reported £600m for a £100 Warm Home Discount top-up, and the energy secretary's
-reported £120 and £3.2bn levy plan.
+reported £120 and £3.2bn levy plan. RF's £570 increase in the Warm Home Discount was not staged
+either: RF sized the £570 to a £3.75bn budget, so the £3.75bn is not an estimate of the cost.
 
 ## The gaps
 
 **Levy removal.** The dashboard puts the option at £3.83bn and £130 a household. That is
-155% above CBP's c. £1.5bn aggregate cost. CBP's per-household estimate covers Great Britain and sits beside the dashboard's UK mean.
+155% above CBP's c. £1.5bn aggregate cost. The £130 is 145% above CBP's £53 a household, for the
+same reason. It is about three times RF's £42 for the same two levies.
 
 - The option does not price its two levies. It applies a press-reported £120 typical-bill
-  saving (`LEVY_SAVING_TYPICAL`) as a 12.6% cut to every electricity bill.
+  saving (a fixed £120 in the dashboard's code) as a 12.6% cut to every electricity bill.
 - The two levies it names are worth about £50 a household. RF's mean averages are £26 and
   £24; Good Energy puts them at £0.61bn and £0.57bn.
-- £120 is what producers put on removing every remaining policy cost: RF's mean of £128, the
-  MCS Foundation's £120 and the REA's £112. Those estimates sit beside the option as concept
-  mismatches.
+- £120 is nearer to what producers give for removing a wider set of levies, but their figures
+  vary: RF's average of £128 (which also counts the Carbon Price Support and levies on gas
+  bills), the MCS Foundation's £120 (at a higher use of 3,955 kWh), the REA's £112 on a typical
+  bill, the Electricity Bills Taskforce's £100, Octopus's £75, and JRF's £60 for the two levies
+  plus the Warm Home Discount. Those estimates are shown beside the option and not formally
+  compared with it.
 - RF's £3.75bn includes every remaining policy cost plus the Carbon Price Support. The REA
   and the MCS Foundation also price wider sets of levies.
-- The annotation cites the code, CBP, RF, MCS Foundation, REA, Good Energy and HM Treasury's
+- The note on this gap cites the code, each of those producers, CBP, Good Energy and HM Treasury's
   costing of the 75% of the RO already moved.
 
-**Warm Home Discount top-up reach.** The dashboard's static proxy reaches 7.85m households.
-DESNZ forecasts 5.9m rebate recipients after taking delivery losses into account.
+**Warm Home Discount top-up reach.** The dashboard's 7.85m households are meant to stand in for
+Warm Home Discount recipients. That is 33% above the 5.9m rebates DESNZ forecasts, because the
+dashboard assumes that every household on a qualifying benefit receives the discount.
 
-- The dashboard's proxy pays every household with a means-tested benefit. That population is
-  close to DESNZ's 8.3m households on a qualifying benefit, an English Housing Survey count
-  cited in the annotation rather than staged.
+- The dashboard's proxy pays every household with a means-tested benefit. Its 7.85m is 5% below
+  DESNZ's 8.3m households on a qualifying benefit, which DESNZ scales up from 2024 English Housing
+  Survey data. The cause of the 5% is not established.
 - DESNZ's impact assessment explains why only about 70–85% of those households get the rebate.
 - On DESNZ's 5.9m, £100 a household would cost about £0.59bn, against the dashboard's £0.78bn.
   No producer's costing of the top-up has a readable primary.
 
-**Targeted discount.** The dashboard's aggregate discount cost is 7% above RF's. The
-household shares are shown side by side because RF covers Great Britain and the dashboard
-uses all UK households as its denominator.
+**Targeted discount.** The dashboard's cost is 7% above RF's £2bn. This does not independently
+check the cost: RF set £2bn as the budget and the dashboard uses RF's £175 average, so the 7%
+reflects only the number of eligible households (12.25m against about 11.4m implied by RF). The
+share of households reached is 41.7%, 4% above RF's 40%. RF's share is of Great Britain
+households and the dashboard's is of all UK households, which lowers the dashboard's by about one
+percentage point.
 
-IFS's and RF's annual VAT costs, RF's levy saving and DESNZ's annualised VAT saving sit
-beside the dashboard estimates. The sources leave the demand response unspecified and
-the figures refer to different price assumptions or periods.
+**0% VAT on electricity.** IFS puts the yearly cost of keeping the cut at around £1.5bn and RF at
+£1.7bn; the dashboard's £1.45bn is about 3% and 15% lower. Neither says how it treats demand, so
+the figures are shown side by side and not formally compared. DESNZ's £45 a year is the value of
+the cut in force this winter; the dashboard's £49 is for extending it through 2027-28 at its own
+forecast prices.
+
+**PolicyEngine's two dashboards differ.** The Middle East war dashboard puts £400 for every
+household in 2027-28 at £12.63bn and a year of 0% electricity VAT at £1.55bn; the energy dashboard
+has £11.78bn and £1.45bn. They use different datasets: 31.6m households in the first and 29.45m in
+the second, against 28.6m in ONS's 2024 figure. The war dashboard's VAT figure also includes
+Northern Ireland.
 
 **Denominators.** The dashboard's shares and means count all UK households, with Northern
 Ireland at zero for the options paid only in Great Britain. Against Great Britain figures they
@@ -86,7 +113,8 @@ therefore read slightly low.
 
 Producers give levy, VAT and per-household figures per year at 2026 rates. These are staged
 against 2027-28, the first full year of a measure announced at the Budget and the only year the
-dashboard costs those options; `conditions.period_basis` says so on each claim.
+dashboard costs those options, and each claim says so. The figures for the VAT cut in force this
+winter, and for support in 2026-27, keep their own dates.
 
 The year does not explain the levy gap. On the Treasury's costing the RO part falls in 2027-28,
 and the FiT part (£0.57bn to c. £0.73bn) is too small to make up a difference of about £2.3bn.

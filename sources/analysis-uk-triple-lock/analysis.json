@@ -17,7 +17,7 @@
     "author": "vahid-ahmadi"
   },
   "scope": "uk_wide",
-  "subject": "UK State Pension savings under the adjusted Triple Lock (Budget 2026) from April 2030 to 2039-40. The binding release uses Microcosm UK a6299504 to show gross and net savings on the OBR central path, the OBR long-term triple lock path and two earnings scenarios. It also shows pensioner absolute poverty after housing costs on the central path and replays the adjustment from April 2012 and April 2017. The scenarios carry no probability weights. The release gives no expected value. The interactive tabs also show annual savings, uprating rates and household effects by group on the central path, and replays from other start years. They let the reader switch to three individual simulated paths, which this record does not pin.",
+  "subject": "UK State Pension savings under the adjusted Triple Lock (Budget 2026) from April 2030 to 2039-40. The 30 October 2026 release uses Microcosm UK a6299504 to show gross and net savings on the OBR central path, the OBR long-term triple lock path and two earnings scenarios. It also shows pensioner absolute poverty after housing costs on the central path and replays the adjustment from April 2012 and April 2017. The scenarios carry no probability weights. The release gives no expected value. The interactive tabs also show annual savings, uprating rates and household effects by group on the central path, and replays from other start years. They let the reader switch to three individual simulated paths, which this record does not pin.",
   "search_terms": [
     "triple lock cost",
     "Burnham state pension plan",
@@ -51,7 +51,11 @@
     },
     "ifs_burnham_since_2010_11": {
       "policy": "uk_state_pension_adjusted_triple_lock_ifs_replay",
-      "description": "IFS Figure 2 starts at the 2010–11 State Pension level and compares alternative uprating paths. Its old-lock path excludes the 2022 suspension and the use of RPI in 2011."
+      "description": "IFS applies the adjusted Triple Lock from the 2010–11 State Pension level and compares it with current State Pension spending."
+    },
+    "obr_adjusted_since_1990": {
+      "policy": "uk_state_pension_adjusted_triple_lock_replayed_from_1990",
+      "description": "The OBR replays the adjusted Triple Lock on actual earnings and inflation from 1990 to 2025, against the triple lock. The pension rises by at least the higher of CPI and 2.5%, and by more where needed to keep its 1990 ratio to earnings."
     },
     "dwp_burnham_2030_gb": {
       "policy": "uk_state_pension_adjusted_triple_lock_from_2030",

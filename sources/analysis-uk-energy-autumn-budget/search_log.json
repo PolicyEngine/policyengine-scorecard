@@ -59,7 +59,7 @@
             "https://www.lbc.co.uk/article/chancellors-intervention-plans-cut-energy-bills-for-millions-1billion-5HjdjXX_2/"
           ],
           "claims": [],
-          "note": "The Treasury's reported preferred option, £100 on the Warm Home Discount, is put at around £600 million for about six million households (Investing Insiders, 13 October 2026, citing the FT of 11 October) and the Chancellor's targeted package at 'over £1bn' (The Independent via Yahoo, 7 October 2026, citing the Guardian); no Treasury document publishes either figure, so neither is staged (harvest rule 8). The Treasury's £850 million for the 0% electricity VAT rate (21 July 2026 press release; Chancellor's letter to the Treasury Committee of the same day) costs the October 2026 to March 2027 cut, which is current law in the dashboard's baseline, not an option it scores. Budget 2025's costings price measures already in the baseline: 75% of the domestic Renewables Obligation (-£2,100m in 2027-28, cited in annotation levy-scope-120-assumption) and the Warm Home Discount expansion (about £600 million a year gross)."
+          "note": "The Treasury's reported preferred option, £100 on the Warm Home Discount, is put at around £600 million for about six million households (Investing Insiders, 13 October 2026, citing the FT of 11 October) and the Chancellor's targeted package at 'over £1bn' (The Independent via Yahoo, 7 October 2026, citing the Guardian); no Treasury document publishes either figure, so neither is staged. The Treasury's £850 million for the 0% electricity VAT rate (21 July 2026 press release; Chancellor's letter to the Treasury Committee of the same day) costs the October 2026 to March 2027 cut, which is current law in the dashboard's baseline, not an option it scores. Budget 2025's costings price measures already in the baseline: 75% of the domestic Renewables Obligation (-£2,100m in 2027-28, cited in the note on the £120 assumption) and the Warm Home Discount expansion (about £600 million a year gross)."
         },
         {
           "producer": "uk_hmrc",
@@ -200,14 +200,15 @@
             "rf_ted_per_eligible_fy2026",
             "rf_remaining_levies_cost_fy2027",
             "rf_vat_annual_cost_fy2027",
+            "rf_vat_cut_share_richest_fifth",
+            "rf_vat_cut_share_poorest_fifth",
             "rf_ro_fit_saving_fy2027",
             "rf_ro_remainder_saving_fy2027",
             "rf_fit_saving_fy2027",
             "rf_all_policy_costs_saving_fy2027",
-            "rf_policy_costs_cost_fy2027",
-            "rf_whd_570_cost_fy2026"
+            "rf_policy_costs_cost_fy2027"
           ],
-          "note": "Hitting the buffers' £900 million for doubling the Warm Home Discount cites press reports of government plans (footnote 32), so it is not staged as RF's own estimate; its 5.5 million WHD recipients in 2025-26 restate DESNZ statistics for a year the dashboard does not estimate. From Power struggle (18 March 2026), not staged: the combined scenario's £2 billion for the remaining RO and the Warm Home Discount (a different pair of levies from the option's), the £3.75 billion EPG budget (a 9% unit-price discount, not a freeze at April-June 2026 rates) and the UC boost (another policy). Trimming the VAT's £45 a year restates the government's figure. Counting the cost (October 2026) restates 2022-24 outturns. Billing me softly gives no year for its £2 billion; the year is Hitting the buffers' ('£2 billion this year')."
+          "note": "Hitting the buffers' £900 million for doubling the Warm Home Discount cites press reports of government plans (footnote 32), so it is not staged as RF's own estimate; its 5.5 million WHD recipients in 2025-26 restate DESNZ statistics for a year the dashboard does not estimate. From Power struggle (18 March 2026), not staged: the combined scenario's £2 billion for the remaining RO and the Warm Home Discount (a different pair of levies from the option's), the £570 increase in the Warm Home Discount (RF sized the £570 to a £3.75bn budget, so the £3.75bn is not an estimate of the cost), the £3.75 billion EPG budget (a 9% unit-price discount, not a freeze at April-June 2026 rates) and the UC boost (another policy). For removing policy costs the £3.75 billion is RF's estimate, so it is staged. Trimming the VAT's £45 a year restates the government's figure. Counting the cost (October 2026) restates 2022-24 outturns. Billing me softly gives no year for its £2 billion; the year is Hitting the buffers' ('£2 billion this year')."
         },
         {
           "producer": "centax",
@@ -593,6 +594,7 @@
           ],
           "claims": [
             "desnz_whd_rebates_fy2026",
+            "desnz_whd_qualifying_households_fy2026",
             "mcs_all_levies_cost_fy2027",
             "mcs_all_levies_saving_fy2027",
             "rea_all_levies_cost_fy2027",
@@ -605,9 +607,9 @@
             "good_energy_ro_remainder_saving_fy2027",
             "good_energy_fit_cost_fy2027",
             "good_energy_fit_saving_fy2027",
-            "desnz_vat_saving_fy2027"
+            "desnz_vat_saving_oct2026"
           ],
-          "note": "Not staged: the energy secretary's levy plan ('as much as £120' off a typical bill, 'as much as £3.2bn', Guardian 6 October and FT 11 October 2026, as the dashboard's code cites them) has no published primary; DESNZ's 8.3m households on a qualifying means-tested benefit is a count from the 2024 English Housing Survey (impact assessment footnote 19), calibration material cited in annotation whd-proxy-caseload; the REA's 29 July £2.99bn (28.6m households saving £105) is superseded by its own 27 August estimate for the same change; Citizens Advice's £39 is for a package that also reforms the Warm Home Discount, for households not on means-tested benefits; supplier and Bank of England cap forecasts are price-path inputs, not estimates of a published quantity; the TUC's social tariff, JRF's package and NIESR's UC uplift are other policies; 2022-23 EBSS and EPG outturns are a different period. DESNZ, found here for the Warm Home Discount caseload and the VAT cut's average saving, publishes the official figures for energy measures and is a candidate for the UK producer list."
+          "note": "Not staged: the energy secretary's levy plan ('as much as £120' off a typical bill, 'as much as £3.2bn', Guardian 6 October and FT 11 October 2026, as the dashboard's code cites them) has no published primary; the REA's 29 July £2.99bn (28.6m households saving £105) is superseded by its own 27 August estimate for the same change; Citizens Advice's £39 is for a package that also reforms the Warm Home Discount, for households not on means-tested benefits; supplier and Bank of England cap forecasts are price-path inputs, not estimates of a published quantity; the TUC's social tariff, JRF's package and NIESR's UC uplift are other policies; 2022-23 EBSS and EPG outturns are a different period. DESNZ, found here for the Warm Home Discount caseload, the households on a qualifying benefit and the VAT cut's average saving, publishes the official figures for energy measures and is a candidate for the UK producer list."
         }
       ],
       "results_pins": [

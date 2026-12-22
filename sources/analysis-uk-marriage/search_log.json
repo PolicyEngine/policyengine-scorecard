@@ -125,6 +125,8 @@
       "ifs_2010_11_scenario_a_all_couples_premium_share",
       "ifs_2010_11_scenario_a_all_couples_neutral_share",
       "ifs_2010_11_scenario_a_all_couples_net_penalty_mean",
+      "ifs_2010_11_scenario_a_couples_with_penalty_mean_penalty",
+      "ifs_2010_11_scenario_a_couples_with_premium_mean_premium",
       "ifs_2010_11_scenario_b_working_age_no_children_penalty_share",
       "ifs_2010_11_scenario_b_working_age_no_children_premium_share",
       "ifs_2010_11_scenario_b_working_age_no_children_neutral_share",
@@ -141,11 +143,13 @@
       "ifs_2010_11_scenario_b_all_couples_premium_share",
       "ifs_2010_11_scenario_b_all_couples_neutral_share",
       "ifs_2010_11_scenario_b_all_couples_net_penalty_mean",
+      "ifs_2010_11_scenario_b_couples_with_penalty_mean_penalty",
+      "ifs_2010_11_scenario_b_couples_with_premium_mean_premium",
       "ifs_2010_11_scenario_a_annual_net_penalty",
       "ifs_2010_11_scenario_a_annual_gross_penalties",
       "ifs_2010_11_scenario_a_annual_gross_premiums"
      ],
-     "note": "Directly relevant historical TAXBEN study of couple penalties and premiums. Staged the central main family-type shares/mean penalties for both household-separation assumptions, plus the three printed aggregate annual amounts; retained each printed number. These are 2010-11 policy-system estimates, not current-year claims. Detailed distribution quantiles, income-band cells, tax-component decompositions, 1997-98 policy counterfactuals and hypothetical individual matching exercises are not replicated; the main central aggregate distribution is covered. Calculator publishes no aggregate."
+     "note": "Directly relevant historical TAXBEN study of couple penalties and premiums. Staged the central main family-type shares/mean penalties for both household-separation assumptions, plus the three printed aggregate annual amounts; retained each printed number. These are 2010-11 policy-system estimates, not current-year claims. Detailed distribution quantiles, income-band cells, tax-component decompositions, 1997-98 policy counterfactuals and hypothetical individual matching exercises are not replicated; the main central aggregate distribution is covered. The mean penalty among couples with a penalty and the mean premium among couples with a premium are staged for all couples from Tables 1 and 24. The same two means for the three family types (working age without children, working age with children, pensioner) are not staged. Calculator publishes no aggregate."
     },
     {
      "producer": "resolution_foundation",
@@ -282,10 +286,12 @@
       "https://www.donaldhirsch.com/couple.pdf"
      ],
      "claims": [
-      "jrf_2011_minimum_wage_state_support_couple_penalty",
-      "jrf_2011_nine_pounds_hour_state_support_couple_penalty"
+      "jrf_2011_minimum_wage_state_support_difference",
+      "jrf_2011_nine_pounds_hour_state_support_difference",
+      "jrf_2011_minimum_wage_needs_adjusted_separation_penalty",
+      "jrf_2011_nine_pounds_hour_needs_adjusted_separation_penalty"
      ],
-     "note": "Official landing and migrated PDF paths returned 404; the author-hosted JRF primary was recovered and read. Appendix 3 Table 10 prints two unadjusted weekly state-support losses, staged as illustrative household transfers. Headline needs-adjusted MIS/OECD income-adequacy penalties are different quantities, not ordinary cash-income changes or population shares. No differences were calculated from tables that print only together/apart levels."
+     "note": "Official landing and migrated PDF paths returned 404; the author-hosted JRF primary was recovered and read. Appendix 3 Table 10 gives two kinds of result for one example family at two wages, and all four figures are staged. Two show how much less state support the family gets living together than apart. They are not the paper's couple penalty. Once the extra needs of two homes are counted, the same table shows this family worse off apart, by £68.94 a week at the minimum wage and £21.87 at £9 an hour, and the paper finds no systematic couple penalty. No differences were calculated from tables that print only together/apart levels."
     },
     {
      "producer": "landman_economics",
@@ -459,6 +465,279 @@
       "marriage_foundation_2013_3_children_penalty_maximum"
      ],
      "note": "Own household examples traced to CSJ, Policy Exchange (via Civitas), and Marriage Foundation, keeping each producer attribution. IFS restatements in Civitas/CARE/CSJ are not duplicated under open_search. Family Education Trust is an opinion poll, Commons Library explains legal status/demographic levels, and Royal London costs bereavement eligibility for cohabitants versus married couples, not two living adults together versus apart. CARE international family tax-wedge comparisons and IEA needs/working-tax-credit illustrations measure other contrasts. PolicyEngine live page/code/deployment records checked here to establish calculator status, not as external comparators. Further primary URLs and specimen scopes are recorded in the claims. Historical CSJ Dynamic Benefits material-penalty count, average and aggregate are staged in their own needs-adjusted world; the exact release date is corroborated in Commons Library CBP9090 footnote 33. Marriage Foundation direct Appendix A differences and its three headline amounts are staged separately; the first two headlines are upper bounds. The report’s fraudulent-claimant discrepancy, Appendix B reform costings, and the 2024 marriage-allowance reform are different quantities and not staged. For CSJ July 2026 examples, no underlying calculator input record, component decomposition or exact tax year is published; for the Marriage Foundation two-/three-child web figures, assumptions and exact tax year are unstated. These limits are retained in claim conditions, without inventing them."
+    }
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "kind": "reharvest",
+   "by": "session:local_fffa3428-e90f-445e-87b6-ea0a1fdc6925",
+   "results_pins": [],
+   "producers": [
+    {
+     "producer": "obr",
+     "result": "none_found",
+     "queries": [
+      "OBR couple penalty living together benefits tax estimate"
+     ],
+     "checked": [],
+     "claims": [],
+     "note": "Searched obr.uk only. No estimate of living together compared with living apart. The nearest result, an article on scoring behavioural effects, says the benefit cap could lead some couples to separate and gives no couple penalty. Read from search results; no page was opened."
+    },
+    {
+     "producer": "hm_treasury",
+     "result": "none_found",
+     "queries": [
+      "HM Treasury \"couple penalty\" living together tax credits universal credit estimate households"
+     ],
+     "checked": [],
+     "claims": [],
+     "note": "Searched gov.uk only. No Treasury estimate found. Read from search results; no page was opened."
+    },
+    {
+     "producer": "uk_hmrc",
+     "result": "none_found",
+     "queries": [
+      "HMRC couples living together tax credits undeclared partner \"couple penalty\" marriage allowance impact note"
+     ],
+     "checked": [],
+     "claims": [],
+     "note": "Searched gov.uk only. The results are pages about Marriage Allowance, which is one tax relief and not the full difference between living together and apart. Read from search results; no page was opened."
+    },
+    {
+     "producer": "dwp",
+     "result": "none_found",
+     "queries": [
+      "DWP couple penalty Universal Credit living together as married couple research estimate gain living apart"
+     ],
+     "checked": [
+      "https://www.gov.uk/government/speeches/marriage-week"
+     ],
+     "claims": [],
+     "note": "Searched gov.uk only. No estimate by the department found. One ministerial speech mentions a couple on a television programme who would have lost about £30 a week in benefits. That is a story about one couple, not a department estimate, so it is not staged."
+    },
+    {
+     "producer": "dfe",
+     "result": "none_found",
+     "queries": [
+      "Department for Education couple penalty living together parents childcare support lone parent estimate"
+     ],
+     "checked": [],
+     "claims": [],
+     "note": "Searched gov.uk and explore-education-statistics.service.gov.uk only. No estimate found. Read from search results; no page was opened."
+    },
+    {
+     "producer": "scottish_fiscal_commission",
+     "result": "not_applicable",
+     "queries": [],
+     "checked": [],
+     "claims": [],
+     "note": "The producer list applies only to Scotland-scoped analyses; this analysis is uk_wide."
+    },
+    {
+     "producer": "ifs",
+     "result": "found",
+     "queries": [
+      "couple penalty premium tax benefit system living together apart",
+      "IFS press release March 2006 \"200,000 more lone parents\" than live in the UK tax credits cohabit £5,473 worse off lone parent partner",
+      "IFS Brewer Shaw \"How many lone parents are receiving tax credits\" briefing note 70 couple penalty example cohabit"
+     ],
+     "checked": [
+      "https://ifs.org.uk/sites/default/files/output_url_files/lone_parents_credits.pdf",
+      "https://ifs.org.uk/sites/default/files/output_url_files/bn70.pdf",
+      "https://ifs.org.uk/sites/default/files/output_url_files/bn116.pdf",
+      "https://ifs.org.uk/sites/default/files/2022-08/07chap12.pdf",
+      "https://ifs.org.uk/articles/parties-policies-families-and-children-rhetoric-vs-reality"
+     ],
+     "claims": [
+      "ifs_2006_claim_as_lone_parent_carer_0_other_10000",
+      "ifs_2006_claim_as_lone_parent_carer_0_other_20000",
+      "ifs_2006_claim_as_lone_parent_carer_5000_other_15000",
+      "ifs_2006_claim_as_lone_parent_carer_10000_other_25000",
+      "ifs_2006_claim_as_lone_parent_carer_25000_other_25000",
+      "ifs_2006_claim_as_lone_parent_carer_60000_other_60000"
+     ],
+     "note": "The first and third searches covered ifs.org.uk only. A press release of 12 March 2006 gives six example couples and how much more support each would get by claiming as a lone parent. All six are staged. Two of them are the examples that Civitas quoted in 2009. Green Budget 2007 chapter 12 and the 2011 Universal Credit briefing note estimate the effects of reforms, not the full difference between living together and apart, so nothing is staged from them. Briefing Note 70 discusses the same incentive as the press release. The article on the parties' policies could not be opened. The 2010 study of couple penalties was already staged from the first search."
+    },
+    {
+     "producer": "resolution_foundation",
+     "result": "none_found",
+     "queries": [
+      "couple penalty universal credit living together versus apart income loss"
+     ],
+     "checked": [],
+     "claims": [],
+     "note": "Searched resolutionfoundation.org only. No estimate found. Read from search results; no page was opened."
+    },
+    {
+     "producer": "centax",
+     "result": "none_found",
+     "queries": [
+      "CenTax couples married tax benefit couple penalty individual taxation"
+     ],
+     "checked": [],
+     "claims": [],
+     "note": "Searched centax.org.uk only. The results concern inheritance tax. Read from search results; no page was opened."
+    },
+    {
+     "producer": "centre_for_british_progress",
+     "result": "none_found",
+     "queries": [
+      "Centre for British Progress couple penalty living together benefits marriage tax"
+     ],
+     "checked": [],
+     "claims": [],
+     "note": "Searched britishprogress.org only. No estimate found. Read from search results; no page was opened."
+    },
+    {
+     "producer": "ippr",
+     "result": "none_found",
+     "queries": [
+      "IPPR couple penalty living together benefits universal credit couples"
+     ],
+     "checked": [],
+     "claims": [],
+     "note": "Searched ippr.org only. No estimate found. Read from search results; no page was opened."
+    },
+    {
+     "producer": "fabian_society",
+     "result": "none_found",
+     "queries": [
+      "Fabian Society couple penalty living together benefits social security couples assessed individually"
+     ],
+     "checked": [],
+     "claims": [],
+     "note": "Searched fabians.org.uk only. The nearest result concerns a benefit change for couples with one partner over pension age, not living together compared with apart. Read from search results; no page was opened."
+    },
+    {
+     "producer": "niesr",
+     "result": "none_found",
+     "queries": [
+      "NIESR couple penalty marriage cohabitation tax credits benefits partnership incentives"
+     ],
+     "checked": [],
+     "claims": [],
+     "note": "Searched niesr.ac.uk only. No estimate found. Read from search results; no page was opened."
+    },
+    {
+     "producer": "ukmod",
+     "result": "none_found",
+     "queries": [
+      "UKMOD EUROMOD UK couple penalty marriage penalty cohabitation tax benefit working paper CeMPA"
+     ],
+     "checked": [],
+     "claims": [],
+     "note": "Searched microsimulation.ac.uk, iser.essex.ac.uk and euromod-web.jrc.ec.europa.eu only. No estimate found. Read from search results; no page was opened."
+    },
+    {
+     "producer": "lse_case",
+     "result": "none_found",
+     "queries": [
+      "LSE CASE paper couple penalty partnership tax credits lone parents repartnering benefit incentives"
+     ],
+     "checked": [],
+     "claims": [],
+     "note": "Searched sticerd.lse.ac.uk, lse.ac.uk and eprints.lse.ac.uk only. The nearest result is a blog post that gives no amount. Read from search results; no page was opened."
+    },
+    {
+     "producer": "jrf",
+     "result": "none_found",
+     "queries": [
+      "JRF couple penalty living together apart universal credit families minimum income"
+     ],
+     "checked": [],
+     "claims": [],
+     "note": "Searched jrf.org.uk only. Nothing beyond the 2012 paper already staged from the first search. Read from search results; no page was opened."
+    },
+    {
+     "producer": "landman_economics",
+     "result": "none_found",
+     "queries": [
+      "\"Landman Economics\" couple penalty couples living together benefits report Reed"
+     ],
+     "checked": [],
+     "claims": [],
+     "note": "No estimate by this producer found. Read from search results; no page was opened."
+    },
+    {
+     "producer": "tax_policy_associates",
+     "result": "none_found",
+     "queries": [
+      "Tax Policy Associates marriage penalty couples high income child benefit living together effective tax"
+     ],
+     "checked": [],
+     "claims": [],
+     "note": "Searched taxpolicy.org.uk only. The results compare couples with one earner and with two, not the same couple together and apart. Read from search results; no page was opened."
+    },
+    {
+     "producer": "academic",
+     "result": "found",
+     "queries": [
+      "Anderberg Kondylis Walker \"Partnership Penalties and Bonuses Created by UK Welfare Programs\"",
+      "UK partnership penalty welfare benefits couples cohabitation tax credits simulated financial incentive working paper Anderberg OR Francesconi OR Griffiths",
+      "economics paper UK Universal Credit partnership dissolution cohabitation \"couple penalty\" OR \"partnership penalty\" 2022 2023 2024 2025 2026 SSRN IZA CEPR",
+      "Anderberg \"Tax Credits, Income Support and Partnership Decisions\" CESifo working paper 2147 partnership penalty mean econstor",
+      "marriage bonus penalty United Kingdom microsimulation 2021..2026 couples taxed jointly benefits EUROMOD UKMOD \"United Kingdom\" cohabiting separate households working paper"
+     ],
+     "checked": [
+      "https://eprints.lancs.ac.uk/id/eprint/45261/1/10.pdf",
+      "https://www.cesifo.org/DocDL/cesifo1_wp2147.pdf"
+     ],
+     "claims": [
+      "anderberg_2004_penalty_share",
+      "anderberg_2004_bonus_share",
+      "anderberg_2004_mean_penalty",
+      "anderberg_2004_mean_bonus"
+     ],
+     "note": "Anderberg, Kondylis and Walker (2008) estimate the share of couples who would get less, or more, in benefits together than apart, and the average amounts. The four figures for all benefits in 2004, the latest year, are staged. The same table's figures for 1996 and 2001, and for tax credits and Income Support alone, are not staged. A 2007 working paper by Anderberg on how such penalties affect whether women have a partner could not be opened; its summary describes a behavioural effect, which is a different quantity. No UK estimate from the past five years was found."
+    },
+    {
+     "producer": "open_search",
+     "result": "found",
+     "queries": [
+      "Don Draper \"Couple Penalty 2008/09\" CARE research paper 98 families better off apart",
+      "David Green \"Individualists Who Co-operate\" Civitas 2009 welfare reform couple loses £5,473 pdf",
+      "Marriage Foundation couple penalty \"£10,000\" Universal Credit Harry Benson 2021",
+      "Don Draper Leonard Beighton \"couple penalty\" CARE report 2010 OR 2011 OR 2012 OR 2013 \"independent taxation\" families living together apart pdf",
+      "UK couple penalty Universal Credit 2026 estimate couples better off living apart per year new report",
+      "Jill Kirby \"The Price of Parenthood\" Centre for Policy Studies 2005 couple penalty tax credits lone parent better off pdf",
+      "Policy Exchange \"Reforming the UK Family Tax and Benefits System\" 2009 couple penalty Saunders Evans pdf",
+      "Civitas \"The Lone Parent Trap\" 2002 couples lose benefits living together tax benefit calculation",
+      "House of Commons Library OR select committee \"couple penalty\" benefits calculation living together apart UK per week",
+      "Centre for Policy Studies Kirby \"Price of Parenthood\" 2005 pdf cps.org.uk",
+      "Family Policy Alliance OR \"Family Education Trust\" OR \"Centre for Social Justice\" couple penalty Universal Credit £ per year November December 2026",
+      "Civitas \"Lone-Parent Trap\" May 2002 press release how the welfare system discourages marriage",
+      "Jill Kirby \"The Price of Parenthood\" Centre for Policy Studies published January 2005 lone parent capital Mr and Mrs Average break up 35%"
+     ],
+     "checked": [
+      "https://marriagefoundation.org.uk/the-couple-penalty-the-perverse-family-policy-that-penalises-commitment/",
+      "https://marriagefoundation.org.uk/wp-content/uploads/2023/08/MF-briefing-note-Family-Unfriendly-Britain.pdf",
+      "https://marriagefoundation.org.uk/end-the-couple-penalty-which-encourages-couples-to-pretend-to-live-apart/",
+      "https://marriagefoundation.org.uk/the-times-article-its-only-fair-to-get-rid-of-the-marriage-penalty/",
+      "https://web.archive.org/web/20190722192157id_/https://www.taxandthefamily.org/reports-1/2017/10/25/couple-penalty-2008",
+      "https://www.christiantoday.com/news/research-finds-tax-credit-schemes-leave-cohabiting-couples-worse-off",
+      "https://www.christiantoday.com/news/more-families-hit-by-couple-penalty-warns-care",
+      "https://www.christian.org.uk/news/families-hit-by-average-of-45-a-week-couple-penalty/",
+      "https://www.civitas.org.uk/publications/individualists-who-cooperate/",
+      "https://www.civitas.org.uk/content/files/IndividualistsWhoCooperate.pdf",
+      "https://civitas.org.uk/pdf/loneParentTrap.pdf",
+      "https://www.civitas.org.uk/content/files/taxCredits.pdf",
+      "https://www.civitas.org.uk/research/family/family-archive-of-factsheets-from-2002/",
+      "https://policyexchange.org.uk/wp-content/uploads/2016/09/reforming-the-uk-family-tax-and-benefits-system-jun-09-1.pdf",
+      "https://cps.org.uk/research/the-price-of-parenthood/",
+      "https://cps.org.uk/wp-content/uploads/2021/07/111028104700-thepriceofparenthood.pdf",
+      "https://hrzone.com/welfare-benefits-subsidise-family-break-up/"
+     ],
+     "claims": [
+      "marriage_foundation_2021_universal_credit_loss_maximum",
+      "draper_2008_09_average_penalty_without_maintenance",
+      "draper_2008_09_average_penalty_with_maintenance",
+      "cps_2005_break_up_average_earner_maintenance_paid",
+      "cps_2005_break_up_average_earner_maintenance_unpaid",
+      "cps_2005_break_up_half_median_earner_maintenance_paid",
+      "cps_2005_break_up_half_median_earner_maintenance_unpaid"
+     ],
+     "note": "The ninth search covered parliament.uk sites only and the tenth cps.org.uk only. Marriage Foundation, October 2021: one figure for Universal Credit, staged as a maximum. Its 2023 briefing gives no exact amount, and two 2013 articles repeat figures already staged; one also says the author's own family would be £6,000 a year better off if the couple divorced, a personal example with no method, which is not staged. Draper, Couple Penalty 2008/09 (CARE, August 2009): compares 98 example families together and apart. The full report could not be opened, but an archived copy of the author's summary page could. Its two average weekly amounts are staged. Its amounts by income band (£26 on Income Support, £40, £82 and £142 for single-earner couples) are not. A news report also gives CARE's average cost to the Treasury of a couple living apart, £8,007 without maintenance and £7,411 with it. These are not staged. An earlier edition, known only from a news report, found an average of £64 a week in 2006–07. The Institute for Fiscal Studies (2010, page 24) gives the 2007–08 result as 75 of 98 families better off apart, by £69 a week on average. Centre for Policy Studies, 2005: four example results for two families that separate, all staged. Its figures for the cost to the Exchequer are not staged. Civitas, 2009, page 43: gives examples of £5,473 and £4,522 a year, but credits them to the Institute for Fiscal Studies, so they are staged under that producer. Policy Exchange (June 2009, page 78) repeats the first. Page 79 gives more figures from other authors: a mother on the minimum wage 5% to 12% better off on her own than married to a husband on the minimum wage, and 20% to 35% better off where both are unemployed (O'Neill, Fiscal Policy and the Family, 2005, page 14), and working couples better off apart up to a joint income of £50,000 (Morgan, The War Between the State and the Family, 2007, page 73). Those two works were not read, so nothing is staged from them. Civitas, May 2002: nine example results for a couple with one child under 2001 rules, with losses from marrying of £13.90 to £75.03 a week after housing costs, or 6% to 28% of income. They are not staged because the paper gives no exact publication day, which each entry here must have. A later Civitas note, undated, gives the incomes of one example family together and apart but not the difference between them, so nothing is staged from it."
     }
    ]
   }

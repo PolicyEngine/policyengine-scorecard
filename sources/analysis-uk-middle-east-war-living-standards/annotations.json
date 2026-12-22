@@ -8,7 +8,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "Each figure scores a different fuel duty policy. IFS costs making the 5p cut permanent together with freezing fuel duties for a further year; the amended fuel duty rates note (22 May 2026) reverses the cut on 1 January and 1 March 2027 and records that Budget 2025 announced RPI uprating in future years, so the IFS policy also forgoes an uprating. IFS names no year, and the figures are staged as 2027-28 on that reading. RF costs steady rises that reverse the cut gradually, at over £1 billion in 2027-28 against current policy. The analysis costs a 5p cut for the whole of 2027-28 at 5p on each vehicle-owning household's modelled petrol and diesel litres, £2.18bn in every scenario (compute_policies); its separate PolicyEngine reform cutting PolicyEngine's 2027-28 rate of 59.25p by 5p gives the same £2.18bn (parameters.fuel_duty_exchequer_cost).",
+    "cause": "Each figure scores a different fuel duty policy. IFS costs making the 5p cut permanent together with freezing fuel duties for a further year; the amended fuel duty rates note (22 May 2026) reverses the cut on 1 January and 1 March 2027 and records that Budget 2025 announced RPI uprating in future years, so the IFS policy also forgoes an uprating. IFS names no year, and the figures are recorded as 2027-28 on that reading. RF costs steady rises that reverse the cut gradually, at over £1 billion in 2027-28 against current policy. The analysis costs a 5p cut for the whole of 2027-28 at 5p on each vehicle-owning household's modelled petrol and diesel litres, £2.18bn in every scenario; its separate PolicyEngine reform cutting PolicyEngine's 2027-28 rate of 59.25p by 5p gives the same £2.18bn.",
     "basis": [
       {
         "kind": "document",
@@ -43,7 +43,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "RF gives an annual cost in future years without stating an electricity price path or whether it allows for changes in demand. The dashboard costs a specified 2027-28 scenario at fixed consumption.",
+    "cause": "RF gives an annual cost in future years without stating an electricity price path or whether it allows for changes in demand. The dashboard costs a specified 2027-28 scenario at fixed consumption. The dashboard also applies the cut in Northern Ireland, where the enacted cut does not apply, and it counts 31.6m households, against 28.6m in ONS's 2024 figure. The dashboard's £1.55bn at Summer 2026 prices is 9% below RF; its £1.95bn and £2.56bn assume much higher energy prices.",
     "basis": [
       {
         "kind": "document",
@@ -52,6 +52,14 @@
       {
         "kind": "engine_metadata",
         "ref": "https://github.com/PolicyEngine/impact-iran-war-living-standards/blob/45592bb72bdb0e6f4bca0facd1cceb7996eea515/src/iran_impact/pipeline.py#L728-L730"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/impact-iran-war-living-standards/blob/45592bb72bdb0e6f4bca0facd1cceb7996eea515/dashboard/public/data/iran_impact_results.json"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/components/Dashboard.jsx#L1005"
       }
     ]
   },
@@ -62,7 +70,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "IFS gives an illustrative annual cost that depends on future electricity spending. It does not state a demand response or specify the dashboard's 2027-28 scenario.",
+    "cause": "IFS gives an annual cost that depends on future electricity spending. It does not state a demand response or specify the dashboard's 2027-28 scenario. The dashboard also applies the cut in Northern Ireland, where the enacted cut does not apply, and it counts 31.6m households, against 28.6m in ONS's 2024 figure. The dashboard's £1.55bn at Summer 2026 prices is 3% above IFS; its £1.95bn and £2.56bn assume much higher energy prices.",
     "basis": [
       {
         "kind": "document",
@@ -71,6 +79,14 @@
       {
         "kind": "engine_metadata",
         "ref": "https://github.com/PolicyEngine/impact-iran-war-living-standards/blob/45592bb72bdb0e6f4bca0facd1cceb7996eea515/src/iran_impact/pipeline.py#L728-L730"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/impact-iran-war-living-standards/blob/45592bb72bdb0e6f4bca0facd1cceb7996eea515/dashboard/public/data/iran_impact_results.json"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/components/Dashboard.jsx#L1005"
       }
     ]
   }

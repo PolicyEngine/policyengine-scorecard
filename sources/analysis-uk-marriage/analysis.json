@@ -44,11 +44,31 @@
   },
   "oecd_1998_hypothetical_couples": {
    "policy": "uk_1998_couple_penalty_hypothetical_families",
-   "description": "OECD WP76 section5: fixed-earnings hypothetical couples under 1998 UK tax-transfer rules, comparing married/cohabiting status with two separated single adults. Rent is divided equally; in the two-child cases each separated adult has custody of one child. The ten income configurations use primary- and secondary-earner earnings percentiles; money values are converted to 2007 euros using compensation-per-employee indices and exchange rates."
+   "description": "OECD WP76 section 5: fixed-earnings hypothetical couples under 1998 UK tax-transfer rules, comparing married/cohabiting status with two separated single adults. Rent is divided equally; in the two-child cases each separated adult has custody of one child. The ten income configurations use primary- and secondary-earner earnings percentiles; money values are converted to 2007 euros using compensation-per-employee indices and exchange rates."
   },
   "csj_2009_equivalised_comparison": {
    "policy": "uk_2009_couple_material_penalty_needs_adjusted",
    "description": "CSJ Dynamic Benefits current-system 2009 snapshot: existing FRS couples compared with synthetic separation after equivalising income to allow for savings from living together. Material penalties concern a lower standard of living, not unadjusted combined cash transfers. The input survey is 2005/06; the publication does not supply an exact policy fiscal year."
+  },
+  "jrf_2011_needs_adjusted_comparison": {
+   "policy": "uk_2011_couple_penalty_needs_adjusted",
+   "description": "JRF (Hirsch, 2012): one example family under the April 2011 tax and benefit rules, together and apart, comparing income in each case with what the Minimum Income Standard says the household or households need. A separation penalty means the family falls further short of its needs apart than together."
+  },
+  "anderberg_2004_separate_households": {
+   "policy": "uk_2004_benefits_partners_or_separate_households",
+   "description": "Anderberg, Kondylis and Walker (2008): existing couples in the Family Resources Survey under the 2004 benefit and tax credit rules, living as partners compared with living in separate households. Children and the home stay with the woman; the man moves to a rented one-bedroom home at the median rent."
+  },
+  "draper_2008_09_separate_households": {
+   "policy": "uk_2008_09_example_couples_together_or_apart",
+   "description": "Draper (CARE, 2009), Couple Penalty 2008/09: 98 example families with children on low and modest incomes in 2008–09, living together compared with living apart, after tax, benefits and housing costs. Results are given with and without child maintenance."
+  },
+  "ifs_2006_claim_as_lone_parent": {
+   "policy": "uk_2006_cohabiting_couple_claims_as_lone_parent",
+   "description": "IFS press release, March 2006: a cohabiting couple with two children under 16 claims tax credits or Income Support as a lone parent, compared with claiming as a couple. Earnings do not change."
+  },
+  "cps_2005_family_break_up": {
+   "policy": "uk_2004_one_earner_family_separates",
+   "description": "Kirby (Centre for Policy Studies, 2005): an example one-earner couple with two young children under 2004 rules, living together compared with separated. The children stay with the mother and the father moves to private rented housing. Results are given with and without child maintenance."
   }
  },
  "pe_estimates": [],

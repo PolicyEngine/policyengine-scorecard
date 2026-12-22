@@ -4,7 +4,7 @@ The [dashboard](https://policyengine.org/uk/triple-lock) first appeared on polic
 on 16 October 2026. Budget 2026 announced the adjustment on 28 October. Earlier releases
 called it the Burnham plan. The record keeps the original estimate keys.
 
-## Binding results
+## The 30 October 2026 release
 
 The 298 current estimates come from the [dashboard results file](https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json)
 at `ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d`. Its SHA-256 is
@@ -18,9 +18,9 @@ From April 2030 the basic and new State Pension rise by at least the higher of C
 The comparison is with the triple lock, which pays the highest of CPI, earnings growth
 and 2.5%.
 
-The release's C2 screen rejected the original model, so the dashboard publishes
-scenarios without probability weights and no expected value. The file explains the decision in
-`expected_value_omission`. It drops 21 previously pinned quantities, comprising the
+The forecasting model failed its pre-set test on past OBR forecasts, so the dashboard
+publishes scenarios without probability weights and no expected value. The results file
+explains the decision. The release drops 21 quantities recorded earlier, comprising the
 nine annual expected gross and nine expected net savings for 2031-32 to 2039-40, the
 two extremes across reweightings and the expected share of households losing income.
 None has a replacement.
@@ -59,7 +59,7 @@ The central path follows the OBR forecast. The two rules give the same rises thr
 | 2038-39 | 0.455 | 0.313 |
 | 2039-40 | 0.478 | 0.327 |
 
-| Current pins | Count | Years or scope |
+| Current estimates | Count | Years or scope |
 | --- | ---: | --- |
 | Gross and net UK savings, central path | 26 | 2027-28 to 2039-40, including zeros |
 | Other headline scenarios | 12 | Long-term and two earnings scenarios in 2034-35 and 2039-40 |
@@ -102,9 +102,9 @@ The April 2022 earnings suspension applies to both rules.
 
 ## External claims and outstanding differences
 
-The record keeps the original 35 figures, quotations and sources. It now has 63
-claims, with 10 comparisons, 50 contextual pairings and three without a matching
-metric or window. The gap is the PolicyEngine figure divided by the external figure
+The record has 64 claims, 36 from publications the October search opened and 28 from the
+December search. There are 11 comparisons, 50 contextual pairings and three without a
+matching metric or window. The gap is the PolicyEngine figure divided by the external figure
 in the same orientation, less one.
 
 - **DWP** estimates £15bn of direct Great Britain savings in 2039-40. On Microcosm UK
@@ -112,38 +112,58 @@ in the same orientation, less one.
   [HL4280](https://questions-statements-api.parliament.uk/api/writtenquestions/questions/1950232)
   identifies Spring 2026 OBR inputs allowing for historical volatility.
   [HL3774](https://questions-statements-api.parliament.uk/api/writtenquestions/questions/1944151?expandMember=true)
-  rules out single-year assumptions. The published evidence cannot reconcile the
-  whole gap. [Issue #13](https://github.com/PolicyEngine/uk-triple-lock/issues/13)
-  remains pending and blocks promotion. Table 2 uses 2025-26 prices. Chart 1 covers
-  relative poverty in Great Britain and now sits beside the UK relative levels.
+  rules out single-year assumptions. The gap is unexplained. DWP publishes neither
+  its yearly uprating path nor its 2039-40 pension bill.
+  [Issue #13](https://github.com/PolicyEngine/uk-triple-lock/issues/13) is pending and
+  blocks promotion. The issue was last updated on 1 October, before the current release.
+  Its central (£0.66bn) and expected (£8.4bn) savings come from earlier runs and no longer
+  apply. The current release gives £0.465bn for Great Britain on the central path and
+  publishes no expected value. Table 2 uses 2025-26 prices. Chart 1 covers
+  relative poverty in Great Britain and sits beside the UK relative levels.
 - **HM Treasury** cites DWP in Budget paragraph 1.29, footnote 61. Its £15bn is a
   restatement. Neither the policy costings nor Table 6.1 gives a separate score.
 - **OBR** reports 2.5% increases under both rules in both 2030-31 and 2031-32 and no
   effect on forecast costs. The dashboard agrees. The guarantee for April 2032 is
-  2.6% in Table A.3 and 2.7% in the model, which switches to calendar growth.
-  The historical average for 1990–2025 has no matching window. The earlier premiums
-  over earnings still lack a matching expectation.
+  2.6% in Table A.3 and 2.7% in the model, which switches to calendar growth. The two
+  rules pay different rises on the central path only in that year, so the whole central
+  saving comes from it. The historical average for 1990–2025 has no matching window. The
+  release publishes no expected premium over earnings to set beside the OBR's 0.56 and
+  0.6 points.
 - **Centre for British Progress** reports simulation means in its post and calculator.
   Each is paired with the central path in its own year. The dashboard omits the
   corresponding expectation. CBP deducts income tax alone from gross savings.
 - **IFS** gives an expectation and a range without specifying a price base.
-  Its historical replay starts from 2010–11 and treats the 2022 suspension differently.
+  Its historical replay starts from 2010–11 and compares with actual spending, which
+  includes the 2011 RPI rise.
 - **Resolution Foundation** estimates £24bn in cash if the 2030s repeat the decade
-  after 2016. Its pension ends 8.3% lower. The Microcosm UK a6299504 central path
+  after 2016. Its pension ends 8.3% lower. It finds no saving if the 2030s repeat
+  the 1990s or 2000s. The Microcosm UK a6299504 central path
   differs only in the April 2032 rise, leaving a 0.195% pension gap and a £0.478bn
   UK saving in 2039-40. This explains the −98.01% difference. Its reconstruction of
-  the government figure, earnings-link examples and 5.9% historical reduction are
-  contextual. The proposed metric `benefit_rate_change_pct` is still unregistered.
+  the government figure, earnings-link examples and 5.9% historical reduction
+  (against 6.2% in the replay) are contextual. The scorecard has no metric for a
+  percentage change in the pension rate yet. The Foundation's June 2026 report puts net spending
+  £6.5bn a year lower now had a "smoothed" triple lock, a rule of the same design, applied since 2012.
+  The April 2012 replay gives £5.63bn for 2026-27, a gap of −13.4%.
+- **AJ Bell** estimates that the full new State Pension would be about £600 a year lower today, and
+  the full basic State Pension about £490 lower, had the rule applied since 2011
+  ([MoneyWeek](https://moneyweek.com/personal-finance/state-pensions/state-pension-triple-lock-unsustainable-changing-mechanism-overdue),
+  2 October 2026). These figures are not among the 64 claims. AJ Bell's page could be read only
+  through a web tool, so no copy could be saved and checked, and the scorecard has no metric for a
+  change in the statutory pension rate. The April 2012 replay implies about £779 and £597 a year,
+  30% and 22% more. The difference is unexplained.
 - **Intergenerational Foundation** reports medians and middle 80% intervals across
   20,000 simulated paths per volatility setting. Its Table 1 uses 2025-26 prices.
   Its 2035-36 and 2039-40 figures sit beside the same-year central cash scenarios.
 
 ## Search history
 
-The 21 October 2026 backfill covered every listed UK producer. The primary hashes
-are in `manifest.jsonl`. The original search is preserved with its original results
-pin. The 24 estimates that were rerun retain their Enhanced FRS 1.58.0 values only
-in `superseded_estimates`, dated 30 October.
+The 21 October 2026 backfill covered every listed UK producer. It opened the
+Resolution Foundation's June 2026 report but missed the report's £6.5bn figure, and the
+December search repeated the miss. The figure was added on 22 December 2026 under the
+October search. The primary hashes are in `manifest.jsonl`. The original search is
+preserved with its original results pin. The 24 estimates that were rerun retain their
+Enhanced FRS 1.58.0 values only as superseded estimates, dated 30 October.
 
 On 19 December 2026 the re-harvest checked all 20 UK entries against the 30 October
 results on Microcosm UK a6299504. It added 274 estimates and staged 28 new claims.

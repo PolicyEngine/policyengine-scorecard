@@ -86,6 +86,11 @@ const SOURCE_SPECIAL: Record<string, string> = {
   ppic: "PPIC",
   rea: "REA",
   tuc: "TUC",
+  anderberg_kondylis_walker: "Anderberg, Kondylis and Walker",
+  care: "CARE",
+  centre_for_policy_studies: "Centre for Policy Studies",
+  omb: "OMB",
+  us_dol: "US Department of Labor",
 };
 
 export function sourceLabel(s: string): string {

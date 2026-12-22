@@ -75,17 +75,13 @@
       "policy": "uk_energy_remove_fit",
       "description": "The Feed-in Tariffs moved from household electricity bills to general taxation: one of the two levies in the dashboard's option."
     },
-    "whd_increase_570": {
-      "policy": "uk_energy_whd_increase_570",
-      "description": "The Resolution Foundation's option of raising the Warm Home Discount payment by £570 (Power struggle, March 2026)."
-    },
     "remove_wider_levies": {
       "policy": "uk_energy_remove_wider_electricity_levies",
-      "description": "More than the remaining Renewables Obligation and the Feed-in Tariffs moved from household electricity bills to general taxation: at least the Warm Home Discount as well, and for most producers every remaining levy (each producer's list is in its claim's reform_hint)."
+      "description": "More than the remaining Renewables Obligation and the Feed-in Tariffs moved from household electricity bills to general taxation: at least the Warm Home Discount as well, and for most producers every remaining levy (each producer's own wording is given with its figure)."
     },
-    "cbp_remove_levies_gb_households": {
-      "policy": "uk_energy_remove_remaining_ro_and_fit",
-      "description": "CBP's bill saving for Great Britain households from removing the remaining Renewables Obligation and Feed-in Tariffs."
+    "elec_vat_cut_six_months": {
+      "policy": "uk_domestic_electricity_vat_zero_oct_2026_mar_2027",
+      "description": "The enacted temporary zero rate of VAT on domestic electricity in Great Britain from 1 October 2026 to 31 March 2027 (announced 21 July 2026)."
     }
   },
   "pe_estimates": [

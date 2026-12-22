@@ -1,8 +1,9 @@
 # FUTA taxable wage base dashboard: comparables record
 
 A backfill under the pre-publish comparables gate (docs/COMPARABLES.md). The dashboard was
-published on 17 September 2026, before the gate existed. This is its first search, run on
-21 October 2026 across every US producer.
+published on 17 September 2026, before the gate existed. Its first search ran on 21 October 2026
+across every US producer. A second ran on 22 December 2026 across the same list. It found two
+federal projections of current-law FUTA revenue that the first had missed.
 
 ## Published figures
 
@@ -23,7 +24,9 @@ production.
   No file prints them, so each is pinned as that sum over the pinned file, and its
   `derivation` condition says so.
 - **Other figures.** The current-law FUTA revenue for the same years is pinned, along with
-  the fiscal-year figures for FY2024 and FY2025 in both series.
+  the fiscal-year figures for FY2024 and FY2025 in both series. The current-law ten-year
+  totals, $61.0 billion adjusted and $69.9 billion unadjusted, are pinned as sums of the
+  annual figures; the page does not print them.
 
 ## What the search found
 
@@ -42,6 +45,10 @@ the then-current 0.8% net rate at $8.7 billion, with no year stated. It is logge
   - the December 2018 option for FY2026 to FY2028, with its ten-year total;
   - the December 2016 option for FY2026, with its ten-year total.
 - **CBO's January 2025 baseline** gives FUTA revenue for FY2025 to FY2035.
+- **The Department of Labor (DOL) unemployment insurance outlook** for the 2027 budget gives FUTA
+  collections for FY2026 to FY2031, leaving out credit reductions.
+- **The Office of Management and Budget's receipts file** for the 2027 budget gives FUTA
+  receipts for FY2026 to FY2031.
 
 **Logged, not staged:**
 
@@ -55,19 +62,35 @@ the then-current 0.8% net rate at $8.7 billion, with no year stated. It is logge
 
 ## Side-by-side figures
 
-CBO's January 2025 workbook projects FY2025 "FUTA revenues" and does not say how refunds or
-deposit timing enter. The dashboard's fiscal-year proxy is built to match IRS collections
-gross of refunds, so the two figures appear side by side as a concept mismatch without a
-calculated gap.
+CBO's January 2025 workbook projects FY2025 FUTA revenues of $8.46 billion. The dashboard's
+fiscal-year figure is $7.30 billion adjusted (14% lower) and $8.49 billion unadjusted (0.4%
+higher). The workbook does not say whether revenues are net of refunds, but its FY2024 figure
+($8.005 billion) is close to IRS collections after refunds ($7.997 billion). So CBO's figure
+appears to be after refunds, which were $0.15 billion in FY2025; the dashboard's is built to
+match collections before refunds.
 
+The Budget Lab's current-law total, about $64 billion, compares with $61.0 billion adjusted
+and $69.9 billion unadjusted.
+
+The other claims sit beside a dashboard figure, or stand alone, without a calculated gap:
+
+- DOL's outlook, which also leaves out credit reductions, projects $7.30 billion in FY2026
+  rising to $8.18 billion in FY2031. The dashboard's adjusted calendar-year figures are 19% to
+  25% lower. Its unadjusted figures are 7% to 14% lower.
+- The Budget's receipts file puts FUTA receipts at $9.15 billion in FY2026 and $12.02 billion
+  in FY2031. The dashboard's adjusted calendar-year figures are 35% to 49% lower. Its
+  unadjusted figures are 25% to 42% lower. The Budget's row appears to include credit
+  reductions (inferred): it matches DOL's collections plus the reduced credits DOL lists
+  separately ($1.84 billion in FY2026, $3.83 billion in FY2031) within $0.02 billion each year.
 - The Budget Lab's $14,000 rows score a different policy. Each calendar year sits beside the
   dashboard's adjusted estimate for that year. Its three calendar 2026–2035 policy totals
   sit beside the dashboard's adjusted policy total for the same window.
-- The Budget Lab's baseline total has no pinned dashboard total for that window.
 - CBO scores a different policy on fiscal years. Its 2017–2026 and 2019–2028 totals have no
   dashboard total for those windows.
 - CBO's FY2026–FY2035 baseline projections are fiscal-year collections. For those years the
-  dashboard publishes calendar-year liability without surcharges.
+  dashboard publishes calendar-year liability without surcharges. CBO's ten years total $143.3
+  billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction
+  surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established.
 
 ## Registry note
 
@@ -78,4 +101,6 @@ Since PR #6 (17 September 2026), the page has led with the adjusted $251.1 billi
 
 The primaries are hashed in `manifest.jsonl`. cbo.gov blocks scripted fetches, so its files
 came from Wayback Machine captures, recorded as the `wayback_snapshot` on each line. The Budget
-Lab PDF has no text layer, so its rows were read from a 300 dpi render.
+Lab PDF has no text layer, so its rows were read from a 300 dpi render. The Department of Labor
+and Office of Management and Budget files print no date, so each carries the date its file was
+last modified.

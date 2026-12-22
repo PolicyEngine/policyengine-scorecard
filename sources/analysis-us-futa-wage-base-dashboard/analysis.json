@@ -1592,6 +1592,85 @@
       }
     },
     {
+      "key": "baseline_revenue_adjusted_cy2026_2035",
+      "label": "Current-law FUTA revenue, adjusted, ten-year total, calendar 2026-2035",
+      "world": "baseline",
+      "metric": "tax_liability",
+      "unit_concept": "usd",
+      "period": 2035,
+      "time_basis": "annual",
+      "value": 60972844613.0,
+      "value_raw": "60972844613",
+      "normalization": "as printed",
+      "conditions": {
+        "calendar_year": "CY2026-CY2035",
+        "window": "2026-2035",
+        "window_kind": "total",
+        "wage_base": "$7,000 (current law)",
+        "net_rate": "0.6% flat; credit-reduction surcharges not included",
+        "tax": "FUTA",
+        "sign_convention": "level",
+        "series": "adjusted: FUTA-exempt employers' wages removed and the wage base applied per employer (analysis/futa_adjustments.py, CPS ASEC 2023-2025 employer fields); the page's headline series",
+        "derivation": "sum of the file's ten annual figures; the page does not print this total",
+        "file": "the page builds its CSV download from frontend/lib/results.json and frontend/lib/adjustments.json; frontend/__tests__/data.test.ts asserts it is this file byte for byte",
+        "program": "futa",
+        "basis": "forecast",
+        "basis_note": "the model's current-law projection"
+      },
+      "provenance": {
+        "repo": "PolicyEngine/futa-wage-base-dashboard",
+        "commit": "72e31379e3cd4be6465fd449293369df425e7e55",
+        "path": "analysis/futa_wage_base_estimates.csv",
+        "sha256": "e5c17882bbd7eae1854b222797e0ea2fa83a9b36392a17bb776e9e726e17ba7b",
+        "field": "sum over calendar_year=2026..2035 of adjusted_baseline_revenue_usd",
+        "computed_at": "2026-09-17T16:32:38-04:00",
+        "engine": {
+          "policyengine": "6.0.0",
+          "policyengine_us": "2.2.1"
+        },
+        "dataset": "populace-us-2024-spm-20260915"
+      }
+    },
+    {
+      "key": "baseline_revenue_unadjusted_cy2026_2035",
+      "label": "Current-law FUTA revenue, unadjusted model output, ten-year total, calendar 2026-2035",
+      "world": "baseline",
+      "metric": "tax_liability",
+      "unit_concept": "usd",
+      "period": 2035,
+      "time_basis": "annual",
+      "value": 69930517542.4396,
+      "value_raw": "69930517542.4396",
+      "normalization": "as printed",
+      "conditions": {
+        "calendar_year": "CY2026-CY2035",
+        "window": "2026-2035",
+        "window_kind": "total",
+        "wage_base": "$7,000 (current law)",
+        "net_rate": "0.6% flat; credit-reduction surcharges not included",
+        "tax": "FUTA",
+        "sign_convention": "level",
+        "series": "unadjusted: model output, all wages, one wage base per worker",
+        "derivation": "sum of the file's ten annual figures; the page does not print this total",
+        "program": "futa",
+        "basis": "forecast",
+        "basis_note": "the model's current-law projection"
+      },
+      "provenance": {
+        "repo": "PolicyEngine/futa-wage-base-dashboard",
+        "commit": "72e31379e3cd4be6465fd449293369df425e7e55",
+        "path": "frontend/lib/results.json",
+        "sha256": "6b796506bfbb43fb6a86ce06b20b30287c5b2ea62bf7b1151e70053b36a8d20c",
+        "field": "sum over results[year=2026..2035].baseline_revenue_flat_06",
+        "computed_at": "2026-09-15",
+        "engine": {
+          "policyengine": "6.0.0",
+          "policyengine_us": "2.2.1"
+        },
+        "dataset": "populace-us-2024-spm-20260915"
+      }
+    },
+    {
       "key": "futa_collections_model_unadjusted_fy2024",
       "label": "FUTA revenue on a fiscal-year basis, unadjusted model output, FY2024 (the validation cards)",
       "world": "baseline",

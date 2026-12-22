@@ -33,7 +33,7 @@
   "worlds": {
     "epg": {
       "policy": "uk_mew_epg_bill_rise_capped_at_10pct",
-      "description": "The analysis's stylised Energy Price Guarantee: government pays each household's energy bill rise above 10% of its baseline energy spending (EPG_CAP_PCT = 0.10), for 2027-28."
+      "description": "The analysis's stylised Energy Price Guarantee: government pays each household's energy bill rise above 10% of its baseline energy spending, for 2027-28."
     },
     "flat_rebate": {
       "policy": "uk_mew_flat_energy_rebate_400",
@@ -49,7 +49,7 @@
     },
     "fuel_duty_cut": {
       "policy": "uk_mew_fuel_duty_5p_cut_2027_28",
-      "description": "A 5p a litre fuel duty cut for the whole of 2027-28, after the cut in force to 31 December 2026. The pinned outlay is 5p on each vehicle-owning household's modelled petrol and diesel litres (compute_policies); a separate PolicyEngine reform cutting PolicyEngine's 2027-28 rate of 59.25p by 5p gives the same £2.18bn (parameters.fuel_duty_exchequer_cost)."
+      "description": "A 5p a litre fuel duty cut for the whole of 2027-28, after the cut in force to 31 December 2026. The pinned outlay is 5p on each vehicle-owning household's modelled petrol and diesel litres; a separate PolicyEngine reform cutting PolicyEngine's 2027-28 rate of 59.25p by 5p gives the same £2.18bn."
     },
     "means_tested": {
       "policy": "uk_mew_means_tested_payment_650",
@@ -57,7 +57,7 @@
     },
     "elec_vat_cut": {
       "policy": "uk_mew_domestic_electricity_vat_zero_2027_28",
-      "description": "VAT on domestic electricity at 0% rather than 5% for the whole of 2027-28, extending the cut in force from 1 October 2026 to 31 March 2027, for every UK household: compute_policies applies it with no region filter, so Northern Ireland is included, while the enacted cut covers Great Britain only."
+      "description": "VAT on domestic electricity at 0% rather than 5% for the whole of 2027-28, extending the cut in force from 1 October 2026 to 31 March 2027, for every UK household: the dashboard's code applies it with no region filter, so Northern Ireland is included, while the enacted cut covers Great Britain only."
     },
     "accelerated_uprating": {
       "policy": "uk_mew_accelerated_cpi_benefit_uprating",
@@ -134,13 +134,13 @@
         "fy": "2027-28",
         "scenario": "Summer 2026 prices",
         "scenario_key": "low_shock",
-        "price_assumptions": "energy +15%, motor fuel +22%, food +2% (scenarios.low_shock.params)",
+        "price_assumptions": "energy +15%, motor fuel +22%, food +2%",
         "basis": "static",
         "statistic": "mean over all households",
         "income_concept": "cost netted off household resources at fixed consumption; nominal income unchanged (the poverty measure nets the same cost off HBAI income, metadata.poverty_definition)",
         "sign_convention": "positive = gain to households",
         "program": "middle_east_war_price_shock",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -171,13 +171,13 @@
         "fy": "2027-28",
         "scenario": "Summer 2026 prices",
         "scenario_key": "low_shock",
-        "price_assumptions": "energy +15%, motor fuel +22%, food +2% (scenarios.low_shock.params)",
+        "price_assumptions": "energy +15%, motor fuel +22%, food +2%",
         "basis": "static",
         "statistic": "mean over all households",
         "channel": "energy: the scenario percentage applied to each household's own baseline gas and electricity spending, not a price-cap calculation (metadata.energy_channel_basis)",
         "sign_convention": "positive = increase in annual household energy spending",
         "program": "middle_east_war_price_shock",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -208,13 +208,13 @@
         "fy": "2027-28",
         "scenario": "Summer 2026 prices",
         "scenario_key": "low_shock",
-        "price_assumptions": "energy +15%, motor fuel +22%, food +2% (scenarios.low_shock.params)",
+        "price_assumptions": "energy +15%, motor fuel +22%, food +2%",
         "basis": "static",
         "poverty_line": "60% of the 2027-28 pre-shock person-weighted median equivalised HBAI household net income (BHC), held fixed; modelled costs netted off income (metadata.poverty_definition)",
         "housing_costs": "bhc",
         "sign_convention": "positive = increase in the number below the anchored poverty line",
         "program": "middle_east_war_price_shock",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -245,13 +245,13 @@
         "fy": "2027-28",
         "scenario": "Summer 2026 prices",
         "scenario_key": "low_shock",
-        "price_assumptions": "energy +15%, motor fuel +22%, food +2% (scenarios.low_shock.params)",
+        "price_assumptions": "energy +15%, motor fuel +22%, food +2%",
         "basis": "static",
         "poverty_line": "60% of the 2027-28 pre-shock person-weighted median equivalised HBAI household net income (BHC), held fixed; modelled costs netted off income (metadata.poverty_definition)",
         "housing_costs": "bhc",
         "sign_convention": "positive = increase in the number below the anchored poverty line",
         "program": "middle_east_war_price_shock",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -284,13 +284,13 @@
         "fy": "2027-28",
         "scenario": "Sustained escalation",
         "scenario_key": "central_shock",
-        "price_assumptions": "energy +45%, motor fuel +46%, food +4% (scenarios.central_shock.params)",
+        "price_assumptions": "energy +45%, motor fuel +46%, food +4%",
         "basis": "static",
         "statistic": "mean over all households",
         "income_concept": "cost netted off household resources at fixed consumption; nominal income unchanged (the poverty measure nets the same cost off HBAI income, metadata.poverty_definition)",
         "sign_convention": "positive = gain to households",
         "program": "middle_east_war_price_shock",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -321,13 +321,13 @@
         "fy": "2027-28",
         "scenario": "Sustained escalation",
         "scenario_key": "central_shock",
-        "price_assumptions": "energy +45%, motor fuel +46%, food +4% (scenarios.central_shock.params)",
+        "price_assumptions": "energy +45%, motor fuel +46%, food +4%",
         "basis": "static",
         "statistic": "mean over all households",
         "channel": "energy: the scenario percentage applied to each household's own baseline gas and electricity spending, not a price-cap calculation (metadata.energy_channel_basis)",
         "sign_convention": "positive = increase in annual household energy spending",
         "program": "middle_east_war_price_shock",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -358,13 +358,13 @@
         "fy": "2027-28",
         "scenario": "Sustained escalation",
         "scenario_key": "central_shock",
-        "price_assumptions": "energy +45%, motor fuel +46%, food +4% (scenarios.central_shock.params)",
+        "price_assumptions": "energy +45%, motor fuel +46%, food +4%",
         "basis": "static",
         "poverty_line": "60% of the 2027-28 pre-shock person-weighted median equivalised HBAI household net income (BHC), held fixed; modelled costs netted off income (metadata.poverty_definition)",
         "housing_costs": "bhc",
         "sign_convention": "positive = increase in the number below the anchored poverty line",
         "program": "middle_east_war_price_shock",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -395,13 +395,13 @@
         "fy": "2027-28",
         "scenario": "Sustained escalation",
         "scenario_key": "central_shock",
-        "price_assumptions": "energy +45%, motor fuel +46%, food +4% (scenarios.central_shock.params)",
+        "price_assumptions": "energy +45%, motor fuel +46%, food +4%",
         "basis": "static",
         "poverty_line": "60% of the 2027-28 pre-shock person-weighted median equivalised HBAI household net income (BHC), held fixed; modelled costs netted off income (metadata.poverty_definition)",
         "housing_costs": "bhc",
         "sign_convention": "positive = increase in the number below the anchored poverty line",
         "program": "middle_east_war_price_shock",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -434,13 +434,13 @@
         "fy": "2027-28",
         "scenario": "Severe escalation",
         "scenario_key": "severe_shock",
-        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5% (scenarios.severe_shock.params)",
+        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5%",
         "basis": "static",
         "statistic": "mean over all households",
         "income_concept": "cost netted off household resources at fixed consumption; nominal income unchanged (the poverty measure nets the same cost off HBAI income, metadata.poverty_definition)",
         "sign_convention": "positive = gain to households",
         "program": "middle_east_war_price_shock",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -471,13 +471,13 @@
         "fy": "2027-28",
         "scenario": "Severe escalation",
         "scenario_key": "severe_shock",
-        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5% (scenarios.severe_shock.params)",
+        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5%",
         "basis": "static",
         "statistic": "mean over all households",
         "channel": "energy: the scenario percentage applied to each household's own baseline gas and electricity spending, not a price-cap calculation (metadata.energy_channel_basis)",
         "sign_convention": "positive = increase in annual household energy spending",
         "program": "middle_east_war_price_shock",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -508,13 +508,13 @@
         "fy": "2027-28",
         "scenario": "Severe escalation",
         "scenario_key": "severe_shock",
-        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5% (scenarios.severe_shock.params)",
+        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5%",
         "basis": "static",
         "poverty_line": "60% of the 2027-28 pre-shock person-weighted median equivalised HBAI household net income (BHC), held fixed; modelled costs netted off income (metadata.poverty_definition)",
         "housing_costs": "bhc",
         "sign_convention": "positive = increase in the number below the anchored poverty line",
         "program": "middle_east_war_price_shock",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -545,13 +545,13 @@
         "fy": "2027-28",
         "scenario": "Severe escalation",
         "scenario_key": "severe_shock",
-        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5% (scenarios.severe_shock.params)",
+        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5%",
         "basis": "static",
         "poverty_line": "60% of the 2027-28 pre-shock person-weighted median equivalised HBAI household net income (BHC), held fixed; modelled costs netted off income (metadata.poverty_definition)",
         "housing_costs": "bhc",
         "sign_convention": "positive = increase in the number below the anchored poverty line",
         "program": "middle_east_war_price_shock",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -584,12 +584,12 @@
         "fy": "2027-28",
         "scenario": "Summer 2026 prices",
         "scenario_key": "low_shock",
-        "price_assumptions": "energy +15%, motor fuel +22%, food +2% (scenarios.low_shock.params)",
+        "price_assumptions": "energy +15%, motor fuel +22%, food +2%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "energy_price_guarantee",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -622,12 +622,12 @@
         "fy": "2027-28",
         "scenario": "Summer 2026 prices",
         "scenario_key": "low_shock",
-        "price_assumptions": "energy +15%, motor fuel +22%, food +2% (scenarios.low_shock.params)",
+        "price_assumptions": "energy +15%, motor fuel +22%, food +2%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "flat_energy_rebate",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -660,12 +660,12 @@
         "fy": "2027-28",
         "scenario": "Summer 2026 prices",
         "scenario_key": "low_shock",
-        "price_assumptions": "energy +15%, motor fuel +22%, food +2% (scenarios.low_shock.params)",
+        "price_assumptions": "energy +15%, motor fuel +22%, food +2%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "council_tax_rebate",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -698,12 +698,12 @@
         "fy": "2027-28",
         "scenario": "Summer 2026 prices",
         "scenario_key": "low_shock",
-        "price_assumptions": "energy +15%, motor fuel +22%, food +2% (scenarios.low_shock.params)",
+        "price_assumptions": "energy +15%, motor fuel +22%, food +2%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "universal_credit_uplift",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -736,12 +736,12 @@
         "fy": "2027-28",
         "scenario": "Summer 2026 prices",
         "scenario_key": "low_shock",
-        "price_assumptions": "energy +15%, motor fuel +22%, food +2% (scenarios.low_shock.params)",
+        "price_assumptions": "energy +15%, motor fuel +22%, food +2%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "fuel_duty",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -774,12 +774,12 @@
         "fy": "2027-28",
         "scenario": "Summer 2026 prices",
         "scenario_key": "low_shock",
-        "price_assumptions": "energy +15%, motor fuel +22%, food +2% (scenarios.low_shock.params)",
+        "price_assumptions": "energy +15%, motor fuel +22%, food +2%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "cost_of_living_payment",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -812,12 +812,12 @@
         "fy": "2027-28",
         "scenario": "Summer 2026 prices",
         "scenario_key": "low_shock",
-        "price_assumptions": "energy +15%, motor fuel +22%, food +2% (scenarios.low_shock.params)",
+        "price_assumptions": "energy +15%, motor fuel +22%, food +2%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "domestic_electricity_vat",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -850,12 +850,12 @@
         "fy": "2027-28",
         "scenario": "Summer 2026 prices",
         "scenario_key": "low_shock",
-        "price_assumptions": "energy +15%, motor fuel +22%, food +2% (scenarios.low_shock.params)",
+        "price_assumptions": "energy +15%, motor fuel +22%, food +2%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "benefit_uprating",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -888,12 +888,12 @@
         "fy": "2027-28",
         "scenario": "Summer 2026 prices",
         "scenario_key": "low_shock",
-        "price_assumptions": "energy +15%, motor fuel +22%, food +2% (scenarios.low_shock.params)",
+        "price_assumptions": "energy +15%, motor fuel +22%, food +2%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "energy_social_tariff",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -926,12 +926,12 @@
         "fy": "2027-28",
         "scenario": "Summer 2026 prices",
         "scenario_key": "low_shock",
-        "price_assumptions": "energy +15%, motor fuel +22%, food +2% (scenarios.low_shock.params)",
+        "price_assumptions": "energy +15%, motor fuel +22%, food +2%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "combined_support_package",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -964,12 +964,12 @@
         "fy": "2027-28",
         "scenario": "Sustained escalation",
         "scenario_key": "central_shock",
-        "price_assumptions": "energy +45%, motor fuel +46%, food +4% (scenarios.central_shock.params)",
+        "price_assumptions": "energy +45%, motor fuel +46%, food +4%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "energy_price_guarantee",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1002,12 +1002,12 @@
         "fy": "2027-28",
         "scenario": "Sustained escalation",
         "scenario_key": "central_shock",
-        "price_assumptions": "energy +45%, motor fuel +46%, food +4% (scenarios.central_shock.params)",
+        "price_assumptions": "energy +45%, motor fuel +46%, food +4%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "flat_energy_rebate",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1040,12 +1040,12 @@
         "fy": "2027-28",
         "scenario": "Sustained escalation",
         "scenario_key": "central_shock",
-        "price_assumptions": "energy +45%, motor fuel +46%, food +4% (scenarios.central_shock.params)",
+        "price_assumptions": "energy +45%, motor fuel +46%, food +4%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "council_tax_rebate",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1078,12 +1078,12 @@
         "fy": "2027-28",
         "scenario": "Sustained escalation",
         "scenario_key": "central_shock",
-        "price_assumptions": "energy +45%, motor fuel +46%, food +4% (scenarios.central_shock.params)",
+        "price_assumptions": "energy +45%, motor fuel +46%, food +4%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "universal_credit_uplift",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1116,12 +1116,12 @@
         "fy": "2027-28",
         "scenario": "Sustained escalation",
         "scenario_key": "central_shock",
-        "price_assumptions": "energy +45%, motor fuel +46%, food +4% (scenarios.central_shock.params)",
+        "price_assumptions": "energy +45%, motor fuel +46%, food +4%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "fuel_duty",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1154,12 +1154,12 @@
         "fy": "2027-28",
         "scenario": "Sustained escalation",
         "scenario_key": "central_shock",
-        "price_assumptions": "energy +45%, motor fuel +46%, food +4% (scenarios.central_shock.params)",
+        "price_assumptions": "energy +45%, motor fuel +46%, food +4%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "cost_of_living_payment",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1192,12 +1192,12 @@
         "fy": "2027-28",
         "scenario": "Sustained escalation",
         "scenario_key": "central_shock",
-        "price_assumptions": "energy +45%, motor fuel +46%, food +4% (scenarios.central_shock.params)",
+        "price_assumptions": "energy +45%, motor fuel +46%, food +4%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "domestic_electricity_vat",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1230,12 +1230,12 @@
         "fy": "2027-28",
         "scenario": "Sustained escalation",
         "scenario_key": "central_shock",
-        "price_assumptions": "energy +45%, motor fuel +46%, food +4% (scenarios.central_shock.params)",
+        "price_assumptions": "energy +45%, motor fuel +46%, food +4%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "benefit_uprating",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1268,12 +1268,12 @@
         "fy": "2027-28",
         "scenario": "Sustained escalation",
         "scenario_key": "central_shock",
-        "price_assumptions": "energy +45%, motor fuel +46%, food +4% (scenarios.central_shock.params)",
+        "price_assumptions": "energy +45%, motor fuel +46%, food +4%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "energy_social_tariff",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1306,12 +1306,12 @@
         "fy": "2027-28",
         "scenario": "Sustained escalation",
         "scenario_key": "central_shock",
-        "price_assumptions": "energy +45%, motor fuel +46%, food +4% (scenarios.central_shock.params)",
+        "price_assumptions": "energy +45%, motor fuel +46%, food +4%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "combined_support_package",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1344,12 +1344,12 @@
         "fy": "2027-28",
         "scenario": "Severe escalation",
         "scenario_key": "severe_shock",
-        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5% (scenarios.severe_shock.params)",
+        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "energy_price_guarantee",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1382,12 +1382,12 @@
         "fy": "2027-28",
         "scenario": "Severe escalation",
         "scenario_key": "severe_shock",
-        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5% (scenarios.severe_shock.params)",
+        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "flat_energy_rebate",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1420,12 +1420,12 @@
         "fy": "2027-28",
         "scenario": "Severe escalation",
         "scenario_key": "severe_shock",
-        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5% (scenarios.severe_shock.params)",
+        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "council_tax_rebate",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1458,12 +1458,12 @@
         "fy": "2027-28",
         "scenario": "Severe escalation",
         "scenario_key": "severe_shock",
-        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5% (scenarios.severe_shock.params)",
+        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "universal_credit_uplift",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1496,12 +1496,12 @@
         "fy": "2027-28",
         "scenario": "Severe escalation",
         "scenario_key": "severe_shock",
-        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5% (scenarios.severe_shock.params)",
+        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "fuel_duty",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1534,12 +1534,12 @@
         "fy": "2027-28",
         "scenario": "Severe escalation",
         "scenario_key": "severe_shock",
-        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5% (scenarios.severe_shock.params)",
+        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "cost_of_living_payment",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1572,12 +1572,12 @@
         "fy": "2027-28",
         "scenario": "Severe escalation",
         "scenario_key": "severe_shock",
-        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5% (scenarios.severe_shock.params)",
+        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "domestic_electricity_vat",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1610,12 +1610,12 @@
         "fy": "2027-28",
         "scenario": "Severe escalation",
         "scenario_key": "severe_shock",
-        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5% (scenarios.severe_shock.params)",
+        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "benefit_uprating",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1648,12 +1648,12 @@
         "fy": "2027-28",
         "scenario": "Severe escalation",
         "scenario_key": "severe_shock",
-        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5% (scenarios.severe_shock.params)",
+        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "energy_social_tariff",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1686,12 +1686,12 @@
         "fy": "2027-28",
         "scenario": "Severe escalation",
         "scenario_key": "severe_shock",
-        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5% (scenarios.severe_shock.params)",
+        "price_assumptions": "energy +90%, motor fuel +62%, food +6.5%",
         "basis": "static",
         "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
         "sign_convention": "positive = yield to the Exchequer",
         "program": "combined_support_package",
-        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response (metadata.scenario_type)"
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response"
       },
       "provenance": {
         "repo": "PolicyEngine/impact-iran-war-living-standards",
@@ -1705,6 +1705,82 @@
         },
         "dataset": "enhanced_frs_2024_25 policyengine-uk-data-1.56.16 (bundle uk-5.3.0)",
         "field": "policy_responses.severe_shock.combined.gross_outlay_bn"
+      }
+    },
+    {
+      "key": "elec_vat_cut_share_richest_fifth",
+      "label": "Share of the electricity VAT cut extension going to the richest fifth, Summer 2026 prices, 2027-28",
+      "world": "elec_vat_cut",
+      "metric": "spending_share",
+      "unit_concept": "share",
+      "period": 2028,
+      "time_basis": "fiscal_year",
+      "value": 0.188,
+      "value_raw": "18.8",
+      "normalization": "percent / 100 -> fraction",
+      "conditions": {
+        "fy": "2027-28",
+        "income_group": "quintile_5",
+        "ranking": "fifths of people, ranked by equivalised net household income before housing costs",
+        "scenario": "Summer 2026 prices",
+        "scenario_key": "low_shock",
+        "price_assumptions": "energy +15%, motor fuel +22%, food +2%",
+        "basis": "static",
+        "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
+        "program": "domestic_electricity_vat",
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response",
+        "same_in_other_scenarios": "18.8% in the Sustained escalation and Severe escalation scenarios as well"
+      },
+      "provenance": {
+        "repo": "PolicyEngine/impact-iran-war-living-standards",
+        "commit": "45592bb72bdb0e6f4bca0facd1cceb7996eea515",
+        "path": "dashboard/public/data/iran_impact_results.json",
+        "sha256": "382d64b98cd35a1d8bfd3064f2e4eec2895155abb1ba7de9613fdee0b94afead",
+        "computed_at": "2026-09-28T17:09:48+00:00",
+        "engine": {
+          "policyengine": "5.3.0",
+          "policyengine_uk": "2.90.2"
+        },
+        "dataset": "enhanced_frs_2024_25 policyengine-uk-data-1.56.16 (bundle uk-5.3.0)",
+        "field": "policy_responses.low_shock.elec_vat_cut.by_quintile[quintile=5].benefit_share_pct"
+      }
+    },
+    {
+      "key": "elec_vat_cut_share_poorest_fifth",
+      "label": "Share of the electricity VAT cut extension going to the poorest fifth, Summer 2026 prices, 2027-28",
+      "world": "elec_vat_cut",
+      "metric": "spending_share",
+      "unit_concept": "share",
+      "period": 2028,
+      "time_basis": "fiscal_year",
+      "value": 0.188,
+      "value_raw": "18.8",
+      "normalization": "percent / 100 -> fraction",
+      "conditions": {
+        "fy": "2027-28",
+        "income_group": "quintile_1",
+        "ranking": "fifths of people, ranked by equivalised net household income before housing costs",
+        "scenario": "Summer 2026 prices",
+        "scenario_key": "low_shock",
+        "price_assumptions": "energy +15%, motor fuel +22%, food +2%",
+        "basis": "static",
+        "cost_basis": "gross modelled household transfer, before tax and benefit interactions, take-up, behavioural response, administration, non-household use and financing",
+        "program": "domestic_electricity_vat",
+        "basis_note": "annual stress test: full-year 2027-28 price rises at fixed consumption, no time path or behavioural response",
+        "same_in_other_scenarios": "18.8% in the Sustained escalation and Severe escalation scenarios as well"
+      },
+      "provenance": {
+        "repo": "PolicyEngine/impact-iran-war-living-standards",
+        "commit": "45592bb72bdb0e6f4bca0facd1cceb7996eea515",
+        "path": "dashboard/public/data/iran_impact_results.json",
+        "sha256": "382d64b98cd35a1d8bfd3064f2e4eec2895155abb1ba7de9613fdee0b94afead",
+        "computed_at": "2026-09-28T17:09:48+00:00",
+        "engine": {
+          "policyengine": "5.3.0",
+          "policyengine_uk": "2.90.2"
+        },
+        "dataset": "enhanced_frs_2024_25 policyengine-uk-data-1.56.16 (bundle uk-5.3.0)",
+        "field": "policy_responses.low_shock.elec_vat_cut.by_quintile[quintile=1].benefit_share_pct"
       }
     }
   ]

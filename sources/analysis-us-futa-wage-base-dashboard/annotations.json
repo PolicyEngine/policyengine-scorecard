@@ -1,36 +1,5 @@
 [
   {
-    "id": "fiscal-year-futa-collections-construction",
-    "claims": [
-      "cbo_jan2025_futa_revenues_fy2025"
-    ],
-    "status": "concept_mismatch",
-    "explains_gap": false,
-    "cause": "The dashboard builds a fiscal-year proxy for IRS collections gross of refunds from calendar-year FUTA liability and the prior year's credit-reduction surcharge. CBO's workbook projects \"FUTA revenues\" on its own basis and does not say how refunds or deposit timing enter, and the dashboard pins no estimate built on that basis.",
-    "basis": [
-      {
-        "kind": "document",
-        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/app/(shell)/page.tsx#L540-L546"
-      },
-      {
-        "kind": "document",
-        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/app/(shell)/page.tsx#L656-L661"
-      },
-      {
-        "kind": "document",
-        "ref": "https://www.cbo.gov/system/files/2025-01/60776-data.xlsx"
-      },
-      {
-        "kind": "engine_metadata",
-        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/lib/results.json"
-      },
-      {
-        "kind": "engine_metadata",
-        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/lib/adjustments.json"
-      }
-    ]
-  },
-  {
     "id": "budget-lab-14000-net-of-offset",
     "claims": [
       "budget_lab_base_14000_no_index_cy2026",
@@ -90,33 +59,6 @@
     ]
   },
   {
-    "id": "budget-lab-baseline-decade-total",
-    "claims": [
-      "budget_lab_baseline_futa_revenue_cy2026_2035"
-    ],
-    "status": "concept_mismatch",
-    "explains_gap": false,
-    "cause": "The Budget Lab totals current-law FUTA revenue over calendar 2026–2035 and benchmarks it to DOL receipts. The dashboard pins annual baseline values without credit-reduction surcharges.",
-    "basis": [
-      {
-        "kind": "document",
-        "ref": "https://budgetlab.yale.edu/sites/default/files/2025-11/TBL-FUTA-20251120.pdf#page=2"
-      },
-      {
-        "kind": "engine_metadata",
-        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/analysis/futa_wage_base_estimates.csv"
-      },
-      {
-        "kind": "engine_metadata",
-        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/lib/results.json"
-      },
-      {
-        "kind": "document",
-        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/app/(shell)/page.tsx#L535-L538"
-      }
-    ]
-  },
-  {
     "id": "cbo-option-rate-cut-and-state-taxes",
     "claims": [
       "cbo_option_2018_futa_base_fy2026",
@@ -128,7 +70,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "CBO's options raise the base to $40,000, index it to wage growth and cut the net FUTA rate from 0.6% to 0.167%, and CBO counts the state unemployment taxes the higher base raises, which the federal budget includes ('The initial rise would primarily be attributable to added proceeds from SUTA taxes'), net of the rate cuts it expects states to make; its years are fiscal years. The December 2018 volume adds that its estimates for options raising employer payroll contributions 'include an offset' for the reduction in income subject to income and payroll taxes. The dashboard holds the 0.6% rate, indexes a $43,000 base to the CPI-U and counts the FUTA line only ('This dashboard counts only the FUTA line. A CBO score would also count the state base expansion and the state rate cuts CBO assumes in response') and is gross of any offset. The dashboard's ten-year change is for calendar 2026–2035, a different window from either CBO total.",
+    "cause": "CBO's options raise the base to $40,000, index it to wage growth and cut the net FUTA rate from 0.6% to 0.167%, and CBO counts the state unemployment taxes the higher base raises, which the federal budget includes ('The initial rise would primarily be attributable to added proceeds from SUTA taxes'), net of the rate cuts it expects states to make; its years are fiscal years. Both volumes say that estimates for payroll tax increases reflect lower pay. The 2016 volume names the loss of individual income tax; the 2018 volume says its estimates 'include an offset' for income and payroll taxes. The dashboard holds the 0.6% rate, indexes a $43,000 base to the CPI-U and counts the FUTA line only ('This dashboard counts only the FUTA line. A CBO score would also count the state base expansion and the state rate cuts CBO assumes in response') and is gross of any offset. The dashboard's ten-year change is for calendar 2026–2035, a different window from either CBO total.",
     "basis": [
       {
         "kind": "document",
@@ -137,6 +79,10 @@
       {
         "kind": "document",
         "ref": "https://www.cbo.gov/system/files/2019-06/54667-budgetoptions-2.pdf#page=211"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.cbo.gov/system/files/2018-09/52142-budgetoptions2.pdf#page=136"
       },
       {
         "kind": "document",
@@ -164,7 +110,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap.",
+    "cause": "The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established.",
     "basis": [
       {
         "kind": "document",
@@ -185,6 +131,90 @@
       {
         "kind": "engine_metadata",
         "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/lib/adjustments.json"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/analysis/futa_wage_base_estimates.csv"
+      },
+      {
+        "kind": "document",
+        "ref": "https://oui.doleta.gov/unemploy/pdf/prez_budget_27.pdf#page=16"
+      }
+    ]
+  },
+  {
+    "id": "dol-outlook-later-fiscal-years",
+    "claims": [
+      "us_dol_futa_collections_fy2026",
+      "us_dol_futa_collections_fy2027",
+      "us_dol_futa_collections_fy2028",
+      "us_dol_futa_collections_fy2029",
+      "us_dol_futa_collections_fy2030",
+      "us_dol_futa_collections_fy2031"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The Department of Labor projects fiscal-year FUTA collections for FY2026 to FY2031 and leaves out reduced credits. The dashboard's fiscal-year figures stop at FY2025 and include the prior year's credit-reduction surcharge, so each projection sits beside the FY2025 figure without a calculated gap. The closest figure for each year is the dashboard's current-law revenue for the same calendar year, which also leaves out credit reductions. In 2026 that is $5.92 billion adjusted against the Department's $7.30 billion; in 2031 it is $6.12 billion against $8.18 billion. Across the six years the adjusted figures are 19% to 25% lower and the unadjusted figures 7% to 14% lower. Fiscal and calendar years differ by three months. The cause of the rest is not established.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://oui.doleta.gov/unemploy/pdf/prez_budget_27.pdf#page=7"
+      },
+      {
+        "kind": "document",
+        "ref": "https://oui.doleta.gov/unemploy/pdf/prez_budget_27.pdf#page=16"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/analysis/futa_wage_base_estimates.csv"
+      },
+      {
+        "kind": "document",
+        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/app/(shell)/page.tsx#L535-L538"
+      },
+      {
+        "kind": "document",
+        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/app/(shell)/page.tsx#L540-L546"
+      }
+    ]
+  },
+  {
+    "id": "omb-budget-later-fiscal-years",
+    "claims": [
+      "omb_futa_receipts_fy2026",
+      "omb_futa_receipts_fy2027",
+      "omb_futa_receipts_fy2028",
+      "omb_futa_receipts_fy2029",
+      "omb_futa_receipts_fy2030",
+      "omb_futa_receipts_fy2031"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The FY2027 President's Budget estimates fiscal-year FUTA receipts for FY2026 to FY2031. The dashboard's fiscal-year figures stop at FY2025, so each estimate sits beside the FY2025 figure without a calculated gap. For the same calendar years the dashboard publishes current-law revenue without credit-reduction surcharges: $5.92 billion adjusted in 2026 against the Budget's $9.15 billion, and $6.12 billion in 2031 against $12.02 billion. The adjusted figures are 35% to 49% lower and the unadjusted figures 25% to 42% lower. The Budget row appears to include those surcharges (inferred): it is within $0.02 billion of the Department of Labor's FUTA collections plus its reduced credits in every year. The Department puts reduced credits at $1.84 billion in FY2026 and $3.83 billion in FY2031, so they would explain part of the difference. The cause of the rest is not established.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.whitehouse.gov/wp-content/uploads/2026/04/receipts_fy2027.xlsx"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.whitehouse.gov/wp-content/uploads/2026/04/db_guide_fy2027.pdf"
+      },
+      {
+        "kind": "document",
+        "ref": "https://oui.doleta.gov/unemploy/pdf/prez_budget_27.pdf#page=7"
+      },
+      {
+        "kind": "document",
+        "ref": "https://oui.doleta.gov/unemploy/pdf/prez_budget_27.pdf#page=16"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/analysis/futa_wage_base_estimates.csv"
+      },
+      {
+        "kind": "document",
+        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/app/(shell)/page.tsx#L535-L538"
       }
     ]
   }

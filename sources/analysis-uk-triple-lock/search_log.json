@@ -137,9 +137,10 @@
             "rf_reconstruction_fy2039",
             "rf_typical_after_five_years_fy2034",
             "rf_typical_after_ten_years_fy2039",
-            "rf_level_since_2012_fy2026"
+            "rf_level_since_2012_fy2026",
+            "rf_smoothed_triple_lock_since_2012_net_fy2026"
           ],
-          "note": "Staged: £24bn in 2039-40 if the 2030s repeat the decade after 2016; RF's reconstruction of the government's figure (around £15bn, staged as restated); the press release's 'around £5 billion annually after five years, but by £15 billion after ten years', which press coverage reported as the plan's saving, set beside the dashboard with a concept mismatch because RF gives it as the triple lock against a system rising with earnings; the pension 5.9% lower in 2026-27 had the new mechanism applied since 2012. Not staged: £32bn and £24bn for the triple lock against an earnings uprating, the new mechanism 4.5% above an earnings link, the 8.3% decade gap, and What a ratchet!'s £9bn (and the OBR's £12.6bn it reports) and £650m, all against an earnings link or RF's smoothed earnings link. The May and June 2026 releases and the July 2025 comment predate the plan."
+          "note": "Staged: £24bn in 2039-40 if the 2030s repeat the decade after 2016; RF's reconstruction of the government's figure (around £15bn, staged as restated); the press release's 'around £5 billion annually after five years, but by £15 billion after ten years', which press coverage reported as the plan's saving, set beside the dashboard with a concept mismatch because RF gives it as the triple lock against a system rising with earnings; the pension 5.9% lower in 2026-27 had the new mechanism applied since 2012; What a ratchet!'s £6.5bn a year of lower net spending had a 'smoothed' triple lock, a rule of the same design as the plan, applied since 2012 (page 7; first missed, and added on 22 December 2026). Not staged: £32bn and £24bn for the triple lock against an earnings uprating, the new mechanism 4.5% above an earnings link, the 8.3% decade gap, and What a ratchet!'s £9bn (and the OBR's £12.6bn it reports) and £650m, all against an earnings link or RF's smoothed earnings link. The May and June 2026 press releases and the July 2025 comment predate the plan."
         },
         {
           "producer": "centax",
@@ -510,7 +511,7 @@
             "https://www.resolutionfoundation.org/publications/what-a-ratchet/"
           ],
           "claims": [],
-          "note": "Spread thin attributes the forecast effect to the OBR. December’s Out of shape excludes adjustment savings. The reform comment and press release are already staged. The decade example is direct spending, so it now compares with the central cash scenario. What a ratchet! is in the manifest as the PDF. Its £9bn net and the cited £12.6bn gross concern an earnings link and were logged in October."
+          "note": "Spread thin attributes the forecast effect to the OBR. December’s Out of shape excludes adjustment savings. The reform comment and press release are already staged. The decade example is direct spending, so it now compares with the central cash scenario. What a ratchet! is in the manifest as the PDF. Its £9bn net and the cited £12.6bn gross concern an earnings link and were logged in October. This search missed its £6.5bn net saving from a 'smoothed' triple lock since 2012 (page 7), a rule of the same design as the adjusted Triple Lock. That figure is staged under the October search, which first opened the report."
         },
         {
           "producer": "centax",
@@ -769,7 +770,7 @@
             "if_high_p10_fy2039",
             "if_high_p90_fy2039"
           ],
-          "note": "Staged the Intergenerational Foundation’s Table 1 medians and middle 80% ranges for 2035-36 and 2039-40. The £9bn and £2bn–£18bn prose summarise those cells. Tables 2–3 compare earlier implementation or an OECD alternative. The 2045-46 columns and Hymans Robertson’s 2050 projection exceed the horizon. The AJ Bell primary of 1 October confirms the £600/£490 historical examples already identified in the October notes. Read through web search, direct downloads returned 403 and the archive had no capture. No repeat staging. The Commons briefing, committee evidence, Full Fact, Age UK and PPI yielded no new in-scope estimate. Parliamentary and Commons HTML and AJ Bell read via the web tool where curl returned 403."
+          "note": "Staged the Intergenerational Foundation’s Table 1 medians and middle 80% ranges for 2035-36 and 2039-40. The £9bn and £2bn–£18bn prose summarise those cells. Tables 2–3 compare earlier implementation or an OECD alternative. The 2045-46 columns and Hymans Robertson’s 2050 projection exceed the horizon. AJ Bell’s page of 1 October carries the £600 (new State Pension) and £490 (basic) examples in the October notes, with the rule applied since 2011. They are not staged. The page could be read only through a web tool, so there is no file to hash (direct downloads returned 403 and the archive had no capture), and the scorecard has no metric for a change in the statutory pension rate. The dashboard’s April 2012 replay implies about £779 and £597 a year, 30% and 22% more. The difference is unexplained. The Commons briefing, committee evidence, Full Fact, Age UK and PPI yielded no new in-scope estimate. Parliamentary and Commons HTML and AJ Bell read via the web tool where curl returned 403."
         }
       ]
     }

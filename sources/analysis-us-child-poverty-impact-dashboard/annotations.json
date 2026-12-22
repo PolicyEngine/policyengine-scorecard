@@ -41,7 +41,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "ITEP scores federal income tax including the refundable EITC. The dashboard pins the combined change in federal income tax, state income tax and household benefits. The results file does not pin a federal-only component.",
+    "cause": "ITEP scores federal income tax only, $2.52 billion. The dashboard's $2.40 billion also counts state income tax, which this bill does not change in the model, and household benefits, whose change the results file does not record.",
     "basis": [
       {
         "kind": "document",
@@ -50,6 +50,10 @@
       {
         "kind": "engine_metadata",
         "ref": "https://github.com/PolicyEngine/child-poverty-impact-dashboard/blob/0525a73cb25f50cfad5cbb77355837f32ca95e0c/scripts/modal_cpid_endpoint.py"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/policyengine-us/blob/03b804ddeaeffc98dec9cdd0861c7c80dcbb6f2d/policyengine_us/variables/gov/states/ca/tax/income/credits/earned_income/ca_eitc.py"
       }
     ]
   },
@@ -92,6 +96,39 @@
       {
         "kind": "engine_metadata",
         "ref": "https://github.com/PolicyEngine/child-poverty-impact-dashboard/blob/0525a73cb25f50cfad5cbb77355837f32ca95e0c/scripts/modal_cpid_endpoint.py"
+      },
+      {
+        "kind": "issue",
+        "ref": "https://github.com/PolicyEngine/child-poverty-impact-dashboard/pull/147"
+      }
+    ]
+  },
+  {
+    "id": "urban-arpa-ctc-2018-year-and-design",
+    "claims": [
+      "urban_arpa_ctc_child_poverty_pp_ca_2018",
+      "urban_arpa_ctc_child_poverty_pct_ca_2018",
+      "urban_arpa_ctc_children_removed_ca_2018"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "Urban scores the 2021 design on 2018 data against the $2,000 credit, covers 17-year-olds and assumes 22% of some non-filing families miss the credit. The dashboard scores 2026 against the $2,200 credit, and the pinned run left 17-year-olds out. Urban finds a 33.3% fall in California child poverty; the dashboard finds 14.1%. In percentage points the falls are 6.8 and 3.4, and in children 613,000 and 300,940. Urban puts the 17-year-old part at about 4% of its national effect (4.29 million children lifted out of poverty with them, 4.11 million without). This record has not measured the other differences.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.urban.org/sites/default/files/publication/104626/how-a-permanent-expansion-of-the-child-tax-credit-could-affect-poverty_1.pdf#page=4"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.urban.org/sites/default/files/publication/104626/how-a-permanent-expansion-of-the-child-tax-credit-could-affect-poverty_1.pdf#page=5"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.urban.org/sites/default/files/publication/104626/how-a-permanent-expansion-of-the-child-tax-credit-could-affect-poverty_1.pdf#page=10"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/child-poverty-impact-dashboard/blob/d918ca2b84b65525743aaf30f4ce4e0af23922ab/analysis/reform_scores/results.json"
       },
       {
         "kind": "issue",

@@ -648,25 +648,49 @@ def test_futa_totals_keep_their_full_windows(deployed_analysis_rows):
     }
     for key, row in totals.items():
         assert row["period"] == row["period_end"]
-        assert bool(row["results"]) == key.startswith("budget_lab_base_14000")
+        assert bool(row["results"]) == key.startswith("budget_lab")
         if row["results"]:
             assert json.loads(row["latest"]["construction"])["estimate"] == (
                 "additional_revenue_adjusted_cy2026_2035"
+                if key.startswith("budget_lab_base_14000")
+                else "baseline_revenue_adjusted_cy2026_2035"
             )
 
 
-def test_futa_gross_proxy_only_sits_beside_cbo_net_collections(deployed_analysis_rows):
+@pytest.mark.parametrize(
+    ("claim", "estimate", "gap"),
+    [
+        (
+            "cbo_jan2025_futa_revenues_fy2025",
+            "futa_collections_model_adjusted_fy2025",
+            -0.14,
+        ),
+        (
+            "budget_lab_baseline_futa_revenue_cy2026_2035",
+            "baseline_revenue_adjusted_cy2026_2035",
+            -0.05,
+        ),
+        ("cbp_ro_fit_saving_fy2027", "remove_levies_avg_gain_fy2027", 1.45),
+        ("rf_ted_share_fy2026", "rf_targeted_discount_share_fy2026", 0.04),
+        (
+            "rf_smoothed_triple_lock_since_2012_net_fy2026",
+            "history_since_2012_net_fy2026",
+            -0.13,
+        ),
+    ],
+)
+def test_claims_on_the_same_quantity_export_their_gap(
+    deployed_analysis_rows, claim, estimate, gap
+):
     row = next(
         row
         for row in deployed_analysis_rows
-        if row["conditions"]["analysis_claim"] == "cbo_jan2025_futa_revenues_fy2025"
+        if row["conditions"]["analysis_claim"] == claim
     )
-    assert row["conditions"]["program"] == "futa_net_of_refunds"
-    assert row["latest"]["status"] == "concept_mismatch"
-    construction = json.loads(row["latest"]["construction"])
-    assert construction["estimate"] == "futa_collections_model_unadjusted_fy2025"
-    assert construction["compared"] is False
-    assert not {"ratio", "delta"} & row["latest"].keys()
+    latest = row["latest"]
+    assert latest["compared"] is True
+    assert json.loads(latest["construction"])["estimate"] == estimate
+    assert latest["ratio"] - 1 == pytest.approx(gap, abs=0.01)
 
 
 @pytest.mark.parametrize(
@@ -674,8 +698,8 @@ def test_futa_gross_proxy_only_sits_beside_cbo_net_collections(deployed_analysis
     [
         ("itep_wptra_cost_ca_2026", "wptra_cost_2026"),
         ("dwp_ame_real_fy2039", "central_gb_gross_fy2039"),
-        ("rf_ted_share_fy2026", "rf_targeted_discount_share_fy2026"),
-        ("cbp_ro_fit_saving_fy2027", "remove_levies_avg_gain_fy2027"),
+        ("desnz_whd_rebates_fy2026", "whd_top_up_households_fy2026"),
+        ("urban_arpa_ctc_child_poverty_pct_ca_2018", "arpa_ctc_child_poverty_pct_2026"),
     ],
 )
 def test_scope_mismatches_keep_existing_values_as_context(
