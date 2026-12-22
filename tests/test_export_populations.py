@@ -495,6 +495,7 @@ def test_release_label():
     assert release_label("populace-us-2024-sparse-l0-refit-57k-x") == "l0-refit"
     assert release_label("populace-us-2024-f0af251-703bd81a565c-x") == "f0af251"
     assert release_label("populace-us-2024-spm-20260915") == "spm-20260915"
+    assert release_label("stated-households") == "stated-households"
     assert (
         release_label("microcosm_be_v05h_corrected@f138697423c7") == "microcosm_be_v05h"
     )
@@ -638,9 +639,10 @@ def test_integration_committed_db(tmp_path):
     # + 149 US rows from JCT's JCX-56-26 tax expenditures (jct-reform-scores):
     # 143 Table 1 cells and totals and 6 charitable sums, each with a
     # us-6.2.1 counterpart (18 of them pe_gap without a value).
+    # Student debt adds 342 stated-household payments.
     # + 22 UK childcare comparables, with or without a result.
     assert dist == {
-        "US": 540 + 1363 + 102 + 34 + 240 + 149,
+        "US": 540 + 1363 + 102 + 34 + 240 + 149 + 342,
         "UK": 5163 + 23_752 + 246 + 13 + 36 + 123 + 22,
         "BE": 9,
         "NZ": 12,
@@ -689,8 +691,11 @@ def test_integration_committed_db(tmp_path):
     # + 240 CBO budget-option claims (cbo-budget-options), each with a
     # us-6.2.1 result (180 with a value, 60 pe_gap)
     # + 149 JCX-56-26 tax-expenditure claims (jct-reform-scores)
-    # + 22 UK childcare comparables.
-    assert len(payload["rows"]) == (5737 + 36 + 123 + 1363 + 102 + 34 + 240 + 149 + 22)
+    # + 342 stated-household student debt payments, and 22 UK childcare
+    # comparables.
+    assert len(payload["rows"]) == (
+        5737 + 36 + 123 + 1363 + 102 + 34 + 240 + 149 + 342 + 22
+    )
     for archive in payload["event_archives"]:
         relative = archive["path"].removeprefix("data/")
         freshly_exported = (tmp_path / relative).read_bytes()
