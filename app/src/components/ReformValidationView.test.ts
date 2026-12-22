@@ -1,14 +1,19 @@
 import { describe, expect, test } from "bun:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { sourceLabel } from "../sourceLabels";
 import {
   BE_REFORM_DESCRIPTION,
+  HIGH_INCOME_NOTE,
+  ReformValidationView,
   conditionValues,
   filterRows,
   fmtYear,
   pathScale,
+  showsHighIncomeNote,
   yearPath,
 } from "./ReformValidationView";
-import type { PopulationRow } from "../types";
+import type { PopulationRow, PopulationsFeed } from "../types";
 
 describe("Belgian reform source labels", () => {
   test("uses publication-friendly names for each PIT-reform source", () => {
@@ -326,5 +331,68 @@ describe("a window total's year path", () => {
     expect(yearPath(rows[1], rows)).toEqual([]);
     const average = { ...total, conditions: { ...conditions, window_kind: "annual_average" } };
     expect(yearPath(average, rows)).toEqual([]);
+  });
+});
+
+describe("note on taxes on high incomes", () => {
+  const BRACKET = "additional 39.6% bracket above {'JOINT': 2120000}";
+  const scored = (claim_id: string, data_bundle: string, construction: string) => {
+    const base = row({ claim_id, country: "US", name: `Claim ${claim_id}` });
+    return { ...base, latest: { ...base.latest, data_bundle, construction } };
+  };
+  const SEPTEMBER = "populace-us-2024-spm-20260915";
+
+  test("shows on the bracket, alone or with another provision, on the July and September releases", () => {
+    const july = "populace-us-2024-buildp-sparse-rmloss100-cae8640-20260728T011454Z";
+    expect(showsHighIncomeNote(scored("a", SEPTEMBER, BRACKET))).toBe(true);
+    expect(showsHighIncomeNote(scored("b", july, BRACKET))).toBe(true);
+    expect(
+      showsHighIncomeNote(scored("c", SEPTEMBER, `CTC base 2200 -> 2500; ${BRACKET}`)),
+    ).toBe(true);
+  });
+
+  test("shows on CBO's options for the two highest brackets and the $300,000 surtax, not the wider ones", () => {
+    const shown = (construction: string) =>
+      showsHighIncomeNote(scored("a", SEPTEMBER, construction));
+    expect(shown("gov.irs.income.bracket.rates.6-7 +0.02 (0.35 -> 0.37) from 2027")).toBe(true);
+    expect(shown("bracket 1 from 300,000 single and 600,000 joint in 2027")).toBe(true);
+    expect(shown("gov.irs.income.bracket.rates.4-7 +0.02 (0.24 -> 0.26) from 2027")).toBe(false);
+    expect(shown("bracket 1 from 100,000 single and 200,000 joint in 2027")).toBe(false);
+  });
+
+  test("goes once the latest result ran on another release, and never shows on another reform", () => {
+    expect(showsHighIncomeNote(scored("a", "a-later-release", BRACKET))).toBe(false);
+    expect(showsHighIncomeNote(scored("b", SEPTEMBER, "CTC base 2200 -> 2500"))).toBe(false);
+    expect(showsHighIncomeNote(row({ claim_id: "c" }))).toBe(false);
+  });
+
+  test("the table prints it once, under the row it is about", () => {
+    const feed: PopulationsFeed = {
+      built: "2026-12-22",
+      note: "",
+      summary: {
+        claims: 2,
+        multi_release_claims: 0,
+        by_source: {},
+        by_latest_status: {},
+      },
+      rows: [
+        scored("bracket", SEPTEMBER, BRACKET),
+        scored("credit", SEPTEMBER, "CTC base 2200 -> 2500"),
+      ],
+    };
+    const html = renderToStaticMarkup(
+      createElement(ReformValidationView, {
+        feed,
+        country: "US",
+        claim: null,
+        onClaimChange: () => {},
+      }),
+    );
+    const cell = (name: string) =>
+      html.split("</td>").find((part) => part.includes(name)) ?? "";
+    expect(html.split(HIGH_INCOME_NOTE)).toHaveLength(2);
+    expect(cell("Claim bracket")).toContain(HIGH_INCOME_NOTE);
+    expect(cell("Claim credit")).not.toContain(HIGH_INCOME_NOTE);
   });
 });
