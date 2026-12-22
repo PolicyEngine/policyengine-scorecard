@@ -406,6 +406,7 @@ def test_release_label():
     assert release_label("populace-us-2024-sparse-l0-refit-57k-x") == "l0-refit"
     assert release_label("populace-us-2024-f0af251-703bd81a565c-x") == "f0af251"
     assert release_label("populace-us-2024-spm-20260915") == "spm-20260915"
+    assert release_label("stated-households") == "stated-households"
     assert (
         release_label("microcosm_be_v05h_corrected@f138697423c7") == "microcosm_be_v05h"
     )

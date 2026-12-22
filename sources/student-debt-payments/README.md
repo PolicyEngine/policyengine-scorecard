@@ -69,7 +69,9 @@ SBPS-021 uses the new tiered standard plan.
   The separate-return figures retain `concept_mismatch` because they
   cannot answer the comparison with unmarried partners.
 * [SAVE as codified in 2023](https://www.govinfo.gov/content/pkg/FR-2023-07-10/pdf/2023-13112.pdf#page=82)
-  is a counterfactual. The rule was [subsequently vacated](https://www.govinfo.gov/content/pkg/FR-2026-07-08/html/2026-13799.htm).
+  is a counterfactual. A federal court vacated most of that
+  rule on March 10, 2026 (Missouri v. Department of Education, cited in
+  [footnote 2 of the RISE final rule](https://www.govinfo.gov/content/pkg/FR-2026-05-01/html/2026-08556.htm)).
   AEI's graduate mix is uncertain. Those all-graduate cases are sensitivity
   checks. The four AEI SAVE differences remain unresolved.
 

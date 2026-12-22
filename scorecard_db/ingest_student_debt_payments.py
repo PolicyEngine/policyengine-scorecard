@@ -154,7 +154,7 @@ def _result(row, score, artifact, notes):
         computed_value=float(cents),
         status=ComparisonStatus(row["comparison"]),
         engine_version=versions["policyengine-us"],
-        data_bundle="households-student-loans",
+        data_bundle="stated-households",
         pe_construction=json.dumps(
             {"variable": variable, "versions": versions, "inputs": x}, sort_keys=True
         ),
