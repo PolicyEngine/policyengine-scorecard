@@ -1,0 +1,26 @@
+{
+ "corpus": null,
+ "diff": null,
+ "execution": null,
+ "integrity": {
+  "failures": [
+   {
+    "code": "qualification_step_failed",
+    "detail": "probe: exit 1"
+   }
+  ],
+  "status": "failed"
+ },
+ "receipt_sha256": "d37a842624157791597f206b0166c068b4f81ee63f96ff56d4fd8a7d0f882992",
+ "rejection": null,
+ "request_id": "4d09e0bce2f61dd1976ef11590987c7efcfd832be524dc9a301b769e6ddf4b06",
+ "results": {
+  "path": "requests/4d09e0bce2f61dd1976ef11590987c7efcfd832be524dc9a301b769e6ddf4b06/results/",
+  "ref": "replay-state",
+  "repository": "PolicyEngine/policyengine-scorecard"
+ },
+ "schema": "policyengine.uk-replay-receipt/v1",
+ "status": "failed",
+ "variant_id": null,
+ "variant_identity_sha256": null
+}
