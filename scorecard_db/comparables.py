@@ -2744,15 +2744,14 @@ def _estimate(e: dict, worlds: dict) -> str:
     """What the author says of an estimate, and the figure in its results file."""
     entry = _Entry(e)
     turned = None
-    if e.get("sign_basis"):
+    if why := entry.say("sign_basis"):
         entry.taken.add(("sign",))
         way = "reversed" if e.get("sign") == -1 else "kept"
-        turned = f"sign {way}: {entry.say('sign_basis')}"
+        turned = f"sign {way}: {why}"
 
     def made(f, **title):
         return entry.say("provenance", f, **title)
 
-    prov = e["provenance"]
     parts = [
         entry.say("key"),
         entry.say("label"),
@@ -2764,10 +2763,6 @@ def _estimate(e: dict, worlds: dict) -> str:
         made("computed_at", title="computed"),
         f"{made('repo')}@{made('commit')} {made('path')}",
         made("sha256", title="sha256"),
-        ", ".join(
-            entry.say("provenance", "engine", k, title=_name(k)) or _name(k)
-            for k in prov["engine"]
-        ),
     ]
     return _join([*parts, entry.rest()])
 
@@ -2924,10 +2919,10 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
             marks.append(f"{raw!r} read as {read!r}. {why}")
         if kind == "approx_chart_reading":
             marks.append(f"Check {raw!r} read off {c['publication']['locator']}.")
-        if c.get("range_reason"):
-            marks.append(f"Range interpretation. {said.say('range_reason')}")
-        if c.get("shared_value_reason"):
-            marks.append(f"Reused figure. {said.say('shared_value_reason')}")
+        if why := said.say("range_reason"):
+            marks.append(f"Range interpretation. {why}")
+        if why := said.say("shared_value_reason"):
+            marks.append(f"Reused figure. {why}")
         compare = c.get("compare_to")
         if compare:
             e = estimates[row["estimate"]]
@@ -2946,8 +2941,8 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
                 and mine != signs.convention_text(e["conditions"])
             ):
                 marks.append("The sign conventions differ.")
-            if compare.get("reason"):
-                marks.append(f"Counterpart choice. {said.say('compare_to', 'reason')}")
+            if why := said.say("compare_to", "reason"):
+                marks.append(f"Counterpart choice. {why}")
             if compare.get("across_worlds"):
                 across = ("compare_to", "across_worlds")
                 differ = _world_definition(c, worlds) != _world_definition(e, worlds)

@@ -4277,7 +4277,7 @@ def test_the_sheet_leaves_out_nothing_the_author_wrote(path):
     for c, entry in zip(record.claims, sheet):
         shown = _entry_text(entry)
         for key, text in _said(c):
-            assert text in shown, (c["key"], key)
+            assert text in shown or cmp._text(text) in shown, (c["key"], key)
         assert cmp.printed.normalise(c["quote"]) in re.sub("[«»]", "", shown)
     lines = cmp.sheet_preamble(record, sheet)
     worlds = record.analysis["worlds"]
@@ -4296,7 +4296,7 @@ def test_the_sheet_leaves_out_nothing_the_author_wrote(path):
     for line, (start, row) in zip(lines, said):
         assert line.startswith(start)
         for key, text in _said({k: v for k, v in row.items() if k != "claims"}):
-            assert text in line, (start, key)
+            assert text in line or cmp._text(text) in line, (start, key)
 
 
 def _places(node, path=()):
@@ -4419,7 +4419,11 @@ def _edited(record, part, edit):
         row.update(saved)
 
 
-_NONE = re.compile(r"\bNone\b")
+def _lost(record, sheet):
+    """Whether a sheet prints a ``None`` its author didn't write."""
+    none = re.compile(r"\bNone\b")
+    written = [record.claims, record.annotations, record.analysis]
+    return none.search(sheet) and not none.search(json.dumps(written))
 
 
 def _tell_apart(record, edits, whole=None):
@@ -4436,7 +4440,8 @@ def _tell_apart(record, edits, whole=None):
                 after = _sheet_text(record)
             except (AttributeError, KeyError, TypeError, ValueError, ArithmeticError):
                 after = before
-        if after == before or _NONE.search(after):
+        # an edit is put back by now, but none of them writes the word
+        if after == before or _lost(record, after):
             with _edited(whole, part, edit):
                 try:
                     refused = bool(errors_of(whole))
@@ -4626,24 +4631,49 @@ def test_a_printed_row_reads_back(row):
     assert "\n" not in line
 
 
+@pytest.mark.parametrize("why", [["The other year uses a different baseline."], " "])
 @pytest.mark.parametrize(
     "path", ["compare_to.reason", "range_reason", "shared_value_reason", "sign_basis"]
 )
-def test_a_reason_that_is_not_text_is_printed_where_it_belongs(path):
+def test_a_reason_that_is_not_text_is_printed_where_it_belongs(path, why):
     r = synthetic(100, 100)
-    why = ["The other year uses a different baseline."]
     e = r.analysis["pe_estimates"][0]
     row = e if path == "sign_basis" else claim0(r)
     *above, last = path.split(".")
     _at(row, above)[last] = why
     sheet = cmp.review_sheet(r, POLICY)
-    text = "\n".join([*sheet[0]["marks"], *cmp.sheet_preamble(r, sheet)])
-    assert json.dumps(why) in text and not _NONE.search(text)
+    text = _sheet_text(r)
+    assert json.dumps(why) in text and not _lost(r, text)
+    if why == " ":
+        assert (
+            sheet[0]["marks"]
+            == cmp.review_sheet(synthetic(100, 100), POLICY)[0]["marks"]
+        )
+
+
+def test_two_engines_never_print_as_one():
+    texts = []
+    for engine in (
+        {"policyengine": "6.2.1, policyengine-uk 2.0.0"},
+        {"policyengine": "6.2.1", "policyengine-uk": "2.0.0"},
+    ):
+        r = synthetic(100, 100)
+        r.analysis["pe_estimates"][0]["provenance"]["engine"] = engine
+        texts.append(_preamble(r, "estimate"))
+    assert texts[0] != texts[1]
+
+
+def test_escaped_text_is_on_the_sheet():
+    r = synthetic(100, 100)
+    claim0(r)["reform_hint"] = "\tFreeze the threshold"
+    assert errors_of(r) == []
+    assert '"\\tFreeze the threshold"' in _entry_text(cmp.review_sheet(r, POLICY)[0])
 
 
 @pytest.mark.parametrize("path", cmp.analysis_dirs(), ids=lambda p: p.name)
 def test_no_committed_sheet_prints_none(path):
-    assert not _NONE.search(_sheet_text(cmp.load_analysis(path)))
+    record = cmp.load_analysis(path)
+    assert not _lost(record, _sheet_text(record))
 
 
 def test_a_blank_label_shows_the_default_it_leaves():
