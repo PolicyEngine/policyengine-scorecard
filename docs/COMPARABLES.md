@@ -330,7 +330,7 @@ A claim either names the PolicyEngine estimate it is compared with (`compare_to`
   so filing a claim under another world does not hide it. A claim keeps its source's own period:
   the year it covers, else the year of its prices or rates, else the year it was published. One
   that is not near may still name an estimate of the same metric and unit for another year, unless
-  either is a window total. An annotation with status `concept_mismatch`
+  either is a window total. So may one that is near only estimates of other policies. An annotation with status `concept_mismatch`
   (or `pe_gap`) explains the difference and cites its basis. The scorecard displays the two
   figures beside each other with the mismatch label and without a calculated gap. A claim
   that measures the same quantity as any estimate, for the same place, must be compared with it.
