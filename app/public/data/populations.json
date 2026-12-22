@@ -156,8 +156,8 @@
    "us_dol": 6
   },
   "by_latest_status": {
-   "comparable": 517,
-   "concept_mismatch": 302,
+   "comparable": 516,
+   "concept_mismatch": 303,
    "constructed": 2133,
    "not_computed": 27321,
    "pe_gap": 2208
@@ -27266,7 +27266,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "b371bad3af122578c56f",
+   "claim_id": "ca7c070781d4f57630ca",
    "source": "cbo",
    "country": "US",
    "source_column": "FUTA revenues, 2025",
@@ -27282,17 +27282,18 @@
    "period_start": null,
    "period_end": null,
    "geography": null,
-   "program": "futa",
+   "program": "futa_net_of_refunds",
    "conditions": {
     "analysis": "us/futa-wage-base-dashboard",
     "analysis_claim": "cbo_jan2025_futa_revenues_fy2025",
     "basis": "forecast",
-    "basis_note": "CBO January 2025 baseline projection",
+    "basis_note": "CBO January 2025 baseline projection, after refunds",
     "benchmark_class": "different_model",
     "concept": "FUTA revenues, shown separately from SUTA revenues",
     "country": "US",
     "fiscal_year": "FY2025",
-    "program": "futa",
+    "pe_missing": "CBO's figure is after refunds. The dashboard's fiscal 2025 figures are built to match IRS collections before refunds, so the two are shown side by side without a calculated gap. The adjusted series is the dashboard's headline.",
+    "program": "futa_net_of_refunds",
     "sign_convention": "level",
     "tax": "FUTA",
     "value_verbatim": "8.461"
@@ -27308,40 +27309,42 @@
    "claim_baseline": "current_law",
    "latest": {
     "value": 7301920494.985943,
-    "status": "comparable",
+    "status": "concept_mismatch",
     "engine_version": "policyengine==6.0.0 policyengine_us==2.2.1",
     "data_bundle": "populace-us-2024-spm-20260915",
     "release": "spm-20260915",
-    "construction": "{\"analysis\": \"us/futa-wage-base-dashboard\", \"commit\": \"72e31379e3cd4be6465fd449293369df425e7e55\", \"compared\": true, \"estimate\": \"futa_collections_model_adjusted_fy2025\", \"field\": \"validation[fiscal_year=2025].model_even_split_covered_wages\", \"path\": \"frontend/lib/adjustments.json\", \"relation\": \"same\", \"repo\": \"PolicyEngine/futa-wage-base-dashboard\", \"sha256\": \"ebd2d43e12865e9f73265dd928ea23a22ef1e504066d327b669fd4d723423245\", \"superseded_on\": null}",
+    "construction": "{\"analysis\": \"us/futa-wage-base-dashboard\", \"commit\": \"72e31379e3cd4be6465fd449293369df425e7e55\", \"compared\": false, \"estimate\": \"futa_collections_model_adjusted_fy2025\", \"field\": \"validation[fiscal_year=2025].model_even_split_covered_wages\", \"path\": \"frontend/lib/adjustments.json\", \"relation\": \"same\", \"repo\": \"PolicyEngine/futa-wage-base-dashboard\", \"sha256\": \"ebd2d43e12865e9f73265dd928ea23a22ef1e504066d327b669fd4d723423245\", \"superseded_on\": null}",
     "policyengine_variables": [],
     "computed_at": "2026-09-17T03:35:18+00:00",
-    "annotations": [],
+    "annotations": [
+     "cbo-fy2025-after-refunds: CBO projects FUTA revenue after refunds, and the dashboard's fiscal-year figures are built to match IRS collections before refunds. CBO's workbook does not mention refunds, but its FY2024 figure, $8.005 billion, equals Treasury's net receipts for that year: $8.129 billion collected less $0.124 billion refunded. Refunds do not account for the difference. The IRS refunded $0.15 billion in FY2025, and taking that off the dashboard's $7.30 billion would move it further below CBO's $8.46 billion. The dashboard's headline series is also 17% below IRS collections for FY2025 ($8.78 billion). The cause of that shortfall is not established here."
+    ],
     "baseline": "current_law",
-    "status_effective": "comparable",
-    "compared": true,
-    "ratio": 0.8630091590811894,
-    "delta": -1159079505.0140572
+    "status_effective": "concept_mismatch",
+    "compared": false
    },
    "results": [
     {
      "value": 7301920494.985943,
-     "status": "comparable",
+     "status": "concept_mismatch",
      "engine_version": "policyengine==6.0.0 policyengine_us==2.2.1",
      "data_bundle": "populace-us-2024-spm-20260915",
      "release": "spm-20260915",
-     "construction": "{\"analysis\": \"us/futa-wage-base-dashboard\", \"commit\": \"72e31379e3cd4be6465fd449293369df425e7e55\", \"compared\": true, \"estimate\": \"futa_collections_model_adjusted_fy2025\", \"field\": \"validation[fiscal_year=2025].model_even_split_covered_wages\", \"path\": \"frontend/lib/adjustments.json\", \"relation\": \"same\", \"repo\": \"PolicyEngine/futa-wage-base-dashboard\", \"sha256\": \"ebd2d43e12865e9f73265dd928ea23a22ef1e504066d327b669fd4d723423245\", \"superseded_on\": null}",
+     "construction": "{\"analysis\": \"us/futa-wage-base-dashboard\", \"commit\": \"72e31379e3cd4be6465fd449293369df425e7e55\", \"compared\": false, \"estimate\": \"futa_collections_model_adjusted_fy2025\", \"field\": \"validation[fiscal_year=2025].model_even_split_covered_wages\", \"path\": \"frontend/lib/adjustments.json\", \"relation\": \"same\", \"repo\": \"PolicyEngine/futa-wage-base-dashboard\", \"sha256\": \"ebd2d43e12865e9f73265dd928ea23a22ef1e504066d327b669fd4d723423245\", \"superseded_on\": null}",
      "policyengine_variables": [],
      "computed_at": "2026-09-17T03:35:18+00:00",
-     "annotations": [],
+     "annotations": [
+      "cbo-fy2025-after-refunds: CBO projects FUTA revenue after refunds, and the dashboard's fiscal-year figures are built to match IRS collections before refunds. CBO's workbook does not mention refunds, but its FY2024 figure, $8.005 billion, equals Treasury's net receipts for that year: $8.129 billion collected less $0.124 billion refunded. Refunds do not account for the difference. The IRS refunded $0.15 billion in FY2025, and taking that off the dashboard's $7.30 billion would move it further below CBO's $8.46 billion. The dashboard's headline series is also 17% below IRS collections for FY2025 ($8.78 billion). The cause of that shortfall is not established here."
+     ],
      "baseline": "current_law",
-     "status_effective": "comparable",
-     "compared": true
+     "status_effective": "concept_mismatch",
+     "compared": false
     }
    ],
    "diagnosis": null
   },
   {
-   "claim_id": "340c8b7545cf7574f3e9",
+   "claim_id": "e85ac7d3c984f4bb7c86",
    "source": "cbo",
    "country": "US",
    "source_column": "FUTA revenues, 2026",
@@ -27357,18 +27360,18 @@
    "period_start": null,
    "period_end": null,
    "geography": null,
-   "program": "futa",
+   "program": "futa_net_of_refunds",
    "conditions": {
     "analysis": "us/futa-wage-base-dashboard",
     "analysis_claim": "cbo_jan2025_futa_revenues_fy2026",
     "basis": "forecast",
-    "basis_note": "CBO January 2025 baseline projection",
+    "basis_note": "CBO January 2025 baseline projection, after refunds",
     "benchmark_class": "different_model",
     "concept": "FUTA revenues, shown separately from SUTA revenues",
     "country": "US",
     "fiscal_year": "FY2026",
     "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, a different time basis and concept. For calendar 2026 the dashboard's current-law figure is $5.9 billion adjusted, against CBO's $8.9 billion for fiscal 2026.",
-    "program": "futa",
+    "program": "futa_net_of_refunds",
     "sign_convention": "level",
     "tax": "FUTA",
     "value_verbatim": "8.948"
@@ -27392,7 +27395,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-09-15T00:00:00+00:00",
     "annotations": [
-     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
     ],
     "baseline": "current_law",
     "status_effective": "concept_mismatch",
@@ -27409,7 +27412,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00+00:00",
      "annotations": [
-      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
      ],
      "baseline": "current_law",
      "status_effective": "concept_mismatch",
@@ -27419,7 +27422,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "ff184d63b3747f304032",
+   "claim_id": "01e281c4ff53bdf8d417",
    "source": "cbo",
    "country": "US",
    "source_column": "FUTA revenues, 2027",
@@ -27435,18 +27438,18 @@
    "period_start": null,
    "period_end": null,
    "geography": null,
-   "program": "futa",
+   "program": "futa_net_of_refunds",
    "conditions": {
     "analysis": "us/futa-wage-base-dashboard",
     "analysis_claim": "cbo_jan2025_futa_revenues_fy2027",
     "basis": "forecast",
-    "basis_note": "CBO January 2025 baseline projection",
+    "basis_note": "CBO January 2025 baseline projection, after refunds",
     "benchmark_class": "different_model",
     "concept": "FUTA revenues, shown separately from SUTA revenues",
     "country": "US",
     "fiscal_year": "FY2027",
     "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, a different time basis and concept. For calendar 2027 the dashboard's current-law figure is $6.0 billion adjusted, against CBO's $9.4 billion for fiscal 2027.",
-    "program": "futa",
+    "program": "futa_net_of_refunds",
     "sign_convention": "level",
     "tax": "FUTA",
     "value_verbatim": "9.422"
@@ -27470,7 +27473,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-09-15T00:00:00+00:00",
     "annotations": [
-     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
     ],
     "baseline": "current_law",
     "status_effective": "concept_mismatch",
@@ -27487,7 +27490,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00+00:00",
      "annotations": [
-      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
      ],
      "baseline": "current_law",
      "status_effective": "concept_mismatch",
@@ -27497,7 +27500,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "02deb43b0131c87fe8fd",
+   "claim_id": "22a8d32118b9b8d83ab6",
    "source": "cbo",
    "country": "US",
    "source_column": "FUTA revenues, 2028",
@@ -27513,18 +27516,18 @@
    "period_start": null,
    "period_end": null,
    "geography": null,
-   "program": "futa",
+   "program": "futa_net_of_refunds",
    "conditions": {
     "analysis": "us/futa-wage-base-dashboard",
     "analysis_claim": "cbo_jan2025_futa_revenues_fy2028",
     "basis": "forecast",
-    "basis_note": "CBO January 2025 baseline projection",
+    "basis_note": "CBO January 2025 baseline projection, after refunds",
     "benchmark_class": "different_model",
     "concept": "FUTA revenues, shown separately from SUTA revenues",
     "country": "US",
     "fiscal_year": "FY2028",
     "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, a different time basis and concept. For calendar 2028 the dashboard's current-law figure is $6.0 billion adjusted, against CBO's $10.0 billion for fiscal 2028.",
-    "program": "futa",
+    "program": "futa_net_of_refunds",
     "sign_convention": "level",
     "tax": "FUTA",
     "value_verbatim": "10.007"
@@ -27548,7 +27551,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-09-15T00:00:00+00:00",
     "annotations": [
-     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
     ],
     "baseline": "current_law",
     "status_effective": "concept_mismatch",
@@ -27565,7 +27568,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00+00:00",
      "annotations": [
-      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
      ],
      "baseline": "current_law",
      "status_effective": "concept_mismatch",
@@ -27575,7 +27578,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "a3f47b4e094b98c85691",
+   "claim_id": "1584398606229fb6e08f",
    "source": "cbo",
    "country": "US",
    "source_column": "FUTA revenues, 2029",
@@ -27591,18 +27594,18 @@
    "period_start": null,
    "period_end": null,
    "geography": null,
-   "program": "futa",
+   "program": "futa_net_of_refunds",
    "conditions": {
     "analysis": "us/futa-wage-base-dashboard",
     "analysis_claim": "cbo_jan2025_futa_revenues_fy2029",
     "basis": "forecast",
-    "basis_note": "CBO January 2025 baseline projection",
+    "basis_note": "CBO January 2025 baseline projection, after refunds",
     "benchmark_class": "different_model",
     "concept": "FUTA revenues, shown separately from SUTA revenues",
     "country": "US",
     "fiscal_year": "FY2029",
     "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, a different time basis and concept. For calendar 2029 the dashboard's current-law figure is $6.1 billion adjusted, against CBO's $11.3 billion for fiscal 2029.",
-    "program": "futa",
+    "program": "futa_net_of_refunds",
     "sign_convention": "level",
     "tax": "FUTA",
     "value_verbatim": "11.345"
@@ -27626,7 +27629,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-09-15T00:00:00+00:00",
     "annotations": [
-     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
     ],
     "baseline": "current_law",
     "status_effective": "concept_mismatch",
@@ -27643,7 +27646,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00+00:00",
      "annotations": [
-      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
      ],
      "baseline": "current_law",
      "status_effective": "concept_mismatch",
@@ -27653,7 +27656,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "e283c7f43229bcaa7088",
+   "claim_id": "5cc87a65424407bcbfbb",
    "source": "cbo",
    "country": "US",
    "source_column": "FUTA revenues, 2030",
@@ -27669,18 +27672,18 @@
    "period_start": null,
    "period_end": null,
    "geography": null,
-   "program": "futa",
+   "program": "futa_net_of_refunds",
    "conditions": {
     "analysis": "us/futa-wage-base-dashboard",
     "analysis_claim": "cbo_jan2025_futa_revenues_fy2030",
     "basis": "forecast",
-    "basis_note": "CBO January 2025 baseline projection",
+    "basis_note": "CBO January 2025 baseline projection, after refunds",
     "benchmark_class": "different_model",
     "concept": "FUTA revenues, shown separately from SUTA revenues",
     "country": "US",
     "fiscal_year": "FY2030",
     "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, a different time basis and concept. For calendar 2030 the dashboard's current-law figure is $6.1 billion adjusted, against CBO's $12.8 billion for fiscal 2030.",
-    "program": "futa",
+    "program": "futa_net_of_refunds",
     "sign_convention": "level",
     "tax": "FUTA",
     "value_verbatim": "12.846"
@@ -27704,7 +27707,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-09-15T00:00:00+00:00",
     "annotations": [
-     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
     ],
     "baseline": "current_law",
     "status_effective": "concept_mismatch",
@@ -27721,7 +27724,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00+00:00",
      "annotations": [
-      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
      ],
      "baseline": "current_law",
      "status_effective": "concept_mismatch",
@@ -27731,7 +27734,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "90aa1ebcaf2a8afa56f8",
+   "claim_id": "6a328f70dda9716541e9",
    "source": "cbo",
    "country": "US",
    "source_column": "FUTA revenues, 2031",
@@ -27747,18 +27750,18 @@
    "period_start": null,
    "period_end": null,
    "geography": null,
-   "program": "futa",
+   "program": "futa_net_of_refunds",
    "conditions": {
     "analysis": "us/futa-wage-base-dashboard",
     "analysis_claim": "cbo_jan2025_futa_revenues_fy2031",
     "basis": "forecast",
-    "basis_note": "CBO January 2025 baseline projection",
+    "basis_note": "CBO January 2025 baseline projection, after refunds",
     "benchmark_class": "different_model",
     "concept": "FUTA revenues, shown separately from SUTA revenues",
     "country": "US",
     "fiscal_year": "FY2031",
     "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, a different time basis and concept. For calendar 2031 the dashboard's current-law figure is $6.1 billion adjusted, against CBO's $14.7 billion for fiscal 2031.",
-    "program": "futa",
+    "program": "futa_net_of_refunds",
     "sign_convention": "level",
     "tax": "FUTA",
     "value_verbatim": "14.669"
@@ -27782,7 +27785,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-09-15T00:00:00+00:00",
     "annotations": [
-     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
     ],
     "baseline": "current_law",
     "status_effective": "concept_mismatch",
@@ -27799,7 +27802,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00+00:00",
      "annotations": [
-      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
      ],
      "baseline": "current_law",
      "status_effective": "concept_mismatch",
@@ -27809,7 +27812,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "cda65a19a8e181891dfb",
+   "claim_id": "dc8fafb0c261d24ee736",
    "source": "cbo",
    "country": "US",
    "source_column": "FUTA revenues, 2032",
@@ -27825,18 +27828,18 @@
    "period_start": null,
    "period_end": null,
    "geography": null,
-   "program": "futa",
+   "program": "futa_net_of_refunds",
    "conditions": {
     "analysis": "us/futa-wage-base-dashboard",
     "analysis_claim": "cbo_jan2025_futa_revenues_fy2032",
     "basis": "forecast",
-    "basis_note": "CBO January 2025 baseline projection",
+    "basis_note": "CBO January 2025 baseline projection, after refunds",
     "benchmark_class": "different_model",
     "concept": "FUTA revenues, shown separately from SUTA revenues",
     "country": "US",
     "fiscal_year": "FY2032",
     "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, a different time basis and concept. For calendar 2032 the dashboard's current-law figure is $6.2 billion adjusted, against CBO's $16.5 billion for fiscal 2032.",
-    "program": "futa",
+    "program": "futa_net_of_refunds",
     "sign_convention": "level",
     "tax": "FUTA",
     "value_verbatim": "16.548"
@@ -27860,7 +27863,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-09-15T00:00:00+00:00",
     "annotations": [
-     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
     ],
     "baseline": "current_law",
     "status_effective": "concept_mismatch",
@@ -27877,7 +27880,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00+00:00",
      "annotations": [
-      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
      ],
      "baseline": "current_law",
      "status_effective": "concept_mismatch",
@@ -27887,7 +27890,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "35300de48b4c626dbd25",
+   "claim_id": "670e6fdd1dec23e43b35",
    "source": "cbo",
    "country": "US",
    "source_column": "FUTA revenues, 2033",
@@ -27903,18 +27906,18 @@
    "period_start": null,
    "period_end": null,
    "geography": null,
-   "program": "futa",
+   "program": "futa_net_of_refunds",
    "conditions": {
     "analysis": "us/futa-wage-base-dashboard",
     "analysis_claim": "cbo_jan2025_futa_revenues_fy2033",
     "basis": "forecast",
-    "basis_note": "CBO January 2025 baseline projection",
+    "basis_note": "CBO January 2025 baseline projection, after refunds",
     "benchmark_class": "different_model",
     "concept": "FUTA revenues, shown separately from SUTA revenues",
     "country": "US",
     "fiscal_year": "FY2033",
     "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, a different time basis and concept. For calendar 2033 the dashboard's current-law figure is $6.2 billion adjusted, against CBO's $18.4 billion for fiscal 2033.",
-    "program": "futa",
+    "program": "futa_net_of_refunds",
     "sign_convention": "level",
     "tax": "FUTA",
     "value_verbatim": "18.402"
@@ -27938,7 +27941,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-09-15T00:00:00+00:00",
     "annotations": [
-     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
     ],
     "baseline": "current_law",
     "status_effective": "concept_mismatch",
@@ -27955,7 +27958,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00+00:00",
      "annotations": [
-      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
      ],
      "baseline": "current_law",
      "status_effective": "concept_mismatch",
@@ -27965,7 +27968,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "b481bfc023df40e58fd2",
+   "claim_id": "a72af819b111a11d67d1",
    "source": "cbo",
    "country": "US",
    "source_column": "FUTA revenues, 2034",
@@ -27981,18 +27984,18 @@
    "period_start": null,
    "period_end": null,
    "geography": null,
-   "program": "futa",
+   "program": "futa_net_of_refunds",
    "conditions": {
     "analysis": "us/futa-wage-base-dashboard",
     "analysis_claim": "cbo_jan2025_futa_revenues_fy2034",
     "basis": "forecast",
-    "basis_note": "CBO January 2025 baseline projection",
+    "basis_note": "CBO January 2025 baseline projection, after refunds",
     "benchmark_class": "different_model",
     "concept": "FUTA revenues, shown separately from SUTA revenues",
     "country": "US",
     "fiscal_year": "FY2034",
     "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, a different time basis and concept. For calendar 2034 the dashboard's current-law figure is $6.2 billion adjusted, against CBO's $20.0 billion for fiscal 2034.",
-    "program": "futa",
+    "program": "futa_net_of_refunds",
     "sign_convention": "level",
     "tax": "FUTA",
     "value_verbatim": "19.962"
@@ -28016,7 +28019,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-09-15T00:00:00+00:00",
     "annotations": [
-     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
     ],
     "baseline": "current_law",
     "status_effective": "concept_mismatch",
@@ -28033,7 +28036,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00+00:00",
      "annotations": [
-      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
      ],
      "baseline": "current_law",
      "status_effective": "concept_mismatch",
@@ -28043,7 +28046,7 @@
    "diagnosis": null
   },
   {
-   "claim_id": "6483552a94b037ad1b78",
+   "claim_id": "3bc08d99b6ca4fb866f0",
    "source": "cbo",
    "country": "US",
    "source_column": "FUTA revenues, 2035",
@@ -28059,18 +28062,18 @@
    "period_start": null,
    "period_end": null,
    "geography": null,
-   "program": "futa",
+   "program": "futa_net_of_refunds",
    "conditions": {
     "analysis": "us/futa-wage-base-dashboard",
     "analysis_claim": "cbo_jan2025_futa_revenues_fy2035",
     "basis": "forecast",
-    "basis_note": "CBO January 2025 baseline projection",
+    "basis_note": "CBO January 2025 baseline projection, after refunds",
     "benchmark_class": "different_model",
     "concept": "FUTA revenues, shown separately from SUTA revenues",
     "country": "US",
     "fiscal_year": "FY2035",
     "pe_missing": "The dashboard's fiscal-year FUTA figures (the flat 0.6% tax for the year plus the prior year's credit-reduction surcharge) cover FY2024 and FY2025, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, a different time basis and concept. For calendar 2035 the dashboard's current-law figure is $6.2 billion adjusted, against CBO's $21.1 billion for fiscal 2035.",
-    "program": "futa",
+    "program": "futa_net_of_refunds",
     "sign_convention": "level",
     "tax": "FUTA",
     "value_verbatim": "21.132"
@@ -28094,7 +28097,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-09-15T00:00:00+00:00",
     "annotations": [
-     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+     "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
     ],
     "baseline": "current_law",
     "status_effective": "concept_mismatch",
@@ -28111,7 +28114,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-09-15T00:00:00+00:00",
      "annotations": [
-      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). The cause of the rest is not established."
+      "fiscal-year-futa-collections-later-years: The dashboard's fiscal-year FUTA collections cover FY2024 and FY2025 only, its validation years. For 2026 to 2035 it publishes calendar-year revenue at the flat 0.6% rate without credit-reduction surcharges, so each CBO projection sits beside the FY2025 estimate, the latest fiscal year the dashboard covers, without a calculated gap. CBO's ten years total $143.3 billion; the dashboard's total $61.0 billion. The dashboard leaves out credit-reduction surcharges. The Department of Labor projects those surcharges at $16.7 billion over FY2026 to FY2031. CBO's figures exceed the dashboard's by $31.1 billion over the same six years, so surcharges of that size would explain about half of it if CBO counts them (inferred). CBO's figures are also after refunds, which would make the difference slightly larger on a like basis. The cause of the rest is not established."
      ],
      "baseline": "current_law",
      "status_effective": "concept_mismatch",
@@ -58334,7 +58337,7 @@
     "policyengine_variables": [],
     "computed_at": "2026-10-12T14:31:27+00:00",
     "annotations": [
-     "levy-scope-120-assumption: CBP's \u00a31.5bn is a yearly cost at 2026 levy rates and the dashboard's \u00a33.83bn is for 2027-28, so the two are shown side by side and not compared. The dashboard does not price the two levies. It sets the cut so that it takes \u00a3120 off a typical 2027-28 electricity bill of 2,500 kWh, a figure it takes from press reports with a \u00a33.2bn price tag (a fixed \u00a3120 in the dashboard's code, citing the Guardian of 6 October and the FT of 11 October 2026), and applies that share, 12.6%, to every GB household's electricity bill. Average bills are higher than the typical one, so the cut averages about \u00a3134 across the 28.68m households helped. That adds about \u00a30.4bn to the \u00a33.44bn that a flat \u00a3120 would cost, and puts the option above the \u00a33.2bn in the press reports. The remaining 25% of the Renewables Obligation and the Feed-in Tariffs are worth far less: CBP prices them together at c. \u00a31.5bn and \u00a353 a household (\u00a3780m and \u00a3730m), RF at \u00a342 a year and, as mean averages, \u00a326 and \u00a324 a year, Good Energy at \u00a30.61bn and \u00a30.57bn (\u00a320.45 and \u00a319.25 on a typical bill), and HM Treasury's costing of the 75% of the domestic RO already funded (-\u00a32,100m in 2027-28) puts the remaining quarter near \u00a30.7bn. \u00a3120 is nearer to what producers give for removing a wider set of levies, but their figures vary: RF's average of \u00a3128 (which also counts the Carbon Price Support and levies on gas bills), the MCS Foundation's \u00a3120 (at a higher use of 3,955 kWh), the REA's \u00a3112 on a typical bill, the Electricity Bills Taskforce's \u00a3100, Octopus's \u00a375, and JRF's \u00a360 for the two levies plus the Warm Home Discount. So the option's size is closer to that of a wider change than to the two levies it names (see the note on the wider set of levies). RF's \u00a33.75bn prices every remaining policy cost plus the Carbon Price Support. The REA and the MCS Foundation also price wider sets of levies. The year does not close the gap: the producers' figures are at 2026 levy rates, the RO part falls in 2027-28 (the Treasury's 75% costing goes from \u00a32,580m in 2026-27 to \u00a32,100m), and the FiT part (\u00a30.57bn in Good Energy's table to c. \u00a30.73bn in CBP's) is too small to make up a difference of about \u00a32.3bn whatever its indexation."
+     "levy-scope-120-assumption: CBP's \u00a31.5bn is a yearly cost at 2026 levy rates and the dashboard's \u00a33.83bn is for 2027-28, so the two are shown side by side and not compared. The dashboard does not price the two levies. It sets the cut so that it takes \u00a3120 off a typical 2027-28 electricity bill of 2,500 kWh, a figure it takes from press reports with a \u00a33.2bn price tag (a fixed \u00a3120 in the dashboard's code, citing the Guardian of 6 October and the FT of 11 October 2026), and applies that share, 12.6%, to every GB household's electricity bill. Average bills are higher than the typical one, so the cut averages about \u00a3134 across the 28.68m households helped. That adds about \u00a30.4bn to the \u00a33.44bn that a flat \u00a3120 would cost, and puts the option above the \u00a33.2bn in the press reports. The remaining 25% of the Renewables Obligation and the Feed-in Tariffs are worth far less: CBP prices them together at c. \u00a31.5bn and \u00a353 a household (\u00a3780m and \u00a3730m), RF at \u00a342 a year and, as mean averages, \u00a326 and \u00a324 a year, Good Energy at \u00a30.61bn and \u00a30.57bn (\u00a320.45 and \u00a319.25 on a typical bill), and HM Treasury's costing of the 75% of the domestic RO already funded (-\u00a32,100m in 2027-28) puts the remaining quarter near \u00a30.7bn. \u00a3120 is nearer to what producers give for removing a wider set of levies, but their figures vary: RF's average of \u00a3128 (which also counts the Carbon Price Support and levies on gas bills), the MCS Foundation's \u00a3120 (at a higher use of 3,955 kWh), the REA's \u00a3112 on a typical bill, the Electricity Bills Taskforce's \u00a3100, Octopus's \u00a375, and JRF's \u00a360 for the two levies plus the Warm Home Discount. So the option's size is closer to that of a wider change than to the two levies it names (see the note on the wider set of levies). RF's \u00a33.75bn prices every remaining policy cost plus the Carbon Price Support. The REA and the MCS Foundation also price wider sets of levies. The year does not close the gap. CBP and Good Energy price the two levies at 2026 costs. The RO part falls in 2027-28 (the Treasury's 75% costing goes from \u00a32,580m in 2026-27 to \u00a32,100m), and the FiT part (\u00a30.57bn in Good Energy's table to c. \u00a30.73bn in CBP's) is too small to make up a difference of about \u00a32.3bn whatever its indexation."
     ],
     "baseline": "current_law",
     "status_effective": "concept_mismatch",
@@ -58351,7 +58354,7 @@
      "policyengine_variables": [],
      "computed_at": "2026-10-12T14:31:27+00:00",
      "annotations": [
-      "levy-scope-120-assumption: CBP's \u00a31.5bn is a yearly cost at 2026 levy rates and the dashboard's \u00a33.83bn is for 2027-28, so the two are shown side by side and not compared. The dashboard does not price the two levies. It sets the cut so that it takes \u00a3120 off a typical 2027-28 electricity bill of 2,500 kWh, a figure it takes from press reports with a \u00a33.2bn price tag (a fixed \u00a3120 in the dashboard's code, citing the Guardian of 6 October and the FT of 11 October 2026), and applies that share, 12.6%, to every GB household's electricity bill. Average bills are higher than the typical one, so the cut averages about \u00a3134 across the 28.68m households helped. That adds about \u00a30.4bn to the \u00a33.44bn that a flat \u00a3120 would cost, and puts the option above the \u00a33.2bn in the press reports. The remaining 25% of the Renewables Obligation and the Feed-in Tariffs are worth far less: CBP prices them together at c. \u00a31.5bn and \u00a353 a household (\u00a3780m and \u00a3730m), RF at \u00a342 a year and, as mean averages, \u00a326 and \u00a324 a year, Good Energy at \u00a30.61bn and \u00a30.57bn (\u00a320.45 and \u00a319.25 on a typical bill), and HM Treasury's costing of the 75% of the domestic RO already funded (-\u00a32,100m in 2027-28) puts the remaining quarter near \u00a30.7bn. \u00a3120 is nearer to what producers give for removing a wider set of levies, but their figures vary: RF's average of \u00a3128 (which also counts the Carbon Price Support and levies on gas bills), the MCS Foundation's \u00a3120 (at a higher use of 3,955 kWh), the REA's \u00a3112 on a typical bill, the Electricity Bills Taskforce's \u00a3100, Octopus's \u00a375, and JRF's \u00a360 for the two levies plus the Warm Home Discount. So the option's size is closer to that of a wider change than to the two levies it names (see the note on the wider set of levies). RF's \u00a33.75bn prices every remaining policy cost plus the Carbon Price Support. The REA and the MCS Foundation also price wider sets of levies. The year does not close the gap: the producers' figures are at 2026 levy rates, the RO part falls in 2027-28 (the Treasury's 75% costing goes from \u00a32,580m in 2026-27 to \u00a32,100m), and the FiT part (\u00a30.57bn in Good Energy's table to c. \u00a30.73bn in CBP's) is too small to make up a difference of about \u00a32.3bn whatever its indexation."
+      "levy-scope-120-assumption: CBP's \u00a31.5bn is a yearly cost at 2026 levy rates and the dashboard's \u00a33.83bn is for 2027-28, so the two are shown side by side and not compared. The dashboard does not price the two levies. It sets the cut so that it takes \u00a3120 off a typical 2027-28 electricity bill of 2,500 kWh, a figure it takes from press reports with a \u00a33.2bn price tag (a fixed \u00a3120 in the dashboard's code, citing the Guardian of 6 October and the FT of 11 October 2026), and applies that share, 12.6%, to every GB household's electricity bill. Average bills are higher than the typical one, so the cut averages about \u00a3134 across the 28.68m households helped. That adds about \u00a30.4bn to the \u00a33.44bn that a flat \u00a3120 would cost, and puts the option above the \u00a33.2bn in the press reports. The remaining 25% of the Renewables Obligation and the Feed-in Tariffs are worth far less: CBP prices them together at c. \u00a31.5bn and \u00a353 a household (\u00a3780m and \u00a3730m), RF at \u00a342 a year and, as mean averages, \u00a326 and \u00a324 a year, Good Energy at \u00a30.61bn and \u00a30.57bn (\u00a320.45 and \u00a319.25 on a typical bill), and HM Treasury's costing of the 75% of the domestic RO already funded (-\u00a32,100m in 2027-28) puts the remaining quarter near \u00a30.7bn. \u00a3120 is nearer to what producers give for removing a wider set of levies, but their figures vary: RF's average of \u00a3128 (which also counts the Carbon Price Support and levies on gas bills), the MCS Foundation's \u00a3120 (at a higher use of 3,955 kWh), the REA's \u00a3112 on a typical bill, the Electricity Bills Taskforce's \u00a3100, Octopus's \u00a375, and JRF's \u00a360 for the two levies plus the Warm Home Discount. So the option's size is closer to that of a wider change than to the two levies it names (see the note on the wider set of levies). RF's \u00a33.75bn prices every remaining policy cost plus the Carbon Price Support. The REA and the MCS Foundation also price wider sets of levies. The year does not close the gap. CBP and Good Energy price the two levies at 2026 costs. The RO part falls in 2027-28 (the Treasury's 75% costing goes from \u00a32,580m in 2026-27 to \u00a32,100m), and the FiT part (\u00a30.57bn in Good Energy's table to c. \u00a30.73bn in CBP's) is too small to make up a difference of about \u00a32.3bn whatever its indexation."
      ],
      "baseline": "current_law",
      "status_effective": "concept_mismatch",
