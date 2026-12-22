@@ -250,3 +250,18 @@ describe("comparison filter links", () => {
     });
   });
 });
+
+describe("publication deep links", () => {
+  test("shares a publication, window and expanded claim without losing attribution", () => {
+    const document = { publication: "report:Rates & costs", period: "fiscal_year:2027-2036" };
+    const claim = "f00d";
+    const query = buildUrlQuery("?utm_source=share", "US", "validation", { document, claim });
+    expect(parseUrlState(query)).toEqual({ country: "US", tab: "validation", document, claim });
+    expect(buildUrlQuery(query, "US", "overview")).toBe("utm_source=share");
+    expect(buildUrlQuery(query, "US", "validation")).toBe("utm_source=share&view=validation");
+  });
+  test("ignores a window without a publication and malformed periods", () => {
+    expect(parseUrlState("?view=validation&period=annual:2027").document).toBeUndefined();
+    expect(parseUrlState("?view=validation&publication=r1&period=oops").document).toEqual({ publication: "r1" });
+  });
+});
