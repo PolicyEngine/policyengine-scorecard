@@ -468,7 +468,7 @@
     ],
     "status": "concept_mismatch",
     "explains_gap": false,
-    "cause": "The dashboard is £2.33 billion above Energy UK and £2.13 billion above Nesta. Both put the typical saving at £43, £87 below the £130 UK average. The main reason is the £120 starting assumption, £77 above the typical saving. The dashboard turns it into a percentage cut to each electricity bill in Great Britain. Its UK mean includes higher users and zeros in Northern Ireland. Energy UK prices the levies for 2026-27. Nesta prices them per year and does not document a demand adjustment. Neither gives the same 2027-28 estimate.",
+    "cause": "The dashboard is £2.33 billion above Energy UK and £2.13 billion above Nesta. Both put the typical saving at £43, £87 below the £130 UK average. The main reason is the £120 starting assumption, £77 above the typical saving. The dashboard turns it into a percentage cut to each electricity bill in Great Britain. Its UK mean includes higher users and zeros in Northern Ireland. Energy UK prices the levies for 2026-27. Nesta prices them per year on the projected January 2027 cap and does not document a demand adjustment. Neither gives the same 2027-28 estimate.",
     "basis": [
       {
         "kind": "document",

@@ -92,6 +92,8 @@ Some figures are only described here:
 
 - Nesta's older versions of its own estimates: £42 for the two levies in July 2026 (now £43) and
   about £1.4bn for a year at zero VAT in 2025, as Energy UK quotes it (now £1.5bn).
+- The Electricity Bills Taskforce's £10bn a year in September 2026 for taking the levies off
+  household and business bills. Its October report gives £8bn to £10bn, which is recorded.
 - UKMOD's £820m for the VAT cut in 2026-27, and the Treasury's £755m. The dashboard has that cut in
   its baseline.
 
@@ -106,9 +108,9 @@ beside the dashboard's £49 for the same reason. None is formally compared.
 puts the same two levies at c. £1.5bn a year and £53 a household, at 2026 rates. Neither pair is
 formally compared: CBP prices another year, and it averages over Great Britain households where
 the dashboard averages over all UK households. The dashboard's £130 is also about three times RF's
-£42 for the same two levies. Later figures agree with CBP and RF: Energy UK puts the two levies at £1.5bn and £43,
-Nesta at £1.7bn and £43, and Green Alliance at £41 for a home with a gas boiler. Green Alliance's
-£2.5bn includes firms.
+£42 for the same two levies. Other producers agree with CBP and RF: Energy UK put the two levies
+at £1.5bn and £43 in March, Nesta at £1.7bn and £43 in October and November, and Green Alliance
+at £41 for a home with a gas boiler in December. Green Alliance's £2.5bn includes firms.
 
 - The option does not price its two levies. It applies a press-reported £120 typical-bill
   saving (a fixed £120 in the dashboard's code) as a 12.6% cut to every electricity bill.
@@ -166,7 +168,9 @@ therefore read slightly low.
 
 Each claim carries its source's own period: the year it covers, else the year of its prices or
 rates, else the year it was published. Most levy figures are per year at 2026 rates, so they are
-dated 2026 and sit beside the dashboard's 2027-28 figures. The three-month VAT extension, April to
+dated 2026 and sit beside the dashboard's 2027-28 figures. Nesta's and Green Alliance's use January
+2027 bills, so they are dated 2027. A figure whose source names neither a year nor a price level,
+such as RF's £42, takes the year it was published. The three-month VAT extension, April to
 June 2027, falls in 2027-28. The figures for the VAT cut in force this winter, and for support in
 2026-27, keep their own dates.
 

@@ -697,6 +697,21 @@ def test_changes_in_poverty_rates_share_one_unit(deployed_analysis_rows):
     assert units == {"percentage_points"}
 
 
+def test_supplemental_poverty_changes_are_in_points(deployed_analysis_rows):
+    changes = {
+        row["conditions"]["analysis_claim"]: row
+        for row in deployed_analysis_rows
+        if row["conditions"]["analysis"] == "us/2025-supplemental-poverty-measure"
+        and row["metric"] == "poverty_rate_change"
+    }
+    assert len(changes) == 12
+    assert {row["unit_concept"] for row in changes.values()} == {"percentage_points"}
+    everyone = changes["census_wp22_cpiu_change_from_2024_all"]
+    assert everyone["external_value"] == -0.7
+    assert everyone["latest"]["unit_concept"] == "percentage_points"
+    assert everyone["latest"]["value"] == pytest.approx(-0.6911, abs=5e-5)
+
+
 @pytest.mark.parametrize(
     ("claim", "estimate", "gap"),
     [
