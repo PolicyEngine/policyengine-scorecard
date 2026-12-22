@@ -175,6 +175,7 @@ _RELEASE_TOKEN = (
     "microcosm_be_v02",
     "microcosm_be_v05h",
     "parameter-tree",
+    "stated-households",
 )
 
 

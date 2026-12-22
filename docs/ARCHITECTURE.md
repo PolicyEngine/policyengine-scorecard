@@ -255,6 +255,13 @@ Operating rules for the agent stage:
   `tf`). Tests check the reforms encode Table 4; the run checks PE's 2026
   current law against the page and records PE's 2027 and 2036 values beside
   Table 4's reference column.
+- **US student loan payments** ([lane documentation](../sources/student-debt-payments/README.md)):
+  printed monthly bills for stated households. The adapter joins case facts
+  to publication and rule references. `pipeline/compute_student_debt_payments.py`
+  runs household simulations with source-year poverty guidelines.
+  `scorecard_db/ingest_student_debt_payments.py` compares at the printed
+  precision, attaches diagnoses and stages held-out claims. Population
+  figures remain in the lane's documentation as `not_computed`.
 - **ASPE Welfare Indicators, Indicator 4** (`sources/aspe-welfare-indicators/`,
   lane `aspe-welfare-indicators`): TANF families and SSI adult units
   (TRIM3) and SNAP households (FNS series), participation among the

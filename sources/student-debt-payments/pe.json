@@ -1,0 +1,2122 @@
+{
+ "computed_at": "2026-12-22T17:57:12.607289+00:00",
+ "versions": {
+  "policyengine-us": "2.201.4",
+  "policyengine-core": "3.40.0",
+  "numpy": "2.5.4"
+ },
+ "variables": {
+  "RAP": "repayment_assistance_plan_payment",
+  "IBR10": "income_based_repayment_payment",
+  "IBR15": "income_based_repayment_payment",
+  "SAVE": "save_plan_payment",
+  "Standard": "standard_repayment_payment",
+  "Parent PLUS": "parent_plus_standard_repayment_payment",
+  "Tiered Parent PLUS": "tiered_standard_repayment_payment"
+ },
+ "cases": {
+  "RF-001": {
+   "inputs_sha256": "3f308fb65200a6c33b4c735195064764c0c0e03107466cb6807d5091b880543d",
+   "payments": [
+    0.0
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "RF-002": {
+   "inputs_sha256": "11feade1bf4637f8e3550df1ad8a7c36b9b563b2fa140cafa279c99636417559",
+   "payments": [
+    10.0
+   ]
+  },
+  "RF-003": {
+   "inputs_sha256": "8fa55d7babe7c120b80c5cc320334a9d714ad812ee2bf9946185adebcca941b1",
+   "payments": [
+    0.0
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "RF-004": {
+   "inputs_sha256": "28fc3bddc5da05f6b16f3df03bea66acf553cd76a7ecdd62752a99251c4e3934",
+   "payments": [
+    12.5
+   ]
+  },
+  "RF-005": {
+   "inputs_sha256": "39dddfd22f229ae1a2aba11e15ea428394cc74f71478ba8e8c9cae5171a8f504",
+   "payments": [
+    20.079999923706055
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "RF-006": {
+   "inputs_sha256": "3ad33e524d9be3586197226a65a691ae419afc503dc346d865be7b208d9cb04b",
+   "payments": [
+    41.66666793823242
+   ]
+  },
+  "RF-007": {
+   "inputs_sha256": "2f31ff0ada7a82b1d046b3bf1a7ba68077c1ede96d343903d2f56d21db0f64ff",
+   "payments": [
+    103.41999816894531
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "RF-008": {
+   "inputs_sha256": "7ab0d2834daf34f6ada7bbb299ed5088634b10ab8975b036e321e20cc2233cea",
+   "payments": [
+    87.5
+   ]
+  },
+  "RF-009": {
+   "inputs_sha256": "234792daef28bcf8f0df421c298d2dcf4708c54b2e0edeba4b18fd9133495395",
+   "payments": [
+    186.75
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "RF-010": {
+   "inputs_sha256": "6fc98e1e5619e887090f0ffe46d08b05ac99fcbfde70b5dce0e6c2a12fb28978",
+   "payments": [
+    150.0
+   ]
+  },
+  "RF-011": {
+   "inputs_sha256": "de1f6f45a62fb5cbfaf75a4cfc7b4239d22fb7d73f4e69505acca871a74e8e29",
+   "payments": [
+    270.0799865722656
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "RF-012": {
+   "inputs_sha256": "18b12b809665d39e689627dad179ba2fb07fcafe5d76642143b47bb87c2109ef",
+   "payments": [
+    229.1666717529297
+   ]
+  },
+  "RF-013": {
+   "inputs_sha256": "972a7ff93ceffc682d287b73b8b8e76e9c73cb07f55464599ce9392817000290",
+   "payments": [
+    353.4200134277344
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "RF-014": {
+   "inputs_sha256": "477f056c259ab047493213902e87e8489e282b669552efb8f4f5b9492f61a7a4",
+   "payments": [
+    325.0
+   ]
+  },
+  "RF-015": {
+   "inputs_sha256": "9af89bb3d26508306e5fe7ba2a742e11322efd0976fe7a9a4b2f6bb02ca3a6f6",
+   "payments": [
+    436.75
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "RF-016": {
+   "inputs_sha256": "ae1e0527ba8367bdc1e6edba7c34da7278f78bc89c5f9bb0e5f696b4ca98cbdc",
+   "payments": [
+    437.5
+   ]
+  },
+  "RF-017": {
+   "inputs_sha256": "e2761d263a5ffd714aeb73b06ccaf818dc8c89969e8b42737f5a4cf77a9d0d38",
+   "payments": [
+    520.0800170898438
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "RF-018": {
+   "inputs_sha256": "1333e2834a84a157893d1c63fde89bd8a863f476628972c9027e38c5f099d43b",
+   "payments": [
+    566.6666870117188
+   ]
+  },
+  "RF-019": {
+   "inputs_sha256": "b2102dce19553b1069d2ecb11d3832e7186abb74fa8304a384da9b3be6ee7f64",
+   "payments": [
+    603.4199829101562
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "RF-020": {
+   "inputs_sha256": "bb933049b231e4b0c5e9fb1196907688c8afd37827cc61514fd769ab18ddc355",
+   "payments": [
+    712.5
+   ]
+  },
+  "RF-021": {
+   "inputs_sha256": "b005a9d0cdee4e57ff239aaf1567ceca736e27c869a9be0fc023d677d499e3d4",
+   "payments": [
+    686.75
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "RF-022": {
+   "inputs_sha256": "6c59a6b2bc71b7c1ae6fc8b16e25c8f581586ff451fb0896b65b48ee80932a70",
+   "payments": [
+    875.0
+   ]
+  },
+  "RF-023": {
+   "inputs_sha256": "19ccf94363406e1f01d8ee7c7a867e80aa0ee9864e206672d66c63528fe58d21",
+   "payments": [
+    114.58333587646484,
+    114.58333587646484
+   ]
+  },
+  "RF-024": {
+   "inputs_sha256": "78f76ad767b081beb9cd8b54296d22faab390f59ace9407d8459cdca071922da",
+   "payments": [
+    45.83333206176758
+   ]
+  },
+  "RF-025": {
+   "inputs_sha256": "5f3a1fcd910856b79475f655f2576d4201790171ca9b425459cb11e46ee270d5",
+   "payments": [
+    45.83333206176758,
+    45.83333206176758
+   ]
+  },
+  "ERIC-001": {
+   "inputs_sha256": "6fc98e1e5619e887090f0ffe46d08b05ac99fcbfde70b5dce0e6c2a12fb28978",
+   "payments": [
+    150.0
+   ]
+  },
+  "ERIC-002": {
+   "inputs_sha256": "64ab72fc707d32ca18830c85cd0ccbbabcc66e86c59cbde0ec8fe42a9f854a02",
+   "payments": [
+    0.0
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-003": {
+   "inputs_sha256": "417bafba8760b1468e7e99105d0c2fd64f67502123f50ef6f7ee8b502a89de4b",
+   "payments": [
+    0.0
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-004": {
+   "inputs_sha256": "cf508c3022073d0214f935f00a277c1de6c789d0ef45b82b2d6df7c6e8c7df19",
+   "payments": [
+    16.66666603088379
+   ]
+  },
+  "ERIC-005": {
+   "inputs_sha256": "fba7c70bc586ec3b31c66abd1eadd3703f5b22247f18f366adb8949a5f0aca7e",
+   "payments": [
+    331.55999755859375
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-006": {
+   "inputs_sha256": "f9b88fafad61cbd370597549eb4234d857d012aae752b22f0217cfe90453d791",
+   "payments": [
+    221.0399932861328
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-007": {
+   "inputs_sha256": "26988c3efdf316da22841419d36a6f2b1b782fe79d9795d45fa0b723d924ac4e",
+   "payments": [
+    166.6666717529297
+   ]
+  },
+  "ERIC-008": {
+   "inputs_sha256": "bff0b536447c44f43c2637f91c8a51b111e6b533ee67aa85404a104d338c1c45",
+   "payments": [
+    706.5599975585938
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-009": {
+   "inputs_sha256": "cd4bc95f1516b7109d7057a1a14badfbc1a1a69c9795da5fe15722c54740c3a2",
+   "payments": [
+    471.0400085449219
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-010": {
+   "inputs_sha256": "41c8939fea5bd46b323ba3b7b257b43f893db20d6e2caa2ef61e5beeebd846f7",
+   "payments": [
+    466.6666564941406
+   ]
+  },
+  "ERIC-011": {
+   "inputs_sha256": "4a8b7ba507a7927ce6928483bd793f470cddd33d369eb453e0a23285c2b6df0c",
+   "payments": [
+    1081.56005859375
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-012": {
+   "inputs_sha256": "aef68ce702061e240477222497f726e1315c659b111aa94e47cda5a992288275",
+   "payments": [
+    721.0399780273438
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-013": {
+   "inputs_sha256": "8652b688bf54580acd43b5ca5a05b3857b3a95ab2a04e2a5ed59518e711293b7",
+   "payments": [
+    916.6666870117188
+   ]
+  },
+  "ERIC-014": {
+   "inputs_sha256": "f452e13b739b5521cd12648534380327e8d50613d65515db32d943889cff6069",
+   "payments": [
+    0.0
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-015": {
+   "inputs_sha256": "bc4fbbf2814e1b61a0b4febc7be31e9ae3030f033391b7efd12e222dc1b70462",
+   "payments": [
+    0.0
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-016": {
+   "inputs_sha256": "b64a51352d80fddc01b3d7ab87559c8380c53fdc7ece2ae111fc3421a76ecd6a",
+   "payments": [
+    10.0
+   ]
+  },
+  "ERIC-017": {
+   "inputs_sha256": "c2634e7fffe7a7a2e34bab3b7bb9bebea72487bf42fd283d3ca9cd442a804240",
+   "payments": [
+    228.44000244140625
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-018": {
+   "inputs_sha256": "ea42b9c27306e9803c5501369084c01713bac59a05b8c9175251049aacb7bab5",
+   "payments": [
+    152.2899932861328
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-019": {
+   "inputs_sha256": "4c7a37786815a82493994ae69386c2b4756ca7e33c18b5bda84ec4a52ee1cd01",
+   "payments": [
+    116.66667175292969
+   ]
+  },
+  "ERIC-020": {
+   "inputs_sha256": "9ecd95595c5dd03b4ba2230351185dc4e94e7626a9ea60fc009fc1e57c6ec640",
+   "payments": [
+    603.4400024414062
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-021": {
+   "inputs_sha256": "6d1e51be7559fe182b332d0c6ab1baec2ffdac267bc9228fc210c8a49fc43eaf",
+   "payments": [
+    402.2900085449219
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-022": {
+   "inputs_sha256": "c30955d0f1abe7dd8888b6f9a0bf1bb463c60caccc9820394a7085a357f3f004",
+   "payments": [
+    416.6666564941406
+   ]
+  },
+  "ERIC-023": {
+   "inputs_sha256": "8cd69b04ca4d8fb76481f83d7b20691fb1a90e747fe5320a8451cd9f836f2bf2",
+   "payments": [
+    978.4400024414062
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-024": {
+   "inputs_sha256": "48292b3ee43e7829d68ba6ce20886924919d12a869439f5417c25d1a45bc96b9",
+   "payments": [
+    652.2899780273438
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-025": {
+   "inputs_sha256": "4ec57fa1db5b474acdc597b3bb8a92d562f2e9433a9a085c48f773bdc1238e33",
+   "payments": [
+    866.6666870117188
+   ]
+  },
+  "ERIC-026": {
+   "inputs_sha256": "4c9fe4d1161f542cc28079bf91f596db2f09ceeeb16ca4defd05f2a4af554078",
+   "payments": [
+    228.44000244140625
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-027": {
+   "inputs_sha256": "9d2f4548e7df0d90deae8724a89a4e03a092c10859e6148856b42e1bb0c3020d",
+   "payments": [
+    152.2899932861328
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-028": {
+   "inputs_sha256": "bbaaa7d1d6d90c55cfafc97bd600dd81c4e736dcdcfb0ffd69656e1ad2991ea9",
+   "payments": [
+    166.6666717529297
+   ]
+  },
+  "ERIC-029": {
+   "inputs_sha256": "469b4a2505a7dce64c1db27346ae172bd25fd0d1256a313970df6a4cb6474196",
+   "payments": [
+    853.4400024414062
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-030": {
+   "inputs_sha256": "6a387ed83c9cf6beba57670d3d0392003c446617953dd1fe0302de3e2e370716",
+   "payments": [
+    568.9600219726562
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-031": {
+   "inputs_sha256": "596ba93e54340c73deec2529b54bad922858a95df2086bfceb5ee86cc40f9379",
+   "payments": [
+    750.0
+   ]
+  },
+  "ERIC-032": {
+   "inputs_sha256": "1c51a65380548d45b82d25f285e8a7ca04ca2bc8718299b81997d341134989b4",
+   "payments": [
+    1478.43994140625
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-033": {
+   "inputs_sha256": "3cd71e4970aa1785225f3253b167e27b1161b166d60453a18b190d90dd17b174",
+   "payments": [
+    985.6199951171875
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-034": {
+   "inputs_sha256": "c281d5c20a15d5611dad2205b59ed4dfb94e5a0f7c4b4ffe13569950a4f001c3",
+   "payments": [
+    1250.0
+   ]
+  },
+  "ERIC-035": {
+   "inputs_sha256": "f0b268c3ce39a48ff5b42c4f70e7e96cd47d9b2f8ac3c6a94774a0811b4c17a4",
+   "payments": [
+    2103.43994140625
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-036": {
+   "inputs_sha256": "4dbb45af15e9f2367b18b6188b2f099f39304710f2fe260c784e155b474d5130",
+   "payments": [
+    1402.2900390625
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-037": {
+   "inputs_sha256": "420fa4f14893c13cfff1a99664918d0ba08d9bcb38e4f675122ec9222b2f21b2",
+   "payments": [
+    1666.6666259765625
+   ]
+  },
+  "ERIC-038": {
+   "inputs_sha256": "b94aec464abff9aa75c4f7fe81af1262807950cb35a342d6dc818d6757e1c80d",
+   "payments": [
+    125.30999755859375
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-039": {
+   "inputs_sha256": "ca018f8eb411f1649fb9c47969d92b009a5b81090e30d48695e4c7786561d807",
+   "payments": [
+    83.54000091552734
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-040": {
+   "inputs_sha256": "37e844061f4f338217b114be10a2a56611bcfd5c355a243fa67f6691397ce38d",
+   "payments": [
+    116.66667175292969
+   ]
+  },
+  "ERIC-041": {
+   "inputs_sha256": "5e70464f39ab532a3932101f55c3a4a95677c47abdaca1687767032ede5dc253",
+   "payments": [
+    750.3099975585938
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-042": {
+   "inputs_sha256": "0468ba295d6550fb0471329bcc19d67a8792ae52ec372f0e41a48af27fde88ce",
+   "payments": [
+    500.2099914550781
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-043": {
+   "inputs_sha256": "404f22f7b21e5ee0d1df33923a254fc5aaf21f8e9d5ffaf7447618eb3063ff7c",
+   "payments": [
+    700.0
+   ]
+  },
+  "ERIC-044": {
+   "inputs_sha256": "3446a816f30f6799a62355d25299b26aa20fe7e07664473776c7dda1385d96b1",
+   "payments": [
+    1375.31005859375
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-045": {
+   "inputs_sha256": "ce95bdbdc8d0ad5fdc118535026db6f04419306e392aa97660c52a367223ae7e",
+   "payments": [
+    916.8800048828125
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-046": {
+   "inputs_sha256": "186ec1dcf494f82e352fd8c3d8e25bb97bcde373cb136808d2491acfb851d22d",
+   "payments": [
+    1200.0
+   ]
+  },
+  "ERIC-047": {
+   "inputs_sha256": "3a1d2d4cd055a27fe15b8398af3c56195ee1ac4270fe81b3220d7eff98f850a4",
+   "payments": [
+    2000.31005859375
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-048": {
+   "inputs_sha256": "9c1bb2b8b5ff85b424080b7c188e143977631c5bccaf2cee8019cdefd7be5208",
+   "payments": [
+    1333.5400390625
+   ],
+   "standard_cap": 2500.000244140625
+  },
+  "ERIC-049": {
+   "inputs_sha256": "63e4e952c44d85978f11436c967042ef02a8214cca03038e1760311b969e53cb",
+   "payments": [
+    1616.6666259765625
+   ]
+  },
+  "EDSLIDES-001": {
+   "inputs_sha256": "043b8786ce422064496b83c1fe032a27e9e9e43ab6d8578d26b5edd7ce88f192",
+   "payments": [
+    10.0
+   ]
+  },
+  "EDSLIDES-002": {
+   "inputs_sha256": "cf508c3022073d0214f935f00a277c1de6c789d0ef45b82b2d6df7c6e8c7df19",
+   "payments": [
+    16.66666603088379
+   ]
+  },
+  "EDSLIDES-003": {
+   "inputs_sha256": "39d42cc7164440c1847b749efed9ba7a8bdf28e39815476c192b9873056b087a",
+   "payments": [
+    33.334999084472656
+   ]
+  },
+  "EDSLIDES-004": {
+   "inputs_sha256": "f3bf8793674be36336b5f3232ff3c00747e9072679997fa5bb48972a52c161b9",
+   "payments": [
+    50.0
+   ]
+  },
+  "EDSLIDES-005": {
+   "inputs_sha256": "02b2c85560daf6ad65255f91115dec07e1dae85de8caa8c16a0ed22746721074",
+   "payments": [
+    75.00250244140625
+   ]
+  },
+  "EDSLIDES-006": {
+   "inputs_sha256": "ae16a05b054e2ec054e73cc7ac97130009b481f0fdb8afddae3023f90d3004ef",
+   "payments": [
+    100.0
+   ]
+  },
+  "EDSLIDES-007": {
+   "inputs_sha256": "4f99610b1f552f8cd72352a000c0445ea617e329accf0d0f09dc6a7cbe4aa448",
+   "payments": [
+    133.336669921875
+   ]
+  },
+  "EDSLIDES-008": {
+   "inputs_sha256": "26988c3efdf316da22841419d36a6f2b1b782fe79d9795d45fa0b723d924ac4e",
+   "payments": [
+    166.6666717529297
+   ]
+  },
+  "EDSLIDES-009": {
+   "inputs_sha256": "66f6ddddf856f7d85affe75195635832dfdbf8440ce4b909591575c6f3423913",
+   "payments": [
+    208.33750915527344
+   ]
+  },
+  "EDSLIDES-010": {
+   "inputs_sha256": "53ef6c13cafcaa79500e284c6d726e433f0c66e1421afffc477102a7ee79d02b",
+   "payments": [
+    250.0
+   ]
+  },
+  "EDSLIDES-011": {
+   "inputs_sha256": "14420a0e530fe39e13a9245257e5b7cce01506d095c8bfec9e911391331a20a5",
+   "payments": [
+    300.0050048828125
+   ]
+  },
+  "EDSLIDES-012": {
+   "inputs_sha256": "e52dfb27140c54eb794e8a98e11eaf5713aade0d2955f68464f7b769f1f90e70",
+   "payments": [
+    350.0
+   ]
+  },
+  "EDSLIDES-013": {
+   "inputs_sha256": "08d90814876c53ee886970a48c65e4e6e9716a4bb163691639930180c2b37119",
+   "payments": [
+    408.3391418457031
+   ]
+  },
+  "EDSLIDES-014": {
+   "inputs_sha256": "41c8939fea5bd46b323ba3b7b257b43f893db20d6e2caa2ef61e5beeebd846f7",
+   "payments": [
+    466.6666564941406
+   ]
+  },
+  "EDSLIDES-015": {
+   "inputs_sha256": "e0e6a347b45c8a1d5e8fdf1ba1717abda2e36d5a946220194c1a72f6f2535427",
+   "payments": [
+    533.3400268554688
+   ]
+  },
+  "EDSLIDES-016": {
+   "inputs_sha256": "2b64dd0b1c559e86c29aa033e4a3f636a898d2e8bad85c93b4b1b9e6c6446555",
+   "payments": [
+    600.0
+   ]
+  },
+  "EDSLIDES-017": {
+   "inputs_sha256": "2596b7536c5a0815f28a518356701710ce627b5dad0c69e58db20e50edee8d9f",
+   "payments": [
+    675.0075073242188
+   ]
+  },
+  "EDSLIDES-018": {
+   "inputs_sha256": "efef55afa51e1933f60fff25998f378747b1502fa0ac90a4c99a539d582b27b6",
+   "payments": [
+    750.0
+   ]
+  },
+  "EDSLIDES-019": {
+   "inputs_sha256": "337d8598ba0ecc6d1f19f556460cdd61d6190653bf773f306aa25d42507081f4",
+   "payments": [
+    10.0
+   ]
+  },
+  "EDSLIDES-020": {
+   "inputs_sha256": "bb933049b231e4b0c5e9fb1196907688c8afd37827cc61514fd769ab18ddc355",
+   "payments": [
+    712.5
+   ]
+  },
+  "EDSLIDES-021": {
+   "inputs_sha256": "ad2e5be607eee0b74244747eb9ed16664a2748b6cfaaa191a4d88d35f0d4ea32",
+   "payments": [
+    225.0
+   ]
+  },
+  "EDSLIDES-022": {
+   "inputs_sha256": "7489ed59b9be209305908a3535eb2f3fa3211e90de6e96c4ba1deaee6f315d5a",
+   "payments": [
+    10.0
+   ]
+  },
+  "MARRIED-003": {
+   "inputs_sha256": "29e53f4d8d3f7d39d1b84d92e1727f67c285c90892ed7b93d273d4bdcf4d0399",
+   "payments": [
+    562.8300170898438
+   ],
+   "standard_cap": 833.3333740234375
+  },
+  "MARRIED-004": {
+   "inputs_sha256": "38a3cea8d54b37c3ffb653ab3b8c3226f5c75805593a869845bb76f10a0de51f",
+   "payments": [
+    300.5
+   ],
+   "standard_cap": 500.0000305175781
+  },
+  "CA5-001": {
+   "inputs_sha256": "5b3f45c0e259a540411736cad01c1e79e7099069cb720a6d9dcdd3125164ff85",
+   "payments": [
+    0.0
+   ]
+  },
+  "CA5-002": {
+   "inputs_sha256": "2b744bde52c968c2ac1452d55cb7cec0c0110806b1b65626e43dc193fda606e9",
+   "payments": [
+    10.0
+   ]
+  },
+  "CA5-003": {
+   "inputs_sha256": "226b148083abbaeaed36c2e66934004368f0da6a20797b33a4f9ff8a3167ebba",
+   "payments": [
+    0.0
+   ]
+  },
+  "CA5-004": {
+   "inputs_sha256": "11feade1bf4637f8e3550df1ad8a7c36b9b563b2fa140cafa279c99636417559",
+   "payments": [
+    10.0
+   ]
+  },
+  "CA5-005": {
+   "inputs_sha256": "12679aa827801a11eab65316343468f1e7b864605c5049cc27973eeb4e0af52a",
+   "payments": [
+    0.0
+   ]
+  },
+  "CA5-006": {
+   "inputs_sha256": "337d8598ba0ecc6d1f19f556460cdd61d6190653bf773f306aa25d42507081f4",
+   "payments": [
+    10.0
+   ]
+  },
+  "CA5-007": {
+   "inputs_sha256": "21e8aee17842aed952826ac7ce354a15185fcb460218146814e786a711be9276",
+   "payments": [
+    0.0
+   ]
+  },
+  "CA5-008": {
+   "inputs_sha256": "043b8786ce422064496b83c1fe032a27e9e9e43ab6d8578d26b5edd7ce88f192",
+   "payments": [
+    10.0
+   ]
+  },
+  "CA5-009": {
+   "inputs_sha256": "839bd2b01ffa590f52eb8c8572a32766bd5858a19613f7a7382866fde1e83b2c",
+   "payments": [
+    0.0
+   ]
+  },
+  "CA5-010": {
+   "inputs_sha256": "4cef0257f237349e649bb10ae98f597bcaf6a319f0c3c0c5e7a4d1bad5a2041a",
+   "payments": [
+    10.0
+   ]
+  },
+  "CA5-011": {
+   "inputs_sha256": "1758befab801b98b02014867e164282a0decb0a7bb60f213c82c54cbac05236d",
+   "payments": [
+    0.0
+   ]
+  },
+  "CA5-012": {
+   "inputs_sha256": "816f0f3812760093c343a127d571226d91c70de23f386776b39fc407c186eb1b",
+   "payments": [
+    10.0
+   ]
+  },
+  "CA5-013": {
+   "inputs_sha256": "09bd3715477f0047a753fba136657362b84e9d104a523e7d48e788d3427588e0",
+   "payments": [
+    0.0
+   ]
+  },
+  "CA5-014": {
+   "inputs_sha256": "cf508c3022073d0214f935f00a277c1de6c789d0ef45b82b2d6df7c6e8c7df19",
+   "payments": [
+    16.66666603088379
+   ]
+  },
+  "CA5-015": {
+   "inputs_sha256": "52c7b502b85835eb885a029995406e5713ae2cf55e3daae49ddcd6be3605cd5b",
+   "payments": [
+    0.0
+   ]
+  },
+  "CA5-016": {
+   "inputs_sha256": "39d42cc7164440c1847b749efed9ba7a8bdf28e39815476c192b9873056b087a",
+   "payments": [
+    33.334999084472656
+   ]
+  },
+  "CA5-017": {
+   "inputs_sha256": "e9974366baf2e968fb0787428e38c66c58b8ce5d9fa6a9a8c0c9c846eb9421b6",
+   "payments": [
+    0.0
+   ]
+  },
+  "CA5-018": {
+   "inputs_sha256": "f3bf8793674be36336b5f3232ff3c00747e9072679997fa5bb48972a52c161b9",
+   "payments": [
+    50.0
+   ]
+  },
+  "CA5-019": {
+   "inputs_sha256": "6b3a771f4e60cd9e676d523e42f919b063088a9f66ee6f87d2edca94ce15207d",
+   "payments": [
+    0.0
+   ]
+  },
+  "CA5-020": {
+   "inputs_sha256": "02b2c85560daf6ad65255f91115dec07e1dae85de8caa8c16a0ed22746721074",
+   "payments": [
+    75.00250244140625
+   ]
+  },
+  "CA5-021": {
+   "inputs_sha256": "09f5b69a1c9f28fd02059decf5189da17ef0554ba7835da78a63b78b227781a4",
+   "payments": [
+    0.0
+   ]
+  },
+  "CA5-022": {
+   "inputs_sha256": "7ab0d2834daf34f6ada7bbb299ed5088634b10ab8975b036e321e20cc2233cea",
+   "payments": [
+    87.5
+   ]
+  },
+  "CA5-023": {
+   "inputs_sha256": "95ca6f250f4e439647ee8338bc8e39c81f722501bbf6b97ba21c988415a759f0",
+   "payments": [
+    17.040000915527344
+   ]
+  },
+  "CA5-024": {
+   "inputs_sha256": "ae16a05b054e2ec054e73cc7ac97130009b481f0fdb8afddae3023f90d3004ef",
+   "payments": [
+    100.0
+   ]
+  },
+  "CA5-025": {
+   "inputs_sha256": "754c332d88059c4d36240930a16c0bb0ce0ba417f086dfc8597c79cc78303a2c",
+   "payments": [
+    17.049999237060547
+   ]
+  },
+  "CA5-026": {
+   "inputs_sha256": "4f99610b1f552f8cd72352a000c0445ea617e329accf0d0f09dc6a7cbe4aa448",
+   "payments": [
+    133.336669921875
+   ]
+  },
+  "CA5-027": {
+   "inputs_sha256": "cc5dcedbd74a11751b661c94a094f854d801b95505cf990e2caedf4cb6f8c234",
+   "payments": [
+    58.709999084472656
+   ]
+  },
+  "CA5-028": {
+   "inputs_sha256": "26988c3efdf316da22841419d36a6f2b1b782fe79d9795d45fa0b723d924ac4e",
+   "payments": [
+    166.6666717529297
+   ]
+  },
+  "CA5-029": {
+   "inputs_sha256": "9a4d49caa58b2a97305a8df266a7e820dc33f9dd8f75e2925b9db980f98f6ce5",
+   "payments": [
+    58.709999084472656
+   ]
+  },
+  "CA5-030": {
+   "inputs_sha256": "66f6ddddf856f7d85affe75195635832dfdbf8440ce4b909591575c6f3423913",
+   "payments": [
+    208.33750915527344
+   ]
+  },
+  "CA5-031": {
+   "inputs_sha256": "c989046e5f6c005e4a7fe19536ad29287cb275c97cd4b64af8c719ad687b06e5",
+   "payments": [
+    100.37999725341797
+   ]
+  },
+  "CA5-032": {
+   "inputs_sha256": "53ef6c13cafcaa79500e284c6d726e433f0c66e1421afffc477102a7ee79d02b",
+   "payments": [
+    250.0
+   ]
+  },
+  "CA5-033": {
+   "inputs_sha256": "193104e8f5a7e196447f644cc3241cb0972e7366849965df7ccf6929d6c73aa1",
+   "payments": [
+    100.37999725341797
+   ]
+  },
+  "CA5-034": {
+   "inputs_sha256": "14420a0e530fe39e13a9245257e5b7cce01506d095c8bfec9e911391331a20a5",
+   "payments": [
+    300.0050048828125
+   ]
+  },
+  "CA5-035": {
+   "inputs_sha256": "04a1c95fb74cf3b06b116bee5227533071326feefef6d8f920bc202c4ed45e4c",
+   "payments": [
+    142.0399932861328
+   ]
+  },
+  "CA5-036": {
+   "inputs_sha256": "e52dfb27140c54eb794e8a98e11eaf5713aade0d2955f68464f7b769f1f90e70",
+   "payments": [
+    350.0
+   ]
+  },
+  "CA5-037": {
+   "inputs_sha256": "ea9c56ae1639e3b3bd39cd2d22ee5802751812d31a621bcb7f095df526505b5c",
+   "payments": [
+    142.0500030517578
+   ]
+  },
+  "CA5-038": {
+   "inputs_sha256": "08d90814876c53ee886970a48c65e4e6e9716a4bb163691639930180c2b37119",
+   "payments": [
+    408.3391418457031
+   ]
+  },
+  "CA5-039": {
+   "inputs_sha256": "b64e0940203c9437544f23cdbacd6c95a78ae59f704387592bf949719806bf4d",
+   "payments": [
+    183.7100067138672
+   ]
+  },
+  "CA5-040": {
+   "inputs_sha256": "41c8939fea5bd46b323ba3b7b257b43f893db20d6e2caa2ef61e5beeebd846f7",
+   "payments": [
+    466.6666564941406
+   ]
+  },
+  "CA5-041": {
+   "inputs_sha256": "ed0c8cb95885ccf3ef0c78a9a53f36985e994961f79f5a07be6215371c2cc1ce",
+   "payments": [
+    183.7100067138672
+   ]
+  },
+  "CA5-042": {
+   "inputs_sha256": "e0e6a347b45c8a1d5e8fdf1ba1717abda2e36d5a946220194c1a72f6f2535427",
+   "payments": [
+    533.3400268554688
+   ]
+  },
+  "CA5-043": {
+   "inputs_sha256": "aa0ab242a77a5623f07528db95cf6d6867c995527628416247586e861042aa64",
+   "payments": [
+    225.3800048828125
+   ]
+  },
+  "CA5-044": {
+   "inputs_sha256": "2b64dd0b1c559e86c29aa033e4a3f636a898d2e8bad85c93b4b1b9e6c6446555",
+   "payments": [
+    600.0
+   ]
+  },
+  "CA5-045": {
+   "inputs_sha256": "0b7a3bbc254af07e06c196b4cc0d3fa9213c7a2775cec0666d62c6d7d54abc34",
+   "payments": [
+    225.3800048828125
+   ]
+  },
+  "CA5-046": {
+   "inputs_sha256": "2596b7536c5a0815f28a518356701710ce627b5dad0c69e58db20e50edee8d9f",
+   "payments": [
+    675.0075073242188
+   ]
+  },
+  "CA5-047": {
+   "inputs_sha256": "2e4c33fbf5d97b5f9580e9a830ec69058c879d2a29cf43672f79ed319cfbbe44",
+   "payments": [
+    267.0400085449219
+   ]
+  },
+  "CA5-048": {
+   "inputs_sha256": "efef55afa51e1933f60fff25998f378747b1502fa0ac90a4c99a539d582b27b6",
+   "payments": [
+    750.0
+   ]
+  },
+  "CA5-049": {
+   "inputs_sha256": "188c132d3d19af10463972e6977bd22899eec633d916937a1ba7c4adf4342185",
+   "payments": [
+    267.04998779296875
+   ]
+  },
+  "CA5-050": {
+   "inputs_sha256": "85a3eac196b45bd21049f1a5f24227d6f06f5b6b850eb523512d18b7a99b1997",
+   "payments": [
+    833.3416137695312
+   ]
+  },
+  "CA5-051": {
+   "inputs_sha256": "bb02175779b07fcf41c18b0d9f7ece3afb95643c4bcf6559af4e0e40e7ded42b",
+   "payments": [
+    308.7099914550781
+   ]
+  },
+  "CA5-052": {
+   "inputs_sha256": "8652b688bf54580acd43b5ca5a05b3857b3a95ab2a04e2a5ed59518e711293b7",
+   "payments": [
+    916.6666870117188
+   ]
+  },
+  "CA5-053": {
+   "inputs_sha256": "6fe85f5ffc3bd985f60ad39a335de8d682e7f17d3b07c5236cf068cf16703c95",
+   "payments": [
+    308.7099914550781
+   ]
+  },
+  "CA5-054": {
+   "inputs_sha256": "a93b4ae89a465aab44a6d076d9acd42823206f660215583bb69c442f0b636139",
+   "payments": [
+    916.6749877929688
+   ]
+  },
+  "CA5-055": {
+   "inputs_sha256": "649d4db6837880f6ef9d0b6a94534bd86e6f9adbd0f87082c938d3a0c778b666",
+   "payments": [
+    350.3800048828125
+   ]
+  },
+  "CA5-056": {
+   "inputs_sha256": "65aab57ca0f714a868d104e27e4fb71e977d738ffb71647895fe5a10f6739b49",
+   "payments": [
+    1000.0
+   ]
+  },
+  "CA5-057": {
+   "inputs_sha256": "e7d0c6f427b2ae9a6f8d6c6f70867fd081f56f7a04cf39d7de13f7cd9e8ebb7a",
+   "payments": [
+    350.3800048828125
+   ]
+  },
+  "CA5-058": {
+   "inputs_sha256": "7020f5c4128b29b396f0f3d6569cf1c7618c146f3b200696299aad7eac9e3365",
+   "payments": [
+    1000.00830078125
+   ]
+  },
+  "CA5-059": {
+   "inputs_sha256": "49527592fe9fdda305ec29d7d5657e58bb719f4b37b0b77c81af7c98e814033d",
+   "payments": [
+    392.0400085449219
+   ]
+  },
+  "CA5-060": {
+   "inputs_sha256": "f94ca2cd74619a82764ccfb4c44acee809ddb39ea92ed7c60845f5aab5611588",
+   "payments": [
+    1083.3333740234375
+   ]
+  },
+  "CAPO-002": {
+   "inputs_sha256": "7db545c54ce43b52180f1f737ec7894899e5fb0e64972362f9ec35c061909942",
+   "payments": [
+    69.1500015258789
+   ]
+  },
+  "CAPO-003": {
+   "inputs_sha256": "365c79ef66edb7294c3cb90ff029a1b1bb9468e66733d908ecd55914448a3ee4",
+   "payments": [
+    218.77500915527344
+   ]
+  },
+  "CAPO-005": {
+   "inputs_sha256": "90c864ce92ee5b3441cd7dbe6f5f0814caf667c7385c94db9694d3c51437fa0a",
+   "payments": [
+    136.27000427246094
+   ]
+  },
+  "CAPO-006": {
+   "inputs_sha256": "2473d993eac07fedc6b0710166b444a55474de3c17cc95fd60fa1dbd225c2cb1",
+   "payments": [
+    343.0749816894531
+   ]
+  },
+  "CAPO-008": {
+   "inputs_sha256": "99f411a42a7cc12a29b21f6be3ea8ee7f37f92f18455f2d7b65edbd5463ec36c",
+   "payments": [
+    37.880001068115234
+   ]
+  },
+  "CAPO-009": {
+   "inputs_sha256": "6fc98e1e5619e887090f0ffe46d08b05ac99fcbfde70b5dce0e6c2a12fb28978",
+   "payments": [
+    150.0
+   ]
+  },
+  "CAPO-010": {
+   "inputs_sha256": "cfc43d1dd7a941113340e5c1ef72c855823187754f64de30f58b2a7a4646f452",
+   "payments": [
+    162.8800048828125
+   ]
+  },
+  "CAPO-011": {
+   "inputs_sha256": "ae1e0527ba8367bdc1e6edba7c34da7278f78bc89c5f9bb0e5f696b4ca98cbdc",
+   "payments": [
+    437.5
+   ]
+  },
+  "RISEB-005": {
+   "inputs_sha256": "ae16a05b054e2ec054e73cc7ac97130009b481f0fdb8afddae3023f90d3004ef",
+   "payments": [
+    100.0
+   ]
+  },
+  "RISEB-010": {
+   "inputs_sha256": "1ed0ebe3d29a9470e55deb57886ed8f9c6b7a90a81422aae1f06a7c3438d3541",
+   "payments": [
+    900.0
+   ]
+  },
+  "RISEB-011": {
+   "inputs_sha256": "4f99610b1f552f8cd72352a000c0445ea617e329accf0d0f09dc6a7cbe4aa448",
+   "payments": [
+    133.336669921875
+   ]
+  },
+  "TCF26-001": {
+   "inputs_sha256": "a9a408217c708a8a7fa6fe540f91356ee2fd348b7fad867c7756135f197eb100",
+   "payments": [
+    58.709999084472656
+   ]
+  },
+  "TCF26-002": {
+   "inputs_sha256": "3d95664ac420ed0d979b00ad5de650f9a62702aa010f58819741152baf176c49",
+   "payments": [
+    166.6666717529297
+   ]
+  },
+  "TCF26-003": {
+   "inputs_sha256": "8f3dfa586f292989a09f3b8d8f60b1153af130349640f760e74d80dffbd61405",
+   "payments": [
+    217.1699981689453
+   ],
+   "standard_cap": 265.16107177734375
+  },
+  "TCF26-004": {
+   "inputs_sha256": "c8ec8c86d81281707e9bb7562ed78673a74fe87496a3318732676280fdc037c3",
+   "payments": [
+    10.0
+   ]
+  },
+  "TCF26-005": {
+   "inputs_sha256": "5996f85e64023f158232ae58446755df12babb52f818e1385d67890385fd2e76",
+   "payments": [
+    95.0
+   ]
+  },
+  "TCF26-006": {
+   "inputs_sha256": "7b69063d644826c76e30fddedc8a8973f3b19f33c26858624e4a23d730c5bdcb",
+   "payments": [
+    117.16999816894531
+   ],
+   "standard_cap": 254.55462646484375
+  },
+  "TCF26-007": {
+   "inputs_sha256": "3509abfe75b238225b249e2124e4c84a57f123116d787d2f4b9fbe82c44c688c",
+   "payments": [
+    63.790000915527344
+   ]
+  },
+  "TCF26-008": {
+   "inputs_sha256": "2b041c726b971bff8eaaa59dcad8a1eb411676b1abb2d1097bede1d29fdcad36",
+   "payments": [
+    270.0
+   ]
+  },
+  "TCF26-009": {
+   "inputs_sha256": "466b913827fbe82a2c9a2eda8ab4d4c9731433932578402c65b8ca41a8557606",
+   "payments": [
+    222.74000549316406
+   ],
+   "standard_cap": 222.73947143554688
+  },
+  "TCF26-010": {
+   "inputs_sha256": "5de1b3f4b15afcfc1a4f554627919c3e08d3a0741b8701f8ffb5fd56004ee67e",
+   "payments": [
+    617.4199829101562
+   ]
+  },
+  "TCF26-011": {
+   "inputs_sha256": "f9c0a0b5a0f12516f5f73e41af50216bb8ca722ef258b5db2c46926b7c73d6d6",
+   "payments": [
+    916.6666870117188
+   ]
+  },
+  "TCF26-012": {
+   "inputs_sha256": "040e259e8037e0aee420d514d39e7d83a7040fdc15a61433fceaca44829b7578",
+   "payments": [
+    534.0999755859375
+   ],
+   "standard_cap": 534.0955810546875
+  },
+  "SBPS-015": {
+   "inputs_sha256": "5cf5746647bdc84f18a106fbbe1f8514e20b0db81fa42fb2d1b8e8fd8a46cabc",
+   "payments": [
+    121.0
+   ]
+  },
+  "SBPS-016": {
+   "inputs_sha256": "4c1409a960b2af535f4aafa07c9fac2b177845d45d363fad616eb32c1986fd9e",
+   "payments": [
+    0.0
+   ]
+  },
+  "SBPS-019": {
+   "inputs_sha256": "25b7072eb08519488ac506d273e105009f1ce94e0c6aaa4e93ddf59398639ae9",
+   "payments": [
+    717.6000366210938
+   ]
+  },
+  "SBPS-021": {
+   "inputs_sha256": "53a04e6d9a1e9aa59fd7d2130e247610e5f0420b5a3840974932ce70ca06be35",
+   "payments": [
+    249.73362731933594
+   ]
+  },
+  "BRO26-001": {
+   "inputs_sha256": "e68cf35d5d6b0f6869c30e7cde68a15a685ae19cab9cc0ac3b2cb3556244061d",
+   "payments": [
+    381.3266906738281
+   ]
+  },
+  "AEI-001": {
+   "inputs_sha256": "e4753411ebe1e13c1ecc11bed6c49804397316cbdd839c80b082d3493399796f",
+   "payments": [
+    466.6666564941406
+   ]
+  },
+  "AEI-002": {
+   "inputs_sha256": "27ca11ba05e12cdc9040b2d51a3aae01389947888a70bfdc75f8b088ccf0978a",
+   "payments": [
+    186.61000061035156
+   ]
+  },
+  "AEI-003": {
+   "inputs_sha256": "56ab81bc05de1997732bf723d7017320f2e1e3c3d89590135d625733fbcea047",
+   "payments": [
+    150.0
+   ]
+  },
+  "AEI-004": {
+   "inputs_sha256": "4298282873b7b13c027a586bb011f128a066bc84bdece06700d45d19a22d1397",
+   "payments": [
+    40.779998779296875
+   ]
+  },
+  "AEI-005": {
+   "inputs_sha256": "bcef577215f3579c843ce1b52b38eb1c7810f926747a1a0a56914f6e84593104",
+   "payments": [
+    50.0
+   ]
+  },
+  "AEI-007": {
+   "inputs_sha256": "1f3b5f44a4b896c77041b1f4eef573ff59d24c3ea863e96a049332e8de412121",
+   "payments": [
+    250.0
+   ]
+  },
+  "AEI-008": {
+   "inputs_sha256": "2b8d6649f5a17ea328b9149e4582faf7f12e3acbc1bd2a6ea6bba3e6a4c73995",
+   "payments": [
+    206.55999755859375
+   ]
+  },
+  "AEI-009": {
+   "inputs_sha256": "1494de32cefc9b7d6617866d0f3292a8191df259502f6143a944c13f53dd7412",
+   "payments": [
+    437.5
+   ]
+  },
+  "AEI-010": {
+   "inputs_sha256": "320eb8cdd34c25a4e94bf33d5805f53668685d224447b10b97c2107f441ab0e1",
+   "payments": [
+    331.55999755859375
+   ]
+  },
+  "EDPAY-002": {
+   "inputs_sha256": "d7813ae313ecf6c0ad4606e429612d0c8aec00c9a5231bd2bfbdb878666f5277",
+   "payments": [
+    338.9691162109375
+   ]
+  },
+  "EDPAY-003": {
+   "inputs_sha256": "6261a53ed0af8a4050045f71f75bee126dc81b6c6fa9f9ebbf09defcd9c57c6e",
+   "payments": [
+    451.9588317871094
+   ]
+  },
+  "EDPAY-004": {
+   "inputs_sha256": "1acc789b8e3f8263726223091f34bf6a6e038b10f4f9e1ffac2d3b6ae6c599c2",
+   "payments": [
+    564.9485473632812
+   ]
+  },
+  "EDPAY-005": {
+   "inputs_sha256": "99c592d17c05064c03a6dd7a1bdc5cb386f81f5b4ecc809c82774682dc3cc6cd",
+   "payments": [
+    677.938232421875
+   ]
+  },
+  "EDPAY-006": {
+   "inputs_sha256": "af20a57afcbed90ee292dc5b8033e65ce3e782f8f119851c1d7f9dd04ca5785f",
+   "payments": [
+    790.9279174804688
+   ]
+  },
+  "EDPAY-007": {
+   "inputs_sha256": "53bae89887d90c35f476d2037b47753a9caa9b1b2d5cc6568c26d415e547c7d2",
+   "payments": [
+    903.9176635742188
+   ]
+  },
+  "EDPAY-008": {
+   "inputs_sha256": "4b379f485223a8646b439b8453bab818ef1996dcaab065bfb8353c14fb76f1a2",
+   "payments": [
+    1016.9073486328125
+   ]
+  },
+  "EDPAY-009": {
+   "inputs_sha256": "3c77e5c97276ec13b10e291cecfd18186c62ab7dfb69ec8f742b960d4f98c31c",
+   "payments": [
+    1129.8970947265625
+   ]
+  },
+  "EDPAY-010": {
+   "inputs_sha256": "4a173e69c06861523039abb2b61e31af90ef6631fbeb2feec9edc7cb320b1a51",
+   "payments": [
+    1694.8455810546875
+   ]
+  },
+  "EDPAY-011": {
+   "inputs_sha256": "726f0a1c185a6c0404688ff020edb8bb9fd781190f2c8f8ae0e76a67a8309211",
+   "payments": [
+    2259.794189453125
+   ]
+  },
+  "EDPAY-012": {
+   "inputs_sha256": "362079d10eeccb5d67c73a78671cbe100b6f9756011e07e99bfc84c81abfab5e",
+   "payments": [
+    446.83734130859375
+   ]
+  },
+  "EDPAY-013": {
+   "inputs_sha256": "eafd5fcb122e7c011bf64228493ecf544c1b3b6c7d9ef6f2f8e09a612d755af5",
+   "payments": [
+    446.84039306640625
+   ]
+  },
+  "EDPAY-014": {
+   "inputs_sha256": "f1b1d0c420e6878602d6457b22b2f88c03496a0f260bd3f2c004360a2a30cdd2",
+   "payments": [
+    225.9794158935547
+   ]
+  },
+  "WA26-001": {
+   "inputs_sha256": "337d8598ba0ecc6d1f19f556460cdd61d6190653bf773f306aa25d42507081f4",
+   "payments": [
+    10.0
+   ]
+  },
+  "WA26-002": {
+   "inputs_sha256": "fe45cdea8c2f090b9414b802591dd5f7e75ff4c6b3014c787856db7b8cba07d6",
+   "payments": [
+    10.0
+   ]
+  },
+  "WA26-003": {
+   "inputs_sha256": "e778f8419ec88fb7c0d8683f9bbddef78117cde1b89d1b35216a3b37827c5f01",
+   "payments": [
+    10.0
+   ]
+  },
+  "WA26-004": {
+   "inputs_sha256": "94fa028c6bedb1f7f4ac7569f6bf14617603b490c321f750558edea0f02278d9",
+   "payments": [
+    10.0
+   ]
+  },
+  "WA26-005": {
+   "inputs_sha256": "bd7cda28c213fe2d538132723d51d729d709a882c655065da47b659c6cdcbc47",
+   "payments": [
+    10.0
+   ]
+  },
+  "WA26-006": {
+   "inputs_sha256": "cf508c3022073d0214f935f00a277c1de6c789d0ef45b82b2d6df7c6e8c7df19",
+   "payments": [
+    16.66666603088379
+   ]
+  },
+  "WA26-007": {
+   "inputs_sha256": "b64a51352d80fddc01b3d7ab87559c8380c53fdc7ece2ae111fc3421a76ecd6a",
+   "payments": [
+    10.0
+   ]
+  },
+  "WA26-008": {
+   "inputs_sha256": "1e39f838e3803da65a675bcf43c110b8b2c48312f6cdc04e45e5f872212709ca",
+   "payments": [
+    10.0
+   ]
+  },
+  "WA26-009": {
+   "inputs_sha256": "2822f64591d7cf67ac79de135a7da9bbf42371ab5a5f5549552d935ceceefb8a",
+   "payments": [
+    10.0
+   ]
+  },
+  "WA26-010": {
+   "inputs_sha256": "f840cc550ac7c830e791ab0f9dd93d4a573db205db5a5802361c9420164ac18b",
+   "payments": [
+    10.0
+   ]
+  },
+  "WA26-011": {
+   "inputs_sha256": "f3bf8793674be36336b5f3232ff3c00747e9072679997fa5bb48972a52c161b9",
+   "payments": [
+    50.0
+   ]
+  },
+  "WA26-012": {
+   "inputs_sha256": "0104ff2334101615ab85839a502328f149ead26d2fb2d178acdfbe82441c9c21",
+   "payments": [
+    10.0
+   ]
+  },
+  "WA26-013": {
+   "inputs_sha256": "7697d52125dc9ea45d18f7bd1bc10faf66d0092e6f9df6856fe0ab7c6c9c6a6b",
+   "payments": [
+    10.0
+   ]
+  },
+  "WA26-014": {
+   "inputs_sha256": "a419012e9207c373e4f788ed85d0e3061844454ba2ad90d541caba8f26b29b33",
+   "payments": [
+    10.0
+   ]
+  },
+  "WA26-015": {
+   "inputs_sha256": "38daf35cd465d1bf70e5d130d43123b2fb9a18499804e81aa402f615ce7fd395",
+   "payments": [
+    10.0
+   ]
+  },
+  "WA26-016": {
+   "inputs_sha256": "ae16a05b054e2ec054e73cc7ac97130009b481f0fdb8afddae3023f90d3004ef",
+   "payments": [
+    100.0
+   ]
+  },
+  "WA26-017": {
+   "inputs_sha256": "cd8ad466d980c29a46805376a98183d39751ad48254a6f59f72f0b2e6f9d489c",
+   "payments": [
+    50.0
+   ]
+  },
+  "WA26-018": {
+   "inputs_sha256": "1305da59e255b36afa1b9975dc804f30a1ec9a3763b0e23ced43429feb341e2b",
+   "payments": [
+    10.0
+   ]
+  },
+  "WA26-019": {
+   "inputs_sha256": "631c7aafa67a046dd89c4c35c0b2cd17086f48273b850fe081106d2dfb8fb954",
+   "payments": [
+    10.0
+   ]
+  },
+  "WA26-020": {
+   "inputs_sha256": "d5eae0f6d37a64c492434136ec9aacf7a3a086decbc05a36c609b02c3d8aecf3",
+   "payments": [
+    10.0
+   ]
+  },
+  "WA26-021": {
+   "inputs_sha256": "26988c3efdf316da22841419d36a6f2b1b782fe79d9795d45fa0b723d924ac4e",
+   "payments": [
+    166.6666717529297
+   ]
+  },
+  "WA26-022": {
+   "inputs_sha256": "4c7a37786815a82493994ae69386c2b4756ca7e33c18b5bda84ec4a52ee1cd01",
+   "payments": [
+    116.66667175292969
+   ]
+  },
+  "WA26-023": {
+   "inputs_sha256": "62637d92defc221257266fb75b52c23635d9ad0e1d18f6a54ee4e6075d7cb04b",
+   "payments": [
+    66.66667175292969
+   ]
+  },
+  "WA26-024": {
+   "inputs_sha256": "f123bdd935c4836deebe1c17e0a1143d04b9a7a5a19b99f681aee2b4584265e4",
+   "payments": [
+    16.666671752929688
+   ]
+  },
+  "WA26-025": {
+   "inputs_sha256": "69103727ae667dbb6d932cc3c64b14e038a9c0870fe8cacf72b7aa23822d5898",
+   "payments": [
+    10.0
+   ]
+  },
+  "WA26-026": {
+   "inputs_sha256": "53ef6c13cafcaa79500e284c6d726e433f0c66e1421afffc477102a7ee79d02b",
+   "payments": [
+    250.0
+   ]
+  },
+  "WA26-027": {
+   "inputs_sha256": "46cb50b2d9a84c362e7aa1aef3d3f4c5df33ebd9224381483ba1af65f7ee488b",
+   "payments": [
+    200.0
+   ]
+  },
+  "WA26-028": {
+   "inputs_sha256": "00f4ec6186954005fab285677bd19fd39c1a2e41a35ccd213058f706baf7bacc",
+   "payments": [
+    150.0
+   ]
+  },
+  "WA26-029": {
+   "inputs_sha256": "d8bfe4c6b3db193c6ae569233a3cc07d2f491fa9f326ed6b8801f3a3303df28e",
+   "payments": [
+    100.0
+   ]
+  },
+  "WA26-030": {
+   "inputs_sha256": "3964226c592fcad1d9031f3af4281264f0c5b70811ed84d125981532565b1447",
+   "payments": [
+    50.0
+   ]
+  },
+  "WA26-031": {
+   "inputs_sha256": "e52dfb27140c54eb794e8a98e11eaf5713aade0d2955f68464f7b769f1f90e70",
+   "payments": [
+    350.0
+   ]
+  },
+  "WA26-032": {
+   "inputs_sha256": "11f19e5f5f998c5b5f3e37b5ef43e3a0cda54b575809826f25f027c6f60e62b3",
+   "payments": [
+    300.0
+   ]
+  },
+  "WA26-033": {
+   "inputs_sha256": "aeb7f95052bedc677509b7944e24eceecce131f682e92fa02050b072e82fb579",
+   "payments": [
+    250.0
+   ]
+  },
+  "WA26-034": {
+   "inputs_sha256": "c31a682c249aa7e87ee88f1bcaf62a427f0947fd1eedf43e54d4c27425c0dbe0",
+   "payments": [
+    200.0
+   ]
+  },
+  "WA26-035": {
+   "inputs_sha256": "cc2eadc4de1095240e8fa5bb519e794dcd9c87f63a8ab4720f0125432ec0d200",
+   "payments": [
+    150.0
+   ]
+  },
+  "WA26-036": {
+   "inputs_sha256": "41c8939fea5bd46b323ba3b7b257b43f893db20d6e2caa2ef61e5beeebd846f7",
+   "payments": [
+    466.6666564941406
+   ]
+  },
+  "WA26-037": {
+   "inputs_sha256": "c30955d0f1abe7dd8888b6f9a0bf1bb463c60caccc9820394a7085a357f3f004",
+   "payments": [
+    416.6666564941406
+   ]
+  },
+  "WA26-038": {
+   "inputs_sha256": "24eab96784462db4e2cac0c40e780a7bb767cc82e31ec8379358c8c15ea44112",
+   "payments": [
+    366.6666564941406
+   ]
+  },
+  "WA26-039": {
+   "inputs_sha256": "8a8b1a2ed04bb6e3f44a3f37727b0ed9cb5850581eec9f6835ae96cbd392f26f",
+   "payments": [
+    316.6666564941406
+   ]
+  },
+  "WA26-040": {
+   "inputs_sha256": "1c49bdbdf35740dd55ecc8bfcce49e456cd9cd354fcdd3261b4e7f176cb6fc9d",
+   "payments": [
+    266.6666564941406
+   ]
+  },
+  "WA26-041": {
+   "inputs_sha256": "2b64dd0b1c559e86c29aa033e4a3f636a898d2e8bad85c93b4b1b9e6c6446555",
+   "payments": [
+    600.0
+   ]
+  },
+  "WA26-042": {
+   "inputs_sha256": "d3090c112f5cde2589f4727bacbfcb06a6ff18fd7ad4d6b68d489a5d321780b1",
+   "payments": [
+    550.0
+   ]
+  },
+  "WA26-043": {
+   "inputs_sha256": "5463805ac262fae995ab7396047b93bd3d1e3f8f5dd747338939b0c1108feb9f",
+   "payments": [
+    500.0
+   ]
+  },
+  "WA26-044": {
+   "inputs_sha256": "0449d3db4ef15d31be2cd80ea4790fb306c18618e43359c2ea77885cd2c1ab7a",
+   "payments": [
+    450.0
+   ]
+  },
+  "WA26-045": {
+   "inputs_sha256": "cbe42f2bb731e08d209cc3a9fe336dd2308e6a397a9561b8a53278251164fb76",
+   "payments": [
+    400.0
+   ]
+  },
+  "WA26-046": {
+   "inputs_sha256": "efef55afa51e1933f60fff25998f378747b1502fa0ac90a4c99a539d582b27b6",
+   "payments": [
+    750.0
+   ]
+  },
+  "WA26-047": {
+   "inputs_sha256": "ec518ca6975522f15cec0153f0de2fc2a0cb03d8c0537943de587ef60e35810f",
+   "payments": [
+    700.0
+   ]
+  },
+  "WA26-048": {
+   "inputs_sha256": "df08aec353ee3a8028be3db2ee33d99d5202a88227b07f458de2afe2713fdbb3",
+   "payments": [
+    650.0
+   ]
+  },
+  "WA26-049": {
+   "inputs_sha256": "225cbb1763d875e9100a7a60b852f6d3c2138d4604dc9bcfd22ca7ac14967c7b",
+   "payments": [
+    600.0
+   ]
+  },
+  "WA26-050": {
+   "inputs_sha256": "bb6025d0de92a7270262045af6e57a617d64bea4f71acfac7a9f76e32ceb57fd",
+   "payments": [
+    550.0
+   ]
+  },
+  "WA26-051": {
+   "inputs_sha256": "65aab57ca0f714a868d104e27e4fb71e977d738ffb71647895fe5a10f6739b49",
+   "payments": [
+    1000.0
+   ]
+  },
+  "WA26-052": {
+   "inputs_sha256": "c1e765f3f69ba0b9260a960112b553a0c8c120180b30e424251085722d09c96d",
+   "payments": [
+    950.0
+   ]
+  },
+  "WA26-053": {
+   "inputs_sha256": "e3507abbbbc7ab2faeeb67494a57981742ca76f7648dc3a5eb8de6eddff40188",
+   "payments": [
+    900.0
+   ]
+  },
+  "WA26-054": {
+   "inputs_sha256": "2ea87d8378df363bbfb834e3e7a7966d1ee98427e93785ba315facf0b99aaf0f",
+   "payments": [
+    850.0
+   ]
+  },
+  "WA26-055": {
+   "inputs_sha256": "bed1ee1f03d8169a763094f51654e144af1af2073d38f34e36d3d1f0875a1173",
+   "payments": [
+    800.0
+   ]
+  },
+  "WA26-056": {
+   "inputs_sha256": "79226c16002c971e7bdf5d89c7144aaff83fc9a224e425c77a29305f77851a9c",
+   "payments": [
+    1166.6666259765625
+   ]
+  },
+  "WA26-057": {
+   "inputs_sha256": "1c441d01bee2e45f1da631734cc8dbade337eee3225f2bd953dc99afc49280e8",
+   "payments": [
+    1116.6666259765625
+   ]
+  },
+  "WA26-058": {
+   "inputs_sha256": "a14164d7f9e2d652e7805e959e54748da9eb12f72f0e5569cc57e2482496fe6d",
+   "payments": [
+    1066.6666259765625
+   ]
+  },
+  "WA26-059": {
+   "inputs_sha256": "d05307cfb79eb3cb975799a044618d0d05ae2d7c64fc6938fc27cdf6df694368",
+   "payments": [
+    1016.6666259765625
+   ]
+  },
+  "WA26-060": {
+   "inputs_sha256": "934dd5e0f515f02422971b5004372491cc5b2603e784447f222176d51fce8d3a",
+   "payments": [
+    966.6666259765625
+   ]
+  },
+  "WA26-061": {
+   "inputs_sha256": "c7f61042503954ba74eb4d82f6982dc6e253d5ad0daf8460ba40b1ac01d3c141",
+   "payments": [
+    1333.3333740234375
+   ]
+  },
+  "WA26-062": {
+   "inputs_sha256": "58769e60ac1a6aa32ccd05e847739520fc27f008de3a2b664c77a36c69ff23d5",
+   "payments": [
+    1283.3333740234375
+   ]
+  },
+  "WA26-063": {
+   "inputs_sha256": "cf448abbd407c5e4a03fb3cba561ad1475d5482214f8d00e5a317188380c133b",
+   "payments": [
+    1233.3333740234375
+   ]
+  },
+  "WA26-064": {
+   "inputs_sha256": "4b45f4628dbaadc113be1f4ba04c6fff5d2e7ca453f544a303d5b646209568e7",
+   "payments": [
+    1183.3333740234375
+   ]
+  },
+  "WA26-065": {
+   "inputs_sha256": "7d3f295946989f8f791ecacdb0bc2cb80cc0da675260b2e1b340f8d0996e75a8",
+   "payments": [
+    1133.3333740234375
+   ]
+  },
+  "WA26-066": {
+   "inputs_sha256": "8e1e24a353156cf7a813e7376a8a08f9d519b84584610ee37cedfd0efed7f67b",
+   "payments": [
+    1500.0
+   ]
+  },
+  "WA26-067": {
+   "inputs_sha256": "4b57c1cd245db0d7325e5c1ae127c7c4b282bd298b5e4d05ce21206afce89f85",
+   "payments": [
+    1450.0
+   ]
+  },
+  "WA26-068": {
+   "inputs_sha256": "6c1a8c064fbaf20ec915ff37ba75523f299cee39b98bcc71a387e5212540320e",
+   "payments": [
+    1400.0
+   ]
+  },
+  "WA26-069": {
+   "inputs_sha256": "fec23512bce432cb680acbdc63ddbd5483bede6a36a0f6a0a177eab271b67403",
+   "payments": [
+    1350.0
+   ]
+  },
+  "WA26-070": {
+   "inputs_sha256": "b7c9cf6c30173c5b7ff092b9cb585d4d096121e10729d599845c6f3ed983eab0",
+   "payments": [
+    1300.0
+   ]
+  },
+  "WA26-071": {
+   "inputs_sha256": "8d0369b73ff17468d65619842ab677b5d2edac8dc4360ac85f37d4c33cb29de7",
+   "payments": [
+    1666.6666259765625
+   ]
+  },
+  "WA26-072": {
+   "inputs_sha256": "f34c0169bd92e1373047f99b6c091681159321aedb73ba048ba861129a9c5b6d",
+   "payments": [
+    1616.6666259765625
+   ]
+  },
+  "WA26-073": {
+   "inputs_sha256": "0797ac68ce85cd10f0947c25cae5b83805b91065cf45abf2732f82cb8c65de2e",
+   "payments": [
+    1566.6666259765625
+   ]
+  },
+  "WA26-074": {
+   "inputs_sha256": "9732514a8b6727d50bd3031e1d83a468623f7e695f98dc482755ec21637eef1b",
+   "payments": [
+    1516.6666259765625
+   ]
+  },
+  "WA26-075": {
+   "inputs_sha256": "7413ed4b20400a0c3da22d1da77c5d357f73cdfb2147830c3a60fb26af91aef3",
+   "payments": [
+    1466.6666259765625
+   ]
+  },
+  "WA26-076": {
+   "inputs_sha256": "21ab3c95ae9cef10f73350c4ac3308ccc39c7dd8891ea859b0f71b8f3daf4c74",
+   "payments": [
+    1833.3333740234375
+   ]
+  },
+  "WA26-077": {
+   "inputs_sha256": "ffca6518fea15ef51f9c1a902d52f1cd298cf2f9796ea9cf7d71a5812533caeb",
+   "payments": [
+    1783.3333740234375
+   ]
+  },
+  "WA26-078": {
+   "inputs_sha256": "9029e0f2db25bd9356b0163f53ae14daebc19601b1645fad02bfb41a715b382c",
+   "payments": [
+    1733.3333740234375
+   ]
+  },
+  "WA26-079": {
+   "inputs_sha256": "344bba9d43d27e22b5b3691d4e92bf318fe06dc46aebe4976010ae7956acefd8",
+   "payments": [
+    1683.3333740234375
+   ]
+  },
+  "WA26-080": {
+   "inputs_sha256": "c725563011eb7e5b787bda54e6e3bb7edc0fbc58650fea1ac978e1332ff2c421",
+   "payments": [
+    1633.3333740234375
+   ]
+  },
+  "WA26-081": {
+   "inputs_sha256": "535c00d8378ae38d4d5af74628689de9a7fd4250e274b0601cc20a92dd62b419",
+   "payments": [
+    1916.6666259765625
+   ]
+  },
+  "WA26-082": {
+   "inputs_sha256": "6cb9a52b16d3e7f3fa36454f2209fa8d76320f8ec16da85beb27b94e2cef6ae3",
+   "payments": [
+    1866.6666259765625
+   ]
+  },
+  "WA26-083": {
+   "inputs_sha256": "4b87a6baa2206af0b049a558a38a47050e2e03b0e2d58f9dac9e27d6dc77631f",
+   "payments": [
+    1816.6666259765625
+   ]
+  },
+  "WA26-084": {
+   "inputs_sha256": "5f1627007e1bd568ff4e1f8cbc67f2a92345123c521d732017c02840d62a8826",
+   "payments": [
+    1766.6666259765625
+   ]
+  },
+  "WA26-085": {
+   "inputs_sha256": "ee09d9a00f91d3516b148abde2ca50ccaedba0e699c34159b3e6505d43fac489",
+   "payments": [
+    1716.6666259765625
+   ]
+  },
+  "WA26-086": {
+   "inputs_sha256": "c72a5bfa1020f8be7e6df56cacd29a2252dc8620b0fdc23817e1118fd0738be6",
+   "payments": [
+    2083.333251953125
+   ]
+  },
+  "WA26-087": {
+   "inputs_sha256": "01801b89a03782b016e7fda6bfb3d5d0d761b99b4d6c969d4ed2581a1c606b93",
+   "payments": [
+    2033.333251953125
+   ]
+  },
+  "WA26-088": {
+   "inputs_sha256": "aaf91ef4cf18eff38eb0d3aada414ab637eb85fe77877437cc6b7112fe932738",
+   "payments": [
+    1983.333251953125
+   ]
+  },
+  "WA26-089": {
+   "inputs_sha256": "7e1be0eddc661e2626dfbef867f9bd89282fc5f3bcc89dc0eac3ad0706bf13ec",
+   "payments": [
+    1933.333251953125
+   ]
+  },
+  "WA26-090": {
+   "inputs_sha256": "ab4b156b1231abc05ccb72d57f5a8d15cdfe9f11b1a3be11304ae54687d6f1c3",
+   "payments": [
+    1883.333251953125
+   ]
+  },
+  "IL-001": {
+   "inputs_sha256": "337d8598ba0ecc6d1f19f556460cdd61d6190653bf773f306aa25d42507081f4",
+   "payments": [
+    10.0
+   ]
+  },
+  "IL-002": {
+   "inputs_sha256": "fe45cdea8c2f090b9414b802591dd5f7e75ff4c6b3014c787856db7b8cba07d6",
+   "payments": [
+    10.0
+   ]
+  },
+  "IL-003": {
+   "inputs_sha256": "e778f8419ec88fb7c0d8683f9bbddef78117cde1b89d1b35216a3b37827c5f01",
+   "payments": [
+    10.0
+   ]
+  },
+  "IL-004": {
+   "inputs_sha256": "94fa028c6bedb1f7f4ac7569f6bf14617603b490c321f750558edea0f02278d9",
+   "payments": [
+    10.0
+   ]
+  },
+  "IL-005": {
+   "inputs_sha256": "cf508c3022073d0214f935f00a277c1de6c789d0ef45b82b2d6df7c6e8c7df19",
+   "payments": [
+    16.66666603088379
+   ]
+  },
+  "IL-006": {
+   "inputs_sha256": "b64a51352d80fddc01b3d7ab87559c8380c53fdc7ece2ae111fc3421a76ecd6a",
+   "payments": [
+    10.0
+   ]
+  },
+  "IL-007": {
+   "inputs_sha256": "1e39f838e3803da65a675bcf43c110b8b2c48312f6cdc04e45e5f872212709ca",
+   "payments": [
+    10.0
+   ]
+  },
+  "IL-008": {
+   "inputs_sha256": "2822f64591d7cf67ac79de135a7da9bbf42371ab5a5f5549552d935ceceefb8a",
+   "payments": [
+    10.0
+   ]
+  },
+  "IL-009": {
+   "inputs_sha256": "f3bf8793674be36336b5f3232ff3c00747e9072679997fa5bb48972a52c161b9",
+   "payments": [
+    50.0
+   ]
+  },
+  "IL-010": {
+   "inputs_sha256": "0104ff2334101615ab85839a502328f149ead26d2fb2d178acdfbe82441c9c21",
+   "payments": [
+    10.0
+   ]
+  },
+  "IL-011": {
+   "inputs_sha256": "7697d52125dc9ea45d18f7bd1bc10faf66d0092e6f9df6856fe0ab7c6c9c6a6b",
+   "payments": [
+    10.0
+   ]
+  },
+  "IL-012": {
+   "inputs_sha256": "a419012e9207c373e4f788ed85d0e3061844454ba2ad90d541caba8f26b29b33",
+   "payments": [
+    10.0
+   ]
+  },
+  "IL-013": {
+   "inputs_sha256": "ae16a05b054e2ec054e73cc7ac97130009b481f0fdb8afddae3023f90d3004ef",
+   "payments": [
+    100.0
+   ]
+  },
+  "IL-014": {
+   "inputs_sha256": "cd8ad466d980c29a46805376a98183d39751ad48254a6f59f72f0b2e6f9d489c",
+   "payments": [
+    50.0
+   ]
+  },
+  "IL-015": {
+   "inputs_sha256": "1305da59e255b36afa1b9975dc804f30a1ec9a3763b0e23ced43429feb341e2b",
+   "payments": [
+    10.0
+   ]
+  },
+  "IL-016": {
+   "inputs_sha256": "631c7aafa67a046dd89c4c35c0b2cd17086f48273b850fe081106d2dfb8fb954",
+   "payments": [
+    10.0
+   ]
+  },
+  "IL-017": {
+   "inputs_sha256": "26988c3efdf316da22841419d36a6f2b1b782fe79d9795d45fa0b723d924ac4e",
+   "payments": [
+    166.6666717529297
+   ]
+  },
+  "IL-018": {
+   "inputs_sha256": "4c7a37786815a82493994ae69386c2b4756ca7e33c18b5bda84ec4a52ee1cd01",
+   "payments": [
+    116.66667175292969
+   ]
+  },
+  "IL-019": {
+   "inputs_sha256": "62637d92defc221257266fb75b52c23635d9ad0e1d18f6a54ee4e6075d7cb04b",
+   "payments": [
+    66.66667175292969
+   ]
+  },
+  "IL-020": {
+   "inputs_sha256": "f123bdd935c4836deebe1c17e0a1143d04b9a7a5a19b99f681aee2b4584265e4",
+   "payments": [
+    16.666671752929688
+   ]
+  },
+  "IL-021": {
+   "inputs_sha256": "53ef6c13cafcaa79500e284c6d726e433f0c66e1421afffc477102a7ee79d02b",
+   "payments": [
+    250.0
+   ]
+  },
+  "IL-022": {
+   "inputs_sha256": "46cb50b2d9a84c362e7aa1aef3d3f4c5df33ebd9224381483ba1af65f7ee488b",
+   "payments": [
+    200.0
+   ]
+  },
+  "IL-023": {
+   "inputs_sha256": "00f4ec6186954005fab285677bd19fd39c1a2e41a35ccd213058f706baf7bacc",
+   "payments": [
+    150.0
+   ]
+  },
+  "IL-024": {
+   "inputs_sha256": "d8bfe4c6b3db193c6ae569233a3cc07d2f491fa9f326ed6b8801f3a3303df28e",
+   "payments": [
+    100.0
+   ]
+  },
+  "IL-025": {
+   "inputs_sha256": "e52dfb27140c54eb794e8a98e11eaf5713aade0d2955f68464f7b769f1f90e70",
+   "payments": [
+    350.0
+   ]
+  },
+  "IL-026": {
+   "inputs_sha256": "11f19e5f5f998c5b5f3e37b5ef43e3a0cda54b575809826f25f027c6f60e62b3",
+   "payments": [
+    300.0
+   ]
+  },
+  "IL-027": {
+   "inputs_sha256": "aeb7f95052bedc677509b7944e24eceecce131f682e92fa02050b072e82fb579",
+   "payments": [
+    250.0
+   ]
+  },
+  "IL-028": {
+   "inputs_sha256": "c31a682c249aa7e87ee88f1bcaf62a427f0947fd1eedf43e54d4c27425c0dbe0",
+   "payments": [
+    200.0
+   ]
+  },
+  "IL-029": {
+   "inputs_sha256": "41c8939fea5bd46b323ba3b7b257b43f893db20d6e2caa2ef61e5beeebd846f7",
+   "payments": [
+    466.6666564941406
+   ]
+  },
+  "IL-030": {
+   "inputs_sha256": "c30955d0f1abe7dd8888b6f9a0bf1bb463c60caccc9820394a7085a357f3f004",
+   "payments": [
+    416.6666564941406
+   ]
+  },
+  "IL-031": {
+   "inputs_sha256": "24eab96784462db4e2cac0c40e780a7bb767cc82e31ec8379358c8c15ea44112",
+   "payments": [
+    366.6666564941406
+   ]
+  },
+  "IL-032": {
+   "inputs_sha256": "8a8b1a2ed04bb6e3f44a3f37727b0ed9cb5850581eec9f6835ae96cbd392f26f",
+   "payments": [
+    316.6666564941406
+   ]
+  },
+  "IL-033": {
+   "inputs_sha256": "2b64dd0b1c559e86c29aa033e4a3f636a898d2e8bad85c93b4b1b9e6c6446555",
+   "payments": [
+    600.0
+   ]
+  },
+  "IL-034": {
+   "inputs_sha256": "d3090c112f5cde2589f4727bacbfcb06a6ff18fd7ad4d6b68d489a5d321780b1",
+   "payments": [
+    550.0
+   ]
+  },
+  "IL-035": {
+   "inputs_sha256": "5463805ac262fae995ab7396047b93bd3d1e3f8f5dd747338939b0c1108feb9f",
+   "payments": [
+    500.0
+   ]
+  },
+  "IL-036": {
+   "inputs_sha256": "0449d3db4ef15d31be2cd80ea4790fb306c18618e43359c2ea77885cd2c1ab7a",
+   "payments": [
+    450.0
+   ]
+  },
+  "IL-037": {
+   "inputs_sha256": "efef55afa51e1933f60fff25998f378747b1502fa0ac90a4c99a539d582b27b6",
+   "payments": [
+    750.0
+   ]
+  },
+  "IL-038": {
+   "inputs_sha256": "ec518ca6975522f15cec0153f0de2fc2a0cb03d8c0537943de587ef60e35810f",
+   "payments": [
+    700.0
+   ]
+  },
+  "IL-039": {
+   "inputs_sha256": "df08aec353ee3a8028be3db2ee33d99d5202a88227b07f458de2afe2713fdbb3",
+   "payments": [
+    650.0
+   ]
+  },
+  "IL-040": {
+   "inputs_sha256": "225cbb1763d875e9100a7a60b852f6d3c2138d4604dc9bcfd22ca7ac14967c7b",
+   "payments": [
+    600.0
+   ]
+  },
+  "IL-041": {
+   "inputs_sha256": "65aab57ca0f714a868d104e27e4fb71e977d738ffb71647895fe5a10f6739b49",
+   "payments": [
+    1000.0
+   ]
+  },
+  "IL-042": {
+   "inputs_sha256": "c1e765f3f69ba0b9260a960112b553a0c8c120180b30e424251085722d09c96d",
+   "payments": [
+    950.0
+   ]
+  },
+  "IL-043": {
+   "inputs_sha256": "e3507abbbbc7ab2faeeb67494a57981742ca76f7648dc3a5eb8de6eddff40188",
+   "payments": [
+    900.0
+   ]
+  },
+  "IL-044": {
+   "inputs_sha256": "2ea87d8378df363bbfb834e3e7a7966d1ee98427e93785ba315facf0b99aaf0f",
+   "payments": [
+    850.0
+   ]
+  }
+ }
+}

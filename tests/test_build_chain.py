@@ -38,6 +38,7 @@ STEPS = (
     "aspe_welfare_indicators",
     "census_stc",
     "ca_fiscal_notes",
+    "student_debt_payments",
     "diagnoses_batch3",
     "us_admin_outturns",
     "uk_externals",
