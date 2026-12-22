@@ -344,6 +344,23 @@ describe("figures and releases", () => {
     expect(formatFigure(point, { ...point.latest, value: 3.4 })).toBe("3.4pp");
   });
 
+  test("a published bound is shown as one, and its counterpart isn't", () => {
+    const bound = (kind: string, external_value: number | null = 3e9) =>
+      row({
+        claim_id: kind,
+        external_value,
+        unit_concept: "gbp",
+        value_kind: "gbp",
+        conditions: { estimate_kind: kind },
+      });
+    expect(formatFigure(bound("lower_bound"))).toBe("≥ £3.00B");
+    expect(formatFigure(bound("upper_bound"))).toBe("≤ £3.00B");
+    expect(formatFigure(bound("central"))).toBe("£3.00B");
+    expect(formatFigure(bound("lower_bound", null))).toBe("—");
+    const claim = bound("lower_bound");
+    expect(formatFigure(claim, { ...claim.latest, value: 3e9 })).toBe("£3.00B");
+  });
+
   test("a nearby estimate has its own unit, including in history", () => {
     const rate = row({
       claim_id: "rate",

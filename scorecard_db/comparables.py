@@ -2567,6 +2567,42 @@ def _labels(row: dict, worlds: dict) -> str:
     return " · ".join(parts)
 
 
+def _source(c: dict) -> str:
+    """Where the figure comes from: the publication, the cell and the producer's model."""
+    pub = c["publication"]
+    parts = [
+        f"{pub['publisher']}, {pub['title']}, {pub['date']}",
+        pub["locator"],
+        c["source_table"],
+        f"column {c['source_column']}",
+        f"{pub['url']} ({pub['access']})",
+        f"source {c['source']}",
+        f"model {c['source_model']}" if c.get("source_model") else None,
+        f"benchmark_class {c['benchmark_class']}" if c.get("benchmark_class") else None,
+        f"parse_confidence {c['parse_confidence']}",
+        f"found {c['found_on']} by {c['found_by']}",
+    ]
+    return " · ".join(p for p in parts if p)
+
+
+def _estimate(e: dict, worlds: dict) -> str:
+    """What the author says of an estimate, and the figure in its results file."""
+    made = e["provenance"]
+    turned = "reversed" if e.get("sign") == -1 else "kept"
+    parts = [
+        e["label"],
+        f"{e['value_raw']} at {made['field']}, {e['normalization']}",
+        f"sign {turned}: {e['sign_basis']}" if e.get("sign_basis") else None,
+        _labels(e, worlds),
+        f"dataset {made['dataset']}",
+        f"computed {made['computed_at']}",
+        f"{made['repo']}@{made['commit'][:8]} {made['path']}",
+        ", ".join(f"{k} {v}" for k, v in made["engine"].items()),
+        made.get("note"),
+    ]
+    return " · ".join(p for p in parts if p)
+
+
 # Words in a quote that a label may contradict. They only mark the claim.
 _REAL_WORDS = re.compile(
     r"\breal[- ]terms\b|\btoday['’]s (?:prices|money)\b|\bconstant (?:prices|dollars)\b"
@@ -2625,34 +2661,64 @@ def _distance(diff):
     return len({ONE_DIFFERENCE.get(f, f) for f in diff})
 
 
+# How many of the second unit make one of the first.
+_UNIT_FACTORS = {("share", "percent"): 100, ("percent", "share"): 0.01}
+
+
+def _in_claim_terms(claim: dict, e: dict) -> float | None:
+    """The estimate's value in the claim's unit, or None where the two have no one
+    size: another currency, a count beside a rate, or a metric with another sense."""
+    units = e.get("unit_concept"), claim.get("unit_concept")
+    if e["metric"] != claim["metric"]:
+        senses = [signs.ORIENTATION.get(r["metric"]) for r in (e, claim)]
+        if senses[0] != senses[1]:
+            return None
+    if units[0] == units[1]:
+        return e["value"]
+    factor = _UNIT_FACTORS.get(units)
+    return None if factor is None else e["value"] * factor
+
+
 def _rivals(claim, row, estimates, values, threshold, worlds) -> str | None:
     """Estimates one label away from a claim whose own counterpart is within the
-    threshold, and which would be over it. A mislabelled claim shows up here."""
+    threshold, and which would be over it or can't be measured against it. A
+    mislabelled claim shows up here."""
     if row["over"]:
         return None
-    rivals = defaultdict(list)
+    over, unmeasured = defaultdict(list), defaultdict(list)
     for key, e in estimates.items():
         diff = _apart(claim, e, worlds)
-        if (
-            key != row["estimate"]
-            and _distance(diff) == 1
-            and _gap(e["value"], values, row["relation"], threshold)[1]
-        ):
-            rivals[", ".join(diff)].append(key)
-    listed = (
-        f"{len(keys)} apart only in {fields} ({', '.join(keys[:3])}"
-        + (", …)" if len(keys) > 3 else ")")
-        for fields, keys in rivals.items()
-    )
-    return "over the threshold: " + "; ".join(listed) if rivals else None
+        if key == row["estimate"] or _distance(diff) != 1:
+            continue
+        value = _in_claim_terms(claim, e)
+        if value is None:
+            unmeasured[", ".join(diff)].append(key)
+        elif _gap(value, values, row["relation"], threshold)[1]:
+            over[", ".join(diff)].append(key)
+    listed = [
+        f"{title}: "
+        + "; ".join(
+            f"{len(keys)} apart only in {fields} ({', '.join(keys[:3])}"
+            + (", …)" if len(keys) > 3 else ")")
+            for fields, keys in rivals.items()
+        )
+        for title, rivals in (
+            ("over the threshold", over),
+            ("no gap to measure", unmeasured),
+        )
+        if rivals
+    ]
+    return " · ".join(listed) or None
 
 
 def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
     """Every staged claim in file order, including claims without an estimate.
 
-    An entry prints all that the author states. A mark is a reason to read one more
-    closely than its neighbours, so what most claims have in common is not one."""
+    An entry prints all that the author states of a claim, but for its `status` and
+    its primary's hash, which the validator decides. A mark is a reason to read one
+    more closely than its neighbours, so what most claims have in common is not one."""
     worlds = record.analysis["worlds"]
+    country = record.analysis["country"]
     estimates = {e["key"]: e for e in record.analysis.get("pe_estimates") or []}
     rows = evaluate(record, policy)
     ranges = defaultdict(list)
@@ -2680,7 +2746,6 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
             marks.append(f"{raw!r} read as {reading['value']!r}. {reading['reason']}")
         if kind == "approx_chart_reading":
             marks.append(f"Check {raw!r} read off {c['publication']['locator']}.")
-            seen = f"{seen} · {c['note']}"
         if c.get("range_reason"):
             marks.append(f"Range interpretation. {c['range_reason']}")
         if c.get("shared_value_reason"):
@@ -2692,7 +2757,7 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
             shown = "unbounded" if gap is None or math.isinf(gap) else f"{gap:+.1%}"
             label = "range gap" if row["range_group"] else "gap"
             beside = f"{e['key']} · {_display(e)} · {label} {shown}"
-            theirs = _labels(e, worlds)
+            theirs = _estimate(e, worlds)
             mine = signs.convention_text(c["conditions"])
             if (
                 c["metric"] not in signs.ORIENTATION
@@ -2703,9 +2768,9 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
             if compare.get("reason"):
                 marks.append(f"Counterpart choice. {compare['reason']}")
             if compare.get("across_worlds"):
-                marks.append(
-                    f"Different policy worlds. {compare['across_worlds']['reason']}"
-                )
+                across = compare["across_worlds"]
+                refs = ", ".join(b["ref"] for b in across["basis"])
+                marks.append(f"Different policy worlds. {across['reason']} ({refs})")
             if _place(c) != _place(e):
                 marks.append("The places differ.")
             values = ranges[row["range_group"]] if row["range_group"] else [c["value"]]
@@ -2727,12 +2792,18 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
                 ):
                     if key:
                         e = estimates[key]
-                        chunks.append(f"{label} {key} · {_display(e)}")
+                        chunks.append(f"{label} {key} · {_display(e)} · {e['label']}")
                         for name, (left, right) in apart[key].items():
                             chunks.append(
                                 f"{name} {left or 'unstated'} vs {right or 'unstated'}"
                             )
             chunks.append(c["pe_missing"])
+            if (
+                c["metric"] in signs.ORIENTATION
+                and signs.convention_text(c["conditions"])
+                and orientation(c, country)[0] == signs.UNKNOWN
+            ):
+                marks.append("Check the sign convention. A comparison would refuse it.")
             beside = " · ".join(chunks)
         sheet.append(
             {
@@ -2740,21 +2811,62 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
                 "stored": f"{_display(c)} · {c['normalization']}",
                 "labels": _labels(c, worlds),
                 "printed": seen,
+                "source": _source(c),
+                "note": c.get("note"),
+                "reform": c.get("reform_hint"),
                 "beside": beside,
                 "theirs": theirs,
                 "also": also,
+                "why": f"{row['annotation']} ({row['status']})"
+                if row["annotation"]
+                else None,
                 "marks": marks,
             }
         )
     return sheet
 
 
-def _print_sheet(name: str, sheet: list[dict]) -> None:
+SHEET_LINES = (
+    "stored",
+    "labels",
+    "printed",
+    "source",
+    "note",
+    "reform",
+    "beside",
+    "theirs",
+    "also",
+    "why",
+)
+
+
+def sheet_preamble(record: AnalysisRecord) -> list[str]:
+    """What several entries refer to by name, said once: worlds and annotations."""
+    lines = []
+    for key, w in record.analysis["worlds"].items():
+        baseline = w.get("baseline") or "current_law"
+        policy = json.dumps(w.get("policy"), ensure_ascii=False)
+        lines.append(
+            f"world {key} · {w.get('description')} · policy {policy} · baseline {baseline}"
+        )
+    for n in record.annotations:
+        explains = "explains the gap" if n.get("explains_gap") else "explains no gap"
+        refs = ", ".join(b["ref"] for b in n.get("basis") or [])
+        issue = f" · {n['tracking_issue']}" if n.get("tracking_issue") else ""
+        lines.append(
+            f"annotation {n['id']} · {n['status']} · {explains} · {n['cause']} ({refs}){issue}"
+        )
+    return lines
+
+
+def _print_sheet(name: str, preamble: list[str], sheet: list[dict]) -> None:
     n = sum(bool(entry["marks"]) for entry in sheet)
     print(f"ok   {name} ({len(sheet)} claims, {n} marked)")
+    for line in preamble:
+        print(f"    {line}")
     for entry in sorted(sheet, key=lambda e: not e["marks"]):
         print(f"  {entry['key']}")
-        for label in ("stored", "labels", "printed", "beside", "theirs", "also"):
+        for label in SHEET_LINES:
             if entry[label]:
                 print(f"    {label:<7} {entry[label]}")
         for mark in entry["marks"]:
@@ -3452,7 +3564,9 @@ def _main(argv: list[str]) -> int:
                 for e in errors:
                     print(f"  {e}")
             else:
-                _print_sheet(d.name, review_sheet(record, policy))
+                _print_sheet(
+                    d.name, sheet_preamble(record), review_sheet(record, policy)
+                )
         return 1 if failed else 0
     if args.cmd == "index":
         text = render_index(build_index())

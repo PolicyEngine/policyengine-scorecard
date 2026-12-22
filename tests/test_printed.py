@@ -398,6 +398,23 @@ def test_qualifiers_beside_a_figure(quote, listed):
         ("no more than £434m", "no more than"),
         ("less than £434m", "less than"),
         ("£434m+ in 2027-28", "+"),
+        ("fewer than £434m", "fewer than"),
+        ("not more than £434m", "not more than"),
+        ("exceeds £434m", "exceeds"),
+        ("£434m or more", "or more"),
+        ("£434m or less", "or less"),
+        ("£434m or fewer", "or fewer"),
+        ("£434m or under", "or under"),
+        ("£434m or over", "or over"),
+        ("£434m OR MORE", "or more"),
+        ("£434m Or More", "or more"),
+        ("£434m quarterly", "quarterly"),
+        ("£434m daily", "daily"),
+        ("£434m weekly", "weekly"),
+        ("£434m monthly", "monthly"),
+        ("£434m each quarter", "each quarter"),
+        ("£434m every day", "every day"),
+        ("£434m pm", "pm"),
     ],
 )
 def test_each_bound_word_is_found(quote, word):
@@ -408,6 +425,46 @@ def test_each_bound_word_is_found(quote, word):
 def test_a_proportion_is_never_a_plain_number(raw):
     (found,) = printed.quoted(f"affects {raw} children", raw)
     assert isinstance(found, printed.Unreadable)
+
+
+@pytest.mark.parametrize("words", ["or overseas", "or undergraduates", "or lesser"])
+def test_a_longer_word_is_not_a_bound(words):
+    assert printed.qualifiers(f"£434m {words}", "£434m") == []
+
+
+@pytest.mark.parametrize("word", ["minus", "negative"])
+def test_a_word_for_a_minus_is_a_caution(word):
+    marks = printed.cautions(f"{word} the effect of it £434m", "£434m", positive=True)
+    assert any("sign" in m for m in marks)
+    assert not printed.cautions("the effect of it £434m", "£434m", positive=True)
+
+
+def test_a_loose_range_keeps_what_each_bound_prints():
+    quote = "From £6 -9m"
+    (low,) = printed.quoted(quote, "£6", "9m")
+    (high,) = printed.quoted(quote, "9m", "£6")
+    assert (low.scale, low.currency, low.sign) == ("m", "£", None)
+    assert (high.scale, high.sign) == ("m", None)
+    # two cells, unless the claims are a range
+    (alone,) = printed.quoted(quote, "£6")
+    assert alone.scale is None
+    (first,) = printed.quoted("From -£6m -$9bn", "-£6m", "$9bn")
+    assert (first.sign, first.scale, first.currency) == (-1, "m", "£")
+    (second,) = printed.quoted("From -£6m -$9bn", "$9bn", "-£6m")
+    assert (second.sign, second.scale, second.currency) == (None, "bn", "$")
+
+
+def test_context_marks_every_place():
+    assert printed.context("2027: −£1m | 2028: £1m", "£1m").count("«£1m»") == 2
+    assert printed.context("costs £1m", "£2m") == "costs £1m"
+
+
+def test_a_signed_number_in_a_caption_is_evidence():
+    assert [f.value for f in printed.same_size("Net effect: +434", 434)] == [434]
+    assert [f.value for f in printed.same_size("Net effect: -434", 434)] == [-434]
+    assert printed.same_size("Net effect: 434", 434) == []
+    both = printed.same_size("Net effect: -434 (a cost of 434)", 434)
+    assert [f.value for f in both] == [-434, 434]
 
 
 def test_a_dash_that_may_join_a_range_gives_no_sign():
