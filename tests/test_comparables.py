@@ -1748,6 +1748,37 @@ def test_a_nearest_estimate_must_be_near():
     )
 
 
+def test_a_same_year_estimate_of_another_policy_does_not_displace_the_right_one():
+    r = synthetic(-100, -5)
+    c = claim0(r)
+    other = copy.deepcopy(r.analysis["pe_estimates"][0])
+    other.update(key="pe_other_policy_fy2025", world="other_policy", period=2026)
+    other["conditions"]["fy"] = "2025-26"
+    r.analysis["worlds"]["other_policy"] = {
+        **r.analysis["worlds"][c["world"]],
+        "description": "A different policy, scored for an earlier year.",
+    }
+    r.analysis["worlds"]["other_policy"]["label"] = "Another policy"
+    r.analysis["pe_estimates"].append(other)
+    c.update(
+        period=2026,
+        time_basis="annual",
+        compare_to=None,
+        pe_missing="It is priced at 2026 rates.",
+        nearest_estimate="pe_cost_fy2027",
+    )
+    c["conditions"].pop("fy")
+    c["conditions"]["basis"] = "unstated"
+    r.annotations.append(note("year", [c["key"]], "concept_mismatch"))
+    assert errors_of(r) == []
+    # naming none is still refused, and so is passing over one of the same policy
+    silent = copy.deepcopy(r)
+    claim0(silent).pop("nearest_estimate")
+    assert any("are near this claim" in e for e in errors_of(silent))
+    other["world"] = c["world"]
+    assert any("are near this claim" in e for e in errors_of(r))
+
+
 def test_a_claim_keeps_its_own_year_beside_an_estimate(tmp_path):
     r = synthetic(-100, -5)
     c = claim0(r)

@@ -2195,7 +2195,16 @@ def validate(
             if not _nonempty_str(c.get("pe_missing"), 10):
                 errors.append(f"{where}: not compared, so pe_missing must say why")
             near = sorted(k for k, e in estimates.items() if _near(c, e))
-            if near and nearest not in near:
+            # An estimate of the claim's own policy for another year is a better
+            # neighbour than a same-year estimate of some other policy.
+            own_policy = _world_definition(c, worlds)
+            elsewhere = nearest in estimates and (
+                _may_sit_beside(c, estimates[nearest])
+                and not any(
+                    _world_definition(estimates[k], worlds) == own_policy for k in near
+                )
+            )
+            if near and nearest not in near and not elsewhere:
                 errors.append(
                     f"{where}: estimates {', '.join(near)} are near this claim"
                     "; compare it (compare_to), or name the nearest in "
