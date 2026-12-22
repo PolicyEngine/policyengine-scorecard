@@ -2821,8 +2821,7 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
                             )
             chunks.append(c["pe_missing"])
             if (
-                c["metric"] in signs.ORIENTATION
-                and signs.convention_text(c["conditions"])
+                signs.convention_text(c["conditions"])
                 and orientation(c, country)[0] == signs.UNKNOWN
             ):
                 marks.append("Check the sign convention. A comparison would refuse it.")
