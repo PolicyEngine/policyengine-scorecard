@@ -1,10 +1,10 @@
 # PolicyEngine scorecard
 
-A template for comparing PolicyEngine/Populace estimates against every
+A template for comparing PolicyEngine/Microcosm estimates against every
 external score or analysis the model can plausibly run — as a filterable,
-honest scorecard. Every external number appears alongside its PolicyEngine
-counterpart with the delta and any concept-mismatch annotation; the misses
-stay on the page.
+honest scorecard. Rows with a computed PolicyEngine counterpart show that
+value and any available delta or mismatch annotation. External-only scores,
+including Fiscal Lab estimates, stay visible with their status.
 
 **Instance 1: Urban Institute's [State of the Safety
 Net](https://apps.urban.org/features/state-safety-net/)** — nine programs
@@ -22,7 +22,7 @@ sources/<source-id>/
   annotations.json  concept-mismatch annotations; every one traces to
                     docs/, engine metadata, or a measured diagnostic
 pipeline/
-  compute_counterparts.py  PE metrics on the certified Populace artifact
+  compute_counterparts.py  PE metrics on the certified Microcosm artifact
                            (policyengine.py managed_microsimulation, Build P)
   build_comparison.py      join + derive rates/deltas → data/comparison.json
 app/                       the scorecard UI (bun + vite + react + ui-kit)
@@ -78,14 +78,13 @@ python pipeline/build_moments.py                 # -> app/public/data/moments.js
 
 ## Pre-publish comparables
 
-A PolicyEngine analysis is searched against every listed external producer
-before it is published or promoted, and each estimate found is recorded here
-with the cause of any gap over the threshold, 25% by default
-(docs/COMPARABLES.md). One directory per analysis,
-`sources/analysis-<country>-<slug>/`; the validator and index are
-`scorecard_db/comparables.py`. policyengine-app-v2's CI
-(PolicyEngine/policyengine-app-v2#1380) and PolicyEngine/newsletters' CI
-(PolicyEngine/newsletters#29) read the index.
+For UK and US analyses, authors log their searches, stage figures with
+readable primaries, and explain gaps over the threshold (25% by default).
+`scorecard_db/comparables.py` validates the records under
+`sources/analysis-<country>-<slug>/` and builds a public index. Companion
+changes propose using the index to gate publication and promotion
+(PolicyEngine/policyengine-app-v2#1380 and PolicyEngine/newsletters#29).
+See `docs/COMPARABLES.md` for the workflow.
 
 ## Reproducing
 
@@ -100,7 +99,7 @@ python pipeline/build_comparison.py
 
 UK side (#40; adapters are stdlib-only except ukmod-stats, which needs
 pypdf; the compute stage needs the managed policyengine-uk environment
-and the certified populace-uk bundle):
+and the certified Microcosm UK 2023 bundle):
 
 ```bash
 python sources/dwp-takeup/adapter.py          # + hbai-poverty, hmrc-personal-tax,
@@ -135,3 +134,18 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — the registry/adapter
 contract and the divergence-diagnosis stage that classifies each material
 delta as PE gap, external-model issue, concept mismatch, or data vintage,
 and drafts the fix.
+
+## License
+
+PolicyEngine releases its code in this repository under the [MIT
+License](LICENSE), and the documentation and other prose it wrote here under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Third-party
+reports, data and vendored files keep their own terms, including the reports
+and tables from other organizations in `sources/`.
+
+The pipeline depends on `policyengine`, `policyengine-us`, `policyengine-uk`
+and `policyengine-core`, which carry
+[AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html). The MIT License covers
+PolicyEngine's code in this repository on its own. A combined work that
+includes any of those packages, such as a deployed application, falls under
+AGPL-3.0 as a whole.

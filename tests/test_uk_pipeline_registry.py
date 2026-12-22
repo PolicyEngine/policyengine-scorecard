@@ -1,7 +1,7 @@
 """Registry-consistency tests for the UK compute pipeline (#40).
 
 The pipeline itself needs the policyengine.py-managed environment and
-the certified populace-uk bundle; these tests pin what is checkable
+the certified Microcosm UK 2023 bundle; these tests pin what is checkable
 anywhere — the declarative registries are internally consistent, the
 candidate lists hold no cross-concept fallbacks, argv parsing takes the
 year from index 1, the population denominator never emits an unweighted
@@ -648,10 +648,41 @@ def test_the_certified_bundle_is_committed_so_verification_is_offline():
     ]
 
 
-def test_no_artifact_env_means_the_managed_harness_is_used():
-    """The explicit route is opt-in; absent the env var, nothing about
-    the managed path changes."""
-    assert uk.verified_artifact_path() is None
+@pytest.mark.parametrize(
+    "new, legacy, expected",
+    [
+        (None, None, None),
+        (None, "", None),
+        (None, "old.h5", "old.h5"),
+        ("", None, None),
+        ("", "", None),
+        ("", "old.h5", "old.h5"),
+        ("new.h5", None, "new.h5"),
+        ("new.h5", "", "new.h5"),
+        ("new.h5", "old.h5", "new.h5"),
+    ],
+)
+def test_artifact_env_precedence(tmp_path, monkeypatch, new, legacy, expected):
+    """Only use the managed harness when neither variable supplies a path."""
+    monkeypatch.delenv(uk.UK_ARTIFACT_ENV, raising=False)
+    monkeypatch.delenv(uk.UK_ARTIFACT_ENV_OLD, raising=False)
+    for name, value in ((uk.UK_ARTIFACT_ENV, new), (uk.UK_ARTIFACT_ENV_OLD, legacy)):
+        if value is not None:
+            monkeypatch.setenv(name, str(tmp_path / value) if value else "")
+    if expected is None:
+        assert uk.verified_artifact_path() is None
+    else:
+        with pytest.raises(SystemExit, match="does not exist") as exc:
+            uk.verified_artifact_path()
+        assert str(tmp_path / expected) in str(exc.value)
+
+
+def test_artifact_env_spaces_are_a_path(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv(uk.UK_ARTIFACT_ENV, "   ")
+    monkeypatch.setenv(uk.UK_ARTIFACT_ENV_OLD, "old.h5")
+    with pytest.raises(SystemExit, match="=    does not exist"):
+        uk.verified_artifact_path()
 
 
 def test_a_wrong_sized_file_is_refused_before_it_is_hashed(tmp_path, monkeypatch):
@@ -668,17 +699,34 @@ def test_a_missing_file_is_refused(tmp_path, monkeypatch):
         uk.verified_artifact_path()
 
 
-def test_the_digest_check_cannot_be_skipped():
+def test_the_digest_check_cannot_be_skipped(tmp_path, monkeypatch):
     """The danger this module warned about was a bare Microsimulation on
     its DEFAULT dataset — an uncertified world wearing the same class
     name. What makes the explicit route admissible is that
     certification is asserted by EVIDENCE: the artifact's own digest
     and the engine the artifact declares. So there must be no path from
     the env var to a Simulation that skips either check."""
-    src = inspect.getsource(uk.verified_artifact_path)
-    assert "_sha256(path)" in src
-    assert 'importlib.metadata.version("policyengine-uk")' in src
-    assert "no digest, no run" in src
+    artifact = tmp_path / "sample.h5"
+    artifact.write_bytes(b"data")
+    monkeypatch.setenv(uk.UK_ARTIFACT_ENV, str(artifact))
+    bundle = {
+        "size_bytes": 4,
+        "sha256": uk._sha256(artifact),
+        "revision": "test",
+        "compatible_model_packages": [
+            {"name": "policyengine-uk", "specifier": "==1.0"}
+        ],
+    }
+    monkeypatch.setattr(uk, "certified_bundle", lambda: bundle)
+    monkeypatch.setattr(uk.importlib.metadata, "version", lambda name: "1.0")
+    assert uk.verified_artifact_path() == (artifact, bundle["sha256"], bundle)
+    bundle["compatible_model_packages"][0]["specifier"] = "==2.0"
+    with pytest.raises(SystemExit, match="certified bundle declares ==2.0"):
+        uk.verified_artifact_path()
+    bundle["compatible_model_packages"][0]["specifier"] = "==1.0"
+    artifact.write_bytes(b"edit")
+    with pytest.raises(SystemExit, match=f"sha256 {uk._sha256(artifact)} != certified"):
+        uk.verified_artifact_path()
     build = inspect.getsource(uk.build_sim)
     # the bare Microsimulation is reachable ONLY through the verified path
     assert "from policyengine_uk import Microsimulation" in build

@@ -15,7 +15,28 @@ validator below fails it on seven rows.
 
 [microcosm#1126]: https://github.com/PolicyEngine/microcosm/issues/1126
 
+## What the validator decides, and what a reviewer decides
+
+- **Refused:** a claim whose quote contradicts its sign, scale, currency or range, and a gap over
+  the threshold with no cited cause.
+- **Listed:** everything a passing record states and no rule can check. `check` prints each one
+  with the quote beside it: a `reading`, a `range_reason`, a chart reading, a one-sided or
+  per-period word beside a point figure, a note in a sign convention, `compare_to.reason`, a place
+  that differs, an uncompared claim with the estimate closest to it, and any estimate that one
+  label sets apart from a claim and that would be over the threshold. The reviewer reads each line
+  against the source.
+- **Stageable:** a figure the source prints in a form the validator cannot read is staged with a
+  statement of how it reads. A statement adds what the print lacks and never overrides it.
+
 ## How it is enforced
+
+An index listing certifies that the submitted record is internally consistent. Before
+publication, every recorded comparison with a gap over 25% in either direction or with
+opposite signs must have a cited explanation. After publication, the index flags any
+new differences still pending on a tracking issue and blocks promotion until resolution.
+An index listing does not certify that the figures match their sources or that the search
+was complete. Authors and reviewers check the sources, the choice of metric, period and
+basis, and the coverage of the search.
 
 1. **The search** runs before publishing, as the `policyengine-comparables-review` skill
    (PolicyEngine/policyengine-skills#100), or as a research job built from that skill's brief. It
@@ -23,14 +44,14 @@ validator below fails it on seven rows.
 2. **This repository's CI** validates every directory (`tests/test_comparables.py`, and the build,
    which refuses an incomplete record) and checks that `data/comparables/index.json` is exactly
    what the directories build. So everything on main is a complete record.
-3. **policyengine-app-v2's CI** (PolicyEngine/policyengine-app-v2#1380) checks every research
+3. **The proposed policyengine-app-v2 CI gate** (PolicyEngine/policyengine-app-v2#1380) checks each research
    entry that is not on its list of entries published before the cutover. The entry's
    `comparables` block must name a directory that the index on this repository's main lists,
    with the same search date, kind, producers and count. The scorecard PR therefore lands before
    the registry entry can.
-4. **After publishing**, a weekly scheduled job searches again for every analysis published in the
-   last `reharvest_window_days` (183). A new comparable becomes a row here; a new gap over the
-   threshold also opens an issue for the analysis's owner.
+4. **After publishing**, a separately scheduled weekly job can use `due` and `report` to
+   re-search analyses published in the last `reharvest_window_days` (183), stage new
+   comparables, and open an issue for the analysis's owner when it finds a large gap.
 
 ## Before a push
 
@@ -49,11 +70,11 @@ fresh comp review before big pushes like newsletters"). The UK newsletter dated 
     (`data/comparables/policy.json`, 7 by default);
   - that search compared the results files the analysis reads now (its `results_pins` equal
     the index's `current_pins`);
-  - no gap found by the push date is still `pending`. A pending gap blocks the push until its
-    cause is written.
+  - no gap or scope difference found by the push date is still `pending`;
+  - PolicyEngine has not withdrawn the analysis.
 - `python -m scorecard_db.comparables fresh analysis-<country>-<slug> --on <date>` says yes or why
   not.
-- PolicyEngine/newsletters' CI (PolicyEngine/newsletters#29) applies the same rule to every
+- The proposed PolicyEngine/newsletters CI gate (PolicyEngine/newsletters#29) applies the same rule to every
   policyengine.org analysis an edition links, for editions dated on or after its cutover.
   `tests/fixtures/comparables_fresh_cases.json` holds cases both implementations are tested
   against. The index publishes the window, each search's pins and when each claim was found, so
@@ -77,6 +98,8 @@ Start one with:
 
 ```bash
 PYTHONPATH=. python -m scorecard_db.comparables scaffold --country uk --kind app --slug <slug>
+# validate it, and list what the validator takes on trust
+PYTHONPATH=. python -m scorecard_db.comparables check analysis-uk-<slug>
 ```
 
 The JSON files are strict: a repeated key fails the record.
@@ -86,6 +109,14 @@ its own Vercel deployment. PolicyEngine/newsletters holds a link to any of them 
 a dashboard taken off policyengine.org cannot be promoted through its deployment URL. A bill
 scored on the state legislative tracker, which no registry lists, is recorded with
 `registry.kind: tracker`; `due` lists such records by their `published` date.
+
+An analysis that PolicyEngine took down after publishing it keeps its record, and
+`analysis.json` gives `withdrawn`: the date it came down (`on`, no earlier than `published`)
+and an https URL that records the takedown (`ref`). Its figures stay on the scorecard as that
+publication's, the index entry carries `withdrawn`, and each result's construction carries
+`withdrawn_on`. The app does not show that mark yet. A withdrawn analysis is never fresh enough to
+promote. The childcare record is one: the dashboard came down on 21 October 2026
+([policyengine-app-v2#1379](https://github.com/PolicyEngine/policyengine-app-v2/pull/1379)).
 
 ### The estimates
 
@@ -97,15 +128,21 @@ Each estimate in `pe_estimates` names its `world`, `metric`, `unit_concept`, `pe
   figure counts (`thirty_hours`, `both_schemes`, or `ny_dependent_exemption_ny_state_income_tax`
   for a state tax expenditure beside a net budget effect).
 
-A money figure in a base year's prices has `conditions.prices: real`; absent means cash.
+A money figure in a base year's prices has `conditions.prices: real` and `conditions.price_base`
+naming the calendar year (`2025`) or financial year (`2025-26`). If a source leaves the
+base year unstated, use `prices: unstated` on the claim. Absent `prices` means cash.
 When `conditions.fy` names a fiscal year, `period` is its end year and `time_basis` is
 `fiscal_year`. Each estimate is stated in PolicyEngine's own orientation for its metric; when the
 results file prints it the other way round (a cost as a positive number), the estimate carries
-`sign: -1` and a `sign_basis`.
+`sign: -1` and a `sign_basis`. The `conditions.sign_convention` of a change metric must say that
+same orientation, in one of the wordings listed under [the claims](#the-claims).
 
 An estimate that a rerun replaced moves to `superseded_estimates` with `superseded_on`, and stays
-on the scorecard as history. The old and new estimates for that key must measure the same
-quantity, including any multi-year window and its aggregation.
+on the scorecard as history. History must measure the same quantity, including the
+multi-year window and aggregation. Each historical `computed_at` must identify a distinct
+instant before the current estimate's timestamp. `superseded_on` must be on or after
+the date the old result was computed in UTC. Ingest stores timestamps in UTC so results
+sort chronologically.
 
 A household calculator, which computes figures for the household a reader describes and
 publishes no fixed estimate, is still searched: it declares `"calculator": {"reason": "..."}`
@@ -118,7 +155,8 @@ in `pe_missing` that the calculator publishes no aggregate.
 producer whose `added` date is on or before the search date, with one of:
 
 - `found`: the claim keys it found;
-- `none_found`: with the queries run or pages checked;
+- `none_found` requires at least one query with two or more words or at least eight characters,
+  even when pages were checked.
 - `found_not_staged`: a comparable exists but its primary cannot be read (harvest rule 8), so the
   note says what it is and the pages it was seen on;
 - `not_applicable`: only when the producer's `applies_to` excludes the analysis's scope (the
@@ -136,11 +174,16 @@ no earlier than the country's producer list. Their kinds follow the analysis's l
 
 Each search records `results_pins`, the results files it compared (`repo@commit:sha256`; `python
 -m scorecard_db.comparables pins <source>` prints them). The latest search's pins are the
-estimates' current pins: a new results file needs a new search.
+estimates' current pins: a new results file needs a new search. A search may cite only results
+computed by its date in UTC. List each pin once. A repository, commit and path identify
+one file digest, and a field in that file has one value across estimates. Repeated-character
+SHA-256 placeholders, reserved example or test hosts, localhost and empty URL fragments
+are rejected. Reviewers still open the links and verify the hashes.
 
-`open_search` and `academic` are on every list: a comparable from a producer not on the list is
-found under them and keeps its producer's own slug as `source`. A claim from a listed producer is
-logged under that producer's entry. `source` is never `open_search`, `academic` or
+`open_search` and `academic` are on every list: a comparable from a producer not on the list
+when the search ran is found under them and keeps its producer's own slug as `source`. A claim
+from a producer listed on that date is logged under that producer's entry.
+`source` is never `open_search`, `academic` or
 `policyengine`. When an open search keeps finding one producer, add it to the list with a `why`
 (the first search added DfE this way).
 
@@ -149,37 +192,89 @@ logged under that producer's entry. `source` is never `open_search`, `academic` 
 Staged under the harvest rules (`sources/harvest-uk-ab2025-2026-09-24/README.md`), checked
 mechanically where they can be:
 
-- **Verbatim values.** `value_raw` is the number as printed: a minus sign, the word "minus" or
-  parentheses make it negative, and a scale printed after it (`m`, `bn`, `%`) must match the
-  `normalization`. `value` is it under a registered `normalization`; the validator parses one back
-  to the other, for a chart reading too. `quote` must print the value as a whole number with its
-  sign, except for a chart reading. A claim is never re-signed: its sign convention travels in
-  `conditions.sign_convention`, in words `scorecard_db/signs.py` reads. A compared change metric
-  needs a convention that starts `positive =` and says one thing.
+- **Verbatim values.** `value_raw` is one number as printed, and `value` is it under a registered
+  `normalization`; the validator parses one back to the other, for a chart reading too. `quote`
+  must print the whole number with its sign and scale, except for a chart reading, whose quote
+  must not print it with the other sign. A currency or percentage must fit `unit_concept`, and a
+  printed percentage point is never a percent. When a money figure has no scale of its own and the
+  quote gives one in a label ("£ million"), `normalization` uses it. A claim is never re-signed.
+- **Plain print only.** `scorecard_db/printed.py` reads a figure where each mark has one meaning:
+  a minus sign touching the number (or its currency), the words "minus" and "negative", and a
+  scale after the number (`m`, `bn`, `bln`, `%`, `ppts`, an uppercase `B` or `T`), and an exponent
+  (`6.1e-05`). It never guesses at the rest: brackets (an accounting negative, or an aside), a
+  spaced dash or an em dash (a minus, a range or punctuation), a number in words, a fraction,
+  pence, basis points, a unit such as `pw`, a footnote joined to the scale, a number that could be
+  a year. For those the claim states how the figure reads:
+
+  ```json
+  "value_raw": "(£434m)",
+  "reading": {"value": "-£434m", "reason": "The table prints costs in brackets, as its notes say."}
+  ```
+
+  A reading may state the sign or the scale, and give a fraction or a number in words, pence or
+  basis points as a decimal ("half a million" as "0.5 million", "45p" as "£0.45"). It may not
+  change the number, or the scale or currency printed beside it, and it is refused where the quote
+  prints the figure plainly. `check` lists every reading, and the database keeps it with the
+  publication.
+- **Sign conventions.** A change metric's `conditions.sign_convention` is `positive = ` and one of
+  the wordings in `CONVENTIONS` (`scorecard_db/comparables.py`), such as "yield to the Exchequer",
+  "cost to the Exchequer", "increase in poverty" or "gain to households". The list is closed, and
+  the error message gives the wordings for the metric. To add one, add it there and to
+  `scorecard_db/signs.py`. A note may follow in brackets or after a comma, colon or semicolon, to
+  say where the convention comes from. It may not turn the convention round or name someone else:
+  the validator refuses "cost (reduction)", "cost (to households)" and "sign reversed", and `check`
+  lists the note on every compared claim. If the convention has a `negative = ` leg, it must be a
+  listed wording for the other direction, or "the reverse".
+- **Chart readings.** For `value_kind: approx_chart_reading`, name a chart or figure in
+  `publication.locator` and explain the method in `note`, for example interpolation
+  between gridlines or reading coordinates from a vector file. A table locator is ineligible.
+- **Repeated figures.** When claims from one publication share a quote and `value_raw`,
+  use distinct `publication.locator` entries for distinct rows or passages. For repeated
+  numbers in the same row, name distinct `source_column` entries and quote each occurrence.
+  If one printed value serves multiple claims, add `shared_value_reason` to each reuse
+  after the first and explain why in at least ten characters.
 - **The same identity as an estimate**: `metric`, `unit_concept`, `period`, `time_basis`,
   `conditions.basis`, `conditions.program` and `conditions.prices` (`cash` when absent, `real`,
-  or `unstated` when the producer does not say), with the same `conditions.fy` rule. The basis is
+  or `unstated` when the producer does not say), with matching `conditions.price_base` for
+  real prices and the same `conditions.fy` rule. For a distributional or poverty figure it also
+  includes what the statistic is and whom it covers: `statistic` (`mean` when absent),
+  `income_concept`, `equivalisation`, `poverty_measure`, `poverty_line`, `poverty_line_anchor`,
+  `population` and `subgroup`. A claim or estimate for one place names it in
+  `conditions.geography`. A claim for one nation or state is set beside a wider estimate, with a
+  cited mismatch; it need not be compared. The basis is
   one word; a fuller account of it goes in `conditions.basis_note`. A claim whose producer does
   not say whether it allows for behaviour has basis `unstated`: it is never the same quantity as
   an estimate, so it can only sit beside one with a stated mismatch.
 - **Registered vocabulary** for `metric` and `unit_concept`, or `null` with a proposal (such a
   claim is staged but waits for its vocabulary decision before it reaches the database).
+  Use `proposed_metric` or `proposed_unit` only for new vocabulary.
 - **Named baselines**: `baseline_policy` is a label in `scorecard_db/baselines.py`, or null for
-  current law. A world in `analysis.json` may name its `baseline` the same way.
+  current law. The label `current_law` and null are equivalent. A world in `analysis.json`
+  may name its `baseline` the same way. Two keys with identical definitions
+  refer to the same world. A policy can have separate definitions for different scopes.
 - **Attribution and benchmark class.** Only a producer's own estimate (`attribution: own`) is
   compared. An administrative level is calibration material and belongs in a producer-level
   source, where `relationships.py` assigns it.
 - **Primaries, hashed**: `publication.primary_sha256` is a line in `manifest.jsonl`, and
   `publication.date` is no later than the day the claim was found.
 - **Ranges**: a printed range is two claims, `value_kind` `range_low` and `range_high`, sharing a
-  `conditions.range_group`, the same identity and the same `compare_to`. A one-sided figure
-  ("over £1 billion") is `lower_bound` or `upper_bound`, and like a `cumulative` total it is set
-  beside an estimate, never compared with one. A multi-year figure carries its full
-  `conditions.window` (for example `2026-2035`) and its `conditions.window_kind` (`total` or
-  `annual_average`). A claim for a window total uses `value_kind: cumulative`. The final year
+  `conditions.range_group`, the same publication, identity, orientation and `compare_to` (a
+  range between percentiles of one distribution differs in `statistic`). One quote prints the two
+  values as a range: "£1–3bn", "£1bn to £3bn", "between £1bn and £3bn", "ranging from £1bn to £3bn".
+  When the scale is printed once ("£1–3bn"), both bounds use its `normalization`. "From £1bn to
+  £3bn" may be a change, and "£1bn and £3bn" or "£1bn or £3bn" may be two figures. For those, and
+  for the ends of a source's own scenarios or confidence interval, one bound carries a
+  `range_reason` of 20 or more characters that says how the source gives them as one estimate;
+  `check` lists it. A one-sided figure ("over £1 billion") is `lower_bound` or `upper_bound`, set
+  beside an estimate and never compared with one. A multi-year figure carries its full
+  `conditions.window` as `YYYY-YYYY` (for example `2026-2035`) and its `conditions.window_kind`
+  (`total` or `annual_average`). For financial years the window gives end years: 2026-27 to
+  2030-31 is `2027-2031`. A claim for a window total uses `value_kind: cumulative`, and is compared
+  with an estimate that is a total for the same window. The final year
   stays in `period` for sorting, and the database and feeds carry both window bounds. Multi-year
   figures use `time_basis: annual` or `time_basis: fiscal_year`. An `FY` prefix requires the
-  fiscal-year basis. Reserve `conditions.fy` for a single fiscal year. The scorecard claim ID
+  fiscal-year basis. Reserve `conditions.fy` for a single fiscal year; a window such as
+  `2027-28` is refused as one. The scorecard claim ID
   uses the normalized window and the time basis. Publication metadata retains the window as
   written.
 
@@ -188,16 +283,22 @@ mechanically where they can be:
 A claim either names the PolicyEngine estimate it is compared with (`compare_to`), or says in
 `pe_missing` why there is none.
 
-- A compared claim has the estimate's full identity and baseline, is the producer's own, and is
-  not cumulative. When the two score different policy worlds, `compare_to.across_worlds` gives
+- A compared claim has the estimate's full identity and baseline, and is the producer's own. When
+  other estimates are the same quantity (variants of one figure) and the claim is within the
+  threshold of the one it names but not of another, `compare_to.reason` says why that one is its
+  counterpart. An estimate that names another place is not a variant. When the two score different policy worlds, `compare_to.across_worlds` gives
   the reason the quantities match and its basis, and the comparison is `constructed`, not
   `comparable`.
 - An uncompared claim that has an estimate near it names that estimate in `nearest_estimate`.
   Near figures share a period and any named metric and unit. A multi-year figure also needs
-  the same window, time basis, and aggregation. An annotation with status `concept_mismatch`
+  the same window, time basis, and aggregation. An estimate also counts as near if it differs in
+  one thing only, such as the period, metric or unit. The fields that date a figure count as one
+  thing, and so do its price fields. A different policy world or baseline is not counted at all,
+  so filing a claim under another world does not hide it. An annotation with
+  status `concept_mismatch`
   (or `pe_gap`) explains the difference and cites its basis. The scorecard displays the two
   figures beside each other with the mismatch label and without a calculated gap. A claim
-  that is the same quantity as its nearest estimate must be compared.
+  that measures the same quantity as any estimate, for the same place, must be compared with it.
 
 The gap is PolicyEngine's value over the external value, minus one, with the external value in
 PolicyEngine's orientation (`signs.py`; an unsigned level compares absolute values). A
@@ -243,8 +344,8 @@ A superseded estimate adds a history result. Lanes `analysis-comparables-uk` and
 `python -m scorecard_db.comparables index` writes `data/comparables/index.json`, keyed by
 directory. The index labels an unannotated claim with no PolicyEngine counterpart as
 `concept_mismatch`. Its `pe_missing` reason explains the absence of a gap or database result.
-policyengine-app-v2 reads the index from this repository's main branch (the repository is
-public, so a raw fetch needs no token). The block to paste into the analysis's apps.json or
+The app-v2 gate is designed to read it from this repository's public main branch.
+The block to paste into the analysis's apps.json or
 posts.json entry is printed by:
 
 ```bash
@@ -274,11 +375,12 @@ no analysis tag; an app never declares it.
 ## Re-harvest support
 
 ```bash
-# analyses published in the window, and whether each has a record
+# analyses in supported countries published in the window, and whether each has a record
 PYTHONPATH=. python -m scorecard_db.comparables due --apps apps.json --posts posts.json
 # what a re-harvest found since a date, and its gaps over the threshold
 PYTHONPATH=. python -m scorecard_db.comparables report analysis-uk-<slug> --since 2026-10-26
 ```
 
 `report` runs on a record whose only errors are gaps not yet explained, listing those errors on
-stderr; any other error refuses the record.
+stderr; any other error refuses the record. An unbounded gap appears as `null` in the numeric
+field and sets `gap_unbounded` or `group_gap_unbounded` in the JSON output.

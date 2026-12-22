@@ -30,6 +30,7 @@ const SOURCE_SPECIAL: Record<string, string> = {
   spf_finances: "SPF Finances",
   cour_des_comptes: "Cour des comptes",
   nz_treasury: "New Zealand Treasury",
+  fiscal_lab: "Fiscal Lab",
   policyengine: "PolicyEngine",
   obr_policy_effects: "OBR policy effects",
   // Autumn Budget 2025 port (#136): every producer that scored the Budget
@@ -63,12 +64,10 @@ const SOURCE_SPECIAL: Record<string, string> = {
   trussell_wpi: "Trussell / WPI Economics",
   niesr: "NIESR",
   // Pre-publish comparables (docs/COMPARABLES.md): producers on
-  // data/comparables/producers.json that no earlier lane staged. (The
-  // Centre for British Progress label arrives with #207.)
+  // data/comparables/producers.json that no earlier lane staged.
   dfe: "DfE",
   lse_case: "LSE CASE",
   landman_economics: "Landman Economics",
-  academic: "Academic working paper",
   urban: "Urban Institute",
   cbpp: "CBPP",
   itep: "ITEP",

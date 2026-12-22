@@ -93,7 +93,7 @@ Two standing rulings (Max, 2026-08-02), enforced in
    margins; admin preferred for the same cell — CD income binds from SOI);
    survey tax-benefit quantities (total SNAP from the CPS) and their
    derivatives (SPM/OPM poverty above all; other models' survey-based
-   estimates) = never. Populace replaces the survey's tax-benefit
+   estimates) = never. Microcosm replaces the survey's tax-benefit
    measurement — fitting the survey-derived version launders its error
    back in and destroys the validation signal. Release gates may fail a
    certification on a held-out regression (doctrine point 3); fitting the
@@ -197,6 +197,64 @@ Operating rules for the agent stage:
   encodes it. A fiscal year compares with the tax year filed in it. Claims
   use the registry's `ca_fiscal_note` source; the lane owns only its own
   rows (source model `ftb_revenue_estimate`).
+- **Tax Foundation CTC expansion options** (`sources/tax-foundation-ctc-expansion/`,
+  lane `tax-foundation-scores`): the 4 December 2026 piece scoring six
+  child tax credit options from 2027 (ARPA amounts, not indexed and
+  indexed; current-law credit fully refundable; refundability from the
+  first dollar; no refundable cap; the last two combined). The adapter reads
+  Table 1 (conventional revenue, 2027-2036 and the total) and Table 3 (2036
+  percent change in after-tax income by quintile) into the harvest's own
+  Tax Foundation row schema, so `scorecard_db/ingest_tax_foundation.py`
+  stages them beside the harvest, one policy world per option; 21
+  distribution cells printed as "<+0.05%" or "<-0.05%" bounds are staged
+  suppressed.
+  Table 2 (GDP, wages, jobs) is macroeconomic and not staged. Counterparts
+  come from `pipeline/campaign_us/tf_ctc_expansion.py`, one simulation per
+  world and year, run on Modal by `pipeline/campaign_us/modal_run.py` on
+  us-6.2.1, staged in `sources/campaign-20261204/us/` and attached by
+  `ingest_campaign` (family `tf`). A test checks the reforms encode the
+  page's Table 4, and the run checks PE's current law against Table 4's
+  reference column before writing a row.
+- **JCT tax expenditures, FY2026-2030** (`sources/jct-tax-expenditures-2026/`,
+  lane `jct-reform-scores`): JCX-56-26 Table 1 for 25 individual income tax
+  lines, FY2026-2030 and the printed 2026-30 total, plus six
+  adapter-derived charitable sums (PolicyEngine prices the three charitable
+  lines only as one joint repeal of its two charitable deductions). The PDF
+  adapter reads a vendored page extract that a test re-extracts from the
+  PDF. Its QC checks each line's label and budget function, Corporations +
+  Individuals against the printed total within 0.2, footnote [2]'s outlays,
+  and that the provisions that end read `---` where expected with an
+  FY2029/FY2028 ratio between 0.2 and 0.3. That ratio is consistent with
+  the family's fiscal-year split but cannot verify JCT's own weights.
+  `scorecard_db/ingest_jct.py` stages the claims (metric
+  `tax_expenditure`), all held out. `scorecard_db/relationships.py` names
+  the eleven lines us-6.2.1 calibrates at their CY2024 JCX-48-24 values
+  (`JCT_TE_CALIBRATED_CY2024`), and each claim's basis says whether its line
+  is one of them, a donee part of the charitable aggregate, or neither.
+  Counterparts come from `pipeline/campaign_us/jct_tax_expenditures.py`:
+  one static world for each of 22 lines and one joint world for the three
+  charitable lines, TY2025-2030, run on Modal on
+  us-6.2.1, converted to fiscal years as 0.25 x prior TY + 0.75 x TY,
+  staged in `sources/campaign-20261210/us/` and attached by
+  `ingest_campaign` (family `jct`). The run stops if PE's current law
+  disagrees with JCT's on when the OBBBA deductions end.
+- **Tax Foundation childless EITC options** (`sources/tax-foundation-arpa-eitc/`,
+  lane `tax-foundation-scores`): the 15 December 2026 piece scoring two
+  ways to restore ARPA's 2021 childless EITC from 2027 (2021 dollar
+  amounts, and amounts indexed from 2021; both indexed from 2028). The
+  adapter reads Table 1 (conventional revenue, 2027-2036 and the total) and
+  Table 3 (2036 percent change in after-tax income by quintile) into the
+  harvest's Tax Foundation row schema, one policy world per option; 8
+  distribution cells printed as "Less than +0.05%" are staged suppressed.
+  Table 2 (GDP, wages, jobs) is general-equilibrium output and not staged.
+  Counterparts come from `pipeline/campaign_us/tf_arpa_eitc.py` (childless
+  EITC parameters only, Table 4's 2027 values grown on the engine's
+  `gov.irs.uprating` index, and ARPA's 2021 age rules, with a current-law-ages
+  sensitivity quoted in annotations), run on Modal on us-6.2.1, staged in
+  `sources/campaign-20261215/us/` and attached by `ingest_campaign` (family
+  `tf`). Tests check the reforms encode Table 4; the run checks PE's 2026
+  current law against the page and records PE's 2027 and 2036 values beside
+  Table 4's reference column.
 - **ASPE Welfare Indicators, Indicator 4** (`sources/aspe-welfare-indicators/`,
   lane `aspe-welfare-indicators`): TANF families and SSI adult units
   (TRIM3) and SNAP households (FNS series), participation among the
@@ -217,6 +275,29 @@ Operating rules for the agent stage:
   the letter's quoted deciles against the workbook, and adds section
   10102's groups to its total. Claims flow through
   `scorecard_db/ingest_cbo.py`; no PE counterparts yet.
+- **CBO budget options, December 2026** (`sources/cbo-budget-options-2026/`,
+  lane `cbo-budget-options`): "Options for Reducing the Deficit: 2027 to
+  2036" (publication 62259). Every alternative of options 16, 37, 38, 39,
+  40, 42, 45, 48 and 49: fiscal years 2027-2036 and the printed 2027-2031
+  and 2027-2036 totals, 240 claims. The PDF adapter reads a vendored page
+  extract that a test re-extracts from the PDF. A second test re-reads
+  every number with pypdf, and the adapter checks the years add to the
+  totals. Claims go through `scorecard_db/ingest_cbo_budget_options.py`,
+  which the harvest step runs. The lane is its own: an options menu, CBO's
+  February 2026 baseline updated through June 10, and computed counterparts,
+  where `cbo-cost-estimates` holds publication 61367's estimates for
+  enacted law on the January 2025 baseline. `_harvest_lane` routes the
+  `cbo_options_2026_*` worlds to it, and the reform-validation registry's
+  one option from the December 2024 edition (`federal.cbo_rates_plus_1pt`).
+  Counterparts come from `pipeline/campaign_us/cbo_budget_options.py` on
+  us-6.2.1, run on Modal: one simulation per world and tax year. The tax
+  options convert tax years to fiscal years (0.25 / 0.75); option 16's
+  school years go whole to the fiscal year in which they end, and its
+  FY2027 is not computed. Rows are staged in `sources/campaign-20261210/us/`
+  and attached by `ingest_campaign` (family `cbo`, matched on CBO's
+  alternative label). Alternatives the engine cannot express are staged
+  `pe_gap` with the reason. A test checks the reforms against the option
+  pages.
 - **UK benefit uprating** (`sources/uk-benefit-uprating/`, lane
   `uk-benefit-uprating`): the CPI rate for September 2026, which sets the
   April 2027 uprating of most working-age benefits. Two claims: the ONS
@@ -238,7 +319,7 @@ Operating rules for the agent stage:
   appendix (net of behaviour, 2026-27 to 2031-32). PDF adapters read a
   vendored page extract that a test re-extracts from the PDF. Counterparts
   come from `pipeline/compute_uk_childcare_100k.py` on the certified
-  populace-uk pair: static, the three free-hours entitlements (plus
+  Microcosm UK 2023 pair: static, the three free-hours entitlements (plus
   Tax-Free Childcare for CBP) summed for people in English households.
   Each certified variant's or certified pair's
   (`data/uk/certified_pairs.json`) artifact keeps its run in the history, and a
@@ -274,15 +355,11 @@ Operating rules for the agent stage:
 
 - **Pre-publish comparables** (`sources/analysis-<country>-<slug>/`,
   lanes `analysis-comparables-uk` and `-us`; docs/COMPARABLES.md): one
-  directory per PolicyEngine analysis, holding every external estimate its
-  searches of every listed producer found (before publication, or in a
-  backfill, re-harvest or pre-promotion search after it), the analysis's own
-  pinned figures, and the cause of every gap over the threshold.
-  `scorecard_db/comparables.py` is the gate (an incomplete record fails CI
-  and the build) and writes `data/comparables/index.json`, which
-  policyengine-app-v2's CI (#1380 there) reads before a research entry can
-  merge and PolicyEngine/newsletters' CI (#29 there) reads before an edition
-  promotes an analysis.
+  directory per recorded UK or US analysis. It holds search logs, staged
+  external figures, the analysis's own pinned figures, and explanations or
+  tracking issues for gaps over the threshold. `scorecard_db/comparables.py`
+  validates the records and writes `data/comparables/index.json` for the
+  proposed app-v2 (#1380 there) and newsletter (#29 there) gates.
 
 ### Staged for Chronicle, not claims
 

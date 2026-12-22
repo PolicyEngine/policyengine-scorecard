@@ -1,6 +1,4 @@
-"""Comparables: every PolicyEngine analysis is searched against every external
-producer before it is published and again before it is promoted
-(docs/COMPARABLES.md).
+"""Validate and publish records of UK and US comparables searches.
 
 One directory per analysis, ``sources/analysis-<country>-<slug>/``:
 
@@ -23,10 +21,10 @@ One directory per analysis, ``sources/analysis-<country>-<slug>/``:
     annotations.json      the status and cause of anything that is not a plain
                           comparison within the threshold, each citing a basis
 
-The validator below is the gate: a directory that fails it fails CI and the
-database build, so everything on main is a complete record. ``build_index``
-writes data/comparables/index.json, which policyengine-app-v2's and
-PolicyEngine/newsletters' CI read. Nothing in this module reads the network.
+CI and the database build validate submitted records. ``build_index`` writes
+data/comparables/index.json for the proposed app-v2 and newsletters gates.
+Authors and reviewers verify source fidelity and search coverage separately
+(docs/COMPARABLES.md). This module works with local files.
 
     PYTHONPATH=. python -m scorecard_db.comparables check
     PYTHONPATH=. python -m scorecard_db.comparables index [--check]
@@ -48,6 +46,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import difflib
 import hashlib
 import json
 import math
@@ -56,10 +55,17 @@ import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from . import signs
+from . import printed, signs
 from .harvest import parse_window
-from .models import ComparisonStatus, Metric, TimeBasis, UnitConcept
+from .models import (
+    CURRENT_LAW_DESCRIPTOR,
+    ComparisonStatus,
+    Metric,
+    TimeBasis,
+    UnitConcept,
+)
 
 REPO = Path(__file__).resolve().parent.parent
 SOURCES = REPO / "sources"
@@ -107,7 +113,7 @@ REGISTRY_KINDS = ("app", "post", "tracker")
 # A figure that is not a single year's estimate of the quantity: a total over
 # years, or a one-sided bound ("over £1 billion"). It is set beside an
 # estimate, never compared with one.
-UNCOMPARED_KINDS = ("cumulative", "lower_bound", "upper_bound")
+ONE_SIDED_KINDS = ("lower_bound", "upper_bound")
 ATTRIBUTIONS = ("own", "restated", "same_assumptions")
 BENCHMARK_CLASSES = ("different_model", "administrative_fact", "same_assumptions")
 PARSE_CONFIDENCE = ("high", "medium", "low")
@@ -141,8 +147,31 @@ OPEN_FINDERS = ("open_search", "academic")
 # never PolicyEngine, which is not its own comparable.
 BANNED_SOURCES = ("open_search", "academic", "policyengine")
 # Everything that makes a claim and an estimate the same quantity.
-IDENTITY_FIELDS = ("metric", "unit_concept", "period", "time_basis", "world")
-IDENTITY_CONDITIONS = ("basis", "program", "prices", "window", "window_kind")
+IDENTITY_FIELDS = ("metric", "unit_concept", "period", "time_basis")
+IDENTITY_CONDITIONS = (
+    "basis",
+    "program",
+    "prices",
+    "price_base",
+    "window",
+    "window_kind",
+    # what a distributional or poverty statistic measures, and over whom
+    "statistic",
+    "income_concept",
+    "equivalisation",
+    "poverty_measure",
+    "poverty_line",
+    "poverty_line_anchor",
+    "population",
+    "subgroup",
+)
+# One slip in how a figure is dated or priced changes several fields at once.
+ONE_DIFFERENCE = {
+    "time_basis": "period",
+    "window": "period",
+    "window_kind": "period",
+    "price_base": "prices",
+}
 # conditions.prices: the price base of a money figure. Absent means cash
 # (nominal); a figure in a base year's prices is "real", and a producer that
 # does not say is "unstated", which is never the same quantity as an estimate.
@@ -153,6 +182,10 @@ def _condition(row: dict, f: str):
     value = (row.get("conditions") or {}).get(f)
     if f == "prices" and value is None:
         return "cash"
+    if f == "statistic" and value is None:
+        return "mean"  # scorecard_db/models.py: absent = mean
+    if f == "program" and isinstance(value, str):
+        return value.replace("-", "_")
     if f == "window" and isinstance(value, str):
         try:
             return parse_window(value)
@@ -192,9 +225,11 @@ COUNTRY_TAGS = ("uk", "us", "ca", "ng", "il")
 DEFAULT_COUNTRY = "us"  # the website files a post with no country tag under us
 
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_YEAR = re.compile(r"(?!0000)[0-9]{4}")
 _FY = re.compile(r"^(\d{4})-(\d{2})$")
 _DATETIME = re.compile(
-    r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:\d{2})?)?$"
+    r"\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?"
+    r"(?:Z|[+-]\d{2}:[0-5][0-9])?)?"
 )
 _SLUG = re.compile(r"^[a-z0-9]+(?:[-_][a-z0-9]+)*$")
 _KEY = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)*$")
@@ -232,96 +267,201 @@ NORMALIZATIONS = {
     "GBP k x 1e3 -> GBP": (1e3, "k"),
     "GBP m x 1e6 -> GBP": (1e6, "m"),
     "GBP bn x 1e9 -> GBP": (1e9, "bn"),
+    "GBP tn x 1e12 -> GBP": (1e12, "tn"),
     "USD k x 1e3 -> USD": (1e3, "k"),
     "USD m x 1e6 -> USD": (1e6, "m"),
     "USD bn x 1e9 -> USD": (1e9, "bn"),
     "USD tn x 1e12 -> USD": (1e12, "tn"),
 }
-_SCALE_WORDS = (
-    (re.compile(r"^\s*(?:bn|billion)\b", re.I), "bn"),
-    (re.compile(r"^\s*(?:tn|trillion)\b", re.I), "tn"),
-    (re.compile(r"^\s*(?:m|mn|million)\b", re.I), "m"),
-    (re.compile(r"^\s*(?:k|thousand)\b", re.I), "k"),
-    (
-        re.compile(r"^\s*(?:%|per\s?cent\b|percent\b|pp\b|percentage points?\b)", re.I),
-        "pct",
-    ),
+# What a percentage normalization can produce. A printed percentage point is
+# never a percent.
+PERCENT_UNITS = (
+    "percent",
+    "percentage_points",
+    "percent_of_real_gdp",
+    "percent_of_potential_gdp",
 )
-
-_NUMBER = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?|\.\d+")
-_MINUS = "-−–‒－"
-_SIGN_BEFORE = re.compile(r"[" + _MINUS + r"]\s*[£$€]?\s*$")
-_MINUS_WORD_BEFORE = re.compile(r"\bminus\s*[£$€]?\s*$", re.I)
-_PAREN_BEFORE = re.compile(r"\(\s*[£$€]?\s*$")
-_PAREN_AFTER = re.compile(
-    r"^\s*(?:bn|billion|mn|m|million|k|thousand|tn|trillion|%)?\s*\)", re.I
-)
+NORMALIZATION_UNITS = {
+    "percent as printed": PERCENT_UNITS,
+    "fraction x 100 -> percent": PERCENT_UNITS,
+    "percent / 100 -> fraction": ("share", "index_0_1"),
+}
+SAY_HOW = "if the source prints it this way, say how it reads in `reading`"
+_MONEY_UNIT = re.compile(r"(?:gbp|usd|eur|nzd)(?:_|$)")
 
 
-def _number_match(value_raw: str) -> re.Match:
-    if not isinstance(value_raw, str) or not value_raw.strip():
-        raise ValueError(f"value_raw must be a nonempty string: {value_raw!r}")
-    numbers = list(_NUMBER.finditer(value_raw.strip()))
-    if len(numbers) != 1:
-        raise ValueError(
-            f"value_raw {value_raw!r} carries {len(numbers)} numbers; stage one "
-            "number per claim (a range is two claims)"
+def _same_scale(a: str | None, b: str | None) -> bool:
+    """A percentage point is printed and normalised like a percent; check_value
+    keeps their units apart."""
+    alike = {"pp": "pct"}
+    return alike.get(a, a) == alike.get(b, b)
+
+
+def _normal_scale(row: dict) -> str | None:
+    return NORMALIZATIONS.get(row.get("normalization"), (1.0, None))[1]
+
+
+def stated_figure(row: dict) -> printed.Figure:
+    """The figure a row states: what its ``value_raw`` prints, or the author's
+    ``reading`` of a form that printed.py does not read."""
+    reading = row.get("reading")
+    if isinstance(reading, dict):
+        return printed.parse(reading.get("value"))
+    return printed.parse(row.get("value_raw"))
+
+
+def _check_reading(row: dict, where: str) -> list[str]:
+    reading = row.get("reading")
+    if not (
+        isinstance(reading, dict)
+        and set(reading) == {"value", "reason"}
+        and _nonempty_str(reading["reason"], 20)
+    ):
+        return [
+            f'{where}: reading must be {{"value": "<the figure in plain form>", '
+            '"reason": "<how the source shows it, 20+ characters>"}'
+        ]
+    try:
+        if printed.same_number(str(row.get("value_raw")), reading["value"]):
+            return []
+    except ValueError as exc:
+        return [f"{where}: reading: {exc}"]
+    return [
+        f"{where}: reading {reading['value']!r} changes the digits of value_raw "
+        f"{row.get('value_raw')!r}; it may state only the sign, scale or fraction"
+    ]
+
+
+def _check_currency(figure: printed.Figure, unit, where: str) -> list[str]:
+    if figure.currency is None or not isinstance(unit, str):
+        return []
+    if unit.partition("_")[0] in printed.CURRENCIES[figure.currency]:
+        return []
+    return [
+        f"{where}: the source prints {figure.currency}, but unit_concept is {unit!r}"
+    ]
+
+
+def _check_quote(c: dict, where: str, other_bound: str | None) -> list[str]:
+    """The quote prints the staged value: whole, with its sign and scale. Where
+    the printed form is not plain, the claim states how it reads. A reading adds
+    what the print lacks and never overrides what it prints."""
+    raw, quote = c.get("value_raw", ""), c.get("quote", "")
+    found = printed.quoted(quote, raw, other_bound)
+    plain = [f for f in found if isinstance(f, printed.Figure)]
+    unclear = [f for f in found if not isinstance(f, printed.Figure)]
+    missing = f"{where}: quote does not print the value {raw!r}"
+    if not found:
+        return [missing]
+    try:
+        wanted = printed.parse(raw)
+    except ValueError:
+        wanted = None  # check_value reports a value_raw nobody can read
+    for figure in plain:
+        if wanted is None or figure.value != wanted.value:
+            continue
+        if figure.shared_scale and wanted.scale is None:
+            if not _same_scale(_normal_scale(c), figure.scale):
+                names = [n for n, (_, s) in NORMALIZATIONS.items() if s == figure.scale]
+                if figure.scale == "pp":
+                    names = ["percent as printed"]
+                return [
+                    f"{where}: the range prints its scale once ({figure.scale}), so "
+                    f"both bounds use it: normalization {' or '.join(map(repr, names))}"
+                ]
+        elif figure.scale != wanted.scale:
+            continue
+        if "reading" in c:
+            return [f"{where}: the quote prints {raw!r} plainly; drop the reading"]
+        return _check_currency(figure, c.get("unit_concept"), where) + _check_labels(
+            c, figure, where
         )
-    return numbers[0]
+    if not unclear:
+        return [f"{missing} (as a whole number, sign and scale included)"]
+    if "reading" in c:
+        return _check_reading_fits(c, plain, unclear, where)
+    return [f"{missing} plainly: {unclear[0]}; {SAY_HOW}"]
 
 
-def parse_printed(value_raw: str) -> float:
-    """The number a printed string carries, without its unit or scale.
-
-    "£0.80bn" -> 0.8, "-800m" -> -800, "13,360" -> 13360, "(0.4)" -> -0.4,
-    "£(0.4)bn" -> -0.4, "−£1.2 billion" -> -1.2, "2.1 per cent" -> 2.1,
-    "post-tax £0.8bn" -> 0.8. A minus sign counts only directly before the
-    number (a currency symbol may sit between them). Exactly one number must
-    appear; a string with two ("£1.2bn to £1.5bn") is two claims (range_low,
-    range_high), never one.
-    """
-    match = _number_match(value_raw)
-    text = value_raw.strip()
-    magnitude = float(match.group().replace(",", ""))
-    before, after = text[: match.start()], text[match.end() :]
-    negative = bool(_SIGN_BEFORE.search(before) or _MINUS_WORD_BEFORE.search(before))
-    if _PAREN_BEFORE.search(before) and _PAREN_AFTER.match(after):
-        negative = True
-    return -magnitude if negative else magnitude
-
-
-def printed_scale(value_raw: str) -> str | None:
-    """The scale a printed value states right after its number, if any."""
-    match = _number_match(value_raw)
-    after = value_raw.strip()[match.end() :]
-    for pattern, scale in _SCALE_WORDS:
-        if pattern.match(after):
-            return scale
-    return None
+def _check_labels(c: dict, figure: printed.Figure, where: str) -> list[str]:
+    """A money figure printed bare takes the scale and currency of the one label
+    the quote gives, such as "£ million"."""
+    unit = str(c.get("unit_concept"))
+    labels = printed.labels(c["quote"]) if _MONEY_UNIT.match(unit) else set()
+    scales = {scale for _, scale in labels}
+    errors = []
+    if figure.scale is None and len(scales) == 1 and scales != {_normal_scale(c)}:
+        errors.append(
+            f"{where}: the quote labels its figures {scales.pop()!r}, but normalization "
+            f"is {c.get('normalization')!r}; if the label is not for this figure, "
+            "quote only the figure's own row"
+        )
+    if figure.currency is None and labels:
+        fits = [
+            _check_currency(printed.Figure(0.0, None, currency), unit, where)
+            for currency, _ in sorted(labels)
+        ]
+        if all(fits):
+            errors += fits[0]
+    return errors
 
 
-_RANGE_DASH_BEFORE = re.compile(
-    r"\d\s*(?:bn|billion|mn|m|million|k|thousand|tn|trillion|%)?\s*"
-    r"[" + _MINUS + r"]\s*[£$€]?\s*$",
-    re.I,
-)
+def _check_reading_fits(c: dict, plain: list, unclear: list, where: str) -> list[str]:
+    """The scale and currency printed beside the number are the reading's too,
+    and no place prints the same figure plainly with the other sign."""
+    try:
+        stated = stated_figure(c)
+    except ValueError:
+        return []  # reported by check_value
+    scale = stated.scale or _normal_scale(c)
+    if any(
+        f.value == -stated.value != 0 and _same_scale(f.scale, scale) for f in plain
+    ):
+        return [
+            f"{where}: the quote also prints {c['value_raw']!r} plainly with the other "
+            "sign; quote only the place this claim cites"
+        ]
+    problems = []
+    for place in unclear:
+        beside = printed.Figure(0.0, place.scale, place.currency)
+        errors = _check_currency(beside, c.get("unit_concept"), where)
+        if place.scale is not None and not _same_scale(place.scale, scale):
+            errors.append(
+                f"{where}: the quote prints the scale {place.scale!r} beside "
+                f"{c['value_raw']!r}; a reading cannot change it to {scale or 'none'}"
+            )
+        if not errors:
+            return []
+        problems = problems or errors
+    return problems
 
 
-def quote_contains(quote: str, value_raw: str) -> bool:
-    """Whether the quote prints this value as a whole number, sign included:
-    "0.07" is not in "10.07", and "800m" is not in "-800m". A dash between two
-    numbers is a range, not a sign: "3.4bn" is in "£3-3.4bn"."""
-    q = " ".join(str(quote).split())
-    raw = " ".join(str(value_raw).split())
-    if not raw:
-        return False
-    for match in re.finditer(rf"(?<![\d.,]){re.escape(raw)}(?![\d])", q):
-        before = q[: match.start()]
-        if raw[0] not in _MINUS and _SIGN_BEFORE.search(before):
-            if not _RANGE_DASH_BEFORE.search(before):
-                continue
-        return True
-    return False
+def _check_chart_quote(c: dict, where: str) -> list[str]:
+    """A value read off a chart need not be printed. A caption or label that does
+    print the number must not give it another sign or scale."""
+    try:
+        stated = stated_figure(c)
+    except ValueError:
+        return []  # reported by check_value
+    scale = stated.scale or _normal_scale(c)
+    raw = printed.quoted(c.get("quote", ""), c.get("value_raw", ""))
+    labels = printed.same_size(c.get("quote", ""), abs(stated.value))
+    for found, scaled in ((raw, False), (labels, True)):
+        plain = [f for f in found if isinstance(f, printed.Figure)]
+        if (
+            plain
+            and len(plain) == len(found)
+            and all(
+                f.value != stated.value
+                or (scaled and scale and f.scale and not _same_scale(f.scale, scale))
+                for f in plain
+            )
+        ):
+            return [
+                f"{where}: the quote prints {c['value_raw']!r} with the other sign or "
+                "another scale"
+            ]
+    return []
 
 
 def check_value(row: dict, where: str, signed: bool = False) -> list[str]:
@@ -351,17 +491,42 @@ def check_value(row: dict, where: str, signed: bool = False) -> list[str]:
             )
         ]
     factor, scale = NORMALIZATIONS[normalization]
+    currency = normalization.partition(" -> ")[2]
+    unit = row.get("unit_concept")
+    units = NORMALIZATION_UNITS.get(normalization)
+    if units and unit is not None and unit not in units:
+        errors.append(
+            f"{where}: {normalization!r} gives {' or '.join(units)}, but "
+            f"unit_concept is {unit!r}"
+        )
+    if currency in ("GBP", "USD") and str(unit).partition("_")[0] != currency.lower():
+        errors.append(
+            f"{where}: normalization declares {currency} but unit_concept is {unit!r}"
+        )
     value = row.get("value")
     if not isinstance(value, (int, float)) or isinstance(value, bool):
         return [f"{where}: value must be a number, got {value!r}"]
     if not math.isfinite(value):
         return [f"{where}: value must be finite, got {value!r}"]
+    if "reading" in row:
+        if signed:
+            return [f"{where}: a results file prints plain numbers; no reading"]
+        errors.extend(_check_reading(row, where))
+        if errors:
+            return errors
     try:
-        parsed = parse_printed(row.get("value_raw"))
-        stated = printed_scale(row.get("value_raw"))
+        figure = stated_figure(row)
     except ValueError as exc:
-        return [f"{where}: {exc}"]
-    if stated is not None and stated != scale:
+        return [f"{where}: {exc}" + ("" if signed else f"; {SAY_HOW}")]
+    parsed, stated = figure.value, figure.scale
+    errors.extend(_check_currency(figure, unit, where))
+    if stated == "pp" and unit is not None and unit in PERCENT_UNITS:
+        if unit != "percentage_points":
+            errors.append(
+                f"{where}: value_raw {row.get('value_raw')!r} is in percentage points, "
+                f"but unit_concept is {unit!r}"
+            )
+    if stated is not None and {"pp": "pct"}.get(stated, stated) != scale:
         errors.append(
             f"{where}: value_raw {row.get('value_raw')!r} states the scale "
             f"{stated!r}, but {normalization!r} assumes {scale or 'none'}"
@@ -378,51 +543,348 @@ def check_value(row: dict, where: str, signed: bool = False) -> list[str]:
 
 # --- the gap -----------------------------------------------------------------
 
-# Words that turn a "positive = ..." phrase around, which signs.py's substring
-# match would otherwise read as the plain phrase ("positive = yield forgone").
-_INVERTING_WORDS = ("forgone", "foregone", "lost")
-# signs.py reads "positive = increase in ..." as the same direction for these
-# families whatever follows; a convention naming the other side of the
-# ledger ("positive = increase in federal revenue" for a spending metric)
-# is not that direction.
-_OTHER_SIDE_WORDS = {
-    "spending": ("revenue", "receipt", "yield", "tax"),
-    "tax_increase": ("credit", "refund", "benefit"),
+# The wordings a change metric's ``conditions.sign_convention`` may use, after
+# "positive = ". The list is closed and literal because a phrase found inside a
+# longer one can mean the reverse ("cost reduction", "increase in income after
+# tax", "increase in the subsidy towards bills"). Every wording here is one
+# scorecard_db/signs.py reads the same way (tests/test_comparables.py), because
+# the feeds take the direction from there. Add one to both.
+CONVENTIONS = {
+    "exchequer": {
+        signs.SAME: (
+            "yield",
+            "yield to the exchequer",
+            "revenue yield",
+            "gain to the exchequer",
+            "saving to the exchequer",
+            "higher government revenue",
+            "higher receipts",
+            "reduction in borrowing",
+            "reduction in the deficit",
+        ),
+        signs.OPPOSITE: (
+            "cost",
+            "net cost",
+            "cost to the exchequer",
+            "net cost to the exchequer",
+            "cost to the federal government",
+            "cost to the scottish budget",
+            "loss to the exchequer",
+            "higher spending",
+            "increase in borrowing",
+            "increase in the deficit",
+            "reduction in receipts",
+            "revenue forgone",
+        ),
+    },
+    "spending": {
+        signs.SAME: (
+            "cost to the exchequer",
+            "higher spending",
+            "higher government spending",
+            "higher government expenditure",
+            "increase in spending",
+            "increase in government spending",
+            "increase in public spending",
+            "increase in federal spending",
+            "increase in scottish government spending",
+            "increase in benefit spending",
+            "increase in welfare spending",
+            "increase in social security spend",
+            "increase in state pension spending",
+            "increase in ame spending",
+            "increase in expenditure",
+            "increase in outlays",
+            "increase in federal outlays",
+            "increase in programme costs",
+            "increase in program costs",
+        ),
+        signs.OPPOSITE: (
+            "saving",
+            "saving to the exchequer",
+            "cut",
+            "cut in spending",
+            "reduction in spending",
+            "reduction in government spending",
+            "reduction in public spending",
+            "reduction in benefit spending",
+            "reduction in welfare spending",
+            "reduction in outlays",
+            "reduction in federal outlays",
+        ),
+    },
+    "borrowing": {
+        signs.SAME: (
+            "cost",
+            "cost to the exchequer",
+            "increase in borrowing",
+            "increase in psnb",
+            "increase in the deficit",
+            "increase in the financing requirement",
+        ),
+        signs.OPPOSITE: (
+            "yield",
+            "yield to the exchequer",
+            "reduction in borrowing",
+            "reduction in the deficit",
+            "cash inflow",
+        ),
+    },
+    "household_gain": {
+        signs.SAME: (
+            "gain to households",
+            "gain to the affected household",
+            "gain to the affected households",
+            "gain to the benefiting family",
+            "gain to gaining families",
+            "growth",
+            "increase in household income",
+            "increase in after-tax income",
+            "higher mean household income",
+            "higher real household income",
+            "real income growth",
+        ),
+        signs.OPPOSITE: (
+            "loss to households",
+            "reduction in household income",
+            "reduction in after-tax income",
+            "decrease in real household income",
+        ),
+    },
+    "tax_increase": {
+        signs.SAME: (
+            "tax increase",
+            "more tax paid",
+            "increase in tax",
+            "increase in taxes",
+            "increase in income tax",
+            "increase in federal income tax",
+            "increase in net tax",
+            "increase in council tax",
+        ),
+        signs.OPPOSITE: (
+            "saving or gain",
+            "tax cut",
+            "reduction in tax",
+            "reduction in taxes",
+        ),
+    },
+    "bill_increase": {
+        signs.SAME: (
+            "higher bills",
+            "increase in bills",
+            "increase in the bill",
+            "increase in the annual bill",
+            "increase in energy bills",
+            "increase in the annual energy bill",
+            "increase in household energy spending",
+            "increase in annual household energy spending",
+        ),
+        signs.OPPOSITE: (
+            "saving",
+            "saving to billpayers",
+            "gain to households",
+            "reduction in bills",
+            "reduction in the bill",
+            "reduction in the annual bill",
+            "reduction in energy bills",
+            "reduction in the annual energy bill",
+            "reduction in household energy spending",
+        ),
+    },
+    "more_poverty": {
+        signs.SAME: (
+            "increase in poverty",
+            "more people in poverty",
+            "more people in poverty under the reform",
+            "increase in the number of people in poverty",
+            "increase in the number of children in poverty",
+            "increase in the number of households in poverty",
+            "increase in the number of pensioners in poverty",
+            "increase in the number below the anchored poverty line",
+            "increase in the number of households below the absolute poverty line",
+            "increase in the number of households below the relative poverty line",
+            "rise in the poverty rate",
+            "rise in the child poverty rate",
+        ),
+        signs.OPPOSITE: (
+            "reduction in poverty",
+            "reduction in the poverty rate",
+            "reduction in the child poverty rate",
+            "reduction in the number of people in poverty",
+            "reduction in the number of children in poverty",
+            "reduction in the number of households in poverty",
+            "fewer people in poverty",
+            "fewer children in poverty",
+            "fewer households in poverty",
+            "fewer pensioners in poverty",
+            "fall in the number of people in poverty",
+            "fall in the number of children in poverty",
+            "people lifted out of poverty",
+            "children lifted out of poverty",
+            "children brought out of poverty",
+        ),
+    },
+    "higher_output": {
+        signs.SAME: (
+            "higher gdp",
+            "higher real gdp",
+            "real gdp increase",
+            "addition to gdp",
+            "increase in gdp",
+            "increase in real gdp",
+            "increase in potential output",
+            "increase in labour supply",
+            "addition to labour supply",
+        ),
+        signs.OPPOSITE: (
+            "reduction in gdp",
+            "reduction in real gdp",
+            "reduction in potential output",
+            "reduction in labour supply",
+        ),
+    },
+    "higher_inflation": {
+        signs.SAME: ("higher inflation", "increase in cpi inflation"),
+        signs.OPPOSITE: ("reduction in cpi inflation",),
+    },
+    "more_units": {
+        signs.SAME: (
+            "more taxpayers",
+            "more higher-rate taxpayers",
+            "more participants",
+            "more recipients",
+            "more claimants",
+        ),
+        signs.OPPOSITE: (
+            "fewer taxpayers",
+            "fewer participants",
+            "fewer recipients",
+            "fewer claimants",
+        ),
+    },
+    "higher_benefit": {
+        signs.SAME: (
+            "higher monthly benefit",
+            "increase in the average monthly benefit",
+        ),
+        signs.OPPOSITE: (
+            "lower monthly benefit",
+            "reduction in the average monthly benefit",
+        ),
+    },
 }
+_REVERSE = {signs.SAME: signs.OPPOSITE, signs.OPPOSITE: signs.SAME}
+
+
+def _direction(phrase: str, family: str) -> str | None:
+    phrase = phrase.strip(" .'’\"")
+    for relation, wordings in CONVENTIONS[family].items():
+        if phrase in wordings:
+            return relation
+    return None
+
+
+def _turns_around(note: str, family: str, relation: str) -> bool:
+    """A note says where the convention comes from. One that says the sign is
+    reversed, names who else gains or loses, or is itself a convention or only a
+    turning word ("cost (reduction)", "yield (net cost)", "cost (to households)")
+    is not a note but another convention."""
+    note = re.sub(r"\bnegative = the (?:reverse|opposite)\b", "", note)
+    first = re.split(r"[);:,]", note, maxsplit=1)[0].strip()
+    turning = (
+        r"\b(?:sav|cut|reduc|decreas|lower|less|fewer|avoid|forgon|foregon|"
+        r"fall|shortfall|negat|sign changed)"
+    )
+    return bool(
+        re.search(r"\b(?:revers|opposite|invert|flipped)", note)
+        or _direction(first, family) == _REVERSE[relation]
+        or re.match(
+            r"to (?:the )?(?:household|famil|taxpayer|claimant|individual|people|"
+            r"pensioner|business|employer|billpayer)",
+            first,
+        )
+        or (
+            relation == signs.SAME
+            and family in ("exchequer", "household_gain")
+            and re.match(r"(?:an? )?(?:net )?(?:loss|lost|cost)\b", first)
+            and len(first.split()) <= 3
+        )
+        or (
+            len(first.split()) <= 2
+            and first != "reduces borrowing"
+            and re.search(turning, first)
+        )
+    )
+
+
+def convention_note(row: dict) -> str | None:
+    """What a stated convention says after its wording."""
+    text = signs.convention_text(row.get("conditions") or {})
+    phrase, *note = re.split(r"\s*(?=[(;:,])", text, maxsplit=1)
+    return note[0].strip() if note else None
 
 
 def orientation(claim: dict, country: str) -> tuple[str, str]:
     """How the published value points relative to PolicyEngine's value for the
-    metric: scorecard_db/signs.py decides it from the stated sign convention,
-    never from comparing the two signs.
+    metric, from the stated sign convention and never from comparing the signs.
 
-    For a change metric the convention must say what a positive value means
-    ("positive = ..."), match exactly one of signs.py's directions, and not
-    turn its phrase around. Anything else is unknown, so the claim cannot be
-    compared until the convention is stated plainly."""
+    A change metric's convention is "positive = " and one of CONVENTIONS, then
+    optionally "; negative = " and its opposite, and a note in brackets or after a
+    comma, colon or semicolon. Anything else is unknown, so the claim cannot be
+    compared until the convention uses one of those wordings."""
     metric = claim.get("metric")
     conditions = claim.get("conditions") or {}
-    text = (conditions.get("sign_convention") or "").strip().lower()
+    text = signs.convention_text(conditions)
     family = signs.ORIENTATION.get(metric)
-    if family is not None:
-        if not text.startswith("positive ="):
-            return signs.UNKNOWN, "convention must start 'positive = '"
-        unanswerable, opposite, same = signs._PHRASES[family]
-        hits_opposite = any(p in text for p in opposite)
-        hits_same = any(p in text for p in same)
-        if hits_opposite and hits_same:
-            return signs.UNKNOWN, "convention matches both directions"
-        if hits_same and any(w in text for w in _INVERTING_WORDS):
-            return signs.UNKNOWN, "convention turns its phrase around"
-        if hits_same and any(w in text for w in _OTHER_SIDE_WORDS.get(family, ())):
-            return signs.UNKNOWN, "convention names the other side of the ledger"
-    return signs.classify(
+    read = signs.classify(
         {
             "metric": metric,
             "conditions": conditions,
             "country": country,
             "source": claim.get("source"),
         }
+    )
+    if family is None:
+        return read
+    if not text.startswith("positive = "):
+        return signs.UNKNOWN, "it must start 'positive = '; " + accepted_wordings(
+            family
+        )
+    phrase, *note = re.split(r"\s*[(;:,]", text.removeprefix("positive = "), maxsplit=1)
+    relation = _direction(phrase, family)
+    if relation is None:
+        return signs.UNKNOWN, (
+            f"{phrase!r} is not a listed wording; {accepted_wordings(family)}"
+        )
+    for leg in re.findall(r"\bnegative (?:=|implies|means) ([^;:,()]*)", text):
+        if re.fullmatch(r"(?:the )?(?:reverse|opposite)\W*", leg):
+            continue
+        if _direction(leg, family) != _REVERSE[relation]:
+            return signs.UNKNOWN, (
+                f"'negative = {leg.strip()}' must be a listed wording for the other "
+                "direction, or be left out"
+            )
+    if note and _turns_around(note[0], family, relation):
+        return signs.UNKNOWN, (
+            f"the note {note[0].rstrip(')')!r} may turn the convention round; drop it, "
+            "or say where the source gives the convention"
+        )
+    if read[0] != relation:
+        return signs.UNKNOWN, f"signs.py reads the convention as {read[0]} ({read[1]})"
+    return read
+
+
+def accepted_wordings(family: str, relation: str | None = None) -> str:
+    """What a stager can write, for an error message."""
+    same, opposite = (
+        "; ".join(CONVENTIONS[family][r]) for r in (signs.SAME, signs.OPPOSITE)
+    )
+    if relation == signs.SAME:
+        return f"write 'positive = ' and one of: {same}"
+    return (
+        "write 'positive = ' and one of these, where PolicyEngine's own direction is "
+        f"[{same}] and the reverse is [{opposite}]"
     )
 
 
@@ -472,11 +934,11 @@ def sign_disagrees(pe_value: float, external_value: float | None) -> bool:
 
 
 def today_utc() -> str:
-    return dt.datetime.now(dt.timezone.utc).date().isoformat()
+    return dt.datetime.now(dt.UTC).date().isoformat()
 
 
 def _is_date(value) -> bool:
-    if not (isinstance(value, str) and _DATE.match(value)):
+    if not (isinstance(value, str) and _DATE.fullmatch(value)):
         return False
     try:
         dt.date.fromisoformat(value)
@@ -495,7 +957,13 @@ def _no_duplicate_keys(pairs):
 
 
 def _loads(text: str):
-    return json.loads(text, object_pairs_hook=_no_duplicate_keys)
+    return json.loads(
+        text, object_pairs_hook=_no_duplicate_keys, parse_constant=_invalid_constant
+    )
+
+
+def _invalid_constant(value: str):
+    raise ValueError(f"{value} is not a JSON number")
 
 
 def load_policy(path: Path = POLICY_PATH) -> dict:
@@ -558,10 +1026,14 @@ def applies(producer: dict, scope: str) -> bool:
     return producer["applies_to"] == "all" or scope in producer["applies_to"]
 
 
-def producer_for_source(producers: dict, country: str, source: str) -> str | None:
+def producer_for_source(
+    producers: dict, country: str, source: str, *, on: str | None = None
+) -> str | None:
     """The producer slug a claim's ``source`` belongs to, or None when the
     source is not on the list (allowed only for open_search/academic finds)."""
     for p in producers["countries"][country]:
+        if on is not None and p["added"] > on:
+            continue
         if source == p["slug"] or source in p.get("aliases", []):
             return p["slug"]
         pattern = p.get("alias_pattern")
@@ -655,6 +1127,15 @@ def _registered(enum, value) -> bool:
     return value in {m.value for m in enum}
 
 
+def _closest(enum, value) -> str:
+    """The registered names nearest to a wrong one, for an error message."""
+    names = [m.value for m in enum]
+    near = difflib.get_close_matches(str(value).lower(), names, n=3, cutoff=0.4)
+    return (
+        f" (closest: {', '.join(near)}; " if near else " ("
+    ) + f"all of them: {enum.__name__} in scorecard_db/models.py)"
+
+
 def _string_map(value) -> bool:
     return isinstance(value, dict) and all(
         isinstance(k, str) and isinstance(v, str) for k, v in value.items()
@@ -669,10 +1150,13 @@ def _string_list(value) -> bool:
     return isinstance(value, list) and all(isinstance(v, str) for v in value)
 
 
-def _baseline_labels() -> set[str]:
+def _baseline_descriptors() -> dict[str | None, dict]:
     from .baselines import BASELINES
 
-    return {label for _, label, *_ in BASELINES}
+    return {
+        None: CURRENT_LAW_DESCRIPTOR,
+        **{label: descriptor for descriptor, label, *_ in BASELINES},
+    }
 
 
 def _repo_file(ref: str) -> bool:
@@ -682,6 +1166,27 @@ def _repo_file(ref: str) -> bool:
     path = (REPO / path_part).resolve()
     root = REPO.resolve()
     return path.is_file() and root in path.parents
+
+
+def _placeholder_url(url: str) -> bool:
+    try:
+        host = (urlsplit(url).hostname or "").lower().rstrip(".")
+    except ValueError:
+        return True
+    reserved = (
+        "example.com",
+        "example.org",
+        "example.net",
+        "example",
+        "invalid",
+        "test",
+        "localhost",
+    )
+    return (
+        not host
+        or url.endswith("#")
+        or any(host == suffix or host.endswith("." + suffix) for suffix in reserved)
+    )
 
 
 def _check_basis(basis: dict, where: str) -> list[str]:
@@ -695,11 +1200,13 @@ def _check_basis(basis: dict, where: str) -> list[str]:
     if not _nonempty_str(ref) or ref.strip() in ("#", ".", "/"):
         return [f"{where}: basis ref is empty or a placeholder"]
     if kind == "issue":
-        if not _GITHUB_ISSUE.match(ref):
+        if not _GITHUB_ISSUE.fullmatch(ref):
             return [f"{where}: an issue basis is a GitHub issue or pull URL: {ref!r}"]
         return []
+    if _URL.fullmatch(ref) and _placeholder_url(ref):
+        return [f"{where}: citation has a reserved host or empty fragment: {ref!r}"]
     if kind == "engine_metadata":
-        if _GITHUB_PINNED.match(ref) or _repo_file(ref):
+        if _GITHUB_PINNED.fullmatch(ref) or _repo_file(ref):
             return []
         return [
             (
@@ -707,7 +1214,7 @@ def _check_basis(basis: dict, where: str) -> list[str]:
                 f"(github.com/<org>/<repo>/blob/<40-hex>/<path>) or a file in this repo: {ref!r}"
             )
         ]
-    if _URL_WITH_PATH.match(ref) or _repo_file(ref):
+    if _URL_WITH_PATH.fullmatch(ref) or _repo_file(ref):
         return []
     return [
         f"{where}: {kind} basis {ref!r} is neither an https page URL nor a file in this repo"
@@ -725,6 +1232,17 @@ def _check_bases(bases, where: str) -> list[str]:
     return errors
 
 
+def _fiscal_end_year(label: str) -> int | None:
+    match = _FY.fullmatch(label)
+    if match is None:
+        return None
+    start_year = int(match[1])
+    end_year = start_year + 1
+    if 0 < start_year < 9999 and end_year % 100 == int(match[2]):
+        return end_year
+    return None
+
+
 def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
     """The conditions that, with metric, unit, period, time basis and world,
     say what quantity a figure is. A free-text account of the basis goes in
@@ -735,12 +1253,21 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
         return [f"{where}: conditions must map strings to strings"]
     if conditions.get("basis") not in bases:
         errors.append(f"{where}: conditions.basis must be one of {bases}")
-    if not _SLUG.match(conditions.get("program", "")):
+    if not _SLUG.fullmatch(conditions.get("program", "")):
         errors.append(f"{where}: conditions.program must name the programme (a slug)")
     prices = conditions.get("prices")
     allowed_prices = PRICE_BASES if "unstated" in bases else ("cash", "real")
     if prices is not None and prices not in allowed_prices:
         errors.append(f"{where}: conditions.prices must be one of {allowed_prices}")
+    price_base = conditions.get("price_base")
+    if prices == "real" and not (
+        price_base and (_YEAR.fullmatch(price_base) or _fiscal_end_year(price_base))
+    ):
+        errors.append(
+            f"{where}: real prices need conditions.price_base in YYYY or YYYY-YY format"
+        )
+    elif prices != "real" and price_base is not None:
+        errors.append(f"{where}: conditions.price_base is only for real prices")
     window = conditions.get("window")
     kind = conditions.get("window_kind")
     fy = conditions.get("fy")
@@ -756,8 +1283,18 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
         try:
             _, end = parse_window(window or "")
         except ValueError:
-            errors.append(f"{where}: conditions.window must name a multi-year window")
+            errors.append(
+                f"{where}: write conditions.window as YYYY-YYYY; for financial years "
+                "give their end years, so 2026-27 to 2030-31 is 2027-2031"
+            )
         else:
+            if _fiscal_end_year(
+                re.sub(r"\W", "-", window.strip().removeprefix("FY").strip())
+            ):
+                errors.append(
+                    f"{where}: conditions.window {window!r} is one financial year; "
+                    "use conditions.fy, or give a longer window four-digit years"
+                )
             if row.get("period") != end:
                 errors.append(f"{where}: period must equal the window end year {end}")
             if (
@@ -776,13 +1313,12 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
         if kind == "total" and value_kind not in (None, "cumulative"):
             errors.append(f"{where}: a window total has value_kind cumulative")
     if fy is not None:
-        match = _FY.match(fy)
-        if not match or (int(match.group(1)) + 1) % 100 != int(match.group(2)):
+        end = _fiscal_end_year(fy)
+        if end is None:
             errors.append(
                 f"{where}: conditions.fy {fy!r} is not a financial year like 2027-28"
             )
         else:
-            end = int(match.group(1)) + 1
             if row.get("period") != end:
                 errors.append(
                     f"{where}: period {row.get('period')!r} is not {fy}'s end year {end}"
@@ -792,7 +1328,20 @@ def _check_identity(row: dict, where: str, bases: tuple = BASES) -> list[str]:
     return errors
 
 
-def _check_estimate(e: dict, where: str, world_keys: set) -> list[str]:
+def computed_at_utc(value) -> dt.datetime | None:
+    """Parse a provenance timestamp. Dates and unzoned times use UTC."""
+    if not isinstance(value, str) or not _DATETIME.fullmatch(value):
+        return None
+    try:
+        parsed = dt.datetime.fromisoformat(value)
+        if parsed.tzinfo is None:
+            return parsed.replace(tzinfo=dt.UTC)
+        return parsed.astimezone(dt.UTC)
+    except (ValueError, OverflowError):
+        return None
+
+
+def _check_estimate(e: dict, where: str, world_keys: set, country: str) -> list[str]:
     errors = []
     if not _nonempty_str(e.get("label")):
         errors.append(f"{where}: label is empty")
@@ -810,20 +1359,27 @@ def _check_estimate(e: dict, where: str, world_keys: set) -> list[str]:
         errors.append(f"{where}: period must be an integer year")
     errors.extend(_check_identity(e, where))
     errors.extend(check_value(e, where, signed=True))
+    if e.get("metric") in signs.ORIENTATION and _string_map(e.get("conditions")):
+        relation, why = orientation(e, country)
+        if relation != signs.SAME:
+            errors.append(
+                f"{where}: conditions.sign_convention must state PolicyEngine's own "
+                f"direction for {e['metric']}: "
+                f"{accepted_wordings(signs.ORIENTATION[e['metric']], signs.SAME)}"
+                f"{'' if relation == signs.OPPOSITE else f' ({why})'}; if the results "
+                "file prints the reverse, use sign -1"
+            )
     prov = e.get("provenance") or {}
-    if not (isinstance(prov.get("repo"), str) and _REPO.match(prov["repo"])):
+    if not (isinstance(prov.get("repo"), str) and _REPO.fullmatch(prov["repo"])):
         errors.append(f"{where}: provenance.repo must be <org>/<repo>")
-    if not (isinstance(prov.get("commit"), str) and _COMMIT.match(prov["commit"])):
+    if not (isinstance(prov.get("commit"), str) and _COMMIT.fullmatch(prov["commit"])):
         errors.append(f"{where}: provenance.commit must be a 40-hex commit")
-    if not (isinstance(prov.get("sha256"), str) and _SHA256.match(prov["sha256"])):
+    if not (isinstance(prov.get("sha256"), str) and _SHA256.fullmatch(prov["sha256"])):
         errors.append(f"{where}: provenance.sha256 must be the results file's SHA-256")
     for f in ("path", "field", "dataset"):
         if not _nonempty_str(prov.get(f)):
             errors.append(f"{where}: provenance.{f} is empty")
-    if not (
-        isinstance(prov.get("computed_at"), str)
-        and _DATETIME.match(prov["computed_at"])
-    ):
+    if computed_at_utc(prov.get("computed_at")) is None:
         errors.append(f"{where}: provenance.computed_at must be an ISO date or time")
     engine = prov.get("engine")
     if not (_string_map(engine) and engine):
@@ -831,14 +1387,54 @@ def _check_estimate(e: dict, where: str, world_keys: set) -> list[str]:
     return errors
 
 
-def _same_quantity(claim: dict, estimate: dict) -> bool:
-    return all(claim.get(f) == estimate.get(f) for f in IDENTITY_FIELDS) and all(
-        _condition(claim, f) == _condition(estimate, f) for f in IDENTITY_CONDITIONS
+def _printed_number(row: dict):
+    try:
+        return printed.parse(row.get("value_raw")).value
+    except ValueError:
+        return row.get("value_raw")  # check_value reports it
+
+
+def _world_definition(row: dict, worlds: dict) -> dict | None:
+    # The same policy can describe different scopes (e.g. GB vs UK).
+    # Compare the definition, with the scoring baseline handled separately.
+    world = worlds.get(row.get("world"))
+    if isinstance(world, dict):
+        return {k: v for k, v in world.items() if k != "baseline"}
+    return None
+
+
+def _identity(row: dict, worlds: dict, baselines: dict, *, claim=False) -> tuple:
+    label = (
+        row.get("baseline_policy")
+        if claim
+        else worlds.get(row.get("world"), {}).get("baseline")
+    )
+    return (
+        _world_definition(row, worlds),
+        baselines.get(label),
+        *(row.get(f) for f in IDENTITY_FIELDS),
+        *(_condition(row, f) for f in IDENTITY_CONDITIONS),
     )
 
 
+def _differences(claim: dict, estimate: dict) -> set[str]:
+    """What sets two figures apart apart from the policy world, which is
+    reported on its own: relabelling the policy never hides a comparison."""
+    fields = [f for f in IDENTITY_FIELDS if claim.get(f) != estimate.get(f)]
+    fields += [
+        f
+        for f in IDENTITY_CONDITIONS
+        if _condition(claim, f) != _condition(estimate, f)
+    ]
+    return {ONE_DIFFERENCE.get(f, f) for f in fields}
+
+
 def _near(claim: dict, estimate: dict) -> bool:
-    """Near figures share a period and any named metric and unit."""
+    """Whether an uncompared claim must cite why it is not compared with the
+    estimate: they differ in one thing at most, or are the same metric and unit
+    for the same period."""
+    if len(_differences(claim, estimate)) <= 1:
+        return True
     window = _condition(claim, "window")
     if claim.get("period") != estimate.get("period") or window != _condition(
         estimate, "window"
@@ -849,10 +1445,79 @@ def _near(claim: dict, estimate: dict) -> bool:
         or _condition(claim, "window_kind") != _condition(estimate, "window_kind")
     ):
         return False
-    for f in ("metric", "unit_concept"):
-        if claim.get(f) is not None and claim.get(f) != estimate.get(f):
-            return False
-    return True
+    return all(
+        claim.get(f) is None or claim.get(f) == estimate.get(f)
+        for f in ("metric", "unit_concept")
+    )
+
+
+_READING_METHOD = re.compile(
+    r"\b(?:by eye|visually|interpolat\w*|digitis\w*|digitiz\w*|gridlines?|"
+    r"pixels?|coordinates?|vector|axis|axes|tick marks?|data labels?)\b",
+    re.IGNORECASE,
+)
+
+
+def _bound_identity(row: dict, worlds: dict, baselines: dict) -> tuple:
+    """What both bounds of a range share. A range from one distribution runs from
+    one percentile to another."""
+    conditions = row.get("conditions") or {}
+    if re.fullmatch(r"p\d{1,2}(?:\.\d+)?", str(conditions.get("statistic")).lower()):
+        row = {**row, "conditions": {**conditions, "statistic": "percentile"}}
+    return (
+        row.get("source"),
+        (row.get("compare_to") or {}).get("pe_estimate"),
+        conditions.get("geography"),
+        *_identity(row, worlds, baselines, claim=True),
+    )
+
+
+def _check_range_group(name: str, group: str, members: list[dict]) -> list[str]:
+    """Two figures are one range only when the source gives them as one. Either
+    the quote prints them as a range, or ``range_reason`` says how the source does
+    (two scenarios, a confidence interval, two cells), and ``check`` lists it."""
+    if sorted(str(m.get("value_kind")) for m in members) != ["range_high", "range_low"]:
+        return []  # reported with the group's other checks
+    low, high = sorted(members, key=lambda m: m["value_kind"], reverse=True)
+    where = f"{name}: range_group {group}"
+    pubs = {(m.get("publication") or {}).get("primary_sha256") for m in members}
+    if len(pubs) != 1:
+        return [f"{where}'s bounds come from different publications"]
+    raws = [str(m.get("value_raw", "")) for m in (low, high)]
+    if any(printed.prints_range(m.get("quote", ""), *raws) for m in members):
+        return []
+    if any(_nonempty_str(m.get("range_reason"), 20) for m in members):
+        return []
+    return [
+        f"{where}: the quote does not print {raws[0]!r} and {raws[1]!r} as one range; "
+        "stage them as separate claims, or say in range_reason (20+ characters) how "
+        "the source gives them as the two ends of one estimate"
+    ]
+
+
+def _check_shared_value(
+    name: str, group: list[dict], quote: str, raw: str
+) -> list[str]:
+    """Distinct locators can quote identical rows. Within one row each
+    occurrence must have a distinct column, or the reuse needs a reason."""
+    by_locator = defaultdict(list)
+    for claim in group:
+        if not _nonempty_str(claim.get("shared_value_reason"), 10):
+            by_locator[str((claim.get("publication") or {}).get("locator"))].append(
+                claim
+            )
+    errors = []
+    for claims in by_locator.values():
+        if len(claims) <= 1:
+            continue
+        columns = {str(c.get("source_column")) for c in claims}
+        if len(columns) == len(claims) and printed.count(quote, raw) >= len(claims):
+            continue
+        keys = ", ".join(c["key"] for c in claims)
+        errors.append(
+            f"{name}: claims {keys} reuse the same printed value {raw!r}; explain in shared_value_reason"
+        )
+    return errors
 
 
 def validate(
@@ -860,6 +1525,8 @@ def validate(
     producers: dict | None = None,
     policy: dict | None = None,
     today: str | None = None,
+    *,
+    check_gaps: bool = True,
 ) -> list[str]:
     """Every reason this directory is not a complete comparables record."""
     producers = producers or load_producers()
@@ -870,7 +1537,7 @@ def validate(
         return errors
     name = record.name
     a = record.analysis
-    labels = _baseline_labels()
+    baselines = _baseline_descriptors()
 
     # analysis.json -----------------------------------------------------------
     if a.get("schema") != ANALYSIS_SCHEMA:
@@ -883,7 +1550,7 @@ def validate(
     kind, slug = registry.get("kind"), registry.get("slug")
     if kind not in REGISTRY_KINDS:
         errors.append(f"{name}: registry.kind must be one of {REGISTRY_KINDS}")
-    if not (isinstance(slug, str) and _REGISTRY_SLUG.match(slug)):
+    if not (isinstance(slug, str) and _REGISTRY_SLUG.fullmatch(slug)):
         errors.append(f"{name}: registry.slug {slug!r} is not a policyengine.org slug")
     if registry.get("country_id") != country.lower():
         errors.append(f"{name}: registry.country_id must be {country.lower()!r}")
@@ -897,7 +1564,7 @@ def validate(
     deployments = a.get("deployments", [])
     if not (
         _string_list(deployments)
-        and all(_PAGE_URL.match(u) for u in deployments)
+        and all(_PAGE_URL.fullmatch(u) for u in deployments)
         and len(set(deployments)) == len(deployments)
     ):
         errors.append(
@@ -916,7 +1583,8 @@ def validate(
         errors.append(f"{name}: search_terms must be a nonempty list of strings")
     owner = a.get("owner") or {}
     if not (
-        isinstance(owner.get("author"), str) and _REGISTRY_SLUG.match(owner["author"])
+        isinstance(owner.get("author"), str)
+        and _REGISTRY_SLUG.fullmatch(owner["author"])
     ):
         errors.append(f"{name}: owner.author must be the app-v2 authors.json key")
     published = a.get("published")
@@ -925,19 +1593,37 @@ def validate(
             f"{name}: published must be a real date no later than today, or null"
         )
         published = None
+    withdrawn = a.get("withdrawn")
+    if withdrawn is not None and not (
+        isinstance(withdrawn, dict)
+        and set(withdrawn) == {"on", "ref"}
+        and _is_date(withdrawn["on"])
+        and published is not None
+        and published <= withdrawn["on"] <= today
+        and isinstance(withdrawn["ref"], str)
+        and _PAGE_URL.fullmatch(withdrawn["ref"])
+        and not _placeholder_url(withdrawn["ref"])
+    ):
+        errors.append(
+            f"{name}: withdrawn gives the date PolicyEngine took the published "
+            "analysis down (on: no earlier than published, no later than today) "
+            "and the https URL that records it (ref), or is absent"
+        )
     worlds = a.get("worlds")
     if not isinstance(worlds, dict):
         errors.append(f"{name}: worlds must map a world key to its policy slug")
         worlds = {}
     for wkey, world in worlds.items():
-        if wkey == BASELINE_WORLD or not _KEY.match(wkey):
+        if wkey == BASELINE_WORLD or not _KEY.fullmatch(wkey):
             errors.append(f"{name}: world key {wkey!r} is reserved or malformed")
-        if not (isinstance(world, dict) and _SLUG.match(str(world.get("policy", "")))):
+        if not (
+            isinstance(world, dict) and _SLUG.fullmatch(str(world.get("policy", "")))
+        ):
             errors.append(f"{name}: world {wkey!r} needs a policy slug")
             continue
         if not _nonempty_str(world.get("description"), 10):
             errors.append(f"{name}: world {wkey!r} needs a description")
-        if world.get("baseline") is not None and world["baseline"] not in labels:
+        if world.get("baseline") is not None and world["baseline"] not in baselines:
             errors.append(
                 f"{name}: world {wkey!r} baseline {world['baseline']!r} is not "
                 "registered in scorecard_db/baselines.py"
@@ -947,13 +1633,15 @@ def validate(
     estimates: dict[str, dict] = {}
     for i, e in enumerate(a.get("pe_estimates") or []):
         key = e.get("key")
-        if not (isinstance(key, str) and _KEY.match(key)) or key in estimates:
+        if not (isinstance(key, str) and _KEY.fullmatch(key)) or key in estimates:
             errors.append(
                 f"{name}: pe_estimates[{i}]: key {key!r} missing, malformed or repeated"
             )
             continue
         estimates[key] = e
-        errors.extend(_check_estimate(e, f"{name}: estimate {key}", world_keys))
+        errors.extend(
+            _check_estimate(e, f"{name}: estimate {key}", world_keys, country)
+        )
     # A household calculator computes figures for the household a reader
     # describes and publishes no fixed estimate: its producers are still
     # searched (decision d1816's default), but it may pin none.
@@ -971,42 +1659,80 @@ def validate(
             f"{name}: pe_estimates is empty; pin every figure the analysis publishes, "
             "or declare a household calculator that publishes none (`calculator`)"
         )
-    superseded_pins = set()
-    for i, e in enumerate(a.get("superseded_estimates") or []):
+    superseded_times: dict[str, set[dt.datetime]] = defaultdict(set)
+    superseded = a.get("superseded_estimates") or []
+    for i, e in enumerate(superseded):
         where = f"{name}: superseded_estimates[{i}]"
-        current = estimates.get(e.get("key"))
+        key = e.get("key")
+        current = estimates.get(key)
         if current is None:
             errors.append(f"{where}: key {e.get('key')!r} is not a current estimate's")
         elif (
             _string_map(e.get("conditions"))
             and _string_map(current.get("conditions"))
-            and not _same_quantity(e, current)
+            and _identity(e, worlds, baselines) != _identity(current, worlds, baselines)
         ):
             errors.append(
-                f"{where}: must measure the same quantity as the current estimate"
+                f"{where}: history must describe the current estimate's quantity"
             )
-        if not (_is_date(e.get("superseded_on")) and e["superseded_on"] <= today):
+        superseded_on = e.get("superseded_on")
+        old_instant = computed_at_utc((e.get("provenance") or {}).get("computed_at"))
+        if not (_is_date(superseded_on) and superseded_on <= today):
             errors.append(
                 f"{where}: superseded_on must be a real date no later than today"
             )
-        errors.extend(_check_estimate(e, where, world_keys))
-        if not any(err.startswith(where) and "provenance" in err for err in errors):
-            superseded_pins.add(pin(e["provenance"]))
-    pins_now = (
-        set(current_pins(a))
-        if not any("provenance" in err for err in errors)
-        else set()
-    )
+        elif old_instant is not None and superseded_on < old_instant.date().isoformat():
+            errors.append(f"{where}: superseded_on predates computed_at in UTC")
+        errors.extend(_check_estimate(e, where, world_keys, country))
+        if current is not None:
+            new_instant = computed_at_utc(
+                (current.get("provenance") or {}).get("computed_at")
+            )
+            if old_instant is not None and new_instant is not None:
+                if old_instant >= new_instant or old_instant in superseded_times[key]:
+                    errors.append(
+                        f"{where}: computed_at must be distinct and sort before the current estimate"
+                    )
+                superseded_times[key].add(old_instant)
+    pins_now: list[str] = []
+    pin_computed_dates: dict[str, str] = {}
+    if not any("provenance" in err for err in errors):
+        pins_now = sorted({pin(e["provenance"]) for e in estimates.values()})
+        digests = {}
+        field_values = {}
+        for e in (*estimates.values(), *superseded):
+            provenance = e["provenance"]
+            file = (provenance["repo"], provenance["commit"], provenance["path"])
+            digest = provenance["sha256"]
+            if len(set(digest)) == 1:
+                errors.append(f"{name}: estimate {e['key']}: degenerate SHA-256")
+            if digests.setdefault(file, digest) != digest:
+                errors.append(f"{name}: conflicting SHA-256 for pinned file {file}")
+            cell = (*file, provenance["field"])
+            # one cell can be read in two orientations or units
+            read = _printed_number(e)
+            if field_values.setdefault(cell, read) != read:
+                errors.append(f"{name}: conflicting values for pinned field {cell}")
+            instant = computed_at_utc(provenance["computed_at"])
+            assert instant is not None  # checked by _check_estimate
+            result_pin = pin(provenance)
+            pin_computed_dates[result_pin] = max(
+                pin_computed_dates.get(result_pin, ""), instant.date().isoformat()
+            )
 
     # manifest ----------------------------------------------------------------
     manifest: dict[str, dict] = {}
     for i, m in enumerate(record.manifest):
         where = f"{name}: manifest.jsonl line {i + 1}"
-        if not (isinstance(m.get("sha256"), str) and _SHA256.match(m["sha256"])):
+        if not (isinstance(m.get("sha256"), str) and _SHA256.fullmatch(m["sha256"])):
             errors.append(f"{where}: sha256 must be 64 hex")
             continue
-        if not (isinstance(m.get("url"), str) and _URL.match(m["url"])):
+        if len(set(m["sha256"])) == 1:
+            errors.append(f"{where}: degenerate SHA-256")
+        if not (isinstance(m.get("url"), str) and _URL.fullmatch(m["url"])):
             errors.append(f"{where}: url is not a URL")
+        elif _placeholder_url(m["url"]):
+            errors.append(f"{where}: citation has a reserved host or empty fragment")
         for f in ("title", "publisher", "retrieved", "access"):
             if not _nonempty_str(m.get(f)):
                 errors.append(f"{where}: {f} is empty")
@@ -1086,15 +1812,23 @@ def validate(
                 "(results_pins: [])"
             )
         elif not no_results and not (
-            _string_list(pins) and pins and all(_PIN.match(p) for p in pins)
+            _string_list(pins) and pins and all(_PIN.fullmatch(p) for p in pins)
         ):
             errors.append(
                 f"{where}: results_pins must list the results files compared "
                 "(repo@commit:sha256; `comparables pins` prints them)"
             )
-        elif pins_now and not set(pins) <= pins_now | superseded_pins:
+        elif len(set(pins)) != len(pins):
+            errors.append(f"{where}: duplicate results_pins in one search")
+        elif any(len(set(p.rsplit(":", 1)[1])) == 1 for p in pins):
+            errors.append(f"{where}: degenerate SHA-256 in results_pins")
+        elif pins_now and not set(pins) <= pin_computed_dates.keys():
             errors.append(
                 f"{where}: results_pins name a results file no estimate is read from"
+            )
+        elif pins_now and any(pin_computed_dates[p] > date for p in pins):
+            errors.append(
+                f"{where}: results_pins includes a result computed after the search"
             )
         entries = s.get("producers")
         if not isinstance(entries, list):
@@ -1136,8 +1870,12 @@ def validate(
                 continue
             if not all(_nonempty_str(q) for q in queries):
                 errors.append(f"{pwhere}: queries must be nonempty strings")
-            if not all(_URL.match(u) for u in checked):
+            if not all(_URL.fullmatch(u) for u in checked):
                 errors.append(f"{pwhere}: checked must be URLs")
+            elif any(_placeholder_url(url) for url in checked):
+                errors.append(
+                    f"{pwhere}: checked URL has a reserved host or empty fragment"
+                )
             producer = by_slug.get(slug_)
             if result == "not_applicable":
                 if producer is not None and applies(producer, scope):
@@ -1151,6 +1889,12 @@ def validate(
             if not (queries or checked):
                 errors.append(
                     f"{pwhere}: {result} with no query run and no page checked"
+                )
+            if result == "none_found" and not any(
+                len(q.strip()) >= 8 or len(re.findall(r"\w+", q)) >= 2 for q in queries
+            ):
+                errors.append(
+                    f"{pwhere}: none_found needs a query of two words or eight characters"
                 )
             if result == "none_found" and claims:
                 errors.append(f"{pwhere}: none_found with claims")
@@ -1175,10 +1919,10 @@ def validate(
                 claim_found[key] = (date, skind, slug_)
     if searches and pins_now:
         latest = searches[-1].get("results_pins")
-        if _string_list(latest) and set(latest) != pins_now:
+        if _string_list(latest) and sorted(latest) != pins_now:
             errors.append(
                 f"{name}: the latest search compared {sorted(latest)}, but the estimates "
-                f"are now read from {sorted(pins_now)}; a new results file needs a new search"
+                f"are now read from {pins_now}; a new results file needs a new search"
             )
 
     # claims ----------------------------------------------------------------------
@@ -1190,10 +1934,35 @@ def validate(
     for i, c in enumerate(record.claims):
         key = c.get("key")
         where = f"{name}: claim {key or i + 1}"
-        if not (isinstance(key, str) and _KEY.match(key)) or key in claims_by_key:
+        if not (isinstance(key, str) and _KEY.fullmatch(key)) or key in claims_by_key:
             errors.append(f"{where}: key missing, malformed or repeated")
             continue
+        if not isinstance(c.get("conditions"), dict) or not isinstance(
+            c.get("publication"), dict
+        ):
+            errors.append(f"{where}: conditions and publication must be objects")
+            continue
         claims_by_key[key] = c
+        if c.get("value_kind") in RANGE_KINDS:
+            group = (c.get("conditions") or {}).get("range_group")
+            if not (isinstance(group, str) and _SLUG.fullmatch(group)):
+                errors.append(
+                    f"{where}: a range bound names its range_group in conditions"
+                )
+            else:
+                range_groups[group].append(c)
+
+    # Either end can be staged first. Only a complete pair can explain a dash.
+    other_bounds = {}
+    for members in range_groups.values():
+        if len(members) == 2 and members[0]["value_kind"] != members[1]["value_kind"]:
+            first, second = members
+            other_bounds[first["key"]] = second.get("value_raw")
+            other_bounds[second["key"]] = first.get("value_raw")
+
+    citations = defaultdict(list)
+    for key, c in claims_by_key.items():
+        where = f"{name}: claim {key}"
         found = claim_found.get(key)
         if found is None:
             errors.append(f"{where}: no search entry lists this claim")
@@ -1208,7 +1977,7 @@ def validate(
                 )
         source = c.get("source")
         found_by = c.get("found_by")
-        if not (isinstance(source, str) and _SLUG.match(source)):
+        if not (isinstance(source, str) and _SLUG.fullmatch(source)):
             errors.append(f"{where}: source must be a producer slug")
         elif source in BANNED_SOURCES:
             errors.append(
@@ -1216,7 +1985,9 @@ def validate(
                 f"(not {source!r})"
             )
         else:
-            belongs = producer_for_source(producers, country, source)
+            belongs = producer_for_source(
+                producers, country, source, on=found[0] if found else today
+            )
             if belongs is not None and belongs != found_by:
                 errors.append(
                     f"{where}: {source!r} is on the list as {belongs}; its claims are "
@@ -1227,13 +1998,21 @@ def validate(
                     f"{where}: {source!r} is not on the {country} list; log it under "
                     "open_search or academic"
                 )
+        for proposal, vocabulary in (
+            ("proposed_metric", Metric),
+            ("proposed_unit", UnitConcept),
+        ):
+            proposed = c.get(proposal)
+            if isinstance(proposed, str) and _registered(vocabulary, proposed.strip()):
+                errors.append(f"{where}: {proposal} {proposed!r} is already registered")
         metric = c.get("metric")
         if metric is None:
             if not _nonempty_str(c.get("proposed_metric")):
                 errors.append(f"{where}: metric null needs proposed_metric")
         elif not _registered(Metric, metric):
             errors.append(
-                f"{where}: metric {metric!r} is not registered; use proposed_metric"
+                f"{where}: metric {metric!r} is not registered{_closest(Metric, metric)}; "
+                "use proposed_metric only for a quantity none of them covers"
             )
         unit = c.get("unit_concept")
         if unit is None:
@@ -1241,25 +2020,35 @@ def validate(
                 errors.append(f"{where}: unit_concept null needs proposed_unit")
         elif not _registered(UnitConcept, unit):
             errors.append(
-                f"{where}: unit_concept {unit!r} is not registered; use proposed_unit"
+                f"{where}: unit_concept {unit!r} is not registered"
+                f"{_closest(UnitConcept, unit)}; use proposed_unit only for a unit "
+                "none of them covers"
             )
         value_kind = c.get("value_kind")
         if value_kind not in VALUE_KINDS:
             errors.append(f"{where}: value_kind {value_kind!r} not in {VALUE_KINDS}")
         errors.extend(check_value(c, where))
         if value_kind == "approx_chart_reading":
-            if not _nonempty_str(c.get("note"), 10):
-                errors.append(f"{where}: a chart reading says how it was read in note")
-        elif not quote_contains(c.get("quote", ""), c.get("value_raw", "")):
-            errors.append(
-                f"{where}: quote does not print the value {c.get('value_raw')!r} "
-                "(as a whole number, sign included)"
-            )
+            locator = str((c.get("publication") or {}).get("locator", ""))
+            if not re.search(
+                r"\b(?:charts?|fig(?:ure)?s?|graphs?|exhibits?)\b", locator, re.I
+            ) or re.search(r"\btables?\b", locator, re.I):
+                errors.append(
+                    f"{where}: chart reading needs a chart or figure locator, not a table"
+                )
+            if not _nonempty_str(c.get("note"), 10) or not _READING_METHOD.search(
+                c["note"]
+            ):
+                errors.append(f"{where}: chart reading needs a reading method in note")
+            errors.extend(_check_chart_quote(c, where))
+        else:
+            errors.extend(_check_quote(c, where, other_bounds.get(key)))
         if type(c.get("period")) is not int:
             errors.append(f"{where}: period must be an integer year (FY end year)")
         if not _registered(TimeBasis, c.get("time_basis")):
             errors.append(
-                f"{where}: time_basis {c.get('time_basis')!r} is not registered"
+                f"{where}: time_basis {c.get('time_basis')!r} is not one of "
+                f"{', '.join(t.value for t in TimeBasis)}"
             )
         errors.extend(_check_identity(c, where, CLAIM_BASES))
         world = c.get("world")
@@ -1290,7 +2079,7 @@ def validate(
                 "under a producer-level source, where relationships.py assigns it"
             )
         baseline = c.get("baseline_policy")
-        if baseline is not None and baseline not in labels:
+        if baseline is not None and baseline not in baselines:
             errors.append(
                 f"{where}: baseline_policy {baseline!r} is not registered in "
                 "scorecard_db/baselines.py (harvest rule 7: register it first)"
@@ -1323,18 +2112,14 @@ def validate(
         for f in ("source_table", "source_column", "quote"):
             if not _nonempty_str(c.get(f)):
                 errors.append(f"{where}: {f} is empty")
+        if all(_nonempty_str(c.get(f)) for f in ("quote", "value_raw")):
+            citations[
+                sha, printed.normalise(c["quote"]), printed.normalise(c["value_raw"])
+            ].append(c)
         if c.get("parse_confidence") not in PARSE_CONFIDENCE:
             errors.append(f"{where}: parse_confidence not in {PARSE_CONFIDENCE}")
         if c.get("status") != "ok":
             errors.append(f"{where}: status must be 'ok'")
-        if value_kind in RANGE_KINDS:
-            group = (c.get("conditions") or {}).get("range_group")
-            if not (isinstance(group, str) and _SLUG.match(group)):
-                errors.append(
-                    f"{where}: a range bound names its range_group in conditions"
-                )
-            else:
-                range_groups[group].append(c)
         compare = c.get("compare_to")
         nearest = c.get("nearest_estimate")
         if compare is None:
@@ -1343,9 +2128,8 @@ def validate(
             near = sorted(k for k, e in estimates.items() if _near(c, e))
             if near and nearest not in near:
                 errors.append(
-                    f"{where}: estimates {', '.join(near)} are for the same period"
-                    + (" and metric" if metric else "")
-                    + "; compare it (compare_to), or name the nearest in "
+                    f"{where}: estimates {', '.join(near)} are near this claim"
+                    "; compare it (compare_to), or name the nearest in "
                     "nearest_estimate and annotate why they differ"
                 )
             elif not near and nearest is not None:
@@ -1354,17 +2138,19 @@ def validate(
                 )
             elif near:
                 must_annotate.append(key)
-                est = estimates[nearest]
-                if (
-                    _same_quantity(c, est)
-                    and c.get("attribution") == "own"
-                    and value_kind not in UNCOMPARED_KINDS
-                    and baseline == worlds.get(est.get("world"), {}).get("baseline")
-                ):
-                    errors.append(
-                        f"{where}: it is the same quantity as {nearest} (metric, unit, "
-                        "period, time basis, world, basis and programme); compare it"
-                    )
+                if c.get("attribution") == "own" and value_kind not in ONE_SIDED_KINDS:
+                    for candidate in near:
+                        est = estimates[candidate]
+                        if _other_place(c, est):
+                            continue
+                        if _identity(c, worlds, baselines, claim=True) == _identity(
+                            est, worlds, baselines
+                        ):
+                            errors.append(
+                                f"{where}: it is the same quantity as {candidate} (metric, unit, "
+                                "period, time basis, world, basis and programme); compare it"
+                            )
+                            break
             continue
         if nearest is not None:
             errors.append(f"{where}: a compared claim has no nearest_estimate")
@@ -1382,12 +2168,12 @@ def validate(
             errors.append(
                 f"{where}: only a producer's own estimate is compared ({c.get('attribution')})"
             )
-        if value_kind in UNCOMPARED_KINDS:
+        if value_kind in ONE_SIDED_KINDS:
             errors.append(
-                f"{where}: a {value_kind} figure is not compared with a single-year "
-                "estimate; set it beside the nearest one"
+                f"{where}: a {value_kind} is not one figure to compare; set it beside "
+                "the nearest estimate"
             )
-        if c.get("world") != est.get("world"):
+        if _world_definition(c, worlds) != _world_definition(est, worlds):
             across = compare.get("across_worlds")
             if not isinstance(across, dict):
                 errors.append(
@@ -1401,7 +2187,7 @@ def validate(
                         f"{where}: across_worlds.reason must say why the quantities match"
                     )
                 errors.extend(_check_bases(across.get("basis"), where))
-        for f in ("metric", "unit_concept", "period", "time_basis"):
+        for f in IDENTITY_FIELDS:
             if c.get(f) != est.get(f):
                 errors.append(
                     f"{where}: {f} {c.get(f)!r} differs from {est['key']}'s {est.get(f)!r}; "
@@ -1416,7 +2202,7 @@ def validate(
                     "a different quantity is not compared"
                 )
         executed = worlds.get(est.get("world"), {}).get("baseline")
-        if baseline != executed:
+        if baselines.get(baseline) != baselines.get(executed):
             errors.append(
                 f"{where}: scored against baseline {baseline or 'current law'}, but "
                 f"{est['key']} against {executed or 'current law'}"
@@ -1425,11 +2211,21 @@ def validate(
         if relation not in (signs.SAME, signs.OPPOSITE) and metric in signs.ORIENTATION:
             errors.append(
                 f"{where}: the sign convention does not orient the value ({why}); "
-                "state what a positive value means in conditions.sign_convention, "
-                "in words signs.py reads"
+                "state what a positive value means in conditions.sign_convention"
             )
         elif relation == signs.UNKNOWN:
             errors.append(f"{where}: the value cannot be oriented ({why})")
+        elif relation == signs.MAGNITUDE and any(
+            isinstance(v, (int, float)) and v < 0 for v in (c.get("value"),)
+        ):
+            errors.append(
+                f"{where}: an unsigned magnitude is not negative; state what its sign "
+                "means in conditions.sign_convention"
+            )
+
+    for (_, quote, raw), group in citations.items():
+        if len(group) > 1:
+            errors.extend(_check_shared_value(name, group, quote, raw))
 
     for key in claim_found:
         if key not in claims_by_key:
@@ -1452,6 +2248,7 @@ def validate(
                 "annotation basis or checked page"
             )
     for group, members in range_groups.items():
+        errors.extend(_check_range_group(name, group, members))
         kinds = sorted(m.get("value_kind") for m in members)
         if kinds != ["range_high", "range_low"]:
             errors.append(
@@ -1459,20 +2256,19 @@ def validate(
             )
             continue
         low, high = members
-        shared = (
-            "source",
-            "metric",
-            "unit_concept",
-            "period",
-            "time_basis",
-            "world",
-            "compare_to",
-        )
-        if any(low.get(f) != high.get(f) for f in shared) or any(
-            _condition(low, f) != _condition(high, f) for f in IDENTITY_CONDITIONS
+        if _bound_identity(low, worlds, baselines) != _bound_identity(
+            high, worlds, baselines
         ):
             errors.append(
                 f"{name}: range_group {group}'s bounds measure different things"
+            )
+        if (
+            not errors
+            and low.get("compare_to")
+            and (orientation(low, country)[0] != orientation(high, country)[0])
+        ):
+            errors.append(
+                f"{name}: range_group {group}'s bounds use different orientations"
             )
 
     # annotations -------------------------------------------------------------------
@@ -1481,7 +2277,7 @@ def validate(
     for i, n in enumerate(record.annotations):
         nid = n.get("id")
         where = f"{name}: annotation {nid or i + 1}"
-        if not (isinstance(nid, str) and _SLUG.match(nid)) or nid in ids:
+        if not (isinstance(nid, str) and _SLUG.fullmatch(nid)) or nid in ids:
             errors.append(f"{where}: id missing, malformed or repeated")
             continue
         ids.add(nid)
@@ -1500,7 +2296,7 @@ def validate(
                 )
             if not (
                 isinstance(n.get("tracking_issue"), str)
-                and _GITHUB_ISSUE.match(n["tracking_issue"])
+                and _GITHUB_ISSUE.fullmatch(n["tracking_issue"])
             ):
                 errors.append(
                     f"{where}: pending needs the tracking_issue opened for the owner"
@@ -1527,12 +2323,15 @@ def validate(
                         f"{COMPARED_STATUSES}; a concept mismatch is not compared"
                     )
                 est = estimates[c["compare_to"]["pe_estimate"]]
-                if status == ComparisonStatus.COMPARABLE.value and c.get(
-                    "world"
-                ) != est.get("world"):
+                if _world_definition(c, worlds) != _world_definition(
+                    est, worlds
+                ) and status in (
+                    ComparisonStatus.COMPARABLE.value,
+                    ComparisonStatus.PE_GAP.value,
+                ):
                     errors.append(
                         f"{where}: {key} is compared across worlds, so it is constructed, "
-                        "not comparable"
+                        f"not {status}"
                     )
             elif status == "pending":
                 if key not in must_annotate:
@@ -1560,26 +2359,213 @@ def validate(
             )
 
     # the gate ------------------------------------------------------------------------
-    if errors:
+    if errors or not check_gaps:
         return errors
+    return _gap_errors(record, policy)
+
+
+def _place(row: dict) -> str | None:
+    return (row.get("conditions") or {}).get("geography")
+
+
+def _other_place(claim: dict, estimate: dict) -> bool:
+    """The claim names a place that the estimate does not name. The two are then
+    set side by side with a cited mismatch; they are not one quantity."""
+    return _place(claim) is not None and _place(claim) != _place(estimate)
+
+
+def _elsewhere(claim: dict, chosen: dict, other: dict) -> bool:
+    """The claim and its estimate are for one place, and the other estimate says it
+    is for another. An estimate that names no place is never set aside."""
+    return _place(claim) == _place(chosen) and _place(other) not in (
+        None,
+        _place(claim),
+    )
+
+
+def _chosen_estimate_errors(record: AnalysisRecord, policy: dict) -> list[str]:
+    """Several estimates can be the same quantity (variants of one figure). A
+    claim compared with the one inside the threshold while another is outside
+    says why that one is its counterpart."""
+    a = record.analysis
+    worlds, baselines = a.get("worlds") or {}, _baseline_descriptors()
+    estimates = {e["key"]: e for e in a.get("pe_estimates") or []}
+    identities = {k: _identity(e, worlds, baselines) for k, e in estimates.items()}
+    claims = {c["key"]: c for c in record.claims}
+    rows = evaluate(record, policy)
+    groups = defaultdict(list)
+    for row in rows:
+        if row["estimate"]:
+            groups[row["range_group"] or row["key"]].append(row)
+    errors = []
+    for members in groups.values():
+        row = members[0]
+        if row["over"] or any(
+            _nonempty_str(claims[r["key"]]["compare_to"].get("reason"), 20)
+            for r in members
+        ):
+            continue
+        others = [
+            k
+            for k in estimates
+            if k != row["estimate"]
+            and identities[k] == identities[row["estimate"]]
+            and not _elsewhere(
+                claims[row["key"]], estimates[row["estimate"]], estimates[k]
+            )
+            and _gap(
+                estimates[k]["value"],
+                [claims[r["key"]]["value"] for r in members],
+                row["relation"],
+                policy["gap_threshold"],
+            )[1]
+        ]
+        if others:
+            errors.append(
+                f"{record.name}: claim {row['key']} is within the threshold of "
+                f"{row['estimate']} but not of {', '.join(others)}, the same quantity; "
+                "say in compare_to.reason why that estimate is its counterpart, or, if "
+                "they are for different places, name each in conditions.geography"
+            )
+    return errors
+
+
+def on_trust(record: AnalysisRecord, policy: dict | None = None) -> list[str]:
+    """What a passing record states and no rule can check. ``check`` prints it, and
+    the reviewer reads each line against the source."""
+    a = record.analysis
+    estimates = {e["key"]: e for e in a.get("pe_estimates") or []}
+    policy = policy or load_policy()
+    out = []
+    for c in record.claims:
+        lines = []
+        quote, raw = c["quote"], c["value_raw"]
+        seen = printed.context(quote, raw)
+        if "reading" in c:
+            reading = c["reading"]
+            lines.append(
+                f"{raw!r} read as {reading['value']!r}: {reading['reason']} [{seen}]"
+            )
+        if c["value_kind"] == "approx_chart_reading":
+            lines.append(f"{raw!r} read off {c['publication']['locator']}: {c['note']}")
+        if "range_reason" in c:
+            lines.append(f"one end of a range: {c['range_reason']} [{seen}]")
+        if c["value_kind"] in ("point", "central"):
+            words = printed.qualifiers(quote, raw)
+            if words:
+                lines.append(f"staged as a {c['value_kind']}, beside {words} [{seen}]")
+        if c["value_kind"] in ONE_SIDED_KINDS and not printed.qualifiers(quote, raw):
+            lines.append(f"staged as a {c['value_kind']} [{seen}]")
+        if c.get("shared_value_reason"):
+            lines.append(f"reuses a printed value: {c['shared_value_reason']}")
+        compare = c.get("compare_to")
+        if compare:
+            est = estimates[compare["pe_estimate"]]
+            said = convention_note(c)
+            if said and c["metric"] in signs.ORIENTATION:
+                lines.append(f"sign convention: {c['conditions']['sign_convention']}")
+            theirs, mine = (signs.convention_text(r["conditions"]) for r in (est, c))
+            if c["metric"] not in signs.ORIENTATION and mine and mine != theirs:
+                lines.append(f"sign convention {mine!r}; the estimate's is {theirs!r}")
+            if compare.get("reason"):
+                lines.append(f"compared with {est['key']}: {compare['reason']}")
+            if compare.get("across_worlds"):
+                lines.append(
+                    f"another policy than {est['key']}: "
+                    f"{compare['across_worlds']['reason']}"
+                )
+            if _place(c) != _place(est):
+                lines.append(
+                    f"for {_place(c) or 'an unnamed place'}; {est['key']} is for "
+                    f"{_place(est) or 'an unnamed place'}"
+                )
+            lines += _rivals(c, est, estimates, a["country"], policy)
+        elif estimates:
+            apart = {k: _differences(c, e) for k, e in estimates.items()}
+            closest = min(apart, key=lambda k: (len(apart[k]), k))
+            differs = ", ".join(sorted(apart[closest]))
+            beside = c.get("nearest_estimate")
+            if beside is None and len(apart[closest]) <= 3:
+                lines.append(
+                    f"compared with nothing, though {closest} differs only in "
+                    f"{differs}: {c['pe_missing']}"
+                )
+            elif beside and len(apart[closest]) < len(apart[beside]):
+                lines.append(
+                    f"set beside {beside}, though {closest} differs only in {differs or 'its policy'}"
+                )
+        out += [f"{c['key']}: {line}" for line in lines]
+    return out
+
+
+def _rivals(
+    claim: dict, chosen: dict, estimates: dict, country: str, policy: dict
+) -> list[str]:
+    """Estimates that one label sets apart from a claim, and that are over the
+    threshold although its chosen estimate is within it."""
+    relation, threshold = orientation(claim, country)[0], policy["gap_threshold"]
+    if _gap(chosen["value"], [claim["value"]], relation, threshold)[1]:
+        return []
+    labels = set(IDENTITY_CONDITIONS)
+    rivals = [
+        f"{k} ({', '.join(differs)})"
+        for k, e in estimates.items()
+        if len(differs := _differences(claim, e)) == 1
+        and differs <= labels
+        and _gap(e["value"], [claim["value"]], relation, threshold)[1]
+    ]
+    if not rivals:
+        return []
+    return [
+        f"within the threshold of {chosen['key']}; over it for {'; '.join(rivals)}, "
+        "which differs in that label only"
+    ]
+
+
+def _gap_errors(record: AnalysisRecord, policy: dict) -> list[str]:
+    errors = _chosen_estimate_errors(record, policy)
     for row in evaluate(record, policy):
         if not row["over"]:
             continue
-        note = annotated.get(row["key"])
         gap = row["group_gap"] if row["range_group"] else row["gap"]
         shown = "unbounded" if gap is None or math.isinf(gap) else f"{gap:+.1%}"
-        if note is None:
+        if row["annotation"] is None:
             errors.append(
-                f"{name}: claim {row['key']} is {shown} from {row['estimate']}"
+                f"{record.name}: claim {row['key']} is {shown} from {row['estimate']}"
                 f"{' (its sign disagrees)' if row['sign_disagrees'] else ''} "
                 f"(threshold {policy['gap_threshold']:.0%}) and {UNEXPLAINED}"
             )
-        elif note["status"] != "pending" and not note.get("explains_gap"):
+        elif row["status"] != "pending" and not row["explains_gap"]:
             errors.append(
-                f"{name}: claim {row['key']} is over the threshold; its annotation "
-                f"{note['id']} must explain the gap (explains_gap: true)"
+                f"{record.name}: claim {row['key']} is over the threshold; its annotation "
+                f"{row['annotation']} must explain the gap (explains_gap: true)"
             )
     return errors
+
+
+def _gap(
+    pe: float, external: list[float], relation: str, threshold: float
+) -> tuple[float | None, bool]:
+    """The gap between an estimate and a published point or range, and whether
+    it is over the threshold. A range is over only when the estimate lies
+    outside it by more than the threshold from the nearer bound, or on the
+    other side of zero."""
+    if len(external) == 1:
+        gap = relative_gap(pe, external[0], relation)
+        disagrees = sign_disagrees(pe, oriented(external[0], relation))
+        return gap, over_threshold(gap, threshold) or disagrees
+    if relation == signs.MAGNITUDE:
+        low, high = sorted(external)
+        lo = 0.0 if low <= 0 <= high else min(abs(low), abs(high))
+        hi = max(abs(low), abs(high))
+        pe = abs(pe)
+    else:
+        lo, hi = sorted(oriented(v, relation) for v in external)
+    if lo <= pe <= hi:
+        return 0.0, False
+    nearer = lo if pe < lo else hi
+    gap = (pe / nearer - 1.0) if nearer != 0 else math.inf
+    return gap, over_threshold(gap, threshold) or sign_disagrees(pe, nearer)
 
 
 def evaluate(record: AnalysisRecord, policy: dict | None = None) -> list[dict]:
@@ -1587,7 +2573,7 @@ def evaluate(record: AnalysisRecord, policy: dict | None = None) -> list[dict]:
     policy = policy or load_policy()
     threshold = policy["gap_threshold"]
     country = record.analysis["country"]
-    estimates = {e["key"]: e for e in record.analysis["pe_estimates"]}
+    estimates = {e["key"]: e for e in record.analysis.get("pe_estimates") or []}
     annotated = {}
     for n in record.annotations:
         for key in n["claims"]:
@@ -1618,13 +2604,14 @@ def evaluate(record: AnalysisRecord, policy: dict | None = None) -> list[dict]:
         compare = c.get("compare_to")
         if compare:
             est = estimates[compare["pe_estimate"]]
-            gap = relative_gap(est["value"], c["value"], relation)
+            gap, over = _gap(est["value"], [c["value"]], relation, threshold)
             disagrees = sign_disagrees(est["value"], oriented(c["value"], relation))
             # a comparison across two policy worlds is a documented
             # construction, never plainly comparable
             default = (
                 ComparisonStatus.CONSTRUCTED.value
-                if c["world"] != est["world"]
+                if _world_definition(c, record.analysis["worlds"])
+                != _world_definition(est, record.analysis["worlds"])
                 else ComparisonStatus.COMPARABLE.value
             )
             row.update(
@@ -1632,15 +2619,13 @@ def evaluate(record: AnalysisRecord, policy: dict | None = None) -> list[dict]:
                 relation=relation,
                 gap=gap,
                 sign_disagrees=disagrees,
-                over=over_threshold(gap, threshold) or disagrees,
+                over=over,
                 status=row["status"] or default,
             )
         elif row["nearest"] and c.get("metric") is not None:
             row["relation"] = relation
         rows.append(row)
 
-    # A range is over only when the estimate lies outside it by more than the
-    # threshold from the nearer bound, or on the other side of zero.
     by_group: dict[str, list[dict]] = defaultdict(list)
     for row, c in zip(rows, record.claims):
         if row["range_group"] and row["estimate"]:
@@ -1648,17 +2633,13 @@ def evaluate(record: AnalysisRecord, policy: dict | None = None) -> list[dict]:
     for members in by_group.values():
         if len(members) != 2:
             continue
-        pe = estimates[members[0][0]["estimate"]]["value"]
-        bounds = [oriented(c["value"], r["relation"]) for r, c in members]
-        if None in bounds:
-            continue
-        lo, hi = min(bounds), max(bounds)
-        if lo <= pe <= hi:
-            group_gap, over = 0.0, False
-        else:
-            nearer = lo if pe < lo else hi
-            group_gap = (pe / nearer - 1.0) if nearer != 0 else math.inf
-            over = over_threshold(group_gap, threshold) or sign_disagrees(pe, nearer)
+        first = members[0][0]
+        group_gap, over = _gap(
+            estimates[first["estimate"]]["value"],
+            [c["value"] for _, c in members],
+            first["relation"],
+            threshold,
+        )
         for r, _ in members:
             r["group_gap"] = group_gap
             r["over"] = over
@@ -1709,6 +2690,7 @@ def index_entry(record: AnalysisRecord, policy: dict) -> dict:
         "deployments": a.get("deployments", []),
         "owner": a["owner"]["author"],
         "published": a.get("published"),
+        "withdrawn": a.get("withdrawn"),
         "current_pins": current_pins(a),
         "searches": [_search_summary(s) for s in record.search_log["searches"]],
         "claims": len(rows),
@@ -1735,7 +2717,7 @@ def _comparisons(record: AnalysisRecord, rows: list[dict]) -> list[dict]:
     as printed, ours where one compares (or the nearest one), the gap and
     why. The data a "How we compare" section on the analysis's page reads."""
     claims = {c["key"]: c for c in record.claims}
-    estimates = {e["key"]: e for e in record.analysis["pe_estimates"]}
+    estimates = {e["key"]: e for e in record.analysis.get("pe_estimates") or []}
     causes = {n["id"]: n["cause"] for n in record.annotations}
     out = []
     for row in rows:
@@ -1815,8 +2797,8 @@ def build_index(
             "Every PolicyEngine analysis whose comparables search is recorded in "
             "this repository, keyed by its sources/ directory. Generated by "
             "`python -m scorecard_db.comparables index` from the directories "
-            "themselves; policyengine-app-v2 and PolicyEngine/newsletters read it "
-            "to check an entry's comparables. A listing means the record passed "
+            "themselves for the proposed policyengine-app-v2 and newsletters "
+            "gates. A listing means the record passed "
             "the gate."
         ),
         "schema": INDEX_SCHEMA,
@@ -2019,9 +3001,10 @@ def due(
     window_days: int,
     root: Path = SOURCES,
 ) -> list[dict]:
-    """Research entries published within the re-harvest window that publish an
-    estimate, with the directory that holds (or will hold) their record."""
+    """Recent research entries with estimates in countries with producer lists,
+    and the directory that holds (or will hold) each record."""
     start = (dt.date.fromisoformat(today) - dt.timedelta(days=window_days)).isoformat()
+    supported = {country.lower() for country in load_producers()["countries"]}
     rows = []
     sources: dict[str, str] = {}
     for e in research_entries(apps, posts):
@@ -2032,7 +3015,11 @@ def due(
         ):
             continue
         record = e.get("comparables") or {}
-        candidates = [f"{DIR_PREFIX}{c}-{e['slug']}" for c in e["country_ids"]]
+        candidates = [
+            f"{DIR_PREFIX}{c}-{e['slug']}" for c in e["country_ids"] if c in supported
+        ]
+        if not candidates:
+            continue
         name = (
             record.get("scorecardSource")
             if record.get("status") == "reviewed"
@@ -2061,7 +3048,11 @@ def due(
         a = record.analysis
         registry = a.get("registry") or {}
         published = a.get("published")
-        if registry.get("kind") != "tracker" or not published:
+        if (
+            registry.get("kind") != "tracker"
+            or registry.get("country_id") not in supported
+            or not published
+        ):
             continue
         if not (start <= published <= today):
             continue
@@ -2085,11 +3076,16 @@ def fresh(entry: dict, on: str, window_days: int) -> list[str]:
     """Why an analysis may not be promoted on date ``on`` (a newsletter, social
     campaign, webinar or press push), read from its index entry. It needs a
     search in the ``window_days`` up to and including ``on`` that compared the
-    results files the page reads now, and no gap found by then still pending.
+    results files the page reads now, and no gap found by then still pending;
+    an analysis PolicyEngine withdrew is never promoted.
     Empty when it may. PolicyEngine/newsletters applies the same rule; the
     shared cases are tests/fixtures/comparables_fresh_cases.json."""
     start = (dt.date.fromisoformat(on) - dt.timedelta(days=window_days)).isoformat()
     reasons = []
+    if entry.get("withdrawn"):
+        reasons.append(
+            f"PolicyEngine withdrew this analysis on {entry['withdrawn']['on']}"
+        )
     pins = sorted(entry.get("current_pins") or [])
     recent = [s for s in entry["searches"] if start <= s["date"] <= on]
     if not recent:
@@ -2127,18 +3123,25 @@ def report(record: AnalysisRecord, since: str, policy: dict | None = None) -> di
         "new_claims": [r["key"] for r in rows],
         "over_threshold": [
             {
-                k: r[k]
-                for k in (
-                    "key",
-                    "source",
-                    "estimate",
-                    "gap",
-                    "group_gap",
-                    "sign_disagrees",
-                    "status",
-                    "annotation",
-                    "tracking_issue",
-                )
+                **{
+                    k: r[k]
+                    for k in (
+                        "key",
+                        "source",
+                        "estimate",
+                        "sign_disagrees",
+                        "status",
+                        "annotation",
+                        "tracking_issue",
+                    )
+                },
+                **{
+                    k: r[k] if r[k] is None or math.isfinite(r[k]) else None
+                    for k in ("gap", "group_gap")
+                },
+                "gap_unbounded": r["gap"] is not None and math.isinf(r["gap"]),
+                "group_gap_unbounded": r["group_gap"] is not None
+                and math.isinf(r["group_gap"]),
             }
             for r in rows
             if r["over"]
@@ -2153,6 +3156,12 @@ def _local_today() -> str:
     # the stager's own date: never later than UTC's in the Americas, so a
     # scaffolded search is never dated tomorrow
     return dt.date.today().isoformat()
+
+
+def _date_arg(value: str) -> str:
+    if not _is_date(value):
+        raise argparse.ArgumentTypeError(f"not a real YYYY-MM-DD date: {value!r}")
+    return value
 
 
 def _main(argv: list[str]) -> int:
@@ -2170,31 +3179,34 @@ def _main(argv: list[str]) -> int:
     p_scaffold.add_argument("--country", required=True)
     p_scaffold.add_argument("--kind", required=True, choices=("app", "post"))
     p_scaffold.add_argument("--slug", required=True)
-    p_scaffold.add_argument("--today", default=_local_today())
+    p_scaffold.add_argument("--today", type=_date_arg, default=_local_today())
     p_pins = sub.add_parser("pins", help="print the results_pins a new search records")
     p_pins.add_argument("source")
     p_record = sub.add_parser("record", help="print the app-v2 comparables block")
     p_record.add_argument("source")
-    p_record.add_argument("--search-date")
+    p_record.add_argument("--search-date", type=_date_arg)
     p_record.add_argument("--search-kind", choices=SEARCH_KINDS)
     p_due = sub.add_parser("due", help="analyses due for re-harvest")
     p_due.add_argument("--apps", required=True)
     p_due.add_argument("--posts", required=True)
-    p_due.add_argument("--today", default=today_utc())
+    p_due.add_argument("--today", type=_date_arg, default=today_utc())
     p_report = sub.add_parser("report", help="comparables found since a date")
     p_report.add_argument("source")
-    p_report.add_argument("--since", required=True)
+    p_report.add_argument("--since", type=_date_arg, required=True)
     p_fresh = sub.add_parser("fresh", help="may the analysis be promoted on a date?")
     p_fresh.add_argument("source")
-    p_fresh.add_argument("--on", default=today_utc())
+    p_fresh.add_argument("--on", type=_date_arg, default=today_utc())
     args = parser.parse_args(argv)
 
     if args.cmd == "check":
-        dirs = [Path(d) for d in args.dirs] or analysis_dirs()
+        dirs = [
+            d if (d := Path(given)).is_dir() else SOURCES / given for given in args.dirs
+        ] or analysis_dirs()
         producers, policy = load_producers(), load_policy()
         failed = 0
         for d in dirs:
-            errors = validate(load_analysis(d.resolve()), producers, policy)
+            record = load_analysis(d.resolve())
+            errors = validate(record, producers, policy)
             if errors:
                 failed += 1
                 print(f"FAIL {d.name}")
@@ -2202,6 +3214,15 @@ def _main(argv: list[str]) -> int:
                     print(f"  {e}")
             else:
                 print(f"ok   {d.name}")
+                stated = on_trust(record, policy)
+                if stated:
+                    print("  taken on trust; check each against the source:")
+                same: dict[str, list[str]] = {}
+                for line in stated:
+                    key, text = line.split(": ", 1)
+                    same.setdefault(text, []).append(key)
+                for text, keys in same.items():
+                    print(f"  - {', '.join(keys)}: {text}")
         return 1 if failed else 0
     if args.cmd == "index":
         text = render_index(build_index())
@@ -2226,13 +3247,7 @@ def _main(argv: list[str]) -> int:
     if args.cmd in ("record", "report", "fresh"):
         record = load_analysis(SOURCES / args.source)
         policy = load_policy()
-        errors = validate(record, policy=policy)
-        # a report is what a search found, gaps it has not yet explained
-        # included; any other error means the record cannot be read
-        unexplained = [e for e in errors if UNEXPLAINED in e]
-        if args.cmd == "report" and errors and len(unexplained) == len(errors):
-            print("\n".join(unexplained), file=sys.stderr)
-            errors = []
+        errors = validate(record, policy=policy, check_gaps=args.cmd != "report")
         if errors:
             print("\n".join(errors), file=sys.stderr)
             return 1
@@ -2246,12 +3261,15 @@ def _main(argv: list[str]) -> int:
             )
             return 0
         if args.cmd == "report":
+            unexplained = _gap_errors(record, policy)
+            if unexplained:
+                print("\n".join(unexplained), file=sys.stderr)
             print(
                 json.dumps(
                     report(record, args.since, policy),
                     indent=1,
                     ensure_ascii=False,
-                    default=str,
+                    allow_nan=False,
                 )
             )
             return 0

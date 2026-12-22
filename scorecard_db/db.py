@@ -2,7 +2,7 @@
 
 One file (`scorecard.db`), five tables:
 
-- external_scores — the claims (populace-targets shape; see models.py)
+- external_scores — the claims (Microcosm-targets shape; see models.py)
 - pe_results     — PolicyEngine computations, full history per claim
 - baselines      — registry of baseline worlds (issue #13): every claim and
                    every PE run carries a baseline_key FK; the comparisons
@@ -13,8 +13,9 @@ One file (`scorecard.db`), five tables:
                    citable known issue in action_link)
 - lanes          — live mission-control status per (source × area) lane
 
-`comparisons` is a VIEW joining each claim to its latest PE result (newest
-data bundle first; within it the canonical platform grid). Common
+`comparisons` is a VIEW joining each claim to its latest PE result (a
+result on a local-area dataset first, then the newest data bundle; within
+it the canonical platform grid). Common
 conditions (geography, program) are extracted into indexed columns; the full
 conditions mapping stays canonical JSON queryable via json_extract.
 """
@@ -23,8 +24,8 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable, Optional
 
 from .models import (
     CURRENT_LAW_DESCRIPTOR,
@@ -32,12 +33,22 @@ from .models import (
     DiagnosisClass,
     ExternalScore,
     PEResult,
-    baseline_key as _baseline_key,
 )
+from .models import baseline_key as _baseline_key
 
 # The null world's key, injected into the view SQL so the guard works on
 # fresh files before the registry is seeded.
 CURRENT_LAW_KEY = _baseline_key(CURRENT_LAW_DESCRIPTOR)
+
+# pe_results.dataset of a result scored on a US ACS local-area release:
+# the dataset policyengine.py runs a state region on. NULL means the
+# release's national dataset. ingest_reform_validation sets it for the
+# releases listed in COUNTRIES["US"]["local_area_releases"] (never by
+# name), admits only State reform rows from them, and refuses a local-area
+# result that a newer national release has overtaken. A claim's latest
+# result is then its newest local-area one whenever it has one.
+LOCAL_AREA_DATASET = "acs_local"
+
 
 DDL = """
 CREATE TABLE IF NOT EXISTS external_scores (
@@ -86,7 +97,8 @@ CREATE TABLE IF NOT EXISTS pe_results (
     computed_at TEXT NOT NULL DEFAULT '',
     annotations TEXT NOT NULL DEFAULT '[]',
     baseline_key TEXT,
-    policyengine_variables TEXT NOT NULL DEFAULT '[]'
+    policyengine_variables TEXT NOT NULL DEFAULT '[]',
+    dataset TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_results_claim ON pe_results(claim_id);
 
@@ -163,6 +175,34 @@ def historical_pin_sql(alias: str) -> str:
     END"""
 
 
+# Correlated with external_scores s in both the view and populations export.
+# Prefer ACS local-area results, then the bundle of the newest eligible result
+# that is not a superseded pin: a national rerun must not promote an older
+# local bundle, and a superseded pin never picks the bundle, whatever its
+# timestamp. Within that bundle the canonical Urban grid (data/comparison.json)
+# beats overlapping campaign runs, then current pins beat superseded ones.
+LATEST_RESULT_ID_SQL = f"""(
+    SELECT p.id FROM pe_results p
+    WHERE p.claim_id = s.claim_id
+    ORDER BY
+        (p.dataset IS '{LOCAL_AREA_DATASET}') DESC,
+        p.data_bundle = (
+            SELECT q.data_bundle FROM pe_results q
+            WHERE q.claim_id = p.claim_id
+              AND (q.dataset IS '{LOCAL_AREA_DATASET}')
+                  = (p.dataset IS '{LOCAL_AREA_DATASET}')
+            ORDER BY ({historical_pin_sql("q")}) IS NOT NULL,
+                     q.computed_at DESC, q.id DESC
+            LIMIT 1
+        ) DESC,
+        p.run_id LIKE 'platform-grid-%' DESC,
+        ({historical_pin_sql("p")}) IS NOT NULL,
+        p.computed_at DESC,
+        p.id DESC
+    LIMIT 1
+)"""
+
+
 # Everything below is (re)created after _migrate so it may reference
 # columns added by migration (baseline_key on pre-#13 files); DROP+CREATE
 # keeps the view definition current on old files.
@@ -212,31 +252,7 @@ SELECT
     d.rationale AS diagnosis_rationale,
     d.action_link
 FROM external_scores s
--- A current comparables pin takes precedence over superseded pins, even
--- when they were computed on the same day.
--- Latest result: the newest eligible result's data bundle first; within that
--- bundle the canonical Urban grid (platform-grid-*, what the app ships in
--- data/comparison.json) beats any other run on the same data — e.g. the
--- compute campaign's Urban subgroup rows, which overlap 44 claims — so the
--- pick never depends on the hour each job happened to run; then newest.
-LEFT JOIN pe_results r ON r.id = (
-    SELECT p.id FROM pe_results p
-    WHERE p.claim_id = s.claim_id
-    ORDER BY
-        p.data_bundle = (
-            SELECT q.data_bundle FROM pe_results q
-            WHERE q.claim_id = p.claim_id
-            ORDER BY ({historical_pin_sql("q")}) IS NOT NULL,
-                     q.computed_at DESC, {historical_pin_sql("q")} DESC, q.id DESC
-            LIMIT 1
-        ) DESC,
-        p.run_id LIKE 'platform-grid-%' DESC,
-        ({historical_pin_sql("p")}) IS NOT NULL,
-        p.computed_at DESC,
-        {historical_pin_sql("p")} DESC,
-        p.id DESC
-    LIMIT 1
-)
+LEFT JOIN pe_results r ON r.id = {LATEST_RESULT_ID_SQL}
 LEFT JOIN diagnoses d ON d.claim_id = s.claim_id
 LEFT JOIN baselines bc ON bc.baseline_key = s.baseline_key
 LEFT JOIN baselines bp ON bp.baseline_key = r.baseline_key;
@@ -268,8 +284,9 @@ SCORES_SQL = (
 RESULTS_SQL = (
     "INSERT INTO pe_results (claim_id, computed_value, status,"
     " engine_version, data_bundle, pe_construction, run_id,"
-    " computed_at, annotations, baseline_key, policyengine_variables)"
-    " VALUES (?,?,?,?,?,?,?,?,?,?,?)"
+    " computed_at, annotations, baseline_key, policyengine_variables,"
+    " dataset)"
+    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)"
 )
 EXHIBITS_SQL = (
     "INSERT INTO pe_exhibits (exhibit, reform_key, reform_json,"
@@ -309,7 +326,7 @@ def _legacy_claim_baseline_key(row) -> str:
     law."""
     parsed = json.loads(row["reform_json"])
     if not isinstance(parsed, dict):
-        raise ValueError(
+        raise ValueError(  # noqa: TRY004 - Malformed data in a stored JSON string.
             f"{row['claim_id']}: reform_json is not an object: {row['reform_json']!r}"
         )
     descriptor = parsed.get("baseline", None)
@@ -379,6 +396,8 @@ class ScorecardDB:
                     "ALTER TABLE pe_results ADD COLUMN policyengine_variables"
                     " TEXT NOT NULL DEFAULT '[]'"
                 )
+            if "dataset" not in cols("pe_results"):
+                self.conn.execute("ALTER TABLE pe_results ADD COLUMN dataset TEXT")
             diag_sql = self.conn.execute(
                 "SELECT sql FROM sqlite_master WHERE type='table' AND name='diagnoses'"
             ).fetchone()
@@ -470,6 +489,7 @@ class ScorecardDB:
             json.dumps(r.annotations),
             r.baseline_key,
             json.dumps(list(r.policyengine_variables)),
+            r.dataset,
         )
 
     def upsert_scores(self, scores: Iterable[ExternalScore]) -> int:
@@ -531,7 +551,7 @@ class ScorecardDB:
         label: str,
         description: str = "",
         framework: str = "",
-        spec_json: Optional[str] = None,
+        spec_json: str | None = None,
         provenance: str = "",
     ):
         with self.conn:
@@ -594,11 +614,11 @@ class ScorecardDB:
     # -- reads ----------------------------------------------------------
     def comparisons(
         self,
-        source: Optional[str] = None,
-        program: Optional[str] = None,
-        geography: Optional[str] = None,
+        source: str | None = None,
+        program: str | None = None,
+        geography: str | None = None,
         held_out_only: bool = False,
-        condition: Optional[tuple[str, str]] = None,
+        condition: tuple[str, str] | None = None,
     ) -> list[sqlite3.Row]:
         q = "SELECT * FROM comparisons WHERE 1=1"
         args: list = []

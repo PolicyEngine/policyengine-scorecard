@@ -10,8 +10,8 @@ published estimates. This ingest puts them on the scorecard:
   ``conditions.analysis`` naming the analysis so its claims are retrievable
   together and never collide with a producer-level source staging the same
   publication;
-- a compared claim gets the analysis's own figure as its result, read from
-  the results file analysis.json pins, with the status its annotation gives
+- a compared claim gets the analysis's own figure recorded in analysis.json
+  with a pin to its results file, and the status its annotation gives
   (``comparable``, or ``constructed`` across two worlds, when none does; a
   gap still pending on its issue keeps that status and says so);
 - an uncompared claim set beside its nearest estimate gets that figure as
@@ -66,7 +66,7 @@ LANES = {
 LANE_FEED_META = {
     lane: {
         "source": "Pre-publish comparables",
-        "area": "every external estimate of each PolicyEngine analysis, found before it is published",
+        "area": "external estimates logged in comparables searches for PolicyEngine analyses",
         "mode": 2,
         "country": country,
     }
@@ -149,7 +149,7 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
             )
         t = tally[a["country"]]
         t["analyses"] += 1
-        estimates = {e["key"]: e for e in a["pe_estimates"]}
+        estimates = {e["key"]: e for e in a.get("pe_estimates") or []}
         evaluation = {row["key"]: row for row in cmp.evaluate(record, policy)}
         notes = {}
         for note in record.annotations:
@@ -192,6 +192,8 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
                 "country": a["country"],
                 "analysis_url": a["url"],
             }
+            if "reading" in c:
+                publication["reading"] = c["reading"]
             if not row["estimate"] and not row["nearest"]:
                 publication["publish_without_result"] = True
             period_start = period_end = None
@@ -240,13 +242,20 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
                     # database describes the pairing itself.
                     if not row["estimate"]:
                         status = ComparisonStatus.CONCEPT_MISMATCH.value
-                    elif c["world"] != est["world"]:
+                    elif cmp._world_definition(c, a["worlds"]) != cmp._world_definition(
+                        est, a["worlds"]
+                    ):
                         status = ComparisonStatus.CONSTRUCTED.value
                     else:
                         status = ComparisonStatus.COMPARABLE.value
                     annotations.append(
                         f"difference unresolved, tracked at {note['tracking_issue']}"
                     )
+            # A publication PolicyEngine took down keeps its figures as that
+            # publication's, and each result says so.
+            withdrawn = (
+                {"withdrawn_on": a["withdrawn"]["on"]} if a.get("withdrawn") else {}
+            )
             world_baseline = a["worlds"].get(est["world"], {}).get("baseline")
             executed = _baseline_descriptor(world_baseline) or CURRENT_LAW_DESCRIPTOR
             history = [
@@ -254,6 +263,8 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
             ]
             for version in [est, *history]:
                 prov = version["provenance"]
+                computed_at = cmp.computed_at_utc(prov["computed_at"])
+                assert computed_at is not None  # validated before staging
                 results.append(
                     PEResult(
                         claim_id=score.claim_id(),
@@ -273,11 +284,12 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
                                 "relation": row["relation"],
                                 "compared": bool(row["estimate"]),
                                 "superseded_on": version.get("superseded_on"),
+                                **withdrawn,
                             },
                             sort_keys=True,
                         ),
                         run_id=f"analysis:{a['id']}@{prov['commit'][:7]}",
-                        computed_at=prov["computed_at"],
+                        computed_at=computed_at.isoformat(),
                         annotations=annotations,
                         baseline_key=baseline_key(executed),
                     )
