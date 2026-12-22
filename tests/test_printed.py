@@ -412,6 +412,10 @@ def test_qualifiers_beside_a_figure(quote, listed):
         ("(46% of all)", "46%", 46, "pct"),
         ("c.5%", "5%", 5, "pct"),
         (")5%", "5%", 5, "pct"),
+        ("No.10", "10", 10, None),
+        # the scale after a closing bracket, or before a range's dash
+        ("(about £434) million", "£434", 434, "m"),
+        ("£3bn-£5bn", "£3bn", 3, "bn"),
         ("x=5%", "5%", 5, "pct"),
         ("5-year", "5", 5, None),
         # a number that could be a year is one only when it is bare
@@ -447,6 +451,8 @@ def test_small_marks_read(quote, raw, value, scale):
         ("5/6", "5"),
         ("5/6", "6"),
         ("FY 28", "28"),
+        ("2027 to 28", "28"),
+        ("2027 through 28", "28"),
         ("in 2028", "2028"),
         ("1,2", "1,2"),
         ("a5", "5"),
@@ -462,15 +468,27 @@ def test_small_marks_that_need_a_reading(quote, raw):
         ("£1bn to 3", "£1bn", "3"),  # a scale on the first bound only
         ("2027 to 2028", "2027", "2028"),  # two years
         ("£500m -£800m", "£500m", "£800m"),  # two cells, or a range
+        ("£500m- £800m", "£500m", "£800m"),
     ],
 )
 def test_bounds_that_need_a_reading(quote, one, other):
     assert read(quote, one, other) == read(quote, other, one) == [None]
 
 
+def test_a_plus_ends_a_minus_before_a_range():
+    assert read("-£1bn to +£2bn", "-£1bn", "+£2bn") == [(-1, "bn")]
+    assert read("-£1bn to £2bn", "-£1bn", "£2bn") == [None]
+
+
+def test_a_fraction_after_a_figure_is_not_dropped():
+    with pytest.raises(printed.Unreadable, match="a fraction follows it"):
+        printed.parse("£5¾bn")
+
+
 def test_a_range_is_between_whole_numbers():
     assert not printed.prints_range("£1–3.5bn", "£1", "3bn")
     assert not printed.prints_range("11 to 3%", "1", "3%")
+    assert not printed.prints_range("£1 to £30", "£1", "£3")
     first, second = (
         printed.quoted("1bn to £3bn", a, b)[0]
         for a, b in (("1bn", "£3bn"), ("£3bn", "1bn"))
@@ -500,9 +518,15 @@ def test_an_unclear_print_still_says_its_scale_and_currency():
         assert (unclear.scale, unclear.currency) == ("m", "£")
 
 
+def test_the_currency_nearest_the_number_is_its_own():
+    (figure,) = printed.quoted("$ -£434m", "-£434m")
+    assert figure.currency == "£"
+
+
 def test_a_period_label_is_not_two_numbers():
     assert printed.count("In 2027-28 it cost 28", "28") == 1
     assert printed.count("2027/28", "28") == 0
+    assert printed.count("cost £434\u00a0m", "£434 m") == 1
 
 
 def test_labels():

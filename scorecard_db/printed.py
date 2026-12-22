@@ -240,8 +240,6 @@ def _before(text: str, start: int, end: int) -> tuple[int, str | None]:
         raise Unreadable("brackets around it may be an accounting negative or an aside")
     if spaced or not mark or mark in _OPENERS:
         return 1, currency
-    if mark == "." and currency is None and re.search(r"[A-Za-z]\.$", touching):
-        return 1, currency  # "c.5%", "No.10"
     if mark in ".)]}”’!?=":
         return 1, currency
     raise Unreadable(f"it is joined to {mark!r}")

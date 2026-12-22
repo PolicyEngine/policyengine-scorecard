@@ -2566,6 +2566,238 @@ def test_a_place_the_claim_does_not_name_changes_nothing():
     assert any("but not of pe_cost_uk" in e for e in errors_of(record))
 
 
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("statistic", "median"),
+        ("income_concept", "ahc"),
+        ("equivalisation", "none"),
+        ("poverty_measure", "absolute"),
+        ("poverty_line", "50_percent_median"),
+        ("poverty_line_anchor", "2010-11"),
+        ("population", "pensioners"),
+        ("subgroup", "children"),
+        ("basis", "post_behavioural"),
+        ("program", "another_programme"),
+        ("prices", "real"),
+    ],
+)
+def test_each_condition_is_part_of_a_figures_identity(field, value):
+    record = synthetic(-100.0, -105.0)
+    assert errors_of(record) == []
+    claim0(record)["conditions"][field] = value
+    if field == "prices":
+        claim0(record)["conditions"]["price_base"] = "2024-25"
+    assert any(
+        e.split("ext_cost_fy2027: ")[1].startswith(f"{field} {value!r} differs from")
+        for e in errors_of(record)
+    )
+
+
+def test_dating_or_pricing_a_figure_otherwise_is_one_difference():
+    record = synthetic(-100.0, -105.0)
+    claim, estimate = claim0(record), record.analysis["pe_estimates"][0]
+    claim.update(period=2029, time_basis="cumulative")
+    claim["conditions"].update(window="2027-2029", window_kind="total")
+    assert cmp._differences(claim, estimate) == {"period"}
+    claim = claim0(synthetic(-100.0, -105.0))
+    claim["conditions"].update(prices="real", price_base="2024-25")
+    assert cmp._differences(claim, estimate) == {"prices"}
+
+
+def test_a_programme_spelled_with_hyphens_is_the_same_programme():
+    record = synthetic(-100.0, -105.0)
+    record.analysis["pe_estimates"][0]["conditions"]["program"] = "child_benefit"
+    claim0(record)["conditions"]["program"] = "child-benefit"
+    assert errors_of(record) == []
+
+
+def test_a_percentage_normalisation_gives_a_percentage():
+    for unit, fits in (
+        ("percent", True),
+        ("percent_of_real_gdp", True),
+        ("gbp", False),
+    ):
+        row = _figure("0.434", "fraction x 100 -> percent", unit)
+        assert (cmp.check_value(row, "t") == []) is fits, unit
+
+
+def test_a_reading_has_a_value_and_a_reason_only():
+    record = _printed_claim("Net cost (£434m)", "(£434m)", -434e6, "GBP m x 1e6 -> GBP")
+    claim0(record)["reading"] = {
+        "value": "-£434m",
+        "reason": "Brackets mark a negative in this table.",
+    }
+    assert errors_of(record) == []
+    claim0(record)["reading"]["note"] = "A third key."
+    assert any("reading must be" in e for e in errors_of(record))
+
+
+@pytest.mark.parametrize(
+    "pe, external, relation, gap, over",
+    [
+        # a published figure of the other sign is over at any threshold
+        (-100, [100], signs.SAME, -2.0, True),
+        (100, [100], signs.OPPOSITE, -2.0, True),
+        (-100, [50, 100], signs.SAME, -3.0, True),
+        # an unsigned range that spans zero starts at zero
+        (5, [-10, 30], signs.MAGNITUDE, 0.0, False),
+        (-20, [10, 30], signs.MAGNITUDE, 0.0, False),
+        # the nearer bound is zero: any distance from it is unbounded
+        (-5, [0, 10], signs.SAME, math.inf, True),
+        (110, [50, 100], signs.SAME, 0.1, False),
+        (45, [50, 100], signs.SAME, -0.1, False),
+    ],
+)
+def test_the_gap_to_a_point_or_a_range(pe, external, relation, gap, over):
+    got, is_over = cmp._gap(pe, external, relation, 9.0)
+    assert got == pytest.approx(gap) and is_over is over
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["report", "analysis-uk-childcare-100k-threshold", "--since", "yesterday"],
+        ["fresh", "analysis-uk-childcare-100k-threshold", "--on", "2026-13-01"],
+        ["due", "--apps", "a", "--posts", "b", "--today", "21/10/2026"],
+        ["scaffold", "--country", "uk", "--slug", "a", "--today", "today"],
+        ["record", "a", "--search-date", "2026-02-30"],
+    ],
+)
+def test_a_date_argument_is_a_real_date(argv, capsys):
+    with pytest.raises(SystemExit) as stopped:
+        cmp._main(argv)
+    assert (
+        stopped.value.code == 2 and "not a real YYYY-MM-DD" in capsys.readouterr().err
+    )
+
+
+def test_a_reason_for_the_counterpart_is_a_sentence():
+    record = synthetic(-100.0, -105.0)
+    other = copy.deepcopy(record.analysis["pe_estimates"][0])
+    other.update(key="pe_cost_other", value=-900.0, value_raw="900.0")
+    other["provenance"]["field"] = "other"
+    record.analysis["pe_estimates"].append(other)
+    claim0(record)["compare_to"]["reason"] = "It fits."
+    assert errors_of(record) != []
+    claim0(record)["compare_to"]["reason"] = "Both are the central scenario."
+    assert errors_of(record) == []
+
+
+def test_either_bounds_quote_can_print_the_range():
+    record = _range_pair(-150.0, -100.0, -200.0)
+    claim0(record)["quote"] = f"Low: {claim0(record)['value_raw']}"
+    assert errors_of(record) == []
+    record.claims[1]["quote"] = f"High: {record.claims[1]['value_raw']}"
+    assert any("as one range" in e for e in errors_of(record))
+
+
+def test_a_claim_with_a_proposed_metric_is_still_near():
+    record = synthetic(-100.0, -105.0)
+    claim, estimate = claim0(record), record.analysis["pe_estimates"][0]
+    claim["conditions"]["basis"] = "post_behavioural"
+    assert cmp._near({**claim, "metric": None}, estimate)
+    assert not cmp._near({**claim, "metric": "poverty_rate"}, estimate)
+
+
+def test_a_reused_cell_is_one_cell_however_it_is_spaced():
+    record = synthetic(-100.0, -105.0)
+    again = copy.deepcopy(claim0(record))
+    again.update(
+        key="ext_again_fy2027", quote=claim0(record)["quote"].replace(" ", "\u00a0")
+    )
+    record.claims.append(again)
+    for p in _search(record):
+        if p["producer"] == "ifs":
+            p["claims"].append(again["key"])
+    assert any("reuse the same printed value" in e for e in errors_of(record))
+
+
+def test_a_reading_needs_a_print_that_is_unclear():
+    record = _printed_claim("Cost £434bn", "£434", 434e6, "GBP m x 1e6 -> GBP")
+    claim0(record)["reading"] = {"value": "£434m", "reason": "It is in millions."}
+    assert any("as a whole number, sign and scale" in e for e in errors_of(record))
+
+
+def test_engine_metadata_is_pinned_to_a_commit():
+    record = synthetic(-100.0, -200.0, annotate=True)
+    basis = record.annotations[0]["basis"]
+    repo = "https://github.com/PolicyEngine/policyengine-uk/blob/"
+    basis.append({"kind": "engine_metadata", "ref": f"{repo}{COMMIT}/a.py"})
+    assert errors_of(record) == []
+    basis[-1]["ref"] = f"{repo}main/a.py"
+    assert any("a file pinned to a commit" in e for e in errors_of(record))
+
+
+def test_a_comparison_across_worlds_gives_a_reason_and_a_basis():
+    record = synthetic(-100.0, -105.0)
+    record.analysis["worlds"]["other"] = {
+        "policy": "uk_other",
+        "description": "Said to be another reform",
+    }
+    claim0(record)["world"] = "other"
+    across = {
+        "reason": "The two reforms move the same tax by the same amount.",
+        "basis": note("x", [], "comparable")["basis"],
+    }
+    claim0(record)["compare_to"]["across_worlds"] = across
+    assert errors_of(record) == []
+    for bad in ({"reason": "Alike."}, {"basis": []}):
+        claim0(record)["compare_to"]["across_worlds"] = {**across, **bad}
+        assert errors_of(record) != [], bad
+
+
+def test_a_pending_gap_has_an_issue_and_no_explanation():
+    issue = "https://github.com/PolicyEngine/test/issues/9"
+
+    def pending(**extra):
+        record = synthetic(-100.0, -200.0)
+        keys = ["ext_cost_fy2027"]
+        record.annotations.append(note("p", keys, "pending", **extra))
+        return " | ".join(errors_of(record))
+
+    # one found before publication is explained before the analysis is listed
+    assert "not left pending" in pending(tracking_issue=issue)
+    assert "tracking_issue" not in pending(tracking_issue=issue)
+    assert "pending needs the tracking_issue" in pending()
+    assert "pending needs the tracking_issue" in pending(tracking_issue="soon")
+    assert "does not explain the gap yet" in pending(
+        tracking_issue=issue, explains=True
+    )
+
+
+def test_a_claim_has_one_annotation():
+    record = synthetic(-100.0, -200.0, annotate=True)
+    record.annotations.append({**record.annotations[0], "id": "again"})
+    assert any("already has a status from" in e for e in errors_of(record))
+
+
+def test_a_results_file_has_a_real_digest():
+    blank = "0" * 64
+    record = synthetic(-100.0, -105.0)
+    record.analysis["pe_estimates"][0]["provenance"]["sha256"] = blank
+    assert any("pe_cost_fy2027" in e and "degenerate" in e for e in errors_of(record))
+    record = synthetic(-100.0, -105.0)
+    pin = record.search_log["searches"][0]["results_pins"][0]
+    record.search_log["searches"][0]["results_pins"] = [
+        f"{pin.rsplit(':', 1)[0]}:{blank}"
+    ]
+    assert any("degenerate SHA-256 in results_pins" in e for e in errors_of(record))
+
+
+def test_a_source_is_cited_at_one_real_address():
+    record = synthetic(-100.0, -105.0)
+    claim0(record)["publication"]["url"] = "https://ifs.org.uk/another.pdf"
+    assert any("differs from its manifest line" in e for e in errors_of(record))
+    record = synthetic(-100.0, -105.0)
+    record.manifest[0]["url"] = "https://example.com/report.pdf"
+    claim0(record)["publication"]["url"] = record.manifest[0]["url"]
+    assert any("manifest" in e and "reserved host" in e for e in errors_of(record))
+    record = synthetic(-100.0, -105.0)
+    _search(record)[0]["checked"] = ["https://example.com/list"]
+    assert any("checked URL has a reserved host" in e for e in errors_of(record))
+
+
 def test_a_label_holds_only_a_bare_money_figure():
     # a count beside a price label, and a figure with its own scale
     assert (
@@ -3073,6 +3305,7 @@ def test_a_withdrawn_analysis_keeps_its_figures_and_says_so(tmp_path):
         {"on": "21 October 2026", "ref": ref},
         {"on": "2026-10-21", "ref": "http://example.org/takedown"},
         {"on": "2026-10-21", "ref": "https://example.org/takedown"},
+        {"on": "2026-10-21", "ref": "taken down in October"},
         {"on": "2026-10-21", "ref": ref, "why": "a third key"},
     ):
         record.analysis["withdrawn"] = bad
