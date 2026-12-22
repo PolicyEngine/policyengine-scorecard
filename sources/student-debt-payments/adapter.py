@@ -7,10 +7,23 @@ from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-COLUMNS = (
-    "id status plan filing agi_usd family_size dependents balance_usd apr_pct "
-    "graduate_share guideline_year guideline_usd scope published location"
-).split()
+COLUMNS = [
+    "id",
+    "status",
+    "plan",
+    "filing",
+    "agi_usd",
+    "family_size",
+    "dependents",
+    "balance_usd",
+    "apr_pct",
+    "graduate_share",
+    "guideline_year",
+    "guideline_usd",
+    "scope",
+    "published",
+    "location",
+]
 RULES = {
     "RAP": "RAP, July 2026, whole AGI less dependent relief, §685.209(b)(2)–(3), (f)(5), (g)(3)",
     "IBR10": "New IBR, 10% above 150% of poverty, §685.209(f)(2), (g)(1)",
@@ -35,6 +48,10 @@ def inputs(row):
     scope = row["scope"]
     if scope not in {"borrower", "joint total", "per spouse", "separate total"}:
         raise ValueError("unknown payment scope")
+    if scope != "borrower" and (
+        plan != "RAP" or filing != ("joint" if scope == "joint total" else "separate")
+    ):
+        raise ValueError("unexpected couple example")
     if fixed:
         if not balance or not apr or filing or agi or size or dependents:
             raise ValueError("expected a fixed principal and rate")
@@ -47,7 +64,7 @@ def inputs(row):
         raise ValueError("invalid family or AGI")
     if bool(year) != idr or bool(guideline) != idr:
         raise ValueError("guideline required exactly for SAVE and IBR")
-    if grad not in {"0", "1"} if plan == "SAVE" else bool(grad):
+    if grad not in ({"0", "1"} if plan == "SAVE" else {""}):
         raise ValueError("invalid graduate share")
     return {
         "plan": plan,
@@ -69,8 +86,10 @@ def inputs(row):
 
 def assumptions(row, x):
     notes = [
-        f"{x['borrowers']} borrower(s) in this amount, {x['region']}, active repayment, "
-        "unconsolidated Direct loans, no FFEL debt."
+        (
+            f"{x['borrowers']} borrower(s) in this amount, {x['region']}, active repayment, "
+            "unconsolidated Direct loans, no FFEL debt."
+        )
     ]
     if x["agi"] is None:
         notes.append("Income and family composition do not enter the level payment.")
@@ -91,8 +110,10 @@ def assumptions(row, x):
         notes.append(f"{x['guideline_year']} HHS guideline of ${x['guideline']:,}.")
     if x["plan"] == "SAVE":
         notes.append(f"Assume {100 * x['graduate_share']}% graduate principal.")
-    if row["id"].startswith("SBPS-01") and x["filing"] == "joint":
-        notes.append("One earner, debt-free spouse, assume 2025 guidelines where used.")
+    if x["filing"] == "joint" and x["borrowers"] == 1:
+        notes.append("The spouse has no eligible debt.")
+    if row["id"].startswith("SBPS-") and x["filing"] == "joint":
+        notes.append("One earner. Assume 2025 guidelines where used.")
     if x["scope"] != "borrower":
         notes.append(
             "Each spouse earns $27,500 and owes $20,000. Separate returns are not an unmarried tax simulation."
