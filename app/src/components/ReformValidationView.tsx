@@ -853,9 +853,22 @@ export function formatFigure(
   result?: ReleaseResult,
   scale?: PathScale,
 ): string {
-  const figure = figureInUnit(row, result, scale);
-  if (result || figure === "—") return figure;
-  return (BOUNDS[row.conditions.estimate_kind ?? ""] ?? "") + figure;
+  const bound = result ? undefined : BOUNDS[row.conditions.estimate_kind ?? ""];
+  if (!bound || row.external_value == null) return figureInUnit(row, result, scale);
+  return bound + exactFigure(row.external_value, row.unit_concept ?? row.value_kind, scale);
+}
+
+/** Rounding would move a bound: "up to £7,100" is not "≤ £7k". */
+function exactFigure(v: number, unit: string, scale?: PathScale): string {
+  const plain = (x: number) => String(Number(x.toPrecision(12)));
+  const sign = v < 0 ? "−" : "";
+  const a = Math.abs(v);
+  if (unit === "share") return `${sign}${plain(a * 100)}%`;
+  if (unit === "percent") return `${sign}${plain(a)}%`;
+  if (unit === "percentage_points") return `${sign}${plain(a)}pp`;
+  if (unit === "index") return sign + plain(a);
+  const [div, suffix] = scale ?? UNITS.find(([u]) => a >= u) ?? [1, ""];
+  return `${sign}${currencyOf(unit)}${plain(a / div)}${suffix}`;
 }
 
 function figureInUnit(

@@ -445,6 +445,10 @@ def test_a_loose_range_keeps_what_each_bound_prints():
     (high,) = printed.quoted(quote, "9m", "£6")
     assert (low.scale, low.currency, low.sign) == ("m", "£", None)
     assert (high.scale, high.sign) == ("m", None)
+    # the second bound's own sign counts, though the dash before it doesn't
+    for own, sign in (("−9m", -1), ("+9m", 1)):
+        (high,) = printed.quoted(f"From £6 -{own}", own, "£6")
+        assert (high.scale, high.sign) == ("m", sign)
     # two cells, unless the claims are a range
     (alone,) = printed.quoted(quote, "£6")
     assert alone.scale is None
@@ -465,6 +469,14 @@ def test_a_signed_number_in_a_caption_is_evidence():
     assert printed.same_size("Net effect: 434", 434) == []
     both = printed.same_size("Net effect: -434 (a cost of 434)", 434)
     assert [f.value for f in both] == [-434, 434]
+
+
+@pytest.mark.parametrize("sign, value", [("+", 1), ("−", -1)])
+@pytest.mark.parametrize("after", ["¹", "/year"])
+def test_a_signed_caption_no_reader_can_parse_is_still_evidence(sign, value, after):
+    (found,) = printed.same_size(f"Net effect: {sign}434{after}", 434)
+    assert isinstance(found, printed.Unreadable) and found.sign == value
+    assert printed.same_size(f"Net effect: 434{after}", 434) == []
 
 
 def test_a_dash_that_may_join_a_range_gives_no_sign():

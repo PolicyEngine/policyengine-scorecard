@@ -33,14 +33,17 @@ validator below fails it on seven rows.
   - `note` and `reform`: the claim's scope note and the producer's words for the policy;
   - `beside`: the estimate it is compared with and the gap, or the estimates it is set beside,
     what differs and `pe_missing`;
-  - `theirs`: the compared estimate's own label, the figure in its results file, any reversal of
-    its sign and the reason, its other labels, and the dataset, code and date behind it;
   - `also`: when the claim is within the threshold of its own estimate, others that one label sets
-    apart. It lists those that would be over the threshold, after converting shares and
-    percentages, and those with no gap to measure, such as one in another currency. A mislabelled
-    claim shows up here;
-  - `why`: the annotation on the claim. Annotations and policy worlds are printed in full once,
-    at the top of the record.
+    apart. It counts those that would be over the threshold, after converting shares and
+    percentages, and those with no gap to measure, such as one in another currency, and names up
+    to three of each. A mislabelled claim shows up here;
+  - `why`: the annotation on the claim;
+  - `other`: any field that no line above prints, by its path.
+
+  Printed once each at the top of the record, in full: the policy worlds, the annotations with
+  what kind of evidence each citation is, and every estimate that a claim is compared with or set
+  beside. An estimate's line gives its label, the figure in its results file, any reversal of its
+  sign and the reason, its other labels, and the dataset, code and date behind it.
 - **Marked:** entries that need a closer look come first, each with its reasons: a `reading`, a
   `range_reason`, a chart reading, `shared_value_reason`, `compare_to.reason`, a comparison across
   places or policy worlds, an uncompared claim one label from an estimate, a bound or period word

@@ -1729,6 +1729,54 @@ def test_a_compared_claim_names_no_nearest_estimate():
     assert any("a compared claim has no nearest_estimate" in e for e in errors)
 
 
+def test_a_worlds_title_does_not_change_the_policy():
+    r = synthetic(-800, -434)
+    _uncompared(r)
+    worlds = r.analysis["worlds"]
+    worlds["same_reform"] = {**worlds["test_reform"], "label": "Short title"}
+    claim0(r)["world"] = "same_reform"
+    assert any("same quantity" in e for e in errors_of(r))
+
+
+@pytest.mark.parametrize("averaged", ["claim", "estimate"])
+def test_an_annual_average_may_sit_beside_another_year(averaged):
+    r = synthetic(-100, -5)
+    c, e = claim0(r), r.analysis["pe_estimates"][0]
+    _uncompared(r)
+    row = c if averaged == "claim" else e
+    row.update(period=2026, time_basis="annual")
+    row["conditions"].pop("fy")
+    row["conditions"].update(window="2024-2026", window_kind="annual_average")
+    c["conditions"]["basis"] = "unstated"
+    assert errors_of(r) == []
+    row["conditions"]["window_kind"] = "total"
+    if averaged == "claim":
+        c["value_kind"] = "cumulative"
+    assert any("is not near this claim" in x for x in errors_of(r))
+
+
+@pytest.mark.parametrize("nearest", [{"pe_estimate": "pe_cost_fy2027"}, ["x"], 3])
+def test_a_malformed_nearest_estimate_is_reported(nearest):
+    r = synthetic(-100, -5)
+    _uncompared(r)
+    claim0(r)["nearest_estimate"] = nearest
+    assert any("name the nearest in" in e for e in errors_of(r))
+
+
+def test_a_reason_for_comparing_across_worlds_always_cites_its_basis():
+    r = synthetic(100, 100)
+    claim0(r)["compare_to"]["across_worlds"] = {"reason": "The same policy, restated."}
+    assert any("basis must cite" in e for e in errors_of(r))
+    claim0(r)["compare_to"]["across_worlds"] = "the same"
+    assert any("across_worlds" in e for e in errors_of(r))
+
+
+def test_an_odd_note_on_an_estimate_still_prints():
+    r = synthetic(100, 100)
+    r.analysis["pe_estimates"][0]["provenance"]["note"] = ["one", "two"]
+    assert "'one', 'two'" in _preamble(r, "estimate")[0]
+
+
 def test_a_nearest_estimate_must_be_near():
     def f(r):
         claim0(r).update(
@@ -1746,6 +1794,29 @@ def test_a_nearest_estimate_must_be_near():
         "is not near this claim" in e
         for e in mutate(lambda r: (f(r), claim0(r).update(nearest_estimate="nothing")))
     )
+
+
+def test_a_result_dates_itself_when_only_the_basis_differs(tmp_path):
+    r = synthetic(-100, -5)
+    _uncompared(r)
+    c, e = claim0(r), r.analysis["pe_estimates"][0]
+    c.update(time_basis="annual")
+    c["conditions"].pop("fy")
+    old = {**copy.deepcopy(e), "superseded_on": "2026-10-20"}
+    old["provenance"]["computed_at"] = "2026-10-01T00:00:00+00:00"
+    r.analysis["superseded_estimates"] = [old]
+    _write_record(r, tmp_path)
+    _, results, _ = ingest_analysis_comparables.stage(tmp_path)
+    dated = [json.loads(x.pe_construction).get("period") for x in results]
+    assert dated == ["2028 fiscal_year"] * 2
+
+
+def test_only_a_claims_kind_makes_it_a_bound_in_the_feed(tmp_path):
+    r = synthetic(100, 100)
+    claim0(r)["conditions"]["estimate_kind"] = "lower_bound"
+    _write_record(r, tmp_path)
+    (score,), _, _ = ingest_analysis_comparables.stage(tmp_path)
+    assert "estimate_kind" not in score.conditions
 
 
 def test_a_same_year_estimate_of_another_policy_does_not_displace_the_right_one():
@@ -4097,9 +4168,15 @@ def test_ordinary_print_is_not_marked(text):
     assert cmp.review_sheet(r, POLICY)[0]["marks"] == []
 
 
+def _preamble(record, kind):
+    sheet = cmp.review_sheet(record, POLICY)
+    lines = cmp.sheet_preamble(record, sheet)
+    return [line for line in lines if line.startswith(f"{kind} ")]
+
+
 def _labels(record):
     entry = cmp.review_sheet(record, POLICY)[0]
-    return entry["labels"].split(" · "), entry["theirs"]
+    return entry["labels"].split(" · "), _preamble(record, "estimate")[0]
 
 
 def test_the_sheet_shows_every_label_and_every_default():
@@ -4124,7 +4201,7 @@ def test_the_sheet_shows_every_label_and_every_default():
     c.update(compare_to=None, nearest_estimate="pe_cost_fy2027", pe_missing="x" * 30)
     c["conditions"]["prices"] = "cash"
     entry = cmp.review_sheet(r, POLICY)[0]
-    assert entry["theirs"] is None
+    assert entry["estimates"] == ["pe_cost_fy2027"]
     assert "metric a_new_metric (proposed) vs revenue_change" in entry["beside"]
     labels = entry["labels"].split(" · ")
     assert "a_new_metric (proposed)" in labels
@@ -4132,8 +4209,8 @@ def test_the_sheet_shows_every_label_and_every_default():
 
 
 # What `check` leaves out: the validator decides these, or another line gives them
-# in full (a value at its unit, the counterpart by key).
-NOT_ON_THE_SHEET = {"status", "primary_sha256", "value", "kind"}
+# in another form (a value in its unit, a quote with its figure marked).
+NOT_ON_THE_SHEET = {"status", "primary_sha256", "value", "quote", "commit", "sha256"}
 
 
 def _said(node, key=""):
@@ -4158,23 +4235,88 @@ def _entry_text(entry):
 @pytest.mark.parametrize("path", cmp.analysis_dirs(), ids=lambda p: p.name)
 def test_the_sheet_leaves_out_nothing_the_author_wrote(path):
     record = cmp.load_analysis(path)
-    estimates = {e["key"]: e for e in record.analysis["pe_estimates"]}
-    for c, entry in zip(record.claims, cmp.review_sheet(record, POLICY)):
+    sheet = cmp.review_sheet(record, POLICY)
+    for c, entry in zip(record.claims, sheet):
         shown = _entry_text(entry)
-        for key, text in _said({k: v for k, v in c.items() if k != "quote"}):
+        for key, text in _said(c):
             assert text in shown, (c["key"], key)
         assert cmp.printed.normalise(c["quote"]) in re.sub("[«»]", "", shown)
-        if entry["theirs"]:
-            e = estimates[c["compare_to"]["pe_estimate"]]
-            for key, text in _said(e):
-                if key not in ("sha256", "commit", "geography", "sign_convention"):
-                    assert text in shown, (e["key"], key)
-    preamble = "\n".join(cmp.sheet_preamble(record))
-    for n in record.annotations:
-        assert all(text in preamble for key, text in _said(n) if key != "claims")
-        assert n["status"] in preamble
-    for w in record.analysis["worlds"].values():
-        assert w["description"] in preamble
+    lines = cmp.sheet_preamble(record, sheet)
+    worlds = record.analysis["worlds"]
+    used = {k for entry in sheet for k in entry["estimates"]}
+    named = {c.get("nearest_estimate") for c in record.claims} | {
+        (c.get("compare_to") or {}).get("pe_estimate") for c in record.claims
+    }
+    assert named - {None} <= used
+    estimates = [e for e in record.analysis["pe_estimates"] if e["key"] in used]
+    said = [
+        *((f"world {k} ", w) for k, w in worlds.items()),
+        *((f"annotation {n['id']} ", n) for n in record.annotations),
+        *((f"estimate {e['key']} ", e) for e in estimates),
+    ]
+    assert len(lines) == len(said)
+    for line, (start, row) in zip(lines, said):
+        assert line.startswith(start)
+        for key, text in _said({k: v for k, v in row.items() if k != "claims"}):
+            assert text in line, (start, key)
+
+
+def _paths(node, path=()):
+    """Each place in part of a record where an author could add a field."""
+    if isinstance(node, dict):
+        yield path
+        for k, v in node.items():
+            yield from _paths(v, (*path, k))
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from _paths(v, (*path, i))
+
+
+@pytest.mark.parametrize("compared", [True, False])
+@pytest.mark.parametrize("value", ["mislaid", 90210, True])
+def test_a_field_the_sheet_does_not_know_is_printed(compared, value):
+    r = synthetic(-100, -300, annotate=True)
+    if not compared:
+        r.annotations.clear()
+        _uncompared(r)
+    else:
+        claim0(r)["compare_to"]["across_worlds"] = {
+            "reason": "The two reforms are the same.",
+            "basis": copy.deepcopy(r.annotations[0]["basis"]),
+        }
+    claim0(r)["reading"] = {"value": "£100", "reason": WHY}
+    places = 0
+    for part in ("claim", "world", "annotation", "estimate"):
+
+        def row(record):
+            return {
+                "claim": claim0(record),
+                "world": record.analysis["worlds"]["test_reform"],
+                "annotation": record.annotations[0],
+                "estimate": record.analysis["pe_estimates"][0],
+            }[part]
+
+        for path in _paths(row(r)):
+            if "engine" in path:
+                continue  # a map of packages, printed whole
+            other = copy.deepcopy(r)
+            node = row(other)
+            for step in path:
+                node = node[step]
+            node["zz_new"] = value
+            sheet = cmp.review_sheet(other, POLICY)
+            text = "\n".join(
+                [*map(_entry_text, sheet), *cmp.sheet_preamble(other, sheet)]
+            )
+            assert f"zz_new {value}" in text, (part, path)
+            places += 1
+    assert places == (13 if compared else 10)
+
+
+def test_a_declared_field_that_a_line_drops_is_printed_anyway():
+    r = synthetic(100, 100)
+    claim0(r)["proposed_metric"] = "a_second_name"
+    assert "proposed_metric a_second_name" in cmp.review_sheet(r, POLICY)[0]["other"]
 
 
 def _uncompared(r):
@@ -4190,37 +4332,63 @@ def test_check_prints_each_statement_the_author_makes(capsys, monkeypatch):
     r = synthetic(-100, -300, annotate=True)
     c, e = claim0(r), r.analysis["pe_estimates"][0]
     c["note"] = "covers England only"
+    c["measure_key"] = "uk_test_measure"
     e["provenance"]["note"] = "the second run"
     r.annotations[0]["tracking_issue"] = "https://github.com/PolicyEngine/test/issues/9"
-    r.analysis["worlds"]["test_reform"]["baseline"] = None
+    r.analysis["worlds"]["test_reform"].update(baseline=None, label="A short title")
     monkeypatch.setattr(cmp, "load_analysis", lambda _: r)
     assert cmp._main(["check", r.name]) == 0
     lines = capsys.readouterr().out.splitlines()
     line = {part[4:11].strip(): part for part in lines if part.startswith("    ")}
     assert "covers England only" in line["note"]
     assert "the test reform" in line["reform"]
+    assert "measure_key uk_test_measure" in line["other"]
     for said in ("A test report", "column Cost", "ifs_taxben", "different_model"):
         assert said in line["source"]
+    (theirs,) = [part for part in lines if part.startswith("    estimate ")]
     for said in (
         "Cost, 2027-28",
         "100 at cost",
         "sign reversed: printed as a positive",
+        "2028 fiscal_year",
+        "the second run",
+        "test-dataset",
+        "policyengine 6.2.1",
+        "2026-10-20",
     ):
-        assert said in line["theirs"]
-    for said in ("the second run", "test-dataset", "policyengine 6.2.1", "2026-10-20"):
-        assert said in line["theirs"]
+        assert said in theirs
     assert "test-cause (comparable)" in line["why"]
     (why,) = [part for part in lines if part.startswith("    annotation ")]
+    kind = r.annotations[0]["basis"][0]["kind"]
     for said in ("explains the gap", "A documented difference", "issues/1", "issues/9"):
         assert said in why
+    assert f"({kind} https" in why
     (world,) = [part for part in lines if part.startswith("    world ")]
     for said in ("uk_test_reform", "A test reform world", "baseline current_law"):
         assert said in world
+    assert "label A short title" in world
     # nothing is reversed, and the annotation explains nothing
     e["sign"] = 1
-    assert "sign kept: " in cmp.review_sheet(r, POLICY)[0]["theirs"]
+    assert "sign kept: " in _preamble(r, "estimate")[0]
     r.annotations[0]["explains_gap"] = False
-    assert any("explains no gap" in part for part in cmp.sheet_preamble(r))
+    assert "explains no gap" in _preamble(r, "annotation")[0]
+
+
+def test_the_estimate_beside_an_uncompared_claim_is_printed_in_full():
+    r = synthetic(-100, -300)
+    other = _variant(r, -90)
+    other["conditions"]["geography"] = "Wales"
+    other["label"] = "Cost in Wales"
+    _uncompared(r)
+    claim0(r)["conditions"]["geography"] = "Wales"
+    entry = cmp.review_sheet(r, POLICY)[0]
+    assert entry["estimates"] == ["pe_cost_fy2027", "variant"]
+    named, closest = _preamble(r, "estimate")
+    assert "sign reversed: printed as a positive" in named
+    assert "Cost in Wales" in closest
+    # an estimate nobody refers to stays off the sheet
+    _variant(r, -5).update(key="unused", period=2040, metric="benefit_cost_change")
+    assert len(_preamble(r, "estimate")) == 2
 
 
 def test_an_estimate_beside_a_claim_is_shown_with_its_label():
@@ -4476,6 +4644,10 @@ def test_a_chart_reading_may_not_flip_a_bare_label():
         reading={"value": "-434", "reason": WHY},
     )
     c["publication"]["locator"] = "Figure 2"
+    assert any("other sign or another scale" in e for e in errors_of(r))
+    c["reading"]["value"] = "£434"
+    c.update(quote="Net effect: −434¹", value_raw="£434", value=434)
+    c.pop("reading")
     assert any("other sign or another scale" in e for e in errors_of(r))
 
 

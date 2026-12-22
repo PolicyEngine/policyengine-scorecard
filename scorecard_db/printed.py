@@ -491,6 +491,7 @@ def same_size(quote, size: float) -> list[Figure | Unreadable]:
         except Unreadable as reason:
             named = reason.scale or reason.currency or labelled
             (out if named else bare).append(reason)
+            signed |= not named and reason.sign is not None
             continue
         if figure.scale or figure.currency or labelled:
             out.append(figure)
