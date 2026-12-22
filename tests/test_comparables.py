@@ -4248,20 +4248,30 @@ def test_the_sheet_shows_every_label_and_every_default():
 
 # What `check` leaves out: the validator decides these, or another line gives them
 # in another form (a value in its unit, a quote with its figure marked).
-NOT_ON_THE_SHEET = {"status", "primary_sha256", "value", "quote", "commit", "sha256"}
+NOT_ON_THE_SHEET = {"status", "value", "quote", "commit", "sha256"}
 
 
-def _said(node, key=""):
-    """Every text the author wrote in part of a record."""
+def _strings(node, key=None, skip=()):
+    """Every text in part of a record, with its field."""
     if isinstance(node, dict):
         for k, v in node.items():
-            if k not in NOT_ON_THE_SHEET:
-                yield from _said(v, k)
+            if k not in skip:
+                yield from _strings(v, k, skip)
     elif isinstance(node, list):
         for v in node:
-            yield from _said(v, key)
+            yield from _strings(v, key, skip)
     elif isinstance(node, str):
         yield key, node
+
+
+def _said(node):
+    """Every text the author wrote in part of a record that the sheet should have."""
+    return _strings(node, skip=NOT_ON_THE_SHEET)
+
+
+def _shows(sheet, text):
+    """Whether a sheet has the text, plainly or as part of a JSON value."""
+    return text in sheet or cmp._quoted(text)[1:-1] in sheet
 
 
 def _entry_text(entry):
@@ -4277,7 +4287,7 @@ def test_the_sheet_leaves_out_nothing_the_author_wrote(path):
     for c, entry in zip(record.claims, sheet):
         shown = _entry_text(entry)
         for key, text in _said(c):
-            assert text in shown or cmp._text(text) in shown, (c["key"], key)
+            assert _shows(shown, text), (c["key"], key)
         assert cmp.printed.normalise(c["quote"]) in re.sub("[«»]", "", shown)
     lines = cmp.sheet_preamble(record, sheet)
     worlds = record.analysis["worlds"]
@@ -4289,14 +4299,14 @@ def test_the_sheet_leaves_out_nothing_the_author_wrote(path):
     estimates = [e for e in record.analysis["pe_estimates"] if e["key"] in used]
     said = [
         *((f"world {k} ", w) for k, w in worlds.items()),
-        *((f"annotation {n['id']} ", n) for n in record.annotations),
-        *((f"estimate {e['key']} ", e) for e in estimates),
+        *((f"annotation {cmp._text(n['id'])} ", n) for n in record.annotations),
+        *((f"estimate {cmp._text(e['key'])} ", e) for e in estimates),
     ]
     assert len(lines) == len(said)
     for line, (start, row) in zip(lines, said):
         assert line.startswith(start)
         for key, text in _said({k: v for k, v in row.items() if k != "claims"}):
-            assert text in line or cmp._text(text) in line, (start, key)
+            assert _shows(line, text), (start, key)
 
 
 def _places(node, path=()):
@@ -4362,7 +4372,7 @@ def _sheet_text(r):
 
 # The validator decides these: `status` is "ok", the hash is the manifest's, and an
 # annotation's claims are printed as each claim's `why`.
-DECIDED = {("status",), ("publication", "primary_sha256"), ("claims",)}
+DECIDED = {("status",), ("claims",)}
 
 
 def _edits(node, path, value):
@@ -4421,9 +4431,12 @@ def _edited(record, part, edit):
 
 def _lost(record, sheet):
     """Whether a sheet prints a ``None`` its author didn't write."""
-    none = re.compile(r"\bNone\b")
-    written = [record.claims, record.annotations, record.analysis]
-    return none.search(sheet) and not none.search(json.dumps(written))
+    sheet = " ".join(re.sub("[«»]", "", sheet).split())
+    for _, text in _strings([record.claims, record.annotations, record.analysis]):
+        if "None" in text:
+            for form in (text, cmp._quoted(text)[1:-1]):
+                sheet = sheet.replace(" ".join(form.split()), "")
+    return re.search(r"\bNone\b", sheet)
 
 
 def _tell_apart(record, edits, whole=None):
@@ -4649,6 +4662,28 @@ def test_a_reason_that_is_not_text_is_printed_where_it_belongs(path, why):
             sheet[0]["marks"]
             == cmp.review_sheet(synthetic(100, 100), POLICY)[0]["marks"]
         )
+
+
+def test_only_a_none_the_author_did_not_write_is_lost():
+    r = synthetic(100, 100)
+    claim0(r)["note"] = "None of these estimates covers pensioners."
+    claim0(r)["quote"] += "\tNone of these covers pensioners."
+    text = _sheet_text(r)
+    assert not _lost(r, text)
+    assert _lost(r, text + " · Range interpretation. None")
+
+
+def test_the_sheet_says_which_version_of_a_source_is_cited():
+    texts, other = [], "cd" * 32
+    for sha in (SHA, other):
+        r = synthetic(100, 100)
+        r.manifest.append({**r.manifest[0], "sha256": other})
+        r.annotations.append(note("page", [claim0(r)["key"]], "comparable"))
+        r.annotations[-1]["basis"] = [{"kind": "document", "ref": r.manifest[0]["url"]}]
+        claim0(r)["publication"]["primary_sha256"] = sha
+        assert errors_of(r) == []
+        texts.append(cmp.review_sheet(r, POLICY)[0]["source"])
+    assert f"sha256 {SHA}" in texts[0] and f"sha256 {other}" in texts[1]
 
 
 def test_two_engines_never_print_as_one():

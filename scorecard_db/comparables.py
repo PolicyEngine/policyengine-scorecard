@@ -2731,6 +2731,8 @@ def _source(entry: _Entry) -> str:
             entry.say("source_table"),
             entry.say("source_column", title="column"),
             f"{pub('url')} ({pub('access')})",
+            # a manifest may hold two versions of one publication
+            entry.say("publication", "primary_sha256", title="sha256"),
             entry.say("source", title="source"),
             entry.say("source_model", title="model"),
             entry.say("benchmark_class", title="benchmark_class"),
@@ -2875,16 +2877,15 @@ def _rivals(claim, row, estimates, values, threshold, worlds) -> str | None:
     return " · ".join(listed) or None
 
 
-# The quote is printed with its figure marked. The validator holds `status` to "ok" and
-# the primary's hash to the manifest.
-_DECIDED = ("quote", "status", ("publication", "primary_sha256"))
+# The quote is printed with its figure marked. The validator holds `status` to "ok".
+_DECIDED = ("quote", "status")
 
 
 def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
     """Every staged claim in file order, including claims without an estimate.
 
-    An entry prints all that the author states of a claim, but for its `status` and
-    its primary's hash, which the validator decides. A mark is a reason to read one
+    An entry prints all that the author states of a claim, but for its `status`, which
+    the validator decides. A mark is a reason to read one
     more closely than its neighbours, so what most claims have in common is not one."""
     worlds = record.analysis["worlds"]
     country = record.analysis["country"]
@@ -2972,7 +2973,7 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
                     e = estimates[key]
                     label = "Named" if key == nearest else "Closest"
                     chunks.append(
-                        f"{label} {key} · {_display(_Entry(e), claim=False)} · {e['label']}"
+                        f"{label} {key} · {_display(_Entry(e), claim=False)} · {_text(e['label'])}"
                     )
                     for name, (left, right) in apart[key].items():
                         chunks.append(
