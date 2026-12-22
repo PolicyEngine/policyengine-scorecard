@@ -13,6 +13,7 @@ from scorecard_db.export_populations import (
     PMD_REGISTRY,
     REPO,
     _compact_rows,
+    analysis_release_label,
     export,
     release_label,
     uk_measures,
@@ -500,6 +501,36 @@ def test_release_label():
     )
 
 
+@pytest.mark.parametrize(
+    ("bundle", "label"),
+    [
+        (
+            "microcosm_uk_2024_25@a6299504 (runtime sha256 b96a8cd625b645a4)",
+            "microcosm_uk_2024_25@a6299504",
+        ),
+        (
+            "enhanced_frs_2024_25 policyengine-uk-data-1.56.16 (bundle uk-5.3.0)",
+            "enhanced_frs_2024_25 policyengine-uk-data-1.56.16",
+        ),
+        (
+            "enhanced_frs_2024_25@7b0a06f0f08bec4bdb81c5d0fdb4057fe4e7fd1a",
+            "enhanced_frs_2024_25@7b0a06f0",
+        ),
+        (
+            "hf://policyengine/policyengine-us-data/states/CA.h5 (per-state file)",
+            "policyengine/policyengine-us-data/states/CA.h5",
+        ),
+        (
+            "microcosm-uk-2024-25-national-20261002T230158Z-5c6b3f68",
+            "microcosm-uk-2024-25-national-20261002T230158Z-5c6b3f68",
+        ),
+        ("populace-us-2024-spm-20260915", "spm-20260915"),
+    ],
+)
+def test_an_analysis_release_label_names_its_dataset(bundle, label):
+    assert analysis_release_label(bundle) == label
+
+
 @pytest.fixture()
 def analysis_rows(memory_db, tmp_path):
     db = memory_db
@@ -670,8 +701,6 @@ def test_futa_totals_keep_their_full_windows(deployed_analysis_rows):
             "baseline_revenue_adjusted_cy2026_2035",
             -0.05,
         ),
-        ("cbp_ro_fit_saving_fy2027", "remove_levies_avg_gain_fy2027", 1.45),
-        ("rf_ted_share_fy2026", "rf_targeted_discount_share_fy2026", 0.04),
         (
             "rf_smoothed_triple_lock_since_2012_net_fy2026",
             "history_since_2012_net_fy2026",
@@ -697,6 +726,9 @@ def test_claims_on_the_same_quantity_export_their_gap(
     ("claim", "estimate"),
     [
         ("itep_wptra_cost_ca_2026", "wptra_cost_2026"),
+        # averages over Great Britain households, beside averages over UK ones
+        ("cbp_ro_fit_saving_fy2027", "remove_levies_avg_gain_fy2027"),
+        ("rf_ted_share_fy2026", "rf_targeted_discount_share_fy2026"),
         ("dwp_ame_real_fy2039", "central_gb_gross_fy2039"),
         ("desnz_whd_rebates_fy2026", "whd_top_up_households_fy2026"),
         ("urban_arpa_ctc_child_poverty_pct_ca_2018", "arpa_ctc_child_poverty_pct_2026"),

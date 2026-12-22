@@ -56,6 +56,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import re
 from collections import defaultdict
 from datetime import date
 from hashlib import sha256
@@ -184,6 +185,17 @@ def release_label(bundle: str) -> str:
     return bundle.rsplit("-", 1)[0][-12:]
 
 
+def analysis_release_label(bundle: str) -> str:
+    """Label for the dataset an analysis's record names. A record names its
+    dataset in words, so the label keeps the whole name and drops only what
+    follows it: a note in brackets, a storage address, most of a commit hash."""
+    for token in _RELEASE_TOKEN:
+        if token in bundle:
+            return token
+    name = bundle.partition(" (")[0].removeprefix("hf://")
+    return re.sub(r"(?<=@)([0-9a-f]{8})[0-9a-f]{32}$", r"\1", name)
+
+
 def _effective_status(status: str, result_bk: str | None, claim_bk: str | None) -> str:
     """Mirror of the comparisons-view #13 guard, applied per result so
     the exported feed can never publish plain agreement across baseline
@@ -256,6 +268,8 @@ def export(
                 "release": (
                     r["data_bundle"]
                     if full_release
+                    else analysis_release_label(r["data_bundle"])
+                    if is_comparables
                     else release_label(r["data_bundle"])
                 ),
                 # Only a result on a US ACS local-area release names its
