@@ -758,6 +758,8 @@ def test_claims_on_the_same_quantity_export_their_gap(
         ("cbp_ro_fit_cost_2026", "remove_levies_cost_fy2027"),
         ("desnz_whd_rebates_fy2026", "whd_top_up_households_fy2026"),
         ("urban_arpa_ctc_child_poverty_pct_ca_2018", "arpa_ctc_child_poverty_pct_2026"),
+        # after refunds, beside a figure before them
+        ("cbo_jan2025_futa_revenues_fy2025", "futa_collections_model_adjusted_fy2025"),
     ],
 )
 def test_scope_mismatches_keep_existing_values_as_context(
