@@ -28,6 +28,12 @@ production.
   totals, $61.0 billion adjusted and $69.9 billion unadjusted, are pinned as sums of the
   annual figures; the page does not print them.
 
+- **Known fault.** The dashboard ran on policyengine-us 2.2.1. Versions before 2.9.0 count
+  population growth twice in wages after 2024, so wages from 2025 on are too high
+  (fixed by PolicyEngine/policyengine-us#9526). The effect on these figures has not been
+  measured. Higher wages can only raise FUTA revenue, so the fault does not explain why the
+  dashboard is below CBO's projection for fiscal 2025.
+
 ## What the search found
 
 No producer has scored the dashboard's policy, a base near $43,000 at the 0.6% rate. The

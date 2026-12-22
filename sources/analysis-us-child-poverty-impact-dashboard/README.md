@@ -35,6 +35,10 @@ producer.
   dataset. child-poverty-impact-dashboard#148 (merged 17 December 2026) moves the backend to
   policyengine-us 2.147.3 on the 17 October ACS-local release, so once that is deployed no pinned figure
   is on the dataset the page computes on.
+- **Known fault.** policyengine-us versions before 2.9.0 count population growth twice in most
+  dollar incomes after 2024, so incomes in 2026 are too high (fixed by
+  PolicyEngine/policyengine-us#9526). Every figure here predates that fix. The effect on them
+  has not been measured.
 - **Side-by-side figures.** ITEP's Working Parents Tax Relief Act table scores federal income
   tax in California, including the refundable EITC. The dashboard pins a combined budget
   effect across federal income tax, state income tax, and benefits. The two appear without
