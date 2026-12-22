@@ -3312,7 +3312,7 @@ def test_a_withdrawn_analysis_keeps_its_figures_and_says_so(tmp_path):
         {"on": "2026-10-11", "ref": ref},
         {"on": "2999-01-01", "ref": ref},
         {"on": "21 October 2026", "ref": ref},
-        {"on": "2026-10-21", "ref": "http://example.org/takedown"},
+        {"on": "2026-10-21", "ref": "http://policyengine.org/takedown"},
         {"on": "2026-10-21", "ref": "https://example.org/takedown"},
         {"on": "2026-10-21", "ref": "taken down in October"},
         {"on": "2026-10-21", "ref": ref, "why": "a third key"},
