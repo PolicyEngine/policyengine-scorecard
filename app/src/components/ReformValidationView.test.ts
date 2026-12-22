@@ -353,12 +353,43 @@ describe("figures and releases", () => {
         value_kind: "gbp",
         conditions: { estimate_kind: kind },
       });
-    expect(formatFigure(bound("lower_bound"))).toBe("≥ £3.00B");
-    expect(formatFigure(bound("upper_bound"))).toBe("≤ £3.00B");
+    expect(formatFigure(bound("lower_bound"))).toBe("≥ £3B");
+    expect(formatFigure(bound("upper_bound"))).toBe("≤ £3B");
     expect(formatFigure(bound("central"))).toBe("£3.00B");
     expect(formatFigure(bound("lower_bound", null))).toBe("—");
     const claim = bound("lower_bound");
     expect(formatFigure(claim, { ...claim.latest, value: 3e9 })).toBe("£3.00B");
+  });
+
+  test.each([
+    [7100, "gbp_per_household", "≤ £7.1k"],
+    [0.45, "gbp", "≤ £0.45"],
+    [2500, "households", "≤ 2.5k"],
+    [-1.234e9, "gbp", "≤ −£1.234B"],
+    [0.0667, "share", "≤ 6.67%"],
+    [12.55, "percent", "≤ 12.55%"],
+    [-0.25, "percentage_points", "≤ −0.25pp"],
+    [0, "gbp", "≤ £0"],
+  ])("a bound of %s %s is never rounded", (external_value, unit_concept, shown) => {
+    const claim = row({
+      claim_id: "bound",
+      external_value,
+      unit_concept,
+      value_kind: unit_concept.startsWith("gbp") ? "gbp" : unit_concept,
+      conditions: { estimate_kind: "upper_bound" },
+    });
+    expect(formatFigure(claim)).toBe(shown);
+  });
+
+  test("a bound in a path keeps the path's unit and its own digits", () => {
+    const claim = row({
+      claim_id: "bound",
+      external_value: 7.125e8,
+      unit_concept: "gbp",
+      value_kind: "gbp",
+      conditions: { estimate_kind: "lower_bound" },
+    });
+    expect(formatFigure(claim, undefined, [1e9, "B", 1])).toBe("≥ £0.7125B");
   });
 
   test("a nearby estimate has its own unit, including in history", () => {

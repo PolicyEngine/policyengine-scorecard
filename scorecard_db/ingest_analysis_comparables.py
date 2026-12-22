@@ -174,6 +174,8 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
                 "benchmark_class": c["benchmark_class"],
                 "value_verbatim": c["value_raw"],
             }
+            # only the claim's own kind says whether it is a bound or a total
+            conditions.pop("estimate_kind", None)
             if c["value_kind"] != "point":
                 conditions["estimate_kind"] = c["value_kind"]
             with_baseline_condition(conditions, reform)

@@ -1449,7 +1449,7 @@ def _world_definition(row: dict, worlds: dict) -> dict | None:
     # Compare the definition, with the scoring baseline handled separately.
     world = worlds.get(row.get("world"))
     if isinstance(world, dict):
-        return {k: v for k, v in world.items() if k != "baseline"}
+        return {k: v for k, v in world.items() if k not in ("baseline", "label")}
     return None
 
 
@@ -1508,11 +1508,15 @@ def _near(claim: dict, estimate: dict) -> bool:
 def _may_sit_beside(claim: dict, estimate: dict) -> bool:
     """Whether an author may set an uncompared claim beside the estimate. A near one
     must be named. One of the same metric and unit for another year may be, so a claim
-    keeps its source's own period. A window total has no counterpart in a single year."""
+    keeps its source's own period. A window total has no counterpart in a single year;
+    an annual average does."""
     return _near(claim, estimate) or (
         claim.get("metric") == estimate.get("metric")
         and claim.get("unit_concept") == estimate.get("unit_concept")
-        and not any(_condition(r, "window") for r in (claim, estimate))
+        and not any(
+            _condition(r, "window") and _condition(r, "window_kind") != "annual_average"
+            for r in (claim, estimate)
+        )
     )
 
 
@@ -2198,7 +2202,8 @@ def validate(
             # An estimate of the claim's own policy for another year is a better
             # neighbour than a same-year estimate of some other policy.
             own_policy = _world_definition(c, worlds)
-            elsewhere = nearest in estimates and (
+            known = isinstance(nearest, str) and nearest in estimates
+            elsewhere = known and (
                 _may_sit_beside(c, estimates[nearest])
                 and not any(
                     _world_definition(estimates[k], worlds) == own_policy for k in near
@@ -2211,7 +2216,7 @@ def validate(
                     "nearest_estimate and annotate why they differ"
                 )
             elif nearest is not None and not (
-                nearest in estimates and _may_sit_beside(c, estimates[nearest])
+                known and _may_sit_beside(c, estimates[nearest])
             ):
                 errors.append(
                     f"{where}: nearest_estimate {nearest!r} is not near this claim"
@@ -2253,8 +2258,10 @@ def validate(
                 f"{where}: a {value_kind} is not one figure to compare; set it beside "
                 "the nearest estimate"
             )
-        if _world_definition(c, worlds) != _world_definition(est, worlds):
-            across = compare.get("across_worlds")
+        across = compare.get("across_worlds")
+        if across is not None or (
+            _world_definition(c, worlds) != _world_definition(est, worlds)
+        ):
             if not isinstance(across, dict):
                 errors.append(
                     f"{where}: world {c.get('world')!r} differs from {est['key']}'s "
@@ -2607,12 +2614,75 @@ def _source(c: dict) -> str:
     return " · ".join(p for p in parts if p)
 
 
+def _bases(basis) -> str:
+    """What kind of evidence each citation is, as the author classed it, and where."""
+    return ", ".join(f"{b['kind']} {b['ref']}" for b in basis)
+
+
+# The fields the review sheet's lines print. `_unprinted` adds whatever is not here,
+# and any of these that a line left out, so nothing an author writes goes unseen.
+_CLAIM_LINES = frozenset(
+    "key metric proposed_metric unit_concept proposed_unit period time_basis"
+    " value_kind conditions normalization world baseline_policy attribution"
+    " source source_table source_column source_model benchmark_class parse_confidence"
+    " found_on found_by publication.publisher publication.title publication.date"
+    " publication.locator publication.url publication.access note reform_hint"
+    " value_raw reading.value reading.reason range_reason shared_value_reason"
+    " pe_missing nearest_estimate compare_to.pe_estimate compare_to.reason"
+    " compare_to.across_worlds.reason compare_to.across_worlds.basis.kind"
+    " compare_to.across_worlds.basis.ref".split()
+)
+_ESTIMATE_LINES = frozenset(
+    "key label world metric unit_concept period time_basis value_raw normalization"
+    " sign_basis conditions provenance.repo provenance.path provenance.field"
+    " provenance.computed_at provenance.dataset provenance.engine"
+    " provenance.note".split()
+)
+_WORLD_LINES = frozenset({"description", "policy", "baseline"})
+_ANNOTATION_LINES = frozenset(
+    "id status cause tracking_issue basis.kind basis.ref".split()
+)
+# Printed in another form (a value in its unit, a quote with its figure marked, a sign
+# in words, a short commit), or checked by the validator and of no use to a reader.
+_CLAIM_ELSEWHERE = frozenset({"value", "quote", "status", "publication.primary_sha256"})
+_ESTIMATE_ELSEWHERE = frozenset(
+    {"value", "sign", "provenance.commit", "provenance.sha256"}
+)
+_ANNOTATION_ELSEWHERE = frozenset({"claims", "explains_gap"})
+
+
+def _unprinted(row: dict, text: str, lines: frozenset, elsewhere: frozenset) -> str:
+    """Each field of ``row`` that ``text`` does not print, by its path."""
+    out = []
+
+    def walk(node, path):
+        if path in elsewhere or node is None or node in ("", [], {}):
+            return
+        if isinstance(node, dict):
+            for k, v in node.items():
+                walk(v, f"{path}.{k}" if path else str(k))
+        elif isinstance(node, list):
+            for v in node:
+                walk(v, path)
+        else:
+            parts = path.split(".")
+            named = any(".".join(parts[:n]) in lines for n in range(1, len(parts) + 1))
+            if not named or str(node) not in text:
+                out.append(f"{path} {node}")
+
+    walk(row, "")
+    return " · ".join(out)
+
+
 def _estimate(e: dict, worlds: dict) -> str:
     """What the author says of an estimate, and the figure in its results file."""
     made = e["provenance"]
     turned = "reversed" if e.get("sign") == -1 else "kept"
     parts = [
+        e["key"],
         e["label"],
+        _display(e),
+        f"{e['period']} {e['time_basis']}",
         f"{e['value_raw']} at {made['field']}, {e['normalization']}",
         f"sign {turned}: {e['sign_basis']}" if e.get("sign_basis") else None,
         _labels(e, worlds),
@@ -2620,9 +2690,11 @@ def _estimate(e: dict, worlds: dict) -> str:
         f"computed {made['computed_at']}",
         f"{made['repo']}@{made['commit'][:8]} {made['path']}",
         ", ".join(f"{k} {v}" for k, v in made["engine"].items()),
-        made.get("note"),
+        f"note {made['note']}" if made.get("note") else None,
     ]
-    return " · ".join(p for p in parts if p)
+    text = " · ".join(p for p in parts if p)
+    rest = _unprinted(e, text, _ESTIMATE_LINES, _ESTIMATE_ELSEWHERE)
+    return f"{text} · {rest}" if rest else text
 
 
 # Words in a quote that a label may contradict. They only mark the claim.
@@ -2751,7 +2823,7 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
     for row, c in zip(rows, record.claims):
         quote, raw, kind = c["quote"], c["value_raw"], c["value_kind"]
         seen = printed.context(quote, raw)
-        also = theirs = None
+        also = None
         marks = printed.cautions(
             quote, raw, positive=c["value"] > 0, ranged=kind in RANGE_KINDS
         )
@@ -2779,7 +2851,7 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
             shown = "unbounded" if gap is None or math.isinf(gap) else f"{gap:+.1%}"
             label = "range gap" if row["range_group"] else "gap"
             beside = f"{e['key']} · {_display(e)} · {label} {shown}"
-            theirs = _estimate(e, worlds)
+            named = [e["key"]]
             mine = signs.convention_text(c["conditions"])
             if (
                 c["metric"] not in signs.ORIENTATION
@@ -2791,34 +2863,34 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
                 marks.append(f"Counterpart choice. {compare['reason']}")
             if compare.get("across_worlds"):
                 across = compare["across_worlds"]
-                refs = ", ".join(b["ref"] for b in across["basis"])
-                marks.append(f"Different policy worlds. {across['reason']} ({refs})")
+                marks.append(
+                    f"Different policy worlds. {across['reason']} ({_bases(across['basis'])})"
+                )
             if _place(c) != _place(e):
                 marks.append("The places differ.")
             values = ranges[row["range_group"]] if row["range_group"] else [c["value"]]
             also = _rivals(c, row, estimates, values, policy["gap_threshold"], worlds)
         else:
-            named = c.get("nearest_estimate")
+            nearest = c.get("nearest_estimate")
+            named = [nearest] if nearest else []
             chunks = []
             if estimates:
                 apart = {k: _apart(c, e, worlds) for k, e in estimates.items()}
-
                 closest = min(
-                    estimates, key=lambda k: (_distance(apart[k]), k != named, k)
+                    estimates, key=lambda k: (_distance(apart[k]), k != nearest, k)
                 )
                 if _distance(apart[closest]) <= 1:
                     marks.append("Check why this nearby estimate is uncompared.")
-                for label, key in (
-                    ("Named", named),
-                    ("Closest", closest if closest != named else None),
-                ):
-                    if key:
-                        e = estimates[key]
-                        chunks.append(f"{label} {key} · {_display(e)} · {e['label']}")
-                        for name, (left, right) in apart[key].items():
-                            chunks.append(
-                                f"{name} {left or 'unstated'} vs {right or 'unstated'}"
-                            )
+                if closest != nearest:
+                    named.append(closest)
+                for key in named:
+                    e = estimates[key]
+                    label = "Named" if key == nearest else "Closest"
+                    chunks.append(f"{label} {key} · {_display(e)} · {e['label']}")
+                    for name, (left, right) in apart[key].items():
+                        chunks.append(
+                            f"{name} {left or 'unstated'} vs {right or 'unstated'}"
+                        )
             chunks.append(c["pe_missing"])
             if (
                 signs.convention_text(c["conditions"])
@@ -2826,24 +2898,27 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
             ):
                 marks.append("Check the sign convention. A comparison would refuse it.")
             beside = " · ".join(chunks)
-        sheet.append(
-            {
-                "key": c["key"],
-                "stored": f"{_display(c)} · {c['normalization']}",
-                "labels": _labels(c, worlds),
-                "printed": seen,
-                "source": _source(c),
-                "note": c.get("note"),
-                "reform": c.get("reform_hint"),
-                "beside": beside,
-                "theirs": theirs,
-                "also": also,
-                "why": f"{row['annotation']} ({row['status']})"
-                if row["annotation"]
-                else None,
-                "marks": marks,
-            }
+        entry = {
+            "key": c["key"],
+            "stored": f"{_display(c)} · {c['normalization']}",
+            "labels": _labels(c, worlds),
+            "printed": seen,
+            "source": _source(c),
+            "note": c.get("note"),
+            "reform": c.get("reform_hint"),
+            "beside": beside,
+            "also": also,
+            "why": f"{row['annotation']} ({row['status']})"
+            if row["annotation"]
+            else None,
+            "marks": marks,
+            "estimates": named,
+        }
+        text = " · ".join(
+            [c["key"], *(str(entry.get(k) or "") for k in SHEET_LINES), *marks]
         )
+        entry["other"] = _unprinted(c, text, _CLAIM_LINES, _CLAIM_ELSEWHERE)
+        sheet.append(entry)
     return sheet
 
 
@@ -2855,29 +2930,37 @@ SHEET_LINES = (
     "note",
     "reform",
     "beside",
-    "theirs",
     "also",
     "why",
+    "other",
 )
 
 
-def sheet_preamble(record: AnalysisRecord) -> list[str]:
-    """What several entries refer to by name, said once: worlds and annotations."""
+def sheet_preamble(record: AnalysisRecord, sheet: list[dict]) -> list[str]:
+    """What the entries refer to by name, said once and in full: policy worlds,
+    annotations, and each estimate a claim is compared with or set beside."""
     lines = []
-    for key, w in record.analysis["worlds"].items():
-        baseline = w.get("baseline") or "current_law"
-        policy = json.dumps(w.get("policy"), ensure_ascii=False)
-        lines.append(
-            f"world {key} · {w.get('description')} · policy {policy} · baseline {baseline}"
+    worlds = record.analysis["worlds"]
+    for key, w in worlds.items():
+        text = (
+            f"world {key} · {w['description']} · policy {w['policy']}"
+            f" · baseline {w.get('baseline') or 'current_law'}"
         )
+        lines.append((text, _unprinted(w, text, _WORLD_LINES, frozenset())))
     for n in record.annotations:
         explains = "explains the gap" if n.get("explains_gap") else "explains no gap"
-        refs = ", ".join(b["ref"] for b in n.get("basis") or [])
         issue = f" · {n['tracking_issue']}" if n.get("tracking_issue") else ""
-        lines.append(
-            f"annotation {n['id']} · {n['status']} · {explains} · {n['cause']} ({refs}){issue}"
+        text = (
+            f"annotation {n['id']} · {n['status']} · {explains} · {n['cause']}"
+            f" ({_bases(n.get('basis') or [])}){issue}"
         )
-    return lines
+        rest = _unprinted(n, text, _ANNOTATION_LINES, _ANNOTATION_ELSEWHERE)
+        lines.append((text, rest))
+    used = {key for entry in sheet for key in entry["estimates"]}
+    for e in record.analysis.get("pe_estimates") or []:
+        if e["key"] in used:
+            lines.append((f"estimate {_estimate(e, worlds)}", ""))
+    return [f"{text} · {rest}" if rest else text for text, rest in lines]
 
 
 def _print_sheet(name: str, preamble: list[str], sheet: list[dict]) -> None:
@@ -3585,9 +3668,8 @@ def _main(argv: list[str]) -> int:
                 for e in errors:
                     print(f"  {e}")
             else:
-                _print_sheet(
-                    d.name, sheet_preamble(record), review_sheet(record, policy)
-                )
+                sheet = review_sheet(record, policy)
+                _print_sheet(d.name, sheet_preamble(record, sheet), sheet)
         return 1 if failed else 0
     if args.cmd == "index":
         text = render_index(build_index())
