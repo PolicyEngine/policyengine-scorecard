@@ -32,15 +32,16 @@ validator below fails it on seven rows.
     who found it and when;
   - `note` and `reform`: the claim's scope note and the producer's words for the policy;
   - `beside`: the estimate it is compared with and the gap; or, for an uncompared claim,
-    `pe_missing`, the estimate its author names (`Named`) and the one whose labels are closest,
-    which the sheet picks (`Closest`), with what differs;
+    `pe_missing`, the estimate its author names (`Named`) and, where that is another one, the
+    estimate whose labels are closest, which the sheet picks (`Closest`), with what differs;
   - `also`: when the claim is within the threshold of its own estimate, others that one label sets
     apart. It counts those that would be over the threshold, after converting shares and
     percentages, and those with no gap to measure, such as one in another currency. They are
     grouped by the label that differs, and each group names up to three. A mislabelled claim
     shows up here;
   - `why`: the annotation on the claim;
-  - `other`: any field that no line above prints, by its place in the record.
+  - `other`: any field that no line above prints, by its place in the record. A field that is
+    blank or is not text is printed here, and the line shows the default used in its place.
 
   Printed once each at the top of the record, in full: the policy worlds, the annotations with
   what kind of evidence each citation is, and every estimate that a claim is compared with or set
