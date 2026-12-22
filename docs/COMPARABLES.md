@@ -57,7 +57,8 @@ fresh comp review before big pushes like newsletters"). The UK newsletter dated 
     (`data/comparables/policy.json`, 7 by default);
   - that search compared the results files the analysis reads now (its `results_pins` equal
     the index's `current_pins`);
-  - no gap or scope difference found by the push date is still `pending`.
+  - no gap or scope difference found by the push date is still `pending`;
+  - PolicyEngine has not withdrawn the analysis.
 - `python -m scorecard_db.comparables fresh analysis-<country>-<slug> --on <date>` says yes or why
   not.
 - The proposed PolicyEngine/newsletters CI gate (PolicyEngine/newsletters#29) applies the same rule to every
@@ -98,8 +99,8 @@ An analysis that PolicyEngine took down after publishing it keeps its record, an
 `analysis.json` gives `withdrawn`: the date it came down (`on`, no earlier than `published`)
 and an https URL that records the takedown (`ref`). Its figures stay on the scorecard as that
 publication's, the index entry carries `withdrawn`, and each result's construction carries
-`withdrawn_on`, so no reader takes them for PolicyEngine's current estimate. The childcare
-record is one: the dashboard came down on 21 October 2026
+`withdrawn_on`. The app does not show that mark yet. A withdrawn analysis is never fresh enough to
+promote. The childcare record is one: the dashboard came down on 21 October 2026
 ([policyengine-app-v2#1379](https://github.com/PolicyEngine/policyengine-app-v2/pull/1379)).
 
 ### The estimates
@@ -118,7 +119,8 @@ base year unstated, use `prices: unstated` on the claim. Absent `prices` means c
 When `conditions.fy` names a fiscal year, `period` is its end year and `time_basis` is
 `fiscal_year`. Each estimate is stated in PolicyEngine's own orientation for its metric; when the
 results file prints it the other way round (a cost as a positive number), the estimate carries
-`sign: -1` and a `sign_basis`.
+`sign: -1` and a `sign_basis`. The `conditions.sign_convention` of a change metric must say that
+same orientation, in one of the wordings listed under [the claims](#the-claims).
 
 An estimate that a rerun replaced moves to `superseded_estimates` with `superseded_on`, and stays
 on the scorecard as history. History must measure the same quantity, including the
@@ -175,16 +177,33 @@ from a producer listed on that date is logged under that producer's entry.
 Staged under the harvest rules (`sources/harvest-uk-ab2025-2026-09-24/README.md`), checked
 mechanically where they can be:
 
-- **Verbatim values.** `value_raw` is the number as printed: a minus sign, the word "minus" or
-  parentheses make it negative, and a scale printed after it (`m`, `bn`, `%`) must match the
-  `normalization`. `value` is it under a registered `normalization`; the validator parses one back
-  to the other, for a chart reading too. `quote` must print the value as a whole number with its
-  sign, except for a chart reading. A claim is never re-signed: its sign convention travels in
-  `conditions.sign_convention`, in words `scorecard_db/signs.py` reads. A compared change metric
-  needs a convention that starts `positive =` and says one thing. Spell out a gain or cost
-  directly. A phrase like “positive = cost reduction” is ambiguous to the classifier.
-  A currency conversion must agree with the currency in `unit_concept`. Period labels
-  such as `FY2027` and `2027-28` cannot supply values.
+- **Verbatim values.** `value_raw` is one number as printed, and `value` is it under a registered
+  `normalization`; the validator parses one back to the other, for a chart reading too. `quote`
+  must print the whole number with its sign and scale, except for a chart reading, whose quote
+  must not print it with the other sign. A currency or percentage must fit `unit_concept`, and a
+  printed percentage point is never a percent. A claim is never re-signed.
+- **Plain print only.** `scorecard_db/printed.py` reads a figure where each mark has one meaning:
+  a minus sign touching the number (or its currency), the words "minus" and "negative", and a
+  scale after the number (`m`, `bn`, `bln`, `%`, `ppts`, an uppercase `B` or `T`). It never guesses
+  at the rest: brackets (an accounting negative, or an aside), a spaced dash or an em dash (a
+  minus, a range or punctuation), a fraction, a unit such as `pw`, a footnote joined to the scale,
+  a number that could be a year. For those the claim states how the figure reads:
+
+  ```json
+  "value_raw": "(£434m)",
+  "reading": {"value": "-£434m", "reason": "The table prints costs in brackets, as its notes say."}
+  ```
+
+  A reading may state the sign, the scale or a fraction's decimal value. It may not change the
+  number, and it is refused where the quote prints the figure plainly. `check` lists every reading
+  for the reviewer to compare with the source, and the database keeps it with the publication.
+- **Sign conventions.** A change metric's `conditions.sign_convention` is `positive = ` and one of
+  the wordings in `CONVENTIONS` (`scorecard_db/comparables.py`), such as "yield to the Exchequer",
+  "cost to the Exchequer", "increase in poverty" or "gain to households". The error message lists
+  the wordings for the metric. A note may follow in brackets or after a comma, colon or
+  semicolon, to say where the convention comes from. It may not turn the convention round: the
+  validator refuses "cost (reduction)" and "sign reversed", and a reviewer reads the rest. If the
+  convention has a `negative = ` leg, it must be the opposite of the first.
 - **Chart readings.** For `value_kind: approx_chart_reading`, name a chart or figure in
   `publication.locator` and explain the method in `note`, for example interpolation
   between gridlines or reading coordinates from a vector file. A table locator is ineligible.
@@ -196,7 +215,10 @@ mechanically where they can be:
 - **The same identity as an estimate**: `metric`, `unit_concept`, `period`, `time_basis`,
   `conditions.basis`, `conditions.program` and `conditions.prices` (`cash` when absent, `real`,
   or `unstated` when the producer does not say), with matching `conditions.price_base` for
-  real prices and the same `conditions.fy` rule. The basis is
+  real prices and the same `conditions.fy` rule. For a distributional or poverty figure it also
+  includes what the statistic is and whom it covers: `statistic` (`mean` when absent),
+  `income_concept`, `equivalisation`, `poverty_measure`, `poverty_line`, `poverty_line_anchor`,
+  `population` and `subgroup`. The basis is
   one word; a fuller account of it goes in `conditions.basis_note`. A claim whose producer does
   not say whether it allows for behaviour has basis `unstated`: it is never the same quantity as
   an estimate, so it can only sit beside one with a stated mismatch.
@@ -213,18 +235,20 @@ mechanically where they can be:
 - **Primaries, hashed**: `publication.primary_sha256` is a line in `manifest.jsonl`, and
   `publication.date` is no later than the day the claim was found.
 - **Ranges**: a printed range is two claims, `value_kind` `range_low` and `range_high`, sharing a
-  `conditions.range_group`, the same identity, orientation and `compare_to`. A hyphen-minus,
-  en dash or em dash can separate range bounds only when the other bound is printed, as
-  staged, directly before the dash. A separator cannot supply the sign of a point estimate.
-  A pair of named scenarios may also define an envelope if that is how the comparison is
-  interpreted. A one-sided figure
+  `conditions.range_group`, the same publication, identity, orientation and `compare_to` (a
+  range between percentiles of one distribution differs in `statistic`). One quote must print
+  the two values as a range: joined by a dash, "to", "and" or "or". When the scale is printed
+  once ("£1–3bn"), both bounds use its `normalization`. Two figures that merely stand side by
+  side are not a range. The one exception is the source's own scenarios: the bounds then name
+  different `conditions.scenario` values, and one carries a `range_reason`. A one-sided figure
   ("over £1 billion") is `lower_bound` or `upper_bound`, and like a `cumulative` total it is set
   beside an estimate, never compared with one. A multi-year figure carries its full
   `conditions.window` (for example `2026-2035`) and its `conditions.window_kind` (`total` or
   `annual_average`). A claim for a window total uses `value_kind: cumulative`. The final year
   stays in `period` for sorting, and the database and feeds carry both window bounds. Multi-year
   figures use `time_basis: annual` or `time_basis: fiscal_year`. An `FY` prefix requires the
-  fiscal-year basis. Reserve `conditions.fy` for a single fiscal year. The scorecard claim ID
+  fiscal-year basis. Reserve `conditions.fy` for a single fiscal year; a window such as
+  `2027-28` is refused as one. The scorecard claim ID
   uses the normalized window and the time basis. Publication metadata retains the window as
   written.
 
@@ -234,13 +258,17 @@ A claim either names the PolicyEngine estimate it is compared with (`compare_to`
 `pe_missing` why there is none.
 
 - A compared claim has the estimate's full identity and baseline, is the producer's own, and is
-  not cumulative. When the two score different policy worlds, `compare_to.across_worlds` gives
+  not cumulative. When other estimates are the same quantity (variants of one figure) and the
+  claim is within the threshold of the one it names but not of another, `compare_to.reason` says
+  why that one is its counterpart. When the two score different policy worlds, `compare_to.across_worlds` gives
   the reason the quantities match and its basis, and the comparison is `constructed`, not
   `comparable`.
 - An uncompared claim that has an estimate near it names that estimate in `nearest_estimate`.
   Near figures share a period and any named metric and unit. A multi-year figure also needs
-  the same window, time basis, and aggregation. An estimate also counts as near if only
-  one identity field differs, including the period, metric or unit. An annotation with
+  the same window, time basis, and aggregation. An estimate also counts as near if it differs in
+  one thing only, such as the period, metric or unit. The fields that date a figure count as one
+  thing, and so do its price fields. A different policy world or baseline is not counted at all,
+  so filing a claim under another world does not hide it. An annotation with
   status `concept_mismatch`
   (or `pe_gap`) explains the difference and cites its basis. The scorecard displays the two
   figures beside each other with the mismatch label and without a calculated gap. A claim

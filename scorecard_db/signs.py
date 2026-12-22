@@ -236,10 +236,20 @@ _PHRASES: dict[str, tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = 
     ),
     "more_units": (
         ("than in the march 2025 forecast",),
-        (),
+        ("positive = fewer",),
         ("positive = more", "positive = additional"),
     ),
-    "higher_benefit": ((), (), ()),
+    "higher_benefit": (
+        (),
+        (
+            "positive = lower monthly benefit",
+            "positive = reduction in the average monthly benefit",
+        ),
+        (
+            "positive = higher monthly benefit",
+            "positive = increase in the average monthly benefit",
+        ),
+    ),
 }
 
 _ORIENTED_TO_CLAIM = ("PE oriented to it", "PE's own orientation")

@@ -22,8 +22,8 @@ Invariants, each tested below:
   any threshold when a nonzero estimate meets a published zero. A range is
   over only when the estimate lies outside it by more than the threshold.
 - Harvest rule 1: a printed value parses back to the staged value at the
-  scale it states, in every printed form (Hypothesis); the quote prints it as
-  a whole number with its sign.
+  scale it states (Hypothesis); the quote prints it as a whole number with its
+  sign, or the claim states how the print reads (tests/test_printed.py).
 - Coverage: a search that skips any listed producer, or calls an applicable
   producer not_applicable, fails; Max's 2026-10-21 producer list is pinned.
 - The database: every analysis claim is held out; the claims ingested are
@@ -57,6 +57,7 @@ from scorecard_db import (
     signs,
 )
 from scorecard_db import comparables as cmp
+from scorecard_db import printed
 
 REPO = Path(__file__).resolve().parent.parent
 COMMITTED_DB = REPO / "data" / "scorecard.db"
@@ -757,68 +758,16 @@ def test_review_explicit_current_law(review_case):
 def test_review_reversing_convention(review_case, phrase):
     record, check = review_case
     c = _unannotated(record, "cbp_net_table3_fy2026")
-    c["compare_to"]["pe_estimate"] = "both_schemes_dynamic_high_fy2026"
+    c["compare_to"] = {
+        "pe_estimate": "both_schemes_dynamic_high_fy2026",
+        "reason": "The high-response variant, to put the claim near an estimate.",
+    }
     c["conditions"]["sign_convention"] = "positive = " + phrase
-    check(
-        "the sign convention does not orient the value (convention turns its phrase around)"
-    )
+    check("the sign convention does not orient the value")
     c["conditions"]["sign_convention"] = "positive = cost to the Exchequer"
     check()
     c["conditions"]["sign_convention"] = "positive = gain to the Exchequer"
     check("no annotation explains it")
-
-
-@pytest.mark.parametrize(
-    "sign",
-    [
-        "﹣",
-        "−GBP ",
-        "minus GBP ",
-        "−USD ",
-        "-£",
-        "minus $",
-        "➖\ufe0f",
-        *"-−‐‑‒–—―﹘－⁻₋➖⁃⸺\u00ad",
-    ],
-)
-def test_review_printed_minus(review_case, sign):
-    record, check = review_case
-    _unannotated(record, "centax_static_high_cost_fy2027")
-    c = _unannotated(record, "centax_static_low_cost_fy2027")
-    printed = sign + "580m"
-    c.update(
-        quote=c["quote"].replace("-580m", printed), value_raw="580m", value=580000000
-    )
-    check("quote does not print the value '580m'")
-    c.update(value_raw=printed, value=-580000000)
-    check("no annotation explains it")
-    assert cmp.quote_contains(c["quote"], printed)
-    assert cmp.parse_printed(printed) == -580
-    record.annotations[0]["claims"].extend([c["key"], "centax_static_high_cost_fy2027"])
-    check()
-
-
-@pytest.mark.parametrize("dash", ["–", "-"])
-def test_review_range_point(review_case, dash):
-    record, check = review_case
-    c = _unannotated(record)
-    c.update(quote=f"Cost 400m{dash}434m", value_raw=f"{dash}434m", value=-434000000)
-    check(f"quote does not print the value '{dash}434m'")
-    assert not cmp.quote_contains(f"Cost £500m{dash}£800m", f"{dash}£800m")
-    assert not cmp.quote_contains(f"Cost 500{dash}£800m", f"{dash}£800m")
-    c["quote"] = f"Cost {dash}434m"
-    check()
-
-
-@pytest.mark.parametrize("scale", ["percent", "per cent", "pp", "percentage points"])
-def test_review_range_scale(scale):
-    left, right = f"10 {scale}", f"20 {scale}"
-    quote = f"{left}–{right}"
-    assert not cmp.quote_contains(
-        quote, "–" + right, range_endpoint=True, other_bound=left
-    )
-    assert cmp.quote_contains(quote, right, range_endpoint=True, other_bound=left)
-    assert not cmp.quote_contains(quote, right, range_endpoint=True, other_bound="9")
 
 
 @pytest.mark.parametrize("key", [CENTAX, CBP])
@@ -829,10 +778,8 @@ def test_review_currency(review_case, key):
     c.update(pe_missing="No matching estimate.", unit_concept="usd")
     check("normalization declares GBP but unit_concept is 'usd'")
     c["normalization"] = c["normalization"].replace("GBP", "USD")
-    if key == CBP:
-        check("name the nearest in nearest_estimate")
-    else:
-        check()
+    # another currency is one difference, whatever world the claim is filed under
+    check("name the nearest in nearest_estimate")
 
 
 @pytest.mark.parametrize(
@@ -943,6 +890,19 @@ def test_review_field_conflict(review_case):
     _unannotated(record)["compare_to"]["pe_estimate"] = "clone"
     check("conflicting values for pinned field")
     clone["provenance"]["field"] = "budget.gross_bn.other.2027"
+    # the clone is the same quantity as the estimate the claim is far from
+    check("say in compare_to.reason why that estimate is its counterpart")
+    claim = next(c for c in record.claims if c["key"] == CENTAX)
+    claim["compare_to"]["reason"] = "CenTax scores the variant this estimate is for."
+    check()
+
+
+def test_review_one_cell_read_in_two_orientations(review_case):
+    record, check = review_case
+    cost = copy.deepcopy(_static_estimate(record))
+    cost.update(key="cost", metric="benefit_cost_change", value=-cost["value"], sign=1)
+    cost["conditions"]["sign_convention"] = "positive = cost to the Exchequer"
+    record.analysis["pe_estimates"].append(cost)
     check()
 
 
@@ -956,43 +916,6 @@ def test_review_digest_conflict(review_case, digest):
     prov.update(path="other/results.json", sha256="cd" * 32)
     record.search_log["searches"][0]["results_pins"] = cmp.current_pins(record.analysis)
     check()
-
-
-@pytest.mark.parametrize(
-    "label",
-    [
-        "2027-28",
-        "2027–28",
-        "2027/28",
-        "FY2027",
-        "FY 2027-28",
-        "2027–2028",
-        "TY 2027",
-        "2027 to 2028",
-    ],
-)
-def test_review_period_label(review_case, label):
-    record, check = review_case
-    c = _unannotated(record)
-    c.update(quote=f"Cost {label}", value_raw="2027", value=2027000000)
-    check("quote does not print the value '2027'")
-    assert not cmp.quote_contains(
-        c["quote"], "2027", range_endpoint=True, other_bound="28"
-    )
-    if label.endswith("-28"):
-        assert not cmp.quote_contains(
-            c["quote"], "28", range_endpoint=True, other_bound="2027"
-        )
-    c.update(quote=f"Cost {label} -434m", value_raw="-434m", value=-434000000)
-    check()
-
-
-@pytest.mark.parametrize(
-    "label", ["FY 2027 to 2028", "FY2027 through 2028", "2027/2028"]
-)
-def test_review_period_end(label):
-    assert not cmp.quote_contains(label, "2028")
-    assert cmp.quote_contains(label + " Cost 2028", "2028")
 
 
 @pytest.mark.parametrize(
@@ -1015,25 +938,6 @@ def test_review_unsupported_scale(review_case, printed, raw):
     )
     c.update(quote="Cost -434 million", value_raw="-434 million")
     check()
-
-
-def test_attached_uppercase_b_and_t_are_billions_and_trillions():
-    # US sources print "$64B"; a verbatim quote must still stage.
-    assert (cmp.parse_printed("$64B"), cmp.printed_scale("$64B")) == (64, "bn")
-    assert (cmp.parse_printed("-$1.2T"), cmp.printed_scale("-$1.2T")) == (-1.2, "tn")
-    assert cmp.quote_contains("revenue of $64B over ten years", "$64B")
-    assert not cmp.quote_contains("revenue of $64B over ten years", "$64")
-    row = {
-        "value": 64e9,
-        "value_raw": "$64B",
-        "normalization": "USD bn x 1e9 -> USD",
-        "unit_concept": "usd",
-    }
-    assert cmp.check_value(row, "row") == []
-    assert cmp.check_value({**row, "value": 64e6}, "row")
-    assert cmp.check_value(
-        {**row, "normalization": "USD tn x 1e12 -> USD", "value": 64e12}, "row"
-    )
 
 
 def test_review_duplicate_search_pin(review_case):
@@ -1168,7 +1072,7 @@ EVASIONS = {
         change_direction="unsigned"
     ),
     "two-sided convention": lambda r: claim0(r)["conditions"].update(
-        sign_convention="positive = reduction in borrowing; negative = increase in borrowing"
+        sign_convention="positive = yield; negative = reduction in borrowing"
     ),
     "cumulative": lambda r: claim0(r).update(value_kind="cumulative"),
     "a one-sided bound": lambda r: claim0(r).update(value_kind="lower_bound"),
@@ -1270,8 +1174,8 @@ EVASIONS = {
             "value -299.0 is not value_raw '-100.0'",
         ),
         ("NaN value", "value must be finite"),
-        ("unsigned magnitude", "does not orient the value (magnitude_in_label)"),
-        ("two-sided convention", "convention matches both directions"),
+        ("unsigned magnitude", "signs.py reads the convention as magnitude"),
+        ("two-sided convention", "both legs of the convention point the same way"),
         ("cumulative", "a cumulative figure is not compared"),
         ("a one-sided bound", "a lower_bound figure is not compared"),
         ("relabelled concept mismatch", "a concept mismatch is not compared"),
@@ -1737,208 +1641,6 @@ def test_a_quote_without_the_value_fails():
     assert any("quote does not print the value" in e for e in errors)
 
 
-def test_a_quote_must_print_the_whole_number_with_its_sign():
-    assert not cmp.quote_contains("Cost 10.07", "0.07")
-    assert not cmp.quote_contains("Cost -800m", "800m")
-    assert cmp.quote_contains("Cost -800m and more", "-800m")
-    assert cmp.quote_contains("Abolish Cliff 0.070 0.077 0.091", "0.077")
-    # A range separator follows the other bound as staged.
-    assert cmp.quote_contains(
-        "a net cost of ~£3-3.4bn compared",
-        "3.4bn",
-        range_endpoint=True,
-        other_bound="£3",
-    )
-    assert cmp.quote_contains(
-        "between £3bn – £3.4bn", "£3.4bn", range_endpoint=True, other_bound="£3bn"
-    )
-    assert not cmp.quote_contains(
-        "between £3bn – £3.4bn", "– £3.4bn", range_endpoint=True, other_bound="£3bn"
-    )
-    assert cmp.quote_contains("from −£4bn – −£3.4bn", "−£3.4bn")
-    assert cmp.quote_contains("2026 − £800m", "− £800m")
-    assert not cmp.quote_contains("2026 − £800m", "£800m")
-    for label in (
-        "FY 2027-28",
-        "FY 2027 – 28",
-        "2027 / 28",
-        "2027/28",
-        "fiscal year 2027",
-    ):
-        quote = f"{label} - £800m"
-        assert cmp.quote_contains(quote, "- £800m")
-        assert not cmp.quote_contains(quote, "£800m")
-        assert not cmp.quote_contains(quote, "£800m", range_endpoint=True)
-    assert not cmp.quote_contains("a saving of -3.4bn", "3.4bn")
-    assert not cmp.quote_contains("costs £-3.4bn", "3.4bn")
-    assert not cmp.quote_contains("Cost 800.4", "800")
-    assert not cmp.quote_contains("Cost 800,400", "800")
-    assert not cmp.quote_contains("Cost 800m", "800")
-    assert not cmp.quote_contains("Cost minus 800m", "800m")
-    assert not cmp.quote_contains("Cost (£800m)", "£800m")
-    assert not cmp.quote_contains("3,850 -800m", "800m")
-    assert cmp.quote_contains("Cost (£800m)", "(£800m)")
-
-
-@pytest.mark.parametrize(
-    "quote, raw, endpoint, other_bound, expected",
-    [
-        pytest.param(
-            "FY 2027 to 2028 - £800m", "£800m", True, "£500m", False, id="01-fy"
-        ),
-        pytest.param(
-            "FY 2027 to 2028 - £800m", "- £800m", True, "£500m", True, id="02-fy-signed"
-        ),
-        pytest.param(
-            "FY 2027‑28 - £800m", "£800m", True, "£500m", False, id="03-nonbreaking"
-        ),
-        pytest.param("to 6 April 2028 - 30m", "30m", True, "20m", False, id="04-date"),
-        pytest.param("Table 4.1 - £800m", "£800m", True, "£500m", False, id="05-table"),
-        pytest.param(
-            "+ £4.5 billion - £2.1 billion - £0.1 billion",
-            "£2.1 billion",
-            True,
-            "£1.5 billion",
-            False,
-            id="06-sum",
-        ),
-        pytest.param("TY2024 - $800m", "$800m", True, "$500m", False, id="07-tax-year"),
-        pytest.param(
-            "£500m; FY 2027 to 2028 - £800m",
-            "£800m",
-            True,
-            "£500m",
-            False,
-            id="08-elsewhere",
-        ),
-        pytest.param("£500m – £800m", "£800m", True, "£600m", False, id="09-mismatch"),
-        pytest.param(
-            "FY 2027 to 2028 - £800m", "£800m", True, None, False, id="10-missing"
-        ),
-        pytest.param("from 2027 - £800m", "£800m", False, None, False, id="11-from"),
-        pytest.param(
-            "FY 2027 to 2028 £500m - £800m",
-            "£800m",
-            True,
-            "£500m",
-            True,
-            id="12-adjacent",
-        ),
-        pytest.param(
-            "from −£4bn – −£3.4bn",
-            "−£3.4bn",
-            True,
-            "−£4bn",
-            True,
-            id="13-negative-range",
-        ),
-        pytest.param(
-            "2028 9,710 3,850 -820m +100m +120m -610m",
-            "-820m",
-            True,
-            "-580m",
-            True,
-            id="14-columns",
-        ),
-        pytest.param("2027/28 - £800m", "£800m", True, "28", False, id="15-slash"),
-        pytest.param(
-            "2027 / 28 - £800m", "£800m", True, "28", False, id="16-spaced-slash"
-        ),
-        pytest.param(
-            "FY 2027 - £800m", "£800m", True, "2027", False, id="17-fy-prefix"
-        ),
-        pytest.param(
-            "marginal rates of 6.9 -9.6pp",
-            "9.6pp",
-            True,
-            "6.9pp",
-            False,
-            id="18-tight-minus",
-        ),
-        pytest.param(
-            "£500m −£800m", "£800m", True, "£500m", False, id="19-minus-symbol"
-        ),
-        pytest.param("0.5% — 1.5%", "1.5%", True, "0.5%", True, id="20-em-dash"),
-        pytest.param("29/30 - £800m", "£800m", True, "30", False, id="21-short-year"),
-        pytest.param("2027−28 - £800m", "£800m", True, "28", False, id="22-sign"),
-        pytest.param(
-            "£1,500m - £800m", "£800m", True, "500m", False, id="23-thousands"
-        ),
-        pytest.param("2027 to 28 - £800m", "£800m", True, "£28m", False, id="24-bare"),
-        pytest.param("£500m - £800m", "£800m", True, "", False, id="25-empty"),
-        pytest.param(
-            "£500m - £800m", "£800m", False, "£500m", False, id="26-not-bound"
-        ),
-        pytest.param(
-            "2027 to 28m - £800m", "£800m", True, "£28m", False, id="27-currency"
-        ),
-        pytest.param(
-            "in 2027.£500m - £800m", "£800m", True, "£500m", False, id="28-boundary"
-        ),
-    ],
-)
-def test_range_dash_sign(quote, raw, endpoint, other_bound, expected):
-    assert (
-        cmp.quote_contains(quote, raw, range_endpoint=endpoint, other_bound=other_bound)
-        is expected
-    )
-
-
-def _range_sign_grid():
-    labels = json.loads(
-        FRESH_CASES.with_name("comparables_range_labels.json").read_text()
-    )
-    assert len(labels) == len(set(labels)) == 165
-    joins = ("{} ", "{}: ", "{} | ", "{}, ", "({}) ")
-    values = (("£800m", "(£800m)", "£500m"), ("£0.8bn", "£(0.8)bn", "£0.5bn"))
-    for label, join, (value, accounting, other) in product(labels, joins, values):
-        prefix = join.format(label)
-        for endpoint, bound in ((False, None), (True, other), (True, None)):
-            yield prefix + value, value, endpoint, bound, True
-            yield prefix + accounting, value, endpoint, bound, False
-            yield prefix + accounting, accounting, endpoint, bound, True
-            for glyph, space, paired in product("-–−‒－—", ("", " "), (False, True)):
-                signed = glyph + space + value
-                quote = prefix + (other + space if paired else "") + signed
-                separator = glyph in "-–—" and (
-                    paired
-                    or (space and join == "{} " and label.endswith(("billion", "%")))
-                )
-                yield (
-                    quote,
-                    value,
-                    endpoint,
-                    bound,
-                    bool(separator and paired and bound),
-                )
-                yield quote, signed, endpoint, bound, not separator
-
-
-def test_range_sign_grid():
-    wrong = 0
-    examples = []
-    for i, (quote, raw, endpoint, bound, expected) in enumerate(_range_sign_grid(), 1):
-        actual = cmp.quote_contains(
-            quote, raw, range_endpoint=endpoint, other_bound=bound
-        )
-        if actual != expected:
-            wrong += 1
-            if len(examples) < 3:
-                examples.append((quote, raw, endpoint, bound, expected))
-    assert i == 252_450
-    assert wrong == 0, f"{wrong} wrong cells, including {examples}"
-
-
-def test_accounting_parentheses_keep_the_scale_outside_them():
-    row = {"value_raw": "£(0.4)bn", "value": -0.4, "normalization": "as printed"}
-    assert any("states the scale 'bn'" in e for e in cmp.check_value(row, "test"))
-    row.update(value=-400e6, normalization="GBP bn x 1e9 -> GBP", unit_concept="gbp")
-    assert cmp.check_value(row, "test") == []
-    assert cmp.quote_contains("Cost £(0.4)bn", "£(0.4)bn")
-    assert not cmp.quote_contains("Cost £(0.4)bn", "£(0.4)")
-    assert not cmp.quote_contains("Change (4 per cent)", "4 per cent")
-
-
 def test_an_unhashed_primary_fails():
     errors = mutate(lambda r: claim0(r)["publication"].update(primary_sha256="c" * 64))
     assert any("not in manifest.jsonl" in e for e in errors)
@@ -2085,14 +1787,14 @@ def _range_pair(pe, low, high):
     c.update(value_kind="range_low")
     c["conditions"]["range_group"] = "g"
     other = copy.deepcopy(c)
-    printed = ("-" if high < 0 else "") + repr(abs(high))
+    printed = f"{high:+}"
     other.update(
         key="ext_cost_high_fy2027",
         value_kind="range_high",
         value=high,
         value_raw=printed,
-        quote=f"Cost {printed}",
     )
+    c["quote"] = other["quote"] = f"Cost {c['value_raw']} to {printed}"
     record.claims.append(other)
     for p in _search(record):
         if p["producer"] == "ifs":
@@ -2100,18 +1802,48 @@ def _range_pair(pe, low, high):
     return record
 
 
-@pytest.mark.parametrize(
-    "prefix, rejected", [("FY 2027 to 2028", True), ("Cost -100.0", False)]
-)
-def test_validate_range_high_quote(prefix, rejected):
-    record = _range_pair(150.0, -100.0, 200.0)
-    high = record.claims[1]
-    high["quote"] = f"{prefix} - {high['value_raw']}"
-    errors = errors_of(record)
-    assert (
-        any(f"claim {high['key']}: quote does not print the value" in e for e in errors)
-        is rejected
+def test_a_range_is_printed_as_one_or_is_the_sources_own_scenarios():
+    apart = "the quote does not print '-100.0' and '-200.0' as a range"
+
+    def cells(scenarios=(None, None), reason=None, sha=None):
+        record = _range_pair(-150.0, -100.0, -200.0)
+        for claim, scenario in zip(record.claims, scenarios):
+            claim["quote"] = "2028 -100.0 -200.0"
+            if scenario:
+                claim["conditions"]["scenario"] = scenario
+        if reason:
+            claim0(record)["range_reason"] = reason
+        if sha:
+            record.claims[1]["publication"]["primary_sha256"] = sha
+        return errors_of(record)
+
+    why = "The table gives a low-cost and a high-cost scenario."
+    assert any(apart in e for e in cells())
+    assert any(apart in e for e in cells(("low_cost", "high_cost")))
+    assert any(apart in e for e in cells(reason=why))
+    assert any(apart in e for e in cells(("central", "central"), why))
+    assert cells(("low_cost", "high_cost"), why) == []
+    assert any(
+        "bounds come from different publications" in e
+        for e in cells(("low_cost", "high_cost"), why, "ef" * 32)
     )
+
+
+def test_a_scale_printed_once_covers_both_bounds():
+    record = _range_pair(-2e9, -1.0, -3.0)
+    low, high = record.claims
+    for claim, raw, value in ((low, "£1", 1e9), (high, "3bn", 3e9)):
+        claim.update(
+            quote="It would cost £1–3bn a year",
+            value_raw=raw,
+            value=value,
+            normalization="GBP bn x 1e9 -> GBP",
+        )
+        claim["conditions"]["sign_convention"] = "positive = cost to the Exchequer"
+    assert errors_of(record) == []
+    assert not any(r["over"] for r in cmp.evaluate(record, POLICY))
+    low.update(value=1e6, normalization="GBP m x 1e6 -> GBP")
+    assert any("prints its scale once (bn)" in e for e in errors_of(record))
 
 
 def test_a_range_needs_both_bounds_and_is_judged_as_a_range():
@@ -2309,7 +2041,7 @@ def test_no_rule_no_gap():
 @pytest.mark.parametrize(
     "convention",
     [
-        "positive = reduction in borrowing; negative = increase in borrowing",
+        "positive = increase in borrowing; negative = cost to the Exchequer",
         "negative = cost to the Exchequer",
         "positive = yield forgone",
         "",
@@ -2377,20 +2109,13 @@ UNITS = {"m": "GBP m x 1e6 -> GBP", "bn": "GBP bn x 1e9 -> GBP", "": "as printed
 
 @given(
     cents=st.integers(min_value=0, max_value=10**9),
-    prefix=st.sampled_from(["", "£"]),
+    prefix=st.sampled_from(["", "£", "-", "−£", "minus £"]),
     unit=st.sampled_from(sorted(UNITS)),
-    negative=st.booleans(),
-    minus=st.sampled_from(["-", "−", "‒", "－"]),
-    grouped=st.booleans(),
 )
-def test_printed_values_parse_back(cents, prefix, unit, negative, minus, grouped):
-    number = cents / 100
-    digits = f"{number:,.2f}" if grouped else f"{number:.2f}"
-    raw = f"{minus if negative else ''}{prefix}{digits}{unit}"
-    expected = -number if negative and number else number
-    assert cmp.parse_printed(raw) == pytest.approx(expected)
+def test_a_value_is_what_was_printed_times_its_scale(cents, prefix, unit):
+    raw = f"{prefix}{cents / 100:,.2f}{unit}"
     row = {
-        "value": expected * cmp.NORMALIZATIONS[UNITS[unit]][0],
+        "value": printed.parse(raw).value * cmp.NORMALIZATIONS[UNITS[unit]][0],
         "value_raw": raw,
         "normalization": UNITS[unit],
         "unit_concept": "gbp",
@@ -2398,24 +2123,6 @@ def test_printed_values_parse_back(cents, prefix, unit, negative, minus, grouped
     assert cmp.check_value(row, "t") == []
     row["value"] = row["value"] * 1.01 + 1
     assert cmp.check_value(row, "t") != []
-
-
-@pytest.mark.parametrize(
-    "raw, value",
-    [
-        ("(0.4)", -0.4),
-        ("£(0.4)bn", -0.4),
-        ("(£0.4bn)", -0.4),
-        ("−£1.2 billion", -1.2),
-        ("2.1 per cent", 2.1),
-        ("13,360", 13360),
-        ("+140m", 140),
-        ("post-tax £0.8bn", 0.8),
-        ("minus £3m", -3),
-    ],
-)
-def test_printed_forms(raw, value):
-    assert cmp.parse_printed(raw) == value
 
 
 @pytest.mark.parametrize(
@@ -2427,16 +2134,301 @@ def test_printed_forms(raw, value):
     ],
 )
 def test_a_printed_scale_must_match_the_normalization(raw, normalization):
-    value = cmp.parse_printed(raw) * cmp.NORMALIZATIONS[normalization][0]
+    value = printed.parse(raw).value * cmp.NORMALIZATIONS[normalization][0]
     errors = cmp.check_value(
         {"value": value, "value_raw": raw, "normalization": normalization}, "t"
     )
     assert any("states the scale" in e for e in errors)
 
 
-def test_a_printed_range_is_two_claims():
-    with pytest.raises(ValueError, match="2 numbers"):
-        cmp.parse_printed("£1.2bn to £1.5bn")
+def _figure(raw, normalization, unit):
+    figure = printed.parse(raw)
+    return {
+        "value_raw": raw,
+        "value": figure.value * cmp.NORMALIZATIONS[normalization][0],
+        "normalization": normalization,
+        "unit_concept": unit,
+    }
+
+
+@pytest.mark.parametrize(
+    "raw, normalization, unit, wrong",
+    [
+        ("3.1ppts", "percent as printed", "percentage_points", "percent"),
+        ("3.1%", "percent as printed", "percent", "gbp"),
+        ("12%", "percent / 100 -> fraction", "share", "percent"),
+        ("£434m", "millions x 1e6", "gbp", "usd"),
+        ("US$434m", "millions x 1e6", "usd", "nzd"),
+        ("$434m", "millions x 1e6", "nzd", "gbp"),
+        ("£20", "as printed", "gbp_per_week", "usd_per_household"),
+    ],
+)
+def test_the_unit_is_one_the_print_can_have(raw, normalization, unit, wrong):
+    assert cmp.check_value(_figure(raw, normalization, unit), "t") == []
+    errors = cmp.check_value(_figure(raw, normalization, wrong), "t")
+    assert any(f"unit_concept is {wrong!r}" in e for e in errors)
+
+
+# --- a stated reading -----------------------------------------------------------------
+
+WHY = "The table prints costs in brackets, as its notes say."
+
+
+def _printed_claim(quote, raw, value, normalization="GBP m x 1e6 -> GBP", **extra):
+    """The synthetic claim restaged from a quote, against an estimate of -£434m."""
+    record = synthetic(-434e6, -434e6)
+    claim0(record).update(
+        quote=quote, value_raw=raw, value=value, normalization=normalization, **extra
+    )
+    return record
+
+
+def test_an_unclear_print_needs_a_stated_reading():
+    quote, raw = "Net cost (£434m) a year", "(£434m)"
+    record = _printed_claim(quote, raw, -434e6)
+    assert any("say how it reads in `reading`" in e for e in errors_of(record))
+    claim0(record)["reading"] = {"value": "-£434m", "reason": WHY}
+    assert errors_of(record) == []
+    assert cmp.evaluate(record, POLICY)[0]["gap"] == 0
+    # the opposite reading is a different value, and a gap to explain
+    claim0(record)["reading"]["value"] = "£434m"
+    assert any("is not value_raw" in e for e in errors_of(record))
+    claim0(record)["value"] = 434e6
+    assert any(cmp.UNEXPLAINED in e for e in errors_of(record))
+
+
+@pytest.mark.parametrize(
+    "reading, diagnostic",
+    [
+        ({"value": "-£443m", "reason": WHY}, "may state only the sign, scale"),
+        ({"value": "-£434m", "reason": "brackets"}, "reading must be"),
+        ({"value": "-£434m"}, "reading must be"),
+        ("-£434m", "reading must be"),
+        ({"value": "(£434m)", "reason": WHY}, "brackets around it"),
+    ],
+)
+def test_a_reading_is_plain_reasoned_and_keeps_the_number(reading, diagnostic):
+    record = _printed_claim("Net cost (£434m)", "(£434m)", -434e6, reading=reading)
+    assert any(diagnostic in e for e in errors_of(record)), errors_of(record)
+
+
+@pytest.mark.parametrize(
+    "quote, raw", [("Net cost -£434m", "-£434m"), ("Net cost -£434m", "£434m")]
+)
+def test_a_reading_cannot_change_a_plain_print(quote, raw):
+    value = 434e6 if raw[0] == "£" else -434e6
+    record = _printed_claim(quote, raw, value, reading={"value": raw, "reason": WHY})
+    assert any("quote" in e and "print" in e for e in errors_of(record))
+
+
+def test_an_estimate_has_no_reading():
+    record = synthetic(-100.0, -105.0)
+    record.analysis["pe_estimates"][0]["reading"] = {"value": "100.0", "reason": WHY}
+    assert any("a results file prints plain numbers" in e for e in errors_of(record))
+
+
+def test_check_lists_the_readings(capsys, monkeypatch):
+    record = _printed_claim(
+        "Net cost (£434m)",
+        "(£434m)",
+        -434e6,
+        reading={"value": "-£434m", "reason": WHY},
+    )
+    monkeypatch.setattr(cmp, "load_analysis", lambda directory: record)
+    assert cmp._main(["check", "analysis-uk-test-analysis"]) == 0
+    assert f"'(£434m)' read as '-£434m': {WHY}" in capsys.readouterr().out
+
+
+def test_a_chart_reading_keeps_the_printed_sign():
+    chart = {"value_kind": "approx_chart_reading", "note": "Read by eye off gridlines."}
+    honest = _printed_claim("Net effect: -434", "-434", -434e6, **chart)
+    claim0(honest)["publication"]["locator"] = "Figure 2"
+    assert errors_of(honest) == []
+    flipped = _printed_claim("Net effect: -434", "434", 434e6, **chart)
+    claim0(flipped)["publication"]["locator"] = "Figure 2"
+    claim0(flipped)["conditions"]["sign_convention"] = (
+        "positive = cost to the Exchequer"
+    )
+    assert any("with the other sign" in e for e in errors_of(flipped))
+
+
+# --- what the identity rule cannot be talked out of -----------------------------------
+
+
+def test_relabelling_the_world_does_not_hide_a_comparison():
+    """The gap this gate was built for: set aside under another world, a claim
+    still sits beside the estimate it differs from."""
+    record = synthetic(-434.0, -800.0)
+    record.analysis["worlds"]["other"] = {
+        "policy": "uk_other",
+        "description": "Said to be another reform",
+    }
+    claim0(record).update(world="other", compare_to=None, pe_missing="Another reform.")
+    claim0(record)["conditions"]["basis"] = "unstated"
+    assert any("name the nearest in nearest_estimate" in e for e in errors_of(record))
+
+
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("statistic", "median"),
+        ("income_concept", "after_housing_costs"),
+        ("poverty_measure", "relative"),
+        ("population", "children"),
+        ("subgroup", "age_65_plus"),
+    ],
+)
+def test_a_different_statistic_is_not_compared(field, value):
+    record = synthetic(-100.0, -105.0)
+    claim0(record)["conditions"][field] = value
+    assert any(f"{field} {value!r} differs from" in e for e in errors_of(record))
+    record.analysis["pe_estimates"][0]["conditions"][field] = value
+    assert errors_of(record) == []
+
+
+def test_a_mean_and_an_unstated_statistic_are_the_same():
+    record = synthetic(-100.0, -105.0)
+    claim0(record)["conditions"]["statistic"] = "mean"
+    assert errors_of(record) == []
+
+
+@pytest.mark.parametrize("window", ["2027-28", "FY2027-28"])
+def test_a_window_is_more_than_one_financial_year(window):
+    record = synthetic(-100.0, -105.0)
+    for row in (claim0(record), record.analysis["pe_estimates"][0]):
+        row["conditions"].pop("fy")
+        row["conditions"].update(window=window, window_kind="annual_average")
+    assert any("is one financial year" in e for e in errors_of(record))
+    for row in (claim0(record), record.analysis["pe_estimates"][0]):
+        row["conditions"]["window"] = "FY2026-2028"
+    assert errors_of(record) == []
+
+
+def test_the_closest_of_several_estimates_needs_a_reason():
+    record = synthetic(-100.0, -100.0)
+    far = copy.deepcopy(record.analysis["pe_estimates"][0])
+    far.update(key="pe_cost_variant", value=-300.0, value_raw="300.0")
+    far["provenance"]["field"] = "variant"
+    far["conditions"]["scenario"] = "variant"
+    record.analysis["pe_estimates"].append(far)
+    assert any("but not of pe_cost_variant" in e for e in errors_of(record))
+    claim0(record)["compare_to"]["reason"] = "The report scores the central scenario."
+    assert errors_of(record) == []
+    # compared with the far one, the gap itself is what needs explaining
+    claim0(record)["compare_to"] = {"pe_estimate": "pe_cost_variant"}
+    assert any(cmp.UNEXPLAINED in e for e in errors_of(record))
+
+
+def test_an_estimate_for_another_place_is_no_rival():
+    record = synthetic(-100.0, -100.0)
+    far = copy.deepcopy(record.analysis["pe_estimates"][0])
+    far.update(key="pe_cost_gb", value=-300.0, value_raw="300.0")
+    far["provenance"]["field"] = "gb"
+    far["conditions"]["geography"] = "GB"
+    record.analysis["pe_estimates"].append(far)
+    assert any("but not of pe_cost_gb" in e for e in errors_of(record))
+    claim0(record)["conditions"]["geography"] = "UK"
+    record.analysis["pe_estimates"][0]["conditions"]["geography"] = "UK"
+    assert errors_of(record) == []
+
+
+# --- sign conventions -----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("family", sorted(cmp.CONVENTIONS))
+def test_every_accepted_wording_is_one_the_feeds_read_the_same_way(family):
+    metrics = [m for m, f in signs.ORIENTATION.items() if f == family]
+    assert metrics
+    for metric, (relation, wordings), country in product(
+        metrics, cmp.CONVENTIONS[family].items(), ("UK", "US")
+    ):
+        for wording in wordings:
+            for text in (
+                f"positive = {wording}",
+                f"positive = {wording} (Table 4.2)".replace("…", "real annual"),
+                f"Positive = {wording}; negative = the reverse",
+            ):
+                claim = {
+                    "metric": metric,
+                    "conditions": {"sign_convention": text.replace("… ", "")},
+                    "source": "x",
+                }
+                read = cmp.orientation(claim, country)
+                assert read[0] == relation, (metric, text, read)
+
+
+def test_no_family_accepts_a_wording_in_both_directions():
+    assert set(cmp.CONVENTIONS) == set(signs.ORIENTATION.values())
+    for directions in cmp.CONVENTIONS.values():
+        assert not set(directions[signs.SAME]) & set(directions[signs.OPPOSITE])
+
+
+@pytest.mark.parametrize(
+    "metric, convention",
+    [
+        ("revenue_change", "positive = cost reduction"),
+        ("revenue_change", "positive = yield forgone"),
+        ("revenue_change", "positive = yield shortfall"),
+        ("revenue_change", "positive = lower yield to the Exchequer"),
+        ("revenue_change", "positive = cost to the Exchequer (sign reversed)"),
+        ("revenue_change", "positive = yield; negative = reduction in borrowing"),
+        ("revenue_change", "negative = cost to the Exchequer"),
+        ("revenue_change", "cost to the Exchequer"),
+        ("benefit_cost_change", "positive = increase in savings on spending"),
+        ("benefit_cost_change", "positive = increase in offset to spending"),
+        ("poverty_count_change", "positive = more people taken out of poverty"),
+        ("poverty_count_change", "positive = increase in the number leaving poverty"),
+        ("avg_tax_change_usd", "positive = increase in tax relief"),
+        ("avg_tax_change_usd", "positive = increase in tax credits"),
+    ],
+)
+def test_a_wording_off_the_list_does_not_orient(metric, convention):
+    claim = {
+        "metric": metric,
+        "conditions": {"sign_convention": convention},
+        "source": "x",
+    }
+    assert metric in signs.ORIENTATION
+    assert cmp.orientation(claim, "UK")[0] == signs.UNKNOWN
+
+
+@pytest.mark.parametrize(
+    "convention, relation",
+    [
+        # the wording of the scorecard's own HM Treasury harvests
+        (
+            "positive = yield to the Exchequer (reduces borrowing); "
+            "negative = cost to the Exchequer",
+            signs.SAME,
+        ),
+        (
+            "positive = reduction in borrowing; negative = increase in borrowing",
+            signs.SAME,
+        ),
+        (
+            "positive = yield (Table 4.2 notes: 'negative = cost to the Exchequer')",
+            signs.SAME,
+        ),
+        ("positive = cost to the Exchequer, as Table 1 prints it", signs.OPPOSITE),
+    ],
+)
+def test_a_convention_may_state_both_legs_or_carry_a_note(convention, relation):
+    claim = {
+        "metric": "revenue_change",
+        "conditions": {"sign_convention": convention},
+        "source": "x",
+    }
+    assert cmp.orientation(claim, "UK")[0] == relation
+
+
+def test_an_estimate_states_policyengines_own_orientation():
+    """Flipping both the estimate and its convention hid a sign disagreement."""
+    record = synthetic(434.0, 434.0)
+    estimate = record.analysis["pe_estimates"][0]
+    estimate["conditions"]["sign_convention"] = "positive = cost to the Exchequer"
+    assert any("PolicyEngine's own orientation" in e for e in errors_of(record))
+    estimate["conditions"].pop("sign_convention")
+    assert any("PolicyEngine's own orientation" in e for e in errors_of(record))
 
 
 # --- the app-v2 record ------------------------------------------------------------------------
@@ -2796,6 +2788,10 @@ def test_a_search_after_the_push_does_not_count():
 
 def test_the_childcare_record_is_fresh_only_within_its_window():
     entry = json.loads(cmp.INDEX_PATH.read_text())["analyses"][CHILDCARE.name]
+    # PolicyEngine withdrew it, so it is never promoted
+    (withdrawn,) = cmp.fresh(entry, "2026-10-21", WINDOW)
+    assert "withdrew this analysis on 2026-10-21" in withdrawn
+    entry["withdrawn"] = None
     assert cmp.fresh(entry, "2026-10-21", WINDOW) == []
     assert cmp.fresh(entry, shift("2026-10-21", WINDOW), WINDOW) == []
     late = cmp.fresh(entry, shift("2026-10-21", WINDOW + 1), WINDOW)
@@ -2822,6 +2818,16 @@ def _fresh_cases() -> list[dict]:
                             "fresh": cmp.fresh(entry, PUSH, window) == [],
                         }
                     )
+        withdrawn = _entry([PUSH], pending=(), pins_match=True)
+        withdrawn["withdrawn"] = {"on": shift(PUSH, -1), "ref": "https://example.org/a"}
+        cases.append(
+            {
+                "entry": withdrawn,
+                "on": PUSH,
+                "window": window,
+                "fresh": cmp.fresh(withdrawn, PUSH, window) == [],
+            }
+        )
     return cases
 
 

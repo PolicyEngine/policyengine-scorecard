@@ -1183,6 +1183,30 @@
    ],
    "searches": [
     {
+     "date": "2026-11-02",
+     "kind": "reharvest",
+     "results_pins": [
+      "PolicyEngine/test@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     ]
+    }
+   ],
+   "withdrawn": {
+    "on": "2026-11-01",
+    "ref": "https://example.org/a"
+   }
+  },
+  "fresh": false,
+  "on": "2026-11-02",
+  "window": 3
+ },
+ {
+  "entry": {
+   "comparisons": [],
+   "current_pins": [
+    "PolicyEngine/test@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   ],
+   "searches": [
+    {
      "date": "2026-10-24",
      "kind": "reharvest",
      "results_pins": [
@@ -2346,6 +2370,30 @@
      ]
     }
    ]
+  },
+  "fresh": false,
+  "on": "2026-11-02",
+  "window": 7
+ },
+ {
+  "entry": {
+   "comparisons": [],
+   "current_pins": [
+    "PolicyEngine/test@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   ],
+   "searches": [
+    {
+     "date": "2026-11-02",
+     "kind": "reharvest",
+     "results_pins": [
+      "PolicyEngine/test@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     ]
+    }
+   ],
+   "withdrawn": {
+    "on": "2026-11-01",
+    "ref": "https://example.org/a"
+   }
   },
   "fresh": false,
   "on": "2026-11-02",

@@ -192,6 +192,8 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
                 "country": a["country"],
                 "analysis_url": a["url"],
             }
+            if "reading" in c:
+                publication["reading"] = c["reading"]
             if not row["estimate"] and not row["nearest"]:
                 publication["publish_without_result"] = True
             period_start = period_end = None
@@ -240,7 +242,9 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
                     # database describes the pairing itself.
                     if not row["estimate"]:
                         status = ComparisonStatus.CONCEPT_MISMATCH.value
-                    elif c["world"] != est["world"]:
+                    elif cmp._world_definition(c, a["worlds"]) != cmp._world_definition(
+                        est, a["worlds"]
+                    ):
                         status = ComparisonStatus.CONSTRUCTED.value
                     else:
                         status = ComparisonStatus.COMPARABLE.value
