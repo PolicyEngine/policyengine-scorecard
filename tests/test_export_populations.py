@@ -580,7 +580,7 @@ def deployed_analysis_rows():
     return [row for row in feed["rows"] if "analysis_claim" in row["conditions"]]
 
 
-def test_only_compared_analysis_results_export_gaps(deployed_analysis_rows):
+def test_only_compared_deployed_results_carry_gaps(deployed_analysis_rows):
     compared = side_by_side = 0
     for row in deployed_analysis_rows:
         if not row["results"]:
@@ -716,7 +716,7 @@ def test_scope_mismatches_keep_existing_values_as_context(
     assert json.loads(row["latest"]["construction"])["estimate"] == estimate
 
 
-def test_spm_releases_use_the_complete_bundle_identifier(deployed_analysis_rows):
+def test_deployed_spm_rows_use_the_complete_bundle_identifier(deployed_analysis_rows):
     rows = [
         row
         for row in deployed_analysis_rows
@@ -795,9 +795,13 @@ def test_integration_committed_db(tmp_path):
     # 143 Table 1 cells and totals and 6 charitable sums, each with a
     # us-6.2.1 counterpart (18 of them pe_gap without a value).
     # + 22 UK childcare comparables, with or without a result.
+    # + 102 US and 183 UK claims from the eight September and October 2026
+    # analyses recorded under the comparables gate, with or without a result.
+    # Their other 88 claims stay out of the feed: 86 have no scorecard measure
+    # yet and 2 restate another producer's estimate.
     assert dist == {
-        "US": 540 + 1363 + 102 + 34 + 240 + 149,
-        "UK": 5163 + 23_752 + 246 + 13 + 36 + 123 + 22,
+        "US": 540 + 1363 + 102 + 34 + 240 + 149 + 102,
+        "UK": 5163 + 23_752 + 246 + 13 + 36 + 123 + 22 + 183,
         "BE": 9,
         "NZ": 12,
     }
@@ -845,8 +849,11 @@ def test_integration_committed_db(tmp_path):
     # + 240 CBO budget-option claims (cbo-budget-options), each with a
     # us-6.2.1 result (180 with a value, 60 pe_gap)
     # + 149 JCX-56-26 tax-expenditure claims (jct-reform-scores)
-    # + 22 UK childcare comparables.
-    assert len(payload["rows"]) == (5737 + 36 + 123 + 1363 + 102 + 34 + 240 + 149 + 22)
+    # + 22 UK childcare comparables
+    # + 285 claims from the eight September and October 2026 analyses.
+    assert len(payload["rows"]) == (
+        5737 + 36 + 123 + 1363 + 102 + 34 + 240 + 149 + 22 + 285
+    )
     for archive in payload["event_archives"]:
         relative = archive["path"].removeprefix("data/")
         freshly_exported = (tmp_path / relative).read_bytes()
