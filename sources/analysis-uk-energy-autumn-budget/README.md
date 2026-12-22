@@ -102,11 +102,11 @@ dashboard's £1.45bn, mainly because it covers three months and not twelve. RF's
 months, RF's £40 and the IFS's £36 for all nine, and the Treasury's £50 on the annual price cap sit
 beside the dashboard's £49 for the same reason. None is formally compared.
 
-**Levy removal.** The dashboard puts the option at £3.83bn and £130 a household. That is
-155% above CBP's c. £1.5bn aggregate cost. The £130 is 145% above CBP's £53, for the same reason; that
-pair is shown side by side and not formally compared, because CBP averages over Great Britain
-households and the dashboard over all UK households. It is about three times RF's £42 for the same
-two levies. Later figures agree with CBP and RF: Energy UK puts the two levies at £1.5bn and £43,
+**Levy removal.** The dashboard puts the option at £3.83bn and £130 a household in 2027-28. CBP
+puts the same two levies at c. £1.5bn a year and £53 a household, at 2026 rates. Neither pair is
+formally compared: CBP prices another year, and it averages over Great Britain households where
+the dashboard averages over all UK households. The dashboard's £130 is also about three times RF's
+£42 for the same two levies. Later figures agree with CBP and RF: Energy UK puts the two levies at £1.5bn and £43,
 Nesta at £1.7bn and £43, and Green Alliance at £41 for a home with a gas boiler. Green Alliance's
 £2.5bn includes firms.
 
@@ -137,9 +137,10 @@ dashboard assumes that every household on a qualifying benefit receives the disc
   No producer's costing of a £100 top-up has a readable primary. Energy UK puts a £150 top-up at
   £900m, which is about 6 million payments.
 
-**Targeted discount.** The dashboard's cost is 7% above RF's £2bn. This does not independently
-check the cost: RF set £2bn as the budget and the dashboard uses RF's £175 average, so the 7%
-reflects only the number of eligible households (12.25m against about 11.4m implied by RF). The
+**Targeted discount.** The dashboard's cost is £2.14bn, beside the £2bn RF set as the budget. The
+two are not formally compared. The dashboard uses RF's £175 average, so the £0.14bn reflects only
+the number of eligible households (12.25m against about 11.4m implied by RF). RF tests income over
+the previous three months and the dashboard over a year. The
 share of households reached is 41.7%, beside RF's 40%. RF's share is of Great Britain households
 and the dashboard's is of all UK households, which lowers the dashboard's by about one percentage
 point, so the two are not formally compared.
@@ -163,10 +164,11 @@ therefore read slightly low.
 
 ## Periods
 
-Producers give levy, VAT and per-household figures per year at 2026 rates. These are staged
-against 2027-28, the first full year of a measure announced at the Budget and the only year the
-dashboard costs those options, and each claim says so. The figures for the VAT cut in force this
-winter, and for support in 2026-27, keep their own dates.
+Each claim carries its source's own period: the year it covers, else the year of its prices or
+rates, else the year it was published. Most levy figures are per year at 2026 rates, so they are
+dated 2026 and sit beside the dashboard's 2027-28 figures. The three-month VAT extension, April to
+June 2027, falls in 2027-28. The figures for the VAT cut in force this winter, and for support in
+2026-27, keep their own dates.
 
 The year does not explain the levy gap. On the Treasury's costing the RO part falls in 2027-28,
 and the FiT part (£0.57bn to c. £0.73bn) is too small to make up a difference of about £2.3bn.

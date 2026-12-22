@@ -103,16 +103,17 @@ The April 2022 earnings suspension applies to both rules.
 ## External claims and outstanding differences
 
 The record has 87 claims. The October search found 35, the 19 December search found 28
-and the 22 December search found 24. We compare 24 directly and show 60 side by side.
+and the 22 December search found 24. We compare 23 directly and show 61 side by side.
 Three have no matching measure or period. The gap is the PolicyEngine figure divided by the external figure
 in the same orientation, less one.
 
-- **DWP** estimates £15bn of direct Great Britain savings in 2039-40. On Microcosm UK
-  a6299504 the central path saves £0.465bn in Great Britain, a gap of −96.90%.
+- **DWP** estimates £15bn of Great Britain savings in 2039-40. On Microcosm UK a6299504 the
+  central path saves £0.465bn in Great Britain. We show the two side by side, because DWP's figure
+  also includes spending on relevant DWP benefits. That does not account for so large a difference.
   [HL4280](https://questions-statements-api.parliament.uk/api/writtenquestions/questions/1950232)
   identifies Spring 2026 OBR inputs allowing for historical volatility.
   [HL3774](https://questions-statements-api.parliament.uk/api/writtenquestions/questions/1944151?expandMember=true)
-  rules out single-year assumptions. The gap is unexplained. DWP publishes neither
+  rules out single-year assumptions. The difference is unexplained. DWP publishes neither
   its yearly uprating path nor its 2039-40 pension bill.
   [Issue #13](https://github.com/PolicyEngine/uk-triple-lock/issues/13) is pending and
   blocks promotion. The issue was last updated on 1 October, before the current release.

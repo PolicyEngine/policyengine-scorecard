@@ -688,6 +688,15 @@ def test_futa_totals_keep_their_full_windows(deployed_analysis_rows):
             )
 
 
+def test_changes_in_poverty_rates_share_one_unit(deployed_analysis_rows):
+    units = {
+        row["unit_concept"]
+        for row in deployed_analysis_rows
+        if row["conditions"].get("change_type") == "percentage_point"
+    }
+    assert units == {"percentage_points"}
+
+
 @pytest.mark.parametrize(
     ("claim", "estimate", "gap"),
     [
@@ -730,6 +739,11 @@ def test_claims_on_the_same_quantity_export_their_gap(
         ("cbp_ro_fit_saving_2026", "remove_levies_avg_gain_fy2027"),
         ("rf_ted_share_fy2026", "rf_targeted_discount_share_fy2026"),
         ("dwp_ame_real_fy2039", "central_gb_gross_fy2039"),
+        # DWP's own figure includes related benefits; RF chose its budget
+        ("dwp_ame_nominal_fy2039", "central_gb_gross_fy2039"),
+        ("rf_ted_cost_fy2026", "rf_targeted_discount_cost_fy2026"),
+        # priced at 2026 rates, beside a 2027-28 cost
+        ("cbp_ro_fit_cost_2026", "remove_levies_cost_fy2027"),
         ("desnz_whd_rebates_fy2026", "whd_top_up_households_fy2026"),
         ("urban_arpa_ctc_child_poverty_pct_ca_2018", "arpa_ctc_child_poverty_pct_2026"),
     ],
