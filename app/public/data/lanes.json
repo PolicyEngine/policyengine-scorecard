@@ -654,6 +654,28 @@
    "running": false,
    "updated": "2026-12-22",
    "note": "342 scheduled monthly household bills, 17 differences at published precision. SAVE uses the 2023 rule, since vacated."
+  },
+  {
+   "id": "analysis-comparables-uk",
+   "source": "Pre-publish comparables",
+   "area": "external estimates logged in comparables searches for PolicyEngine analyses",
+   "mode": 2,
+   "country": "UK",
+   "stage": "computed",
+   "running": false,
+   "updated": "2026-12-22",
+   "note": "6 analyses searched, 255 claims, 193 PolicyEngine results beside them"
+  },
+  {
+   "id": "analysis-comparables-us",
+   "source": "Pre-publish comparables",
+   "area": "external estimates logged in comparables searches for PolicyEngine analyses",
+   "mode": 2,
+   "country": "US",
+   "stage": "computed",
+   "running": false,
+   "updated": "2026-12-22",
+   "note": "3 analyses searched, 102 claims, 94 PolicyEngine results beside them"
   }
  ]
 }
