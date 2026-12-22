@@ -13,5 +13,7 @@
   "AEI-010": "Unresolved. Original loan mix and guideline are unclear. All graduate debt and the 2025 guideline are a sensitivity check for the law case.",
   "EDPAY-013": "The prose exceeds the 120-payment annuity at 6.39% on $39,547. The same page's ten-year grid supports the annuity.",
   "EDPAY-014": "The prose exceeds the 120-payment annuity. The ten-year table on the same page prints $226 for the identical $20,000 loan at 6.39% (EDPAY-001).",
-  "IL-031": "Likely table error. At $80,000 the 7% band applies before subtracting $100 for two dependents. The multistate webinar, p. 24, prints $367."
+  "IL-031": "Likely table error. At $80,000 the 7% band applies before subtracting $100 for two dependents. The multistate webinar, p. 24, prints $367.",
+  "EDSLIDES-003": "Engine precision. A 2% annual payment on $20,001 divided by 12 is exactly $33.335 under §685.209(b)(2) and (f)(5). The engine stores it just below the half cent.",
+  "EDPAY-012": "Engine precision. The 120-month annuity in §685.208(b)(1) rounds to the source amount in decimal arithmetic. Float32 amortization crosses the half cent."
 }
