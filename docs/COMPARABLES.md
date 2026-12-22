@@ -41,12 +41,13 @@ validator below fails it on seven rows.
     grouped by the label that differs, and each group names up to three. A mislabelled claim
     shows up here;
   - `why`: the annotation on the claim;
-  - `other`: any field that no line above prints, by its place in the record. An optional field
-    left null or empty counts as absent, so it isn't printed. A blank label is printed here, and
-    `labels` shows the default used in its place.
+  - `other`: fields that no line above took, by their place in the record. Certain optional
+    top-level fields, including `baseline_policy` and `compare_to`, are omitted when null or
+    empty. Blank condition labels remain visible here. Where a default applies, `labels` shows it.
 
-  A value prints as plain text where that can be read only one way. Anything else prints as JSON:
-  a list, a blank, a number stored as text, or text that starts with a quotation mark.
+  Fields that a line prints directly use JSON for structured values, blanks, strings that parse as
+  JSON, and text that needs escaping. In `other`, nonempty lists and objects are expanded into
+  indexed and named fields.
 
   Printed once each at the top of the record, in full: the policy worlds, the annotations with
   what kind of evidence each citation is, and every estimate that a claim is compared with or set
