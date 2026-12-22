@@ -8,8 +8,8 @@ listed on policyengine.org on 11 September 2026, before the gate existed.
   fixed estimate, so none of the 120 outside figures below is compared with a PolicyEngine
   figure, and there is no gap to explain.
 - **Two searches**: 22 October 2026 and 22 December 2026, each covering every UK producer on the
-  list except the Scottish Fiscal Commission, which covers Scotland only. The first found 103 of
-  the figures and the second found 17.
+  list except the Scottish Fiscal Commission, which covers Scotland only. The first found 97 of
+  the figures. The second found 23, six of them in two papers the first search had already read.
 - **What was found**: 46 figures are estimates for the population of couples. The other 74 are for
   example families, averages over a set of example families, or (one figure) a maximum with no
   family described. They say nothing about how many couples are affected.

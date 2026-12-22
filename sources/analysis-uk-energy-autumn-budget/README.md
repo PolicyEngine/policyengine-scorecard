@@ -57,8 +57,10 @@ either: RF sized the £570 to a £3.75bn budget, so the £3.75bn is not an estim
 ## The gaps
 
 **Levy removal.** The dashboard puts the option at £3.83bn and £130 a household. That is
-155% above CBP's c. £1.5bn aggregate cost. The £130 is 145% above CBP's £53 a household, for the
-same reason. It is about three times RF's £42 for the same two levies.
+155% above CBP's c. £1.5bn aggregate cost. The £130 is 145% above CBP's £53, for the same reason; that
+pair is shown side by side and not formally compared, because CBP averages over Great Britain
+households and the dashboard over all UK households. It is about three times RF's £42 for the same
+two levies.
 
 - The option does not price its two levies. It applies a press-reported £120 typical-bill
   saving (a fixed £120 in the dashboard's code) as a 12.6% cut to every electricity bill.
@@ -89,9 +91,9 @@ dashboard assumes that every household on a qualifying benefit receives the disc
 **Targeted discount.** The dashboard's cost is 7% above RF's £2bn. This does not independently
 check the cost: RF set £2bn as the budget and the dashboard uses RF's £175 average, so the 7%
 reflects only the number of eligible households (12.25m against about 11.4m implied by RF). The
-share of households reached is 41.7%, 4% above RF's 40%. RF's share is of Great Britain
-households and the dashboard's is of all UK households, which lowers the dashboard's by about one
-percentage point.
+share of households reached is 41.7%, beside RF's 40%. RF's share is of Great Britain households
+and the dashboard's is of all UK households, which lowers the dashboard's by about one percentage
+point, so the two are not formally compared.
 
 **0% VAT on electricity.** IFS puts the yearly cost of keeping the cut at around £1.5bn and RF at
 £1.7bn; the dashboard's £1.45bn is about 3% and 15% lower. Neither says how it treats demand, so

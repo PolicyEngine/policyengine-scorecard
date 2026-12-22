@@ -125,8 +125,6 @@
       "ifs_2010_11_scenario_a_all_couples_premium_share",
       "ifs_2010_11_scenario_a_all_couples_neutral_share",
       "ifs_2010_11_scenario_a_all_couples_net_penalty_mean",
-      "ifs_2010_11_scenario_a_couples_with_penalty_mean_penalty",
-      "ifs_2010_11_scenario_a_couples_with_premium_mean_premium",
       "ifs_2010_11_scenario_b_working_age_no_children_penalty_share",
       "ifs_2010_11_scenario_b_working_age_no_children_premium_share",
       "ifs_2010_11_scenario_b_working_age_no_children_neutral_share",
@@ -143,13 +141,11 @@
       "ifs_2010_11_scenario_b_all_couples_premium_share",
       "ifs_2010_11_scenario_b_all_couples_neutral_share",
       "ifs_2010_11_scenario_b_all_couples_net_penalty_mean",
-      "ifs_2010_11_scenario_b_couples_with_penalty_mean_penalty",
-      "ifs_2010_11_scenario_b_couples_with_premium_mean_premium",
       "ifs_2010_11_scenario_a_annual_net_penalty",
       "ifs_2010_11_scenario_a_annual_gross_penalties",
       "ifs_2010_11_scenario_a_annual_gross_premiums"
      ],
-     "note": "Directly relevant historical TAXBEN study of couple penalties and premiums. Staged the central main family-type shares/mean penalties for both household-separation assumptions, plus the three printed aggregate annual amounts; retained each printed number. These are 2010-11 policy-system estimates, not current-year claims. Detailed distribution quantiles, income-band cells, tax-component decompositions, 1997-98 policy counterfactuals and hypothetical individual matching exercises are not replicated; the main central aggregate distribution is covered. The mean penalty among couples with a penalty and the mean premium among couples with a premium are staged for all couples from Tables 1 and 24. The same two means for the three family types (working age without children, working age with children, pensioner) are not staged. Calculator publishes no aggregate."
+     "note": "Directly relevant historical TAXBEN study of couple penalties and premiums. Staged the central main family-type shares/mean penalties for both household-separation assumptions, plus the three printed aggregate annual amounts; retained each printed number. These are 2010-11 policy-system estimates, not current-year claims. Detailed distribution quantiles, income-band cells, tax-component decompositions, 1997-98 policy counterfactuals and hypothetical individual matching exercises are not replicated; the main central aggregate distribution is covered. The mean penalty among couples with a penalty and the mean premium among couples with a premium were not staged by this search. Calculator publishes no aggregate."
     },
     {
      "producer": "resolution_foundation",
@@ -287,11 +283,9 @@
      ],
      "claims": [
       "jrf_2011_minimum_wage_state_support_difference",
-      "jrf_2011_nine_pounds_hour_state_support_difference",
-      "jrf_2011_minimum_wage_needs_adjusted_separation_penalty",
-      "jrf_2011_nine_pounds_hour_needs_adjusted_separation_penalty"
+      "jrf_2011_nine_pounds_hour_state_support_difference"
      ],
-     "note": "Official landing and migrated PDF paths returned 404; the author-hosted JRF primary was recovered and read. Appendix 3 Table 10 gives two kinds of result for one example family at two wages, and all four figures are staged. Two show how much less state support the family gets living together than apart. They are not the paper's couple penalty. Once the extra needs of two homes are counted, the same table shows this family worse off apart, by £68.94 a week at the minimum wage and £21.87 at £9 an hour, and the paper finds no systematic couple penalty. No differences were calculated from tables that print only together/apart levels."
+     "note": "Official landing and migrated PDF paths returned 404; the author-hosted JRF primary was recovered and read. Appendix 3 Table 10 gives results for one example family at two wages. Staged: how much less state support the family gets living together than apart, at each wage. These are not the paper's couple penalty. The table's needs-adjusted results were not staged by this search. No differences were calculated from tables that print only together/apart levels."
     },
     {
      "producer": "landman_economics",
@@ -547,7 +541,8 @@
       "https://ifs.org.uk/sites/default/files/output_url_files/bn70.pdf",
       "https://ifs.org.uk/sites/default/files/output_url_files/bn116.pdf",
       "https://ifs.org.uk/sites/default/files/2022-08/07chap12.pdf",
-      "https://ifs.org.uk/articles/parties-policies-families-and-children-rhetoric-vs-reality"
+      "https://ifs.org.uk/articles/parties-policies-families-and-children-rhetoric-vs-reality",
+      "https://ifs.org.uk/sites/default/files/output_url_files/bn102.pdf"
      ],
      "claims": [
       "ifs_2006_claim_as_lone_parent_carer_0_other_10000",
@@ -555,9 +550,13 @@
       "ifs_2006_claim_as_lone_parent_carer_5000_other_15000",
       "ifs_2006_claim_as_lone_parent_carer_10000_other_25000",
       "ifs_2006_claim_as_lone_parent_carer_25000_other_25000",
-      "ifs_2006_claim_as_lone_parent_carer_60000_other_60000"
+      "ifs_2006_claim_as_lone_parent_carer_60000_other_60000",
+      "ifs_2010_11_scenario_a_couples_with_penalty_mean_penalty",
+      "ifs_2010_11_scenario_a_couples_with_premium_mean_premium",
+      "ifs_2010_11_scenario_b_couples_with_penalty_mean_penalty",
+      "ifs_2010_11_scenario_b_couples_with_premium_mean_premium"
      ],
-     "note": "The first and third searches covered ifs.org.uk only. A press release of 12 March 2006 gives six example couples and how much more support each would get by claiming as a lone parent. All six are staged. Two of them are the examples that Civitas quoted in 2009. Green Budget 2007 chapter 12 and the 2011 Universal Credit briefing note estimate the effects of reforms, not the full difference between living together and apart, so nothing is staged from them. Briefing Note 70 discusses the same incentive as the press release. The article on the parties' policies could not be opened. The 2010 study of couple penalties was already staged from the first search."
+     "note": "The first and third searches covered ifs.org.uk only. A press release of 12 March 2006 gives six example couples and how much more support each would get by claiming as a lone parent. All six are staged. Two of them are the examples that Civitas quoted in 2009. Green Budget 2007 chapter 12 and the 2011 Universal Credit briefing note estimate the effects of reforms, not the full difference between living together and apart, so nothing is staged from them. Briefing Note 70 discusses the same incentive as the press release. The article on the parties' policies could not be opened. The 2010 study of couple penalties was staged from the first search, and rereading it added four figures that search left out: the mean penalty among couples with a penalty and the mean premium among couples with a premium, for all couples, from Tables 1 and 24. The same two means for the three family types (working age without children, working age with children, pensioner) are not staged."
     },
     {
      "producer": "resolution_foundation",
@@ -641,13 +640,18 @@
     },
     {
      "producer": "jrf",
-     "result": "none_found",
+     "result": "found",
      "queries": [
       "JRF couple penalty living together apart universal credit families minimum income"
      ],
-     "checked": [],
-     "claims": [],
-     "note": "Searched jrf.org.uk only. Nothing beyond the 2012 paper already staged from the first search. Read from search results; no page was opened."
+     "checked": [
+      "https://www.donaldhirsch.com/couple.pdf"
+     ],
+     "claims": [
+      "jrf_2011_minimum_wage_needs_adjusted_separation_penalty",
+      "jrf_2011_nine_pounds_hour_needs_adjusted_separation_penalty"
+     ],
+     "note": "Searched jrf.org.uk only, from search results; no page there was opened. Nothing beyond the 2012 paper staged from the first search. Rereading that paper added the needs-adjusted results in Appendix 3 Table 10, which the first search left out: once the extra needs of two homes are counted, the example family is worse off apart, by £68.94 a week at the minimum wage and £21.87 at £9 an hour. The paper finds no systematic couple penalty."
     },
     {
      "producer": "landman_economics",

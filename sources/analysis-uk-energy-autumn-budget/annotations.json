@@ -2,12 +2,11 @@
   {
     "id": "levy-scope-120-assumption",
     "claims": [
-      "cbp_ro_fit_cost_fy2027",
-      "cbp_ro_fit_saving_fy2027"
+      "cbp_ro_fit_cost_fy2027"
     ],
     "status": "comparable",
     "explains_gap": true,
-    "cause": "The dashboard does not price the two levies. It sets the cut so that it takes £120 off a typical 2027-28 electricity bill of 2,500 kWh, a figure it takes from press reports with a £3.2bn price tag (a fixed £120 in the dashboard's code, citing the Guardian of 6 October and the FT of 11 October 2026), and applies that share, 12.6%, to every GB household's electricity bill. Average bills are higher than the typical one, so the cut averages about £134 across the 28.68m households helped. That adds about £0.4bn to the £3.44bn that a flat £120 would cost, and puts the option above the £3.2bn in the press reports. The remaining 25% of the Renewables Obligation and the Feed-in Tariffs are worth far less: CBP prices them together at c. £1.5bn and £53 a household (£780m and £730m), RF at £42 a year and, as mean averages, £26 and £24 a year, Good Energy at £0.61bn and £0.57bn (£20.45 and £19.25 on a typical bill), and HM Treasury's costing of the 75% of the domestic RO already funded (-£2,100m in 2027-28) puts the remaining quarter near £0.7bn. £120 is nearer to what producers give for removing a wider set of levies, but their figures vary: RF's average of £128 (which also counts the Carbon Price Support and levies on gas bills), the MCS Foundation's £120 (at a higher use of 3,955 kWh), the REA's £112 on a typical bill, the Electricity Bills Taskforce's £100, Octopus's £75, and JRF's £60 for the two levies plus the Warm Home Discount. So the option's size is closer to that of a wider change than to the two levies it names (see the note on the wider set of levies). RF's £3.75bn prices every remaining policy cost plus the Carbon Price Support. The REA and the MCS Foundation also price wider sets of levies. The year does not close the gap: the producers' figures are at 2026 levy rates, the RO part falls in 2027-28 (the Treasury's 75% costing goes from £2,580m in 2026-27 to £2,100m), and the FiT part (£0.57bn in Good Energy's table to c. £0.73bn in CBP's) is too small to make up a difference of about £2.3bn whatever its indexation. CBP averages over Great Britain households and the dashboard over all UK households, which changes the per-household figure by only about 3%.",
+    "cause": "The dashboard does not price the two levies. It sets the cut so that it takes £120 off a typical 2027-28 electricity bill of 2,500 kWh, a figure it takes from press reports with a £3.2bn price tag (a fixed £120 in the dashboard's code, citing the Guardian of 6 October and the FT of 11 October 2026), and applies that share, 12.6%, to every GB household's electricity bill. Average bills are higher than the typical one, so the cut averages about £134 across the 28.68m households helped. That adds about £0.4bn to the £3.44bn that a flat £120 would cost, and puts the option above the £3.2bn in the press reports. The remaining 25% of the Renewables Obligation and the Feed-in Tariffs are worth far less: CBP prices them together at c. £1.5bn and £53 a household (£780m and £730m), RF at £42 a year and, as mean averages, £26 and £24 a year, Good Energy at £0.61bn and £0.57bn (£20.45 and £19.25 on a typical bill), and HM Treasury's costing of the 75% of the domestic RO already funded (-£2,100m in 2027-28) puts the remaining quarter near £0.7bn. £120 is nearer to what producers give for removing a wider set of levies, but their figures vary: RF's average of £128 (which also counts the Carbon Price Support and levies on gas bills), the MCS Foundation's £120 (at a higher use of 3,955 kWh), the REA's £112 on a typical bill, the Electricity Bills Taskforce's £100, Octopus's £75, and JRF's £60 for the two levies plus the Warm Home Discount. So the option's size is closer to that of a wider change than to the two levies it names (see the note on the wider set of levies). RF's £3.75bn prices every remaining policy cost plus the Carbon Price Support. The REA and the MCS Foundation also price wider sets of levies. The year does not close the gap: the producers' figures are at 2026 levy rates, the RO part falls in 2027-28 (the Treasury's 75% costing goes from £2,580m in 2026-27 to £2,100m), and the FiT part (£0.57bn in Good Energy's table to c. £0.73bn in CBP's) is too small to make up a difference of about £2.3bn whatever its indexation.",
     "basis": [
       {
         "kind": "engine_metadata",
@@ -60,6 +59,48 @@
       {
         "kind": "document",
         "ref": "https://www.jrf.org.uk/cost-of-living/helping-households-with-energy-costs-this-winter"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
+      }
+    ]
+  },
+  {
+    "id": "cbp-saving-great-britain-average",
+    "claims": [
+      "cbp_ro_fit_saving_fy2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "CBP's £53 is an average over Great Britain households. The dashboard's £130 is an average over all UK households, and Northern Ireland households get nothing. The results file gives no Great Britain average, so the two are shown side by side and not compared. The different households are not why the figures are so far apart: they lower the dashboard's average by only about 3%, and it is still 145% above CBP's. The dashboard assumes £120 off a typical bill instead of pricing the two levies, which is also why its total cost is 155% above CBP's (see the note on the £120 assumption).",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://britishprogress.org/api/media/file/quid-pro-quo-cheaper-electricity-now-for-longer-te-2.pdf#page=14"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L56-L61"
+      }
+    ]
+  },
+  {
+    "id": "rf-share-great-britain-households",
+    "claims": [
+      "rf_ted_share_fy2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "RF's 40% is a share of Great Britain households. The dashboard's 41.7% is a share of all UK households, and Northern Ireland households get nothing. Over Great Britain households alone the dashboard's share would be about 43%. The results file gives no Great Britain share, so the two are shown side by side and not compared.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/app/uploads/2026/10/Hitting-the-buffers.pdf#page=29"
       },
       {
         "kind": "engine_metadata",

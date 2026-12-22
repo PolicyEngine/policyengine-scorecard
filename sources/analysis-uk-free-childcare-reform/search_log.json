@@ -230,7 +230,7 @@
         },
         {
           "producer": "lse_case",
-          "result": "found",
+          "result": "found_not_staged",
           "queries": [
             "Paull CASE Early Education and Childcare Coalition report reforming childcare support single system Universal Credit Tax-Free Childcare October 2026",
             "\"Reforming childcare subsidies\" Early Education and Childcare Coalition CASE report pdf",
@@ -240,13 +240,8 @@
             "https://www.lse.ac.uk/research-shows-how-childcare-support-could-be-improved-without-substantial-government-cost",
             "https://sticerd.lse.ac.uk/case/_new/news/abstract/?index=1560"
           ],
-          "claims": [
-            "case_combined_uccc_tfc_budget_fy2026",
-            "case_smooth_subsidy_rate_budget_fy2026",
-            "case_flat_hourly_subsidy_budget_fy2026",
-            "case_progressive_hourly_subsidy_budget_fy2026"
-          ],
-          "note": "Reform of Childcare Subsidies for Working Parents in England (Gillian Paull and Deeptha Samuel, CASE, with the Early Education and Childcare Coalition; LSE release 19 October 2026) costs four ways of replacing Tax-Free Childcare and Universal Credit childcare support with one subsidy. This search found it through LSE's release; the report itself could not be opened on 21 October 2026 and was read on 22 December 2026. Staged: the four options' annual budgets at current take-up in Table 2 (£0.90bn, £1.14bn, £1.19bn and £0.84bn, against £0.73bn for the two schemes today), for England at 2026/27 rates, assuming no change in parents' work or childcare choices. Not staged: the same options at improved and complete take-up (£1.27bn to £2.26bn), and Table 5's options that also absorb the 30 funded hours (£5.5bn to £6.0bn at current take-up, against £7.1bn today). All four options cover working families only and replace Universal Credit childcare support as well as Tax-Free Childcare. Two reduce support as income rises, one pays a flat hourly amount, and one merges the schemes at 85% and 20%. The analysis pays a flat 75% to all families and keeps the Universal Credit element."
+          "claims": [],
+          "note": "Reforming childcare subsidies (Gillian Paull, CASE, with the Early Education and Childcare Coalition, 19 October 2026) models replacing Tax-Free Childcare and UC childcare support with one subsidy for working families that tapers with earnings. The LSE release gives its cost only as a percentage of an unstated base ('the increase in subsidy costs for the Government is estimated to be 15% for an hourly subsidy compared to 56% for the smooth subsidy rate'), on Family Resources Survey data updated to 2026/27, assuming parents do not change their work patterns or childcare use. The report at https://www.earlyeducationchildcare.org/reforming-childcare-subsidies refused every fetch (403), so there was no primary to stage. Its options cover working families, taper the rate with earnings and absorb the UC element, unlike the analysis's flat 75% subsidy for all."
         },
         {
           "producer": "jrf",

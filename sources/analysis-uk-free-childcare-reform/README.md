@@ -39,8 +39,8 @@ listed on policyengine.org on 3 September 2026, before the gate existed.
     model current spending on the two schemes in England at £0.73bn, and at £0.84bn to £1.19bn
     under four reforms at current take-up. The report cites official spending of about £1.5bn on the two schemes; its model covers England only and leaves out some older children. CASE chose the options' rates to keep spending close to current levels, so their small extra cost is partly by design. That is £0.11bn to £0.46bn more a year in 2026-27.
     The analysis's 75% subsidy costs £4.04bn in England in 2027-28; it has no work test or cap
-    and keeps the Universal Credit element. The search found the report through LSE's release;
-    the report could not be opened on 21 October 2026 and was read on 22 December 2026.
+    and keeps the Universal Credit element. The October search found LSE's release but
+    could not open the report; the December search read it.
 - **Not staged, other reforms**: the analysis's other listed comparables (the IFS costing for
   the Sutton Trust, 2021; HM Treasury and OBR on the 2023 expansion; the Women's Budget
   Group, 2017) score reforms the analysis does not make. Each is logged in `search_log.json`.

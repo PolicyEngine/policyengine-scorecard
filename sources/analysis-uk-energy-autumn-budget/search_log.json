@@ -200,8 +200,6 @@
             "rf_ted_per_eligible_fy2026",
             "rf_remaining_levies_cost_fy2027",
             "rf_vat_annual_cost_fy2027",
-            "rf_vat_cut_share_richest_fifth",
-            "rf_vat_cut_share_poorest_fifth",
             "rf_ro_fit_saving_fy2027",
             "rf_ro_remainder_saving_fy2027",
             "rf_fit_saving_fy2027",
@@ -594,7 +592,6 @@
           ],
           "claims": [
             "desnz_whd_rebates_fy2026",
-            "desnz_whd_qualifying_households_fy2026",
             "mcs_all_levies_cost_fy2027",
             "mcs_all_levies_saving_fy2027",
             "rea_all_levies_cost_fy2027",
@@ -609,7 +606,7 @@
             "good_energy_fit_saving_fy2027",
             "desnz_vat_saving_oct2026"
           ],
-          "note": "Not staged: the energy secretary's levy plan ('as much as £120' off a typical bill, 'as much as £3.2bn', Guardian 6 October and FT 11 October 2026, as the dashboard's code cites them) has no published primary; the REA's 29 July £2.99bn (28.6m households saving £105) is superseded by its own 27 August estimate for the same change; Citizens Advice's £39 is for a package that also reforms the Warm Home Discount, for households not on means-tested benefits; supplier and Bank of England cap forecasts are price-path inputs, not estimates of a published quantity; the TUC's social tariff, JRF's package and NIESR's UC uplift are other policies; 2022-23 EBSS and EPG outturns are a different period. DESNZ, found here for the Warm Home Discount caseload, the households on a qualifying benefit and the VAT cut's average saving, publishes the official figures for energy measures and is a candidate for the UK producer list."
+          "note": "Not staged: the energy secretary's levy plan ('as much as £120' off a typical bill, 'as much as £3.2bn', Guardian 6 October and FT 11 October 2026, as the dashboard's code cites them) has no published primary; the REA's 29 July £2.99bn (28.6m households saving £105) is superseded by its own 27 August estimate for the same change; Citizens Advice's £39 is for a package that also reforms the Warm Home Discount, for households not on means-tested benefits; supplier and Bank of England cap forecasts are price-path inputs, not estimates of a published quantity; the TUC's social tariff, JRF's package and NIESR's UC uplift are other policies; 2022-23 EBSS and EPG outturns are a different period. DESNZ, found here for the Warm Home Discount caseload and the VAT cut's average saving, publishes the official figures for energy measures and is a candidate for the UK producer list."
         }
       ],
       "results_pins": [

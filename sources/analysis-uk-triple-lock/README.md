@@ -102,8 +102,8 @@ The April 2022 earnings suspension applies to both rules.
 
 ## External claims and outstanding differences
 
-The record has 64 claims, 36 from publications the October search opened and 28 from the
-December search. There are 11 comparisons, 50 contextual pairings and three without a
+The record has 64 claims: 35 from the October search, 28 from the search of 19 December and one
+from the search of 22 December. There are 11 comparisons, 50 contextual pairings and three without a
 matching metric or window. The gap is the PolicyEngine figure divided by the external figure
 in the same orientation, less one.
 
@@ -160,8 +160,7 @@ in the same orientation, less one.
 
 The 21 October 2026 backfill covered every listed UK producer. It opened the
 Resolution Foundation's June 2026 report but missed the report's £6.5bn figure, and the
-December search repeated the miss. The figure was added on 22 December 2026 under the
-October search. The primary hashes are in `manifest.jsonl`. The original search is
+search of 19 December repeated the miss. The search of 22 December staged it. The primary hashes are in `manifest.jsonl`. The original search is
 preserved with its original results pin. The 24 estimates that were rerun retain their
 Enhanced FRS 1.58.0 values only as superseded estimates, dated 30 October.
 
