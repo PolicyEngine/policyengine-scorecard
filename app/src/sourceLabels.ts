@@ -72,6 +72,20 @@ const SOURCE_SPECIAL: Record<string, string> = {
   cbpp: "CBPP",
   itep: "ITEP",
   crfb: "CRFB",
+  centre_for_social_justice: "Centre for Social Justice",
+  desnz: "DESNZ",
+  electricity_bills_taskforce: "Electricity Bills Taskforce",
+  garfinkel_et_al: "Garfinkel et al.",
+  good_energy: "Good Energy",
+  green_party: "Green Party",
+  intergenerational_foundation: "Intergenerational Foundation",
+  marriage_foundation: "Marriage Foundation",
+  mcs_foundation: "MCS Foundation",
+  octopus_energy: "Octopus Energy",
+  oecd: "OECD",
+  ppic: "PPIC",
+  rea: "REA",
+  tuc: "TUC",
 };
 
 export function sourceLabel(s: string): string {
