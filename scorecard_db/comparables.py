@@ -2539,24 +2539,27 @@ def _chosen_estimate_errors(record: AnalysisRecord, policy: dict) -> list[str]:
 SEPARATOR = " · "  # between the fields on a line of the sheet
 
 
+def _quoted(value) -> str:
+    """The value as JSON, with no dot that could pass for a SEPARATOR."""
+    return json.dumps(value, ensure_ascii=False).replace("·", "\\u00b7")
+
+
 def _name(key: str) -> str:
     """A field's name, quoted unless it is a plain word."""
-    return key if re.fullmatch(r"[\w-]+", key) else json.dumps(key, ensure_ascii=False)
+    return key if re.fullmatch(r"[\w-]+", key) else _quoted(key)
 
 
 def _text(value) -> str:
-    """A value as the sheet prints it. JSON where plain text would hide what it is: a
-    blank, a number stored as text, or anything that is not text."""
-    if (
-        isinstance(value, str)
-        and value.strip() == value != ""
-        and SEPARATOR not in value
-    ):
+    """How a line writes a field's value: plain where that can be read only one way, and
+    JSON for the rest, such as a blank, a list, a number stored as text or text that
+    starts with a quotation mark."""
+    if isinstance(value, str) and value.strip() == value != "" and value.isprintable():
         try:
             json.loads(value)
         except ValueError:
-            return value
-    return json.dumps(value, ensure_ascii=False)
+            if "·" not in value and value[0] != '"':
+                return value
+    return _quoted(value)
 
 
 # Optional fields the validator reads the same way blank or absent.
@@ -2588,14 +2591,13 @@ class _Entry:
         return node
 
     def say(self, *path, title: str = "") -> str | None:
-        """The field's text under its title. A blank, or a value that is not text, is
-        None and left for ``rest``, which shows what it is."""
+        """The field under its title. A blank is None and left for ``rest``, so that a
+        line may show the default that stands in for it."""
         value = self.get(*path)
-        if not _nonempty_str(value):
+        if value in (None, [], {}) or (isinstance(value, str) and not value.strip()):
             return None
         self.taken.add(path)
-        text = _text(value) if SEPARATOR in value else value
-        return f"{title} {text}" if title else text
+        return f"{title} {_text(value)}" if title else _text(value)
 
     def rest(self, *root) -> str:
         """Each field under ``root`` that no line took, by its place in the record."""
@@ -2766,7 +2768,6 @@ def _estimate(e: dict, worlds: dict) -> str:
             entry.say("provenance", "engine", k, title=_name(k)) or _name(k)
             for k in prov["engine"]
         ),
-        made("note", title="provenance.note"),
     ]
     return _join([*parts, entry.rest()])
 
