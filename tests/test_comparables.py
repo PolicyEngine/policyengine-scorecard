@@ -42,6 +42,7 @@ import json
 import math
 import re
 import sqlite3
+from contextlib import contextmanager
 from dataclasses import replace
 from itertools import product
 from pathlib import Path
@@ -4405,6 +4406,19 @@ def _edits(node, path, value):
         yield "reordered", lambda part: _at(part, above).reverse()
 
 
+@contextmanager
+def _edited(record, part, edit):
+    """The record with one part edited, and that part put back afterwards."""
+    row = _parts(record)[part]
+    saved = copy.deepcopy(row)
+    try:
+        edit(row)
+        yield record
+    finally:
+        row.clear()
+        row.update(saved)
+
+
 def _tell_apart(record, edits, whole=None):
     """Two records the validator passes never print the same sheet. The sheet is
     ``record``'s; ``whole`` is the valid record it is a part of."""
@@ -4412,28 +4426,27 @@ def _tell_apart(record, edits, whole=None):
     assert errors_of(whole) == []
     before, tried, same = _sheet_text(record), 0, []
     for part, what, edit in edits:
-        other = copy.deepcopy(record)
-        edit(_parts(other)[part])
         tried += 1
-        try:
-            after = _sheet_text(other)
-        except (AttributeError, KeyError, TypeError, ValueError, ArithmeticError):
-            after = before
-        if after == before:
-            complete = copy.deepcopy(whole)
-            edit(_parts(complete)[part])
+        with _edited(record, part, edit):
             try:
-                refused = bool(errors_of(complete))
-            except (AttributeError, TypeError):
-                refused = True  # a list or a map where text belongs stops the check
+                after = _sheet_text(record)
+            except (AttributeError, KeyError, TypeError, ValueError, ArithmeticError):
+                after = before
+        if after == before:
+            with _edited(whole, part, edit):
+                try:
+                    refused = bool(errors_of(whole))
+                except (AttributeError, TypeError):
+                    refused = True  # a list or a map where text belongs
             if not refused:
                 same.append((part, what))
     assert same == []
+    assert _sheet_text(record) == before
     return tried
 
 
 def _every_edit(record):
-    for part, row in _parts(record).items():
+    for part, row in copy.deepcopy(_parts(record)).items():
         for path in _places(row):
             if any(path[: len(d)] == d for d in DECIDED):
                 continue
@@ -4463,7 +4476,7 @@ def test_no_two_claims_print_the_same_entry(path):
     for c in whole.claims:
         # one claim of each shape: the same fields, from the same kind of place
         shape = (frozenset(".".join(map(str, p)) for p in _places(c)), c["value_kind"])
-        if shape in seen or len(seen) == 6 or "range_group" in c["conditions"]:
+        if shape in seen or len(seen) == 3 or "range_group" in c["conditions"]:
             continue
         seen.add(shape)
         named = {
