@@ -855,20 +855,42 @@ export function formatFigure(
 ): string {
   const bound = result ? undefined : BOUNDS[row.conditions.estimate_kind ?? ""];
   if (!bound || row.external_value == null) return figureInUnit(row, result, scale);
-  return bound + exactFigure(row.external_value, row.unit_concept ?? row.value_kind, scale);
+  return bound + exactFigure(row.external_value, row.unit_concept, kindOf(row), scale);
+}
+
+/** What a figure is printed as: its own unit where that is a rate, else its kind. */
+function kindOf(row: PopulationRow, result?: ReleaseResult): string {
+  const unit = result?.unit_concept ?? row.unit_concept;
+  return unit === "percent" || unit === "share" ? unit : (result?.value_kind ?? row.value_kind);
 }
 
 /** Rounding would move a bound: "up to £7,100" is not "≤ £7k". */
-function exactFigure(v: number, unit: string, scale?: PathScale): string {
-  const plain = (x: number) => String(Number(x.toPrecision(12)));
+function exactFigure(
+  v: number,
+  unit: string | null | undefined,
+  kind: string,
+  scale?: PathScale,
+): string {
   const sign = v < 0 ? "−" : "";
   const a = Math.abs(v);
-  if (unit === "share") return `${sign}${plain(a * 100)}%`;
-  if (unit === "percent") return `${sign}${plain(a)}%`;
-  if (unit === "percentage_points") return `${sign}${plain(a)}pp`;
-  if (unit === "index") return sign + plain(a);
+  if (unit === "percentage_points") return `${sign}${shifted(a, 0)}pp`;
+  if (kind === "share") return `${sign}${shifted(a, 2)}%`;
+  if (kind === "percent") return `${sign}${shifted(a, 0)}%`;
+  if (kind === "index") return sign + shifted(a, 0);
   const [div, suffix] = scale ?? UNITS.find(([u]) => a >= u) ?? [1, ""];
-  return `${sign}${currencyOf(unit)}${plain(a / div)}${suffix}`;
+  return `${sign}${currencyOf(kind)}${shifted(a, -Math.round(Math.log10(div)))}${suffix}`;
+}
+
+/** a × 10^places in full. It moves the point in a's own digits, so nothing rounds. */
+function shifted(a: number, places: number): string {
+  const [digits, exponent = "0"] = String(a).split("e");
+  const [whole, fraction = ""] = digits.split(".");
+  const point = whole.length + Number(exponent) + places;
+  const all = "0".repeat(Math.max(0, 1 - point)) + whole + fraction;
+  const at = Math.max(1, point);
+  const units = all.slice(0, at).padEnd(at, "0").replace(/^0+(?=\d)/, "");
+  const rest = all.slice(at).replace(/0+$/, "");
+  return rest ? `${units}.${rest}` : units;
 }
 
 function figureInUnit(
@@ -878,8 +900,7 @@ function figureInUnit(
 ): string {
   const value = result ? result.value : row.external_value;
   const unit = result?.unit_concept ?? row.unit_concept;
-  const kind =
-    unit === "percent" || unit === "share" ? unit : (result?.value_kind ?? row.value_kind);
+  const kind = kindOf(row, result);
   if (value == null) return "—";
   if (unit === "percentage_points") return `${value.toFixed(1)}pp`;
   return scale ? fmtYear(value, kind, scale) : fmtV(value, kind);

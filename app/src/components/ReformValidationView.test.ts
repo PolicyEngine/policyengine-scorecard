@@ -361,21 +361,27 @@ describe("figures and releases", () => {
     expect(formatFigure(claim, { ...claim.latest, value: 3e9 })).toBe("£3.00B");
   });
 
+  // Each unit with the value_kind the feed gives it.
   test.each([
-    [7100, "gbp_per_household", "≤ £7.1k"],
-    [0.45, "gbp", "≤ £0.45"],
-    [2500, "households", "≤ 2.5k"],
-    [-1.234e9, "gbp", "≤ −£1.234B"],
-    [0.0667, "share", "≤ 6.67%"],
-    [12.55, "percent", "≤ 12.55%"],
-    [-0.25, "percentage_points", "≤ −0.25pp"],
-    [0, "gbp", "≤ £0"],
-  ])("a bound of %s %s is never rounded", (external_value, unit_concept, shown) => {
+    [7100, "gbp_per_household", "gbp", "≤ £7.1k"],
+    [0.45, "gbp", "gbp", "≤ £0.45"],
+    [1_000_000_000_001, "gbp", "gbp", "≤ £1000.000000001B"],
+    [123_456_789.123, "usd", "usd", "≤ $123.456789123M"],
+    [2500, "households", "count", "≤ 2.5k"],
+    [12, "children_under_18", "count", "≤ 12"],
+    [0.5, "index_0_1", "index", "≤ 0.5"],
+    [-1.234e9, "gbp", "gbp", "≤ −£1.234B"],
+    [0.0667, "share", "share", "≤ 6.67%"],
+    [0.00000012, "share", "share", "≤ 0.000012%"],
+    [12.55, "percent", "percent", "≤ 12.55%"],
+    [-0.25, "percentage_points", "percent", "≤ −0.25pp"],
+    [0, "gbp", "gbp", "≤ £0"],
+  ])("a bound of %s %s is never rounded", (external_value, unit_concept, value_kind, shown) => {
     const claim = row({
       claim_id: "bound",
       external_value,
       unit_concept,
-      value_kind: unit_concept.startsWith("gbp") ? "gbp" : unit_concept,
+      value_kind,
       conditions: { estimate_kind: "upper_bound" },
     });
     expect(formatFigure(claim)).toBe(shown);

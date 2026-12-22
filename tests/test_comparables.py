@@ -1774,7 +1774,7 @@ def test_a_reason_for_comparing_across_worlds_always_cites_its_basis():
 def test_an_odd_note_on_an_estimate_still_prints():
     r = synthetic(100, 100)
     r.analysis["pe_estimates"][0]["provenance"]["note"] = ["one", "two"]
-    assert "'one', 'two'" in _preamble(r, "estimate")[0]
+    assert '["one", "two"]' in _preamble(r, "estimate")[0]
 
 
 def test_a_nearest_estimate_must_be_near():
@@ -1809,6 +1809,43 @@ def test_a_result_dates_itself_when_only_the_basis_differs(tmp_path):
     _, results, _ = ingest_analysis_comparables.stage(tmp_path)
     dated = [json.loads(x.pe_construction).get("period") for x in results]
     assert dated == ["2028 fiscal_year"] * 2
+
+
+@pytest.mark.parametrize("period, basis", [(2026, "annual"), (2028, "fiscal_year")])
+def test_a_result_says_which_years_it_averages(tmp_path, period, basis):
+    r = synthetic(-100, -5)
+    _uncompared(r)
+    c, e = claim0(r), r.analysis["pe_estimates"][0]
+    e.update(period=period, time_basis=basis)
+    e["conditions"].pop("fy")
+    window = f"{period - 2}-{period}"
+    e["conditions"].update(window=window, window_kind="annual_average")
+    c["conditions"]["basis"] = "unstated"
+    old = {**copy.deepcopy(e), "superseded_on": "2026-10-20"}
+    old["provenance"]["computed_at"] = "2026-10-01T00:00:00+00:00"
+    r.analysis["superseded_estimates"] = [old]
+    assert errors_of(r) == []
+    _write_record(r, tmp_path)
+    _, results, _ = ingest_analysis_comparables.stage(tmp_path)
+    dated = [json.loads(x.pe_construction).get("period") for x in results]
+    assert dated == [f"{window} {basis} annual_average"] * 2
+
+
+def test_a_window_total_that_differs_only_in_its_dates_must_say_so():
+    r = synthetic(-100, -5)
+    _uncompared(r)
+    c = claim0(r)
+    c.update(value_kind="cumulative", period=2026, time_basis="annual")
+    c["conditions"].pop("fy")
+    c["conditions"].update(window="2024-2026", window_kind="total")
+    assert errors_of(r) == []
+    # leaving the near estimate unnamed is refused, and so is comparing the two
+    silent = copy.deepcopy(r)
+    claim0(silent).pop("nearest_estimate")
+    assert any("are near this claim" in e for e in errors_of(silent))
+    c.update(compare_to={"pe_estimate": c.pop("nearest_estimate")})
+    c.pop("pe_missing")
+    assert any("a different quantity is not compared" in e for e in errors_of(r))
 
 
 def test_only_a_claims_kind_makes_it_a_bound_in_the_feed(tmp_path):
@@ -4190,7 +4227,7 @@ def test_the_sheet_shows_every_label_and_every_default():
         "program test_programme",
         "prices cash (not stated)",
         "world test_reform",
-        "baseline current_law",
+        "baseline current_law (not stated)",
         "attribution own",
         "income_group quintile_1",
     ):
@@ -4261,63 +4298,211 @@ def test_the_sheet_leaves_out_nothing_the_author_wrote(path):
             assert text in line, (start, key)
 
 
-def _paths(node, path=()):
-    """Each place in part of a record where an author could add a field."""
+def _places(node, path=()):
+    """Every place in part of a record: each field, list item and map."""
+    yield path
     if isinstance(node, dict):
-        yield path
         for k, v in node.items():
-            yield from _paths(v, (*path, k))
+            yield from _places(v, (*path, k))
     elif isinstance(node, list):
         for i, v in enumerate(node):
-            yield from _paths(v, (*path, i))
+            yield from _places(v, (*path, i))
 
 
-@pytest.mark.parametrize("compared", [True, False])
-# 2028 is printed on every record already, as its period
-@pytest.mark.parametrize("value", ["mislaid", 2028, True])
-def test_a_field_the_sheet_does_not_know_is_printed(compared, value):
+def _at(node, path):
+    for step in path:
+        node = node[step]
+    return node
+
+
+def _full_record(compared):
+    """One claim that uses each part of a record: a reading, two citations wherever
+    a list of them may go, a provenance note, a second policy world."""
     r = synthetic(-100, -300, annotate=True)
-    if not compared:
-        r.annotations.clear()
-        _uncompared(r)
-    else:
-        claim0(r)["compare_to"]["across_worlds"] = {
+    c, e = claim0(r), r.analysis["pe_estimates"][0]
+    r.analysis["worlds"]["same"] = {**r.analysis["worlds"]["test_reform"]}
+    c["world"] = "same"
+    if compared:
+        c["compare_to"]["across_worlds"] = {
             "reason": "The two reforms are the same.",
             "basis": copy.deepcopy(r.annotations[0]["basis"]),
         }
-    claim0(r)["reading"] = {"value": "£100", "reason": WHY}
-    places = 0
-    for part in ("claim", "world", "annotation", "estimate"):
-
-        def row(record):
-            return {
-                "claim": claim0(record),
-                "world": record.analysis["worlds"]["test_reform"],
-                "annotation": record.annotations[0],
-                "estimate": record.analysis["pe_estimates"][0],
-            }[part]
-
-        for path in _paths(row(r)):
-            if "engine" in path:
-                continue  # a map of packages, printed whole
-            other = copy.deepcopy(r)
-            node = row(other)
-            for step in path:
-                node = node[step]
-            node["zz_new"] = value
-            sheet = cmp.review_sheet(other, POLICY)
-            text = "\n".join(
-                [*map(_entry_text, sheet), *cmp.sheet_preamble(other, sheet)]
-            )
-            assert f"zz_new {value}" in text, (part, path)
-            places += 1
-    assert places == (13 if compared else 10)
+    else:
+        r.annotations.clear()
+        _uncompared(r)
+        c["conditions"]["basis"] = "unstated"
+    cited = [n["basis"] for n in r.annotations]
+    cited += [c["compare_to"]["across_worlds"]["basis"]] if compared else []
+    for basis in cited:
+        basis.append({"kind": "issue", "ref": basis[0]["ref"] + "2"})
+    c["reading"] = {"value": "-300", "reason": WHY}
+    c["conditions"].update(subgroup="working_age", geography="UK")
+    e["conditions"].update(subgroup="working_age", geography="UK")
+    e["provenance"]["note"] = "the second run"
+    return r
 
 
-def test_a_declared_field_that_a_line_drops_is_printed_anyway():
+def _parts(r):
+    """The parts of a record that the sheet is answerable for, by name."""
+    return {
+        "claim": claim0(r),
+        **{f"world {k}": w for k, w in r.analysis["worlds"].items()},
+        **{f"annotation {n['id']}": n for n in r.annotations},
+        **{f"estimate {e['key']}": e for e in r.analysis["pe_estimates"]},
+    }
+
+
+def _sheet_text(r):
+    sheet = cmp.review_sheet(r, POLICY)
+    return "\n".join([*map(_entry_text, sheet), *cmp.sheet_preamble(r, sheet)])
+
+
+# The validator decides these: `status` is "ok", the hash is the manifest's, and an
+# annotation's claims are printed as each claim's `why`.
+DECIDED = {("status",), ("publication", "primary_sha256"), ("claims",)}
+
+
+def _edits(node, path, value):
+    """Ways an author could write one field differently."""
+    if not path:
+        return
+    *above, last = path
+    holder = _at(node, above)
+
+    def put(key, new):
+        def edit(part):
+            _at(part, above)[key] = new
+
+        return edit
+
+    if isinstance(value, str):
+        yield "changed", put(last, value + " x")
+    elif isinstance(value, (int, float)) and not isinstance(value, bool):
+        yield "changed", put(last, -value)
+    if isinstance(holder, dict) and isinstance(value, str):
+        for other in ("population", "zz_new"):
+
+            def move(part, other=other):
+                part = _at(part, above)
+                part[other] = part.pop(last)
+
+            yield f"moved to {other}", move
+    if isinstance(holder, list) and len(holder) > 1:
+        yield "reordered", lambda part: _at(part, above).reverse()
+
+
+def _tell_apart(record, edits):
+    """Two records the validator might both pass never print the same sheet."""
+    before, tried, same = _sheet_text(record), 0, []
+    for part, what, edit in edits:
+        other = copy.deepcopy(record)
+        edit(_parts(other)[part])
+        tried += 1
+        try:
+            after = _sheet_text(other)
+        except (KeyError, TypeError, ValueError, ArithmeticError):
+            assert errors_of(other), (part, what)
+            continue
+        if after == before:
+            same.append((part, what))
+    assert same == []
+    return tried
+
+
+def _every_edit(record):
+    for part, row in _parts(record).items():
+        for path in _places(row):
+            if any(path[: len(d)] == d for d in DECIDED):
+                continue
+            value = _at(row, path)
+            for what, edit in _edits(row, path, value):
+                yield part, (path, what), edit
+            if isinstance(value, dict):
+                # "revenue" and 2028 are on every sheet already
+                for new in ("revenue", 2028, "2028", True, None, "", [], {}, [""]):
+
+                    def add(row, path=path, new=new):
+                        _at(row, path)["zz_new"] = new
+
+                    yield part, (path, "added", repr(new)), add
+
+
+@pytest.mark.parametrize("compared", [True, False])
+def test_no_two_records_print_the_same_sheet(compared):
+    r = _full_record(compared)
+    assert _tell_apart(r, _every_edit(r)) > 300
+
+
+@pytest.mark.parametrize("path", cmp.analysis_dirs(), ids=lambda p: p.name)
+def test_no_two_claims_print_the_same_entry(path):
+    whole = cmp.load_analysis(path)
+    seen = set()
+    for c in whole.claims:
+        # one claim of each shape: the same fields, from the same kind of place
+        shape = (frozenset(".".join(map(str, p)) for p in _places(c)), c["value_kind"])
+        if shape in seen or len(seen) == 6 or "range_group" in c["conditions"]:
+            continue
+        seen.add(shape)
+        named = {
+            (c.get("compare_to") or {}).get("pe_estimate"),
+            c.get("nearest_estimate"),
+        }
+        r = copy.deepcopy(whole)
+        r.claims = [copy.deepcopy(c)]
+        r.annotations = [n for n in r.annotations if c["key"] in n["claims"]]
+        r.analysis["pe_estimates"] = [
+            e for e in r.analysis["pe_estimates"] if e["key"] in named
+        ]
+        used = {c["world"], *(e["world"] for e in r.analysis["pe_estimates"])}
+        r.analysis["worlds"] = {
+            k: w for k, w in r.analysis["worlds"].items() if k in used
+        }
+        assert _tell_apart(r, _every_edit(r)) > 100
+    assert seen
+
+
+def test_a_field_whose_text_is_already_on_the_sheet_is_still_printed():
     r = synthetic(100, 100)
-    claim0(r)["proposed_metric"] = "a_second_name"
-    assert "proposed_metric a_second_name" in cmp.review_sheet(r, POLICY)[0]["other"]
+    claim0(r)["proposed_metric"] = "revenue"
+    assert "proposed_metric revenue" in cmp.review_sheet(r, POLICY)[0]["other"]
+    r = _full_record(True)
+    n = r.annotations[0]
+    n["basis"][1]["locator"] = "second column"
+    (line,) = _preamble(r, "annotation")
+    assert f"{n['basis'][1]['ref']} [locator second column]" in line
+    # an estimate stays one whatever fields it carries
+    e = r.analysis["pe_estimates"][0]
+    r.analysis["worlds"]["test_reform"]["baseline"] = "current_policy"
+    e["value_kind"] = "point"
+    (line,) = _preamble(r, "estimate")
+    assert "baseline current_policy" in line and line.endswith("value_kind point")
+
+
+@pytest.mark.parametrize("blank", [None, "", " ", [], {}, [None], {"a": ""}])
+def test_a_blank_field_never_sets_two_figures_apart(blank):
+    r = synthetic(-800, -434)
+    _uncompared(r)
+    worlds = r.analysis["worlds"]
+    worlds["same_reform"] = {**worlds["test_reform"], "exclusions": blank}
+    worlds["same_reform"]["description"] += " "
+    claim0(r)["world"] = "same_reform"
+    if isinstance(blank, str):
+        claim0(r)["conditions"]["subgroup"] = blank
+    assert any("same quantity" in e for e in errors_of(r))
+    worlds["same_reform"]["exclusions"] = ["pensioners"]
+    assert not any("same quantity" in e for e in errors_of(r))
+
+
+def test_only_two_policy_worlds_are_marked_as_different():
+    r = _full_record(True)
+    for description, mark in (
+        (None, "One policy world. The two"),
+        ("Another reform", "Different policy worlds. The two"),
+    ):
+        if description:
+            r.analysis["worlds"]["same"]["description"] = description
+        marks = cmp.review_sheet(r, POLICY)[0]["marks"]
+        assert any(m.startswith(mark) for m in marks)
 
 
 def _uncompared(r):
@@ -4439,7 +4624,7 @@ def test_only_a_near_estimate_marks_an_uncompared_claim():
     assert not marked()
 
 
-def test_a_window_total_may_sit_beside_an_estimate_of_one_year():
+def test_a_window_total_may_sit_beside_another():
     r = _cumulative_record()
     assert claim0(r).get("compare_to") is None
     assert errors_of(r) == []
