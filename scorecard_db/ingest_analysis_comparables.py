@@ -121,6 +121,14 @@ def _engine_version(estimate: dict) -> str:
     return " ".join(f"{name}=={version}" for name, version in sorted(engine.items()))
 
 
+def _dated(row: dict) -> str:
+    """The year or years a figure covers, and whether it is their total or average."""
+    window = cmp._condition(row, "window")
+    years = "{:04d}-{:04d}".format(*window) if window else row["period"]
+    kind = cmp._condition(row, "window_kind")
+    return " ".join(str(p) for p in (years, row["time_basis"], kind) if p)
+
+
 def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult], dict]:
     producers, policy = cmp.load_producers(), cmp.load_policy()
     scores: list[ExternalScore] = []
@@ -268,9 +276,9 @@ def stage(root: Path = cmp.SOURCES) -> tuple[list[ExternalScore], list[PEResult]
                 details = {}
                 if version["unit_concept"] != c["unit_concept"]:
                     details["unit_concept"] = version["unit_concept"]
-                dated = [(r["period"], r["time_basis"]) for r in (version, c)]
+                dated = [_dated(r) for r in (version, c)]
                 if dated[0] != dated[1]:
-                    details["period"] = " ".join(map(str, dated[0]))
+                    details["period"] = dated[0]
                 if place := version["conditions"].get("geography"):
                     details["geography"] = place
                 computed_at = cmp.computed_at_utc(prov["computed_at"])

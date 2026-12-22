@@ -179,6 +179,8 @@ PRICE_BASES = ("cash", "real", "unstated")
 
 def _condition(row: dict, f: str):
     value = (row.get("conditions") or {}).get(f)
+    if isinstance(value, str) and not value.strip():
+        value = None
     if f == "prices" and value is None:
         return "cash"
     if f == "statistic" and value is None:
@@ -1444,12 +1446,26 @@ def _printed_number(row: dict):
         return row.get("value_raw")  # check_value reports it
 
 
+def _stated(node):
+    """What part of a record says: no blank or empty field, and single spaces."""
+    if isinstance(node, dict):
+        kept = {k: _stated(v) for k, v in node.items()}
+        return {k: v for k, v in kept.items() if v is not None} or None
+    if isinstance(node, list):
+        return [v for v in map(_stated, node) if v is not None] or None
+    if isinstance(node, str):
+        return " ".join(node.split()) or None
+    return node
+
+
 def _world_definition(row: dict, worlds: dict) -> dict | None:
     # The same policy can describe different scopes (e.g. GB vs UK).
     # Compare the definition, with the scoring baseline handled separately.
     world = worlds.get(row.get("world"))
     if isinstance(world, dict):
-        return {k: v for k, v in world.items() if k not in ("baseline", "label")}
+        return _stated(
+            {k: v for k, v in world.items() if k not in ("baseline", "label")}
+        )
     return None
 
 
@@ -2520,9 +2536,102 @@ def _chosen_estimate_errors(record: AnalysisRecord, policy: dict) -> list[str]:
     return errors
 
 
-def _display(row: dict) -> str:
+def _text(value) -> str:
+    """A value as the sheet prints it. JSON where plain text would hide what it is: a
+    blank, a number stored as text, or anything that is not text."""
+    if isinstance(value, str) and value.strip() == value != "":
+        try:
+            json.loads(value)
+        except ValueError:
+            return value
+    return json.dumps(value, ensure_ascii=False)
+
+
+# Optional fields the validator reads the same way blank or absent.
+_MAY_BE_BLANK = frozenset(
+    "metric unit_concept proposed_metric proposed_unit baseline_policy compare_to"
+    " nearest_estimate pe_missing note reform_hint source_model".split()
+)
+
+
+class _Entry:
+    """Part of a record as the sheet prints it. A line takes each field by its place
+    with ``say``, and ``rest`` prints whatever no line took, so nothing an author
+    writes goes unseen, wherever else its text happens to appear."""
+
+    def __init__(self, row: dict, decided: tuple = ()):
+        """``decided`` fields are printed in another form, or are the validator's."""
+        self.row = row
+        self.taken = {(f,) if isinstance(f, str) else f for f in decided}
+
+    def get(self, *path):
+        node = self.row
+        for step in path:
+            if isinstance(node, dict):
+                node = node.get(step)
+            elif isinstance(node, list) and isinstance(step, int):
+                node = node[step]
+            else:
+                return None
+        return node
+
+    def say(self, *path, title: str = "") -> str | None:
+        """The field's text under its title, or None (and not taken) if it is blank."""
+        value = self.get(*path)
+        if value in (None, "", [], {}):
+            return None
+        self.taken.add(path)
+        text = value if isinstance(value, str) else _text(value)
+        return f"{title} {text}" if title else text
+
+    def rest(self, *root) -> str:
+        """Each field under ``root`` that no line took, by its place in the record."""
+        out = []
+
+        def walk(node, path):
+            if path in self.taken:
+                return
+            if isinstance(node, dict) and node:
+                for k, v in node.items():
+                    walk(v, (*path, k))
+            elif isinstance(node, list) and node:
+                for i, v in enumerate(node):
+                    walk(v, (*path, i))
+            elif node in (None, "") and path[-1] in _MAY_BE_BLANK and len(path) == 1:
+                return
+            else:
+                self.taken.add(path)
+                place = "".join(
+                    f"[{p}]" if isinstance(p, int) else f".{p}"
+                    for p in path[len(root) :]
+                )
+                out.append(f"{place.lstrip('.')} {_text(node)}")
+
+        node = self.get(*root)
+        if node is not None or not root:
+            walk(node, root)
+        return " · ".join(out)
+
+    def bases(self, *path) -> str:
+        """What kind of evidence each citation is, as the author classed it, where it
+        is, and anything else said of that citation."""
+        out = []
+        for i in range(len(self.get(*path) or [])):
+            cited = [self.say(*path, i, "kind"), self.say(*path, i, "ref")]
+            more = self.rest(*path, i)
+            out.append(" ".join(filter(None, cited)) + (f" [{more}]" if more else ""))
+        return ", ".join(out)
+
+
+def _join(parts) -> str:
+    return " · ".join(p for p in parts if p)
+
+
+def _display(entry: _Entry, *, claim: bool) -> str:
     """Show full units and the author's original wording on either side."""
-    unit = row.get("unit_concept") or row.get("proposed_unit")
+    row = entry.row
+    unit = entry.say("unit_concept") or entry.say("proposed_unit")
+    entry.taken.add(("value",))
     value = Decimal(str(row["value"]))
     if unit == "share":
         value *= 100
@@ -2533,26 +2642,21 @@ def _display(row: dict) -> str:
         amount = f"{number}%" + (" (share)" if unit == "share" else "")
     else:
         amount = f"{number} {unit}"
-    conditions = row["conditions"]
-    parts = [amount]
-    if "value_kind" in row:
-        period = conditions.get("window", row["period"])
-        parts.extend(
-            [
-                f"{period} {row['time_basis']}",
-                conditions.get("window_kind"),
-                row["value_kind"],
-            ]
-        )
-    parts.extend(
+    # The validator holds a window's period to its last year.
+    entry.taken.add(("period",))
+    window = entry.say("conditions", "window")
+    return _join(
         [
-            conditions.get("geography", "place unstated"),
-            conditions.get("population"),
-            conditions.get("subgroup"),
-            conditions.get("sign_convention"),
+            amount,
+            f"{window or row['period']} {entry.say('time_basis')}",
+            entry.say("conditions", "window_kind"),
+            entry.say("value_kind") if claim else None,
+            entry.say("conditions", "geography") or "place unstated",
+            entry.say("conditions", "population", title="population"),
+            entry.say("conditions", "subgroup", title="subgroup"),
+            entry.say("conditions", "sign_convention"),
         ]
     )
-    return " · ".join(p for p in parts if p)
 
 
 # What _display prints, so _labels need not.
@@ -2566,135 +2670,89 @@ _DISPLAYED = (
 )
 
 
-def _labels(row: dict, worlds: dict) -> str:
+def _labels(entry: _Entry, worlds: dict, *, claim: bool) -> str:
     """Every other label the author chose, and each default that stands in for one
     that is absent. A figure in real prices staged without `prices` reads as cash."""
+    row = entry.row
     conditions = row["conditions"]
-    parts = [row.get("metric") or f"{row.get('proposed_metric')} (proposed)"]
+    parts = [entry.say("metric") or f"{entry.say('proposed_metric')} (proposed)"]
     for f in IDENTITY_CONDITIONS:
         if f in _DISPLAYED:
             continue
-        if conditions.get(f) is not None:
-            parts.append(f"{f} {conditions[f]}")
-        elif _condition(row, f) is not None:
+        said = entry.say("conditions", f, title=f)
+        if said is None and _condition(row, f) is not None:
             # The validator compares on this value, whatever the unit.
-            parts.append(f"{f} {_condition(row, f)} (not stated)")
+            said = f"{f} {_condition(row, f)} (not stated)"
+        parts.append(said)
+    parts.append(entry.say("world", title="world"))
     baseline = (
-        row.get("baseline_policy")
-        if "value_kind" in row
+        entry.say("baseline_policy")
+        if claim
         else worlds.get(row["world"], {}).get("baseline")
     )
-    parts.append(f"world {row['world']}")
-    parts.append(f"baseline {baseline or 'current_law'}")
-    if "attribution" in row:
-        parts.append(f"attribution {row['attribution']}")
+    parts.append(f"baseline {baseline or 'current_law (not stated)'}")
+    if claim:
+        parts.append(entry.say("attribution", title="attribution"))
     parts.extend(
-        f"{f} {v}"
-        for f, v in conditions.items()
+        entry.say("conditions", f, title=f)
+        for f in conditions
         if f not in IDENTITY_CONDITIONS and f not in _DISPLAYED
     )
-    return " · ".join(parts)
+    return _join(parts)
 
 
-def _source(c: dict) -> str:
+def _source(entry: _Entry) -> str:
     """Where the figure comes from: the publication, the cell and the producer's model."""
-    pub = c["publication"]
-    parts = [
-        f"{pub['publisher']}, {pub['title']}, {pub['date']}",
-        pub["locator"],
-        c["source_table"],
-        f"column {c['source_column']}",
-        f"{pub['url']} ({pub['access']})",
-        f"source {c['source']}",
-        f"model {c['source_model']}" if c.get("source_model") else None,
-        f"benchmark_class {c['benchmark_class']}" if c.get("benchmark_class") else None,
-        f"parse_confidence {c['parse_confidence']}",
-        f"found {c['found_on']} by {c['found_by']}",
-    ]
-    return " · ".join(p for p in parts if p)
 
+    def pub(f):
+        return entry.say("publication", f)
 
-def _bases(basis) -> str:
-    """What kind of evidence each citation is, as the author classed it, and where."""
-    return ", ".join(f"{b['kind']} {b['ref']}" for b in basis)
-
-
-# The fields the review sheet's lines print. `_unprinted` adds whatever is not here,
-# and any of these that a line left out, so nothing an author writes goes unseen.
-_CLAIM_LINES = frozenset(
-    "key metric proposed_metric unit_concept proposed_unit period time_basis"
-    " value_kind conditions normalization world baseline_policy attribution"
-    " source source_table source_column source_model benchmark_class parse_confidence"
-    " found_on found_by publication.publisher publication.title publication.date"
-    " publication.locator publication.url publication.access note reform_hint"
-    " value_raw reading.value reading.reason range_reason shared_value_reason"
-    " pe_missing nearest_estimate compare_to.pe_estimate compare_to.reason"
-    " compare_to.across_worlds.reason compare_to.across_worlds.basis.kind"
-    " compare_to.across_worlds.basis.ref".split()
-)
-_ESTIMATE_LINES = frozenset(
-    "key label world metric unit_concept period time_basis value_raw normalization"
-    " sign_basis conditions provenance.repo provenance.path provenance.field"
-    " provenance.computed_at provenance.dataset provenance.engine"
-    " provenance.note".split()
-)
-_WORLD_LINES = frozenset({"description", "policy", "baseline"})
-_ANNOTATION_LINES = frozenset(
-    "id status cause tracking_issue basis.kind basis.ref".split()
-)
-# Printed in another form (a value in its unit, a quote with its figure marked, a sign
-# in words, a short commit), or checked by the validator and of no use to a reader.
-_CLAIM_ELSEWHERE = frozenset({"value", "quote", "status", "publication.primary_sha256"})
-_ESTIMATE_ELSEWHERE = frozenset(
-    {"value", "sign", "provenance.commit", "provenance.sha256"}
-)
-_ANNOTATION_ELSEWHERE = frozenset({"claims", "explains_gap"})
-
-
-def _unprinted(row: dict, text: str, lines: frozenset, elsewhere: frozenset) -> str:
-    """Each field of ``row`` that ``text`` does not print, by its path."""
-    out = []
-
-    def walk(node, path):
-        if path in elsewhere or node is None or node in ("", [], {}):
-            return
-        if isinstance(node, dict):
-            for k, v in node.items():
-                walk(v, f"{path}.{k}" if path else str(k))
-        elif isinstance(node, list):
-            for v in node:
-                walk(v, path)
-        else:
-            parts = path.split(".")
-            named = any(".".join(parts[:n]) in lines for n in range(1, len(parts) + 1))
-            if not named or str(node) not in text:
-                out.append(f"{path} {node}")
-
-    walk(row, "")
-    return " · ".join(out)
+    return _join(
+        [
+            f"{pub('publisher')}, {pub('title')}, {pub('date')}",
+            pub("locator"),
+            entry.say("source_table"),
+            entry.say("source_column", title="column"),
+            f"{pub('url')} ({pub('access')})",
+            entry.say("source", title="source"),
+            entry.say("source_model", title="model"),
+            entry.say("benchmark_class", title="benchmark_class"),
+            entry.say("parse_confidence", title="parse_confidence"),
+            f"found {entry.say('found_on')} by {entry.say('found_by')}",
+        ]
+    )
 
 
 def _estimate(e: dict, worlds: dict) -> str:
     """What the author says of an estimate, and the figure in its results file."""
-    made = e["provenance"]
-    turned = "reversed" if e.get("sign") == -1 else "kept"
+    entry = _Entry(e)
+    turned = None
+    if e.get("sign_basis"):
+        entry.taken.add(("sign",))
+        way = "reversed" if e.get("sign") == -1 else "kept"
+        turned = f"sign {way}: {entry.say('sign_basis')}"
+
+    def made(f, **title):
+        return entry.say("provenance", f, **title)
+
+    prov = e["provenance"]
     parts = [
-        e["key"],
-        e["label"],
-        _display(e),
-        f"{e['period']} {e['time_basis']}",
-        f"{e['value_raw']} at {made['field']}, {e['normalization']}",
-        f"sign {turned}: {e['sign_basis']}" if e.get("sign_basis") else None,
-        _labels(e, worlds),
-        f"dataset {made['dataset']}",
-        f"computed {made['computed_at']}",
-        f"{made['repo']}@{made['commit'][:8]} {made['path']}",
-        ", ".join(f"{k} {v}" for k, v in made["engine"].items()),
-        f"note {made['note']}" if made.get("note") else None,
+        entry.say("key"),
+        entry.say("label"),
+        _display(entry, claim=False),
+        f"{entry.say('value_raw')} at {made('field')}, {entry.say('normalization')}",
+        turned,
+        _labels(entry, worlds, claim=False),
+        made("dataset", title="dataset"),
+        made("computed_at", title="computed"),
+        f"{made('repo')}@{made('commit')} {made('path')}",
+        made("sha256", title="sha256"),
+        ", ".join(
+            entry.say("provenance", "engine", k, title=k) or k for k in prov["engine"]
+        ),
+        made("note", title="note"),
     ]
-    text = " · ".join(p for p in parts if p)
-    rest = _unprinted(e, text, _ESTIMATE_LINES, _ESTIMATE_ELSEWHERE)
-    return f"{text} · {rest}" if rest else text
+    return _join([*parts, entry.rest()])
 
 
 # Words in a quote that a label may contradict. They only mark the claim.
@@ -2805,6 +2863,11 @@ def _rivals(claim, row, estimates, values, threshold, worlds) -> str | None:
     return " · ".join(listed) or None
 
 
+# The quote is printed with its figure marked. The validator holds `status` to "ok" and
+# the primary's hash to the manifest.
+_DECIDED = ("quote", "status", ("publication", "primary_sha256"))
+
+
 def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
     """Every staged claim in file order, including claims without an estimate.
 
@@ -2821,8 +2884,11 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
             ranges[row["range_group"]].append(c["value"])
     sheet = []
     for row, c in zip(rows, record.claims):
+        said = _Entry(c, decided=_DECIDED)
         quote, raw, kind = c["quote"], c["value_raw"], c["value_kind"]
         seen = printed.context(quote, raw)
+        if f"«{raw}»" in seen:
+            said.say("value_raw")
         also = None
         marks = printed.cautions(
             quote, raw, positive=c["value"] > 0, ranged=kind in RANGE_KINDS
@@ -2836,21 +2902,25 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
             marks.append(f"Check {kind} without a printed qualifier.")
         marks.extend(_label_cues(c))
         if "reading" in c:
-            reading = c["reading"]
-            marks.append(f"{raw!r} read as {reading['value']!r}. {reading['reason']}")
+            read, why = said.say("reading", "value"), said.say("reading", "reason")
+            said.say("value_raw")
+            marks.append(f"{raw!r} read as {read!r}. {why}")
         if kind == "approx_chart_reading":
             marks.append(f"Check {raw!r} read off {c['publication']['locator']}.")
         if c.get("range_reason"):
-            marks.append(f"Range interpretation. {c['range_reason']}")
+            marks.append(f"Range interpretation. {said.say('range_reason')}")
         if c.get("shared_value_reason"):
-            marks.append(f"Reused figure. {c['shared_value_reason']}")
+            marks.append(f"Reused figure. {said.say('shared_value_reason')}")
         compare = c.get("compare_to")
         if compare:
             e = estimates[row["estimate"]]
+            said.say("compare_to", "pe_estimate")
             gap = row["group_gap"] if row["range_group"] else row["gap"]
             shown = "unbounded" if gap is None or math.isinf(gap) else f"{gap:+.1%}"
             label = "range gap" if row["range_group"] else "gap"
-            beside = f"{e['key']} · {_display(e)} · {label} {shown}"
+            beside = (
+                f"{e['key']} · {_display(_Entry(e), claim=False)} · {label} {shown}"
+            )
             named = [e["key"]]
             mine = signs.convention_text(c["conditions"])
             if (
@@ -2860,11 +2930,13 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
             ):
                 marks.append("The sign conventions differ.")
             if compare.get("reason"):
-                marks.append(f"Counterpart choice. {compare['reason']}")
+                marks.append(f"Counterpart choice. {said.say('compare_to', 'reason')}")
             if compare.get("across_worlds"):
-                across = compare["across_worlds"]
+                across = ("compare_to", "across_worlds")
+                differ = _world_definition(c, worlds) != _world_definition(e, worlds)
                 marks.append(
-                    f"Different policy worlds. {across['reason']} ({_bases(across['basis'])})"
+                    ("Different policy worlds. " if differ else "One policy world. ")
+                    + f"{said.say(*across, 'reason')} ({said.bases(*across, 'basis')})"
                 )
             if _place(c) != _place(e):
                 marks.append("The places differ.")
@@ -2873,6 +2945,7 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
         else:
             nearest = c.get("nearest_estimate")
             named = [nearest] if nearest else []
+            said.say("nearest_estimate")
             chunks = []
             if estimates:
                 apart = {k: _apart(c, e, worlds) for k, e in estimates.items()}
@@ -2886,12 +2959,14 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
                 for key in named:
                     e = estimates[key]
                     label = "Named" if key == nearest else "Closest"
-                    chunks.append(f"{label} {key} · {_display(e)} · {e['label']}")
+                    chunks.append(
+                        f"{label} {key} · {_display(_Entry(e), claim=False)} · {e['label']}"
+                    )
                     for name, (left, right) in apart[key].items():
                         chunks.append(
                             f"{name} {left or 'unstated'} vs {right or 'unstated'}"
                         )
-            chunks.append(c["pe_missing"])
+            chunks.append(said.say("pe_missing"))
             if (
                 signs.convention_text(c["conditions"])
                 and orientation(c, country)[0] == signs.UNKNOWN
@@ -2899,13 +2974,13 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
                 marks.append("Check the sign convention. A comparison would refuse it.")
             beside = " · ".join(chunks)
         entry = {
-            "key": c["key"],
-            "stored": f"{_display(c)} · {c['normalization']}",
-            "labels": _labels(c, worlds),
+            "key": said.say("key"),
+            "stored": f"{_display(said, claim=True)} · {said.say('normalization')}",
+            "labels": _labels(said, worlds, claim=True),
             "printed": seen,
-            "source": _source(c),
-            "note": c.get("note"),
-            "reform": c.get("reform_hint"),
+            "source": _source(said),
+            "note": said.say("note"),
+            "reform": said.say("reform_hint"),
             "beside": beside,
             "also": also,
             "why": f"{row['annotation']} ({row['status']})"
@@ -2914,10 +2989,7 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
             "marks": marks,
             "estimates": named,
         }
-        text = " · ".join(
-            [c["key"], *(str(entry.get(k) or "") for k in SHEET_LINES), *marks]
-        )
-        entry["other"] = _unprinted(c, text, _CLAIM_LINES, _CLAIM_ELSEWHERE)
+        entry["other"] = said.rest()
         sheet.append(entry)
     return sheet
 
@@ -2942,25 +3014,32 @@ def sheet_preamble(record: AnalysisRecord, sheet: list[dict]) -> list[str]:
     lines = []
     worlds = record.analysis["worlds"]
     for key, w in worlds.items():
-        text = (
-            f"world {key} · {w['description']} · policy {w['policy']}"
-            f" · baseline {w.get('baseline') or 'current_law'}"
-        )
-        lines.append((text, _unprinted(w, text, _WORLD_LINES, frozenset())))
+        said = _Entry(w)
+        parts = [
+            f"world {key}",
+            said.say("description"),
+            said.say("policy", title="policy"),
+            f"baseline {said.say('baseline') or 'current_law (not stated)'}",
+        ]
+        lines.append(_join([*parts, said.rest()]))
     for n in record.annotations:
-        explains = "explains the gap" if n.get("explains_gap") else "explains no gap"
-        issue = f" · {n['tracking_issue']}" if n.get("tracking_issue") else ""
-        text = (
-            f"annotation {n['id']} · {n['status']} · {explains} · {n['cause']}"
-            f" ({_bases(n.get('basis') or [])}){issue}"
-        )
-        rest = _unprinted(n, text, _ANNOTATION_LINES, _ANNOTATION_ELSEWHERE)
-        lines.append((text, rest))
+        said = _Entry(n, decided=("claims", "explains_gap"))  # `why` names it by claim
+        cause = f"{said.say('cause')} ({said.bases('basis')})"
+        parts = [
+            said.say("id", title="annotation"),
+            said.say("status"),
+            "explains the gap" if n.get("explains_gap") else "explains no gap",
+            cause,
+            said.say("tracking_issue"),
+        ]
+        lines.append(_join([*parts, said.rest()]))
     used = {key for entry in sheet for key in entry["estimates"]}
-    for e in record.analysis.get("pe_estimates") or []:
-        if e["key"] in used:
-            lines.append((f"estimate {_estimate(e, worlds)}", ""))
-    return [f"{text} · {rest}" if rest else text for text, rest in lines]
+    lines += [
+        f"estimate {_estimate(e, worlds)}"
+        for e in record.analysis.get("pe_estimates") or []
+        if e["key"] in used
+    ]
+    return lines
 
 
 def _print_sheet(name: str, preamble: list[str], sheet: list[dict]) -> None:

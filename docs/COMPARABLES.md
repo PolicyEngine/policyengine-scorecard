@@ -31,19 +31,23 @@ validator below fails it on seven rows.
   - `source`: the publication, table and column the figure comes from, the producer's model, and
     who found it and when;
   - `note` and `reform`: the claim's scope note and the producer's words for the policy;
-  - `beside`: the estimate it is compared with and the gap, or the estimates it is set beside,
-    what differs and `pe_missing`;
+  - `beside`: the estimate it is compared with and the gap; or, for an uncompared claim,
+    `pe_missing`, the estimate its author names (`Named`) and the one whose labels are closest,
+    which the sheet picks (`Closest`), with what differs;
   - `also`: when the claim is within the threshold of its own estimate, others that one label sets
     apart. It counts those that would be over the threshold, after converting shares and
-    percentages, and those with no gap to measure, such as one in another currency, and names up
-    to three of each. A mislabelled claim shows up here;
+    percentages, and those with no gap to measure, such as one in another currency. They are
+    grouped by the label that differs, and each group names up to three. A mislabelled claim
+    shows up here;
   - `why`: the annotation on the claim;
-  - `other`: any field that no line above prints, by its path.
+  - `other`: any field that no line above prints, by its place in the record.
 
   Printed once each at the top of the record, in full: the policy worlds, the annotations with
   what kind of evidence each citation is, and every estimate that a claim is compared with or set
-  beside. An estimate's line gives its label, the figure in its results file, any reversal of its
-  sign and the reason, its other labels, and the dataset, code and date behind it.
+  beside. Anything else the author says of one of them follows on its line, and anything else said
+  of a citation follows that citation in brackets. An estimate's line gives its label, the figure
+  in its results file, any reversal of its sign and the reason, its other labels, and the dataset,
+  code and date behind it.
 - **Marked:** entries that need a closer look come first, each with its reasons: a `reading`, a
   `range_reason`, a chart reading, `shared_value_reason`, `compare_to.reason`, a comparison across
   places or policy worlds, an uncompared claim one label from an estimate, a bound or period word
