@@ -79,6 +79,10 @@
     "case_progressive_hourly_subsidy": {
       "policy": "case_eecc_2026_progressive_hourly_subsidy",
       "description": "CASE and the EECC (October 2026), option 4: one subsidy for working families replacing Tax-Free Childcare and Universal Credit childcare support, paying up to an amount per hour that falls from 80% to 10% of average fees as net family income rises, for a limited number of hours a week, with no income limit (England)."
+    },
+    "fabian_affordable_childcare_scheme": {
+      "policy": "fabian_2023_affordable_childcare_scheme",
+      "description": "The Fabian Society's Commission on Poverty and Regional Inequality (July 2023), section 13.4, proposes an upfront discount for all parents of young children in England. It covers care beyond free hours up to 48 hours a week for 48 weeks. Low-income parents pay nothing and the discount falls as income rises. The commission proposes using Universal Credit childcare funds for this scheme and Tax-Free Childcare funds for extra free hours."
     }
   },
   "pe_estimates": [
