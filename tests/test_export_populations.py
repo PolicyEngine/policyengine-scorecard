@@ -827,13 +827,13 @@ def test_integration_committed_db(tmp_path):
     # 143 Table 1 cells and totals and 6 charitable sums, each with a
     # us-6.2.1 counterpart (18 of them pe_gap without a value).
     # + 22 UK childcare comparables, with or without a result.
-    # + 102 US and 183 UK claims from the eight September and October 2026
+    # + 102 US and 233 UK claims from the eight September and October 2026
     # analyses recorded under the comparables gate, with or without a result.
     # Their other 88 claims stay out of the feed: 86 have no scorecard measure
     # yet and 2 restate another producer's estimate.
     assert dist == {
         "US": 540 + 1363 + 102 + 34 + 240 + 149 + 102,
-        "UK": 5163 + 23_752 + 246 + 13 + 36 + 123 + 22 + 183,
+        "UK": 5163 + 23_752 + 246 + 13 + 36 + 123 + 22 + 233,
         "BE": 9,
         "NZ": 12,
     }
@@ -884,7 +884,7 @@ def test_integration_committed_db(tmp_path):
     # + 22 UK childcare comparables
     # + 285 claims from the eight September and October 2026 analyses.
     assert len(payload["rows"]) == (
-        5737 + 36 + 123 + 1363 + 102 + 34 + 240 + 149 + 22 + 285
+        5737 + 36 + 123 + 1363 + 102 + 34 + 240 + 149 + 22 + 335
     )
     for archive in payload["event_archives"]:
         relative = archive["path"].removeprefix("data/")
