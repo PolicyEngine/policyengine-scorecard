@@ -4594,7 +4594,7 @@ def test_sheet_window_and_percentage_points():
     assert all(
         word in stored
         for word in (
-            "-3.4 percentage points",
+            "-3.4 percentage_points",
             "2026-2035 annual",
             "total",
             "cumulative",
