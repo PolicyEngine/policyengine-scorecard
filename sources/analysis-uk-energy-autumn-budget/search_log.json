@@ -613,6 +613,537 @@
         "PolicyEngine/uk-energy-autumn-budget@4d916d54c15f12407d6d463d23acb47ac89b55be:138a17f941e49c538d7dd1ccc9cdf5e6e746ce11834b453a4657773e86d1df19",
         "PolicyEngine/uk-energy-autumn-budget@4d916d54c15f12407d6d463d23acb47ac89b55be:c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba"
       ]
+    },
+    {
+      "date": "2026-12-22",
+      "kind": "reharvest",
+      "by": "PolicyEngine automated search",
+      "producers": [
+        {
+          "producer": "obr",
+          "result": "found",
+          "queries": [
+            "site:obr.uk Autumn Budget 2026 energy bills October economic and fiscal outlook electricity VAT zero rate cost 2027-28",
+            "site:obr.uk energy bill support cost 2026 policy measures database warm home discount briefing working papers",
+            "site:obr.uk electricity VAT October forecast 2026 energy bills cost",
+            "site:obr.uk policy measures database October 2026 energy bills VAT electricity detailed tables briefing papers energy price guarantee cost",
+            "site:obr.uk October 2026 \"warm home discount\" energy support VAT policy costings"
+          ],
+          "checked": [
+            "https://obr.uk/forecasts-in-depth/policy/",
+            "https://obr.uk/data/",
+            "https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/",
+            "https://obr.uk/forecasts-in-depth/analytical-and-discussion-papers/",
+            "https://obr.uk/download/policy-measures-database/",
+            "https://assets.publishing.service.gov.uk/media/6ae4a7a9ec36e258a1998484/economic-and-fiscal-outlook-october-2026-web-accessible.pdf",
+            "https://obr.uk/docs/sodugn2q20l901oy19v1cz5e/efo-october-2026-detailed-forecast-tables-zipfile.zip"
+          ],
+          "claims": [
+            "obr_vat_cost_fy2027"
+          ],
+          "note": "Policy workbook 1.1, line 2, shows -£755m for 2026-27 and -£304m for 2027-28. The first amount is the six months already assumed in the dashboard. The second is the April to June extension. The measures database confirms the receipt and spending components. The corrected forecast, paragraph 3.19, gives £0.3 billion for the latter. These are presentations of one forecast, not additional estimates. No further option in the papers search."
+        },
+        {
+          "producer": "hm_treasury",
+          "result": "found",
+          "queries": [
+            "site:gov.uk \"HM Treasury\" Autumn Budget 2026 energy bills policy costings electricity VAT zero rate cost 2027-28 table 6.1",
+            "site:gov.uk \"HM Treasury\" energy bill support cost 2026 warm home discount expansion cost remaining levies off electricity bills cost impact on households Spending Review",
+            "site:gov.uk \"HM Treasury\" targeted energy discount cost or energy price cap freeze cost 2026 Budget £400"
+          ],
+          "checked": [
+            "https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html",
+            "https://www.gov.uk/government/publications/spending-review-2025-document",
+            "https://assets.publishing.service.gov.uk/media/6ae8e0176861d7adfda272b6/Energy_support_-_Publication.pdf",
+            "https://www.gov.uk/government/publications/analysis-of-the-impact-of-government-energy-support-on-household-incomes-in-england",
+            "https://assets.publishing.service.gov.uk/media/6ae1883fe4367e5c8b0467df/AB26_Policy_Costing.pdf",
+            "https://assets.publishing.service.gov.uk/media/6ae20b85460c1346f7be784e/E03668986_HMT_Budget_2026_ELAY__2_.pdf",
+            "https://assets.publishing.service.gov.uk/media/6ae1850f16428df53760627d/Impact_on_households.pdf",
+            "https://assets.publishing.service.gov.uk/media/6ae187a2779378370fd80a9a/Table_6.1_and_6.2_Budget_2026_Policy_Decisions.xlsx"
+          ],
+          "claims": [
+            "hmt_vat_cost_fy2027",
+            "hmt_vat_cap_apr2027",
+            "hmt_vat_extension_households"
+          ],
+          "note": "Policy Costings page 12 and Table 6.1 line 2 agree. The first £755m covers winter relief already assumed. The £305m covers April to June. Paragraphs 3.3 to 3.7 give reach and the April cap effect. The £2.6bn Household Energy Payment gives £100 to up to 20 million English households in council tax bands A to D. That is a different test from benefit receipt, income or universal eligibility. The distributional publications show combined effects. Paragraphs 6.26 to 6.31 cover debt, the Gas Shipper Obligation, a cost review and industrial relief. No household transfer of the remaining RO and FiT or Warm Home Discount top-up. No published Treasury costing found for the reported £600m option."
+        },
+        {
+          "producer": "uk_hmrc",
+          "result": "none_found",
+          "queries": [
+            "site:gov.uk \"tax information and impact note\" electricity VAT zero rate cost 2027-28 1 July 2027 domestic electricity",
+            "site:gov.uk HMRC \"domestic electricity\" zero rate VAT Exchequer impact Budget October 2026",
+            "site:gov.uk HMRC direct effects of illustrative tax changes VAT reliefs statistics domestic energy bills 2026",
+            "site:gov.uk \"extension\" \"zero rate\" \"domestic electricity\" \"Exchequer impact\" 2027 HMRC VAT extension July Budget 2026"
+          ],
+          "checked": [
+            "https://www.gov.uk/government/publications/temporary-zero-rate-of-vat-for-domestic-electricity-in-great-britain/temporary-zero-rate-of-vat-in-great-britain-for-domestic-electricity",
+            "https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/budget-2026-overview-of-tax-legislation-and-rates-ootlar",
+            "https://www.gov.uk/government/statistics/direct-effects-of-illustrative-tax-changes",
+            "https://www.gov.uk/government/statistics/tax-reliefs/tax-relief-statistics-january-2026",
+            "https://www.gov.uk/government/collections/budget-2026-tax-related-documents"
+          ],
+          "claims": [],
+          "note": "The tax impact note still concerns October to March and has empty Exchequer cells. No separate domestic extension estimate found in the Budget tax documents, illustrative changes or tax relief statistics."
+        },
+        {
+          "producer": "dwp",
+          "result": "none_found",
+          "queries": [
+            "site:gov.uk \"impact assessment\" DWP cost of living payment 2026 cost Autumn Budget 2026 energy bills equality analysis",
+            "site:gov.uk \"impact assessment\" DWP warm home discount expansion cost targeted energy discount cost 2026",
+            "site:gov.uk DWP benefit expenditure and caseload tables Autumn Budget 2026 cost of living payments"
+          ],
+          "checked": [
+            "https://www.gov.uk/guidance/cost-of-living-payment",
+            "https://www.gov.uk/government/publications/benefit-expenditure-and-caseload-tables-2026",
+            "https://assets.publishing.service.gov.uk/media/6b00617707e86cba56db9779/Benefit-Expenditure-and-Caseloads-Tables-Autumn-2026..xlsx"
+          ],
+          "claims": [],
+          "note": "The guidance says no further Cost of Living Payments are planned. The autumn benefit tables include spending on earlier payments. No new £300 option found there or in the impact assessment and equality search results."
+        },
+        {
+          "producer": "dfe",
+          "result": "none_found",
+          "queries": [
+            "site:gov.uk \"Department for Education\" energy bill support cost 2026 impact assessment childcare FOI parliamentary question",
+            "site:explore-education-statistics.service.gov.uk Autumn Budget 2026 energy bills household support funded early education take-up",
+            "site:questions-statements.parliament.uk \"Department for Education\" \"energy bills\" 2026 household support",
+            "site:gov.uk \"Department for Education\" \"energy bills\" FOI assessment household childcare support UK 2026"
+          ],
+          "checked": [
+            "https://explore-education-statistics.service.gov.uk/methodology/education-and-training-statistics-for-the-uk",
+            "https://www.gov.uk/guidance/consistent-financial-reporting-framework-2026-to-2027/expenditure",
+            "https://explore-education-statistics.service.gov.uk/methodology/funded-early-education-and-childcare",
+            "https://www.gov.uk/government/organisations/department-for-education/about/publication-scheme",
+            "https://questions-statements.parliament.uk/written-questions/detail/2022-10-26/72405/"
+          ],
+          "claims": [],
+          "note": "Search results for assessments, released information and parliamentary questions concern childcare, school spending and energy procurement. The education statistics describe funded places and take-up. No household support costing found. Two parliamentary links and an assessment page did not open."
+        },
+        {
+          "producer": "scottish_fiscal_commission",
+          "result": "not_applicable",
+          "queries": [
+            "site:fiscalcommission.scot Scotland Economic and Fiscal Forecasts Autumn Budget 2026 energy bills policy costings"
+          ],
+          "checked": [
+            "https://fiscalcommission.scot/wp-content/uploads/2026/12/Scotlands-Economic-and-Fiscal-Forecasts-December-2026.pdf"
+          ],
+          "claims": [],
+          "note": "The list limits this producer to Scottish analyses. The December forecast annex covers Scottish policy decisions. The dashboard is UK-wide."
+        },
+        {
+          "producer": "ifs",
+          "result": "found",
+          "queries": [
+            "site:ifs.org.uk Autumn Budget 2026 energy bills VAT zero rate cost 2027-28 cost of living measures",
+            "site:ifs.org.uk energy bill support cost 2026 warm home discount targeted energy discount working papers Green Budget",
+            "site:ifs.org.uk energy price guarantee cost energy price cap freeze cost 2026 households after:2026-10-20",
+            "site:ifs.org.uk working paper household relief packages energy price UK 2026 electricity VAT",
+            "site:ifs.org.uk \"£25\" \"VAT\" average household cap 2026 energy bill support saving 0% October VAT price cap PDF",
+            "Wayback availability API for the July 2026 electricity VAT response, timestamp 20261222 (timeout)"
+          ],
+          "checked": [
+            "https://ifs.org.uk/articles/temporary-vat-cut-household-electricity-bills-ifs-response",
+            "https://ifs.org.uk/publications/electricity-prices",
+            "https://ifs.org.uk/articles/autumn-budget-2026-initial-response",
+            "https://ifs.org.uk/collections/autumn-budget-2026",
+            "https://ifs.org.uk/publications/welfare-effects-price-shocks-and-household-relief-packages-evidence-energy-crisis-0",
+            "https://ifs.org.uk/sites/default/files/2025-11/WP202555-The-welfare-effects-of-price-shocks-and-household-relief-packages-evidence-from-an-energy-crisis.pdf",
+            "https://ifs.org.uk/system/files/2026-10/Cost-of-living-measures-TW_1.pdf"
+          ],
+          "claims": [
+            "ifs_vat_saving_oct_jun"
+          ],
+          "note": "Slide 4 of Cost of living measures separates electricity VAT for England. The £5bn and £140 are packages with fuel duty and a council tax payment. The working paper covers earlier relief. The July response gives around £25 for the original six months, already in the baseline. Its text opened in search but direct HTML downloads returned 403 and the archive lookup timed out."
+        },
+        {
+          "producer": "resolution_foundation",
+          "result": "found",
+          "queries": [
+            "site:resolutionfoundation.org Autumn Budget 2026 energy bills electricity VAT zero rate cost 2027-28 Spread thin",
+            "site:resolutionfoundation.org energy bill support cost 2026 warm home discount targeted energy discount cost after:2026-10-20",
+            "site:resolutionfoundation.org \"Trimming the VAT\" richest fifth poorest fifth energy bills",
+            "site:resolutionfoundation.org \"energy\" \"VAT\" January price cap December 2026 household savings April extension Budget support £12 £40"
+          ],
+          "checked": [
+            "https://www.resolutionfoundation.org/publications/spread-thin/",
+            "https://www.resolutionfoundation.org/press-releases/thinly-spread-support-will-leave-struggling-households-behind-as-energy-bills-surpass-2022-crisis-levels-in-january/",
+            "https://www.resolutionfoundation.org/comment/crowd-pleasing-cost-of-living-measures-risk-being-self-defeating/",
+            "https://www.resolutionfoundation.org/comment/what-does-the-abolition-of-the-gas-standing-charge-mean-for-households/",
+            "https://www.resolutionfoundation.org/publications/power-cut/",
+            "https://www.resolutionfoundation.org/press-releases/inflation-holds-steady-in-the-run-up-to-christmas/",
+            "https://www.resolutionfoundation.org/app/uploads/2026/10/Spread-thin.pdf",
+            "https://www.resolutionfoundation.org/app/uploads/2026/10/Spread-thin-1.pdf",
+            "https://www.resolutionfoundation.org/comment/trimming-the-vat/"
+          ],
+          "claims": [
+            "rf_vat_cut_share_richest_fifth",
+            "rf_vat_cut_share_poorest_fifth",
+            "rf_vat_extension_apr_jun",
+            "rf_vat_saving_oct_jun"
+          ],
+          "note": "Rechecked both income shares in Trimming the VAT. Spread thin separates the extra quarter from the whole nine months. Its £363 is a real change in typical annual spending before support against the previous year. The dashboard uses mean spending against April to June rates. The £7 in footnote 12 concerns gas. The November cap reaction and December inflation release yielded no further matching estimate."
+        },
+        {
+          "producer": "centax",
+          "result": "none_found",
+          "queries": [
+            "site:centax.org.uk Autumn Budget 2026 energy bills VAT electricity households",
+            "site:centax.org.uk energy bill support cost 2026 reports tax policy briefings warm home discount"
+          ],
+          "checked": [
+            "https://centax.org.uk/policy/",
+            "https://centax.org.uk/autumn-budget-2026-reaction/",
+            "https://centax.org.uk/research/"
+          ],
+          "claims": [],
+          "note": "The Budget response discusses difficulties targeting energy support. The research and policy lists give no estimate for these options."
+        },
+        {
+          "producer": "centre_for_british_progress",
+          "result": "none_found",
+          "queries": [
+            "\"Centre for British Progress\" remaining levies off electricity bills cost 2026 report technical appendix Renewables Obligation Feed-in Tariffs",
+            "\"Centre for British Progress\" Autumn Budget 2026 energy bills VAT after:2026-10-20"
+          ],
+          "checked": [
+            "https://britishprogress.org/reports/quid-pro-quo-cheaper-electricity-now-for-longer-te",
+            "https://britishprogress.org/briefings/cut-bills-boost-electrification-by-removing-carbon",
+            "https://britishprogress.org/briefings/a-budget-for-progress"
+          ],
+          "claims": [],
+          "note": "Quid pro quo is already recorded. The carbon price briefing removes a different charge and the Budget briefing gives no new estimate of the two household levies."
+        },
+        {
+          "producer": "ippr",
+          "result": "none_found",
+          "queries": [
+            "site:ippr.org Autumn Budget 2026 energy bills response cost price cap freeze cost after:2026-10-20",
+            "site:ippr.org energy bill support cost 2026 targeted energy discount cost warm home discount research briefings"
+          ],
+          "checked": [
+            "https://www.ippr.org/media-office/inflation-reaction-government-should-lower-inflation-by-subsidising-household-energy-bills-this-winter",
+            "https://www.ippr.org/media-office/claw-back-excess-profits-on-the-grid-to-subsidise-energy-bills-says-ippr",
+            "https://www.ippr.org/media-office/interest-rate-reaction-higher-rates-cant-reopen-the-strait-of-hormuz-government-must-go-further-on-energy-bills-says-ippr",
+            "https://www.ippr.org/articles/cost-of-living-autumn-budget"
+          ],
+          "claims": [],
+          "note": "The December proposal caps a typical bill at £2,000 for January to June and extends the fuel duty freeze. Its £166 is the annualised distance from the January cap. Neither that package nor network profit reform freezes April to June 2026 tariffs."
+        },
+        {
+          "producer": "fabian_society",
+          "result": "none_found",
+          "queries": [
+            "site:fabians.org.uk Autumn Budget 2026 energy bills policy report price cap",
+            "site:fabians.org.uk energy bill support cost 2026 targeted energy discount cost electricity VAT"
+          ],
+          "checked": [
+            "https://fabians.org.uk/budget-2026/",
+            "https://fabians.org.uk/rebuilding-the-contract/",
+            "https://fabians.org.uk/grid-system/"
+          ],
+          "claims": [],
+          "note": "The Budget response discusses households missed by the council tax payment and cites other organisations. No separate estimate of these options in the papers or search results."
+        },
+        {
+          "producer": "niesr",
+          "result": "none_found",
+          "queries": [
+            "site:niesr.ac.uk Autumn Budget 2026 energy bills household living standards impact electricity VAT",
+            "site:niesr.ac.uk household energy bills forecast 2027 cost of living payment 2026 cost",
+            "site:niesr.ac.uk living standards \"households\" \"Budget\" autumn 2026 UK household energy payment electricity VAT"
+          ],
+          "checked": [
+            "https://niesr.ac.uk/reports/economic-outlook-autumn-2026",
+            "https://niesr.ac.uk/blog/inflation-could-climb-above-5-early-2027",
+            "https://niesr.ac.uk/blog/breathing-space-not-strategy",
+            "https://niesr.ac.uk/blog/what-actually-happening-uk-living-standards"
+          ],
+          "claims": [],
+          "note": "The autumn Outlook, Budget reaction and living standards analysis discuss inflation and household pressures. A forecast cap change does not measure the mean annual cost at fixed April tariffs. One inflation page was unavailable."
+        },
+        {
+          "producer": "ukmod",
+          "result": "none_found",
+          "queries": [
+            "site:microsimulation.ac.uk Autumn Budget 2026 energy bills warm home discount country report",
+            "UKMOD CeMPA working paper energy bill support cost 2026 price cap freeze targeted energy discount Autumn Budget 2026 brief",
+            "site:iser.essex.ac.uk \"Budget\" VAT electricity energy bills 2026 UKMOD CeMPA working paper",
+            "site:microsimulation.ac.uk UKMOD country report UK 2026 energy bills"
+          ],
+          "checked": [
+            "https://www.microsimulation.ac.uk/publications/",
+            "https://www.iser.essex.ac.uk/research/news/2026/11/02/autumn-budget-2026-new-updates-to-ukmod-now-available-after-cuts-increases-and-changes-to-tax-and-benefits",
+            "https://www.iser.essex.ac.uk/wp-content/uploads/files/working-papers/cempa/cempa13-26.pdf",
+            "https://www.microsimulation.ac.uk/publications/publication-589013/",
+            "https://www.microsimulation.ac.uk/publications/publication-589289/"
+          ],
+          "claims": [],
+          "note": "CeMPA WP 13/26, tables 1 and 4, reports a static £820m cost for 2026/27. That period is already in the dashboard baseline. The 2027/28 VAT cell is explicitly n/a. The £2.2bn council tax payment has different eligibility. Checked the release, working papers and country report listing."
+        },
+        {
+          "producer": "lse_case",
+          "result": "none_found",
+          "queries": [
+            "site:sticerd.lse.ac.uk/case energy bill support cost 2026 price cap household poverty",
+            "LSE CASE paper Autumn Budget 2026 energy bills warm home discount expansion cost",
+            "site:sticerd.lse.ac.uk \"CASE\" working paper household energy cost of living crisis 2026 bills"
+          ],
+          "checked": [
+            "https://sticerd.lse.ac.uk/case/_new/publications/",
+            "https://sticerd.lse.ac.uk/case/",
+            "https://sticerd.lse.ac.uk/case/_new/publications/abstract/?index=11214",
+            "https://sticerd.lse.ac.uk/case/_new/research/deep-poverty/",
+            "https://sticerd.lse.ac.uk/case/_new/news/abstract/?index=1575",
+            "https://sticerd.lse.ac.uk/case/_new/publications/casereports/"
+          ],
+          "claims": [],
+          "note": "The report list and papers on deep poverty and benefit receipt contain no costing of these measures. Two older publication links did not work."
+        },
+        {
+          "producer": "jrf",
+          "result": "none_found",
+          "queries": [
+            "site:jrf.org.uk Autumn Budget 2026 energy bills analysis household energy payment VAT after:2026-10-20",
+            "site:jrf.org.uk energy price guarantee cost 2026 warm home discount expansion cost levies targeted energy discount cost",
+            "site:jrf.org.uk \"energy bills\" Autumn Budget 2026 VAT October November December 2026 cost of living briefing response households income estimates"
+          ],
+          "checked": [
+            "https://www.jrf.org.uk/cost-of-living/helping-households-with-energy-costs-this-winter",
+            "https://www.jrf.org.uk/cost-of-living/jrfs-cost-of-living-tracker-winter-2026",
+            "https://www.jrf.org.uk/cost-of-living/budget-relief-not-enough-to-prevent-falling-living-standards"
+          ],
+          "claims": [],
+          "note": "The post-Budget analysis and winter tracker cover income changes, hardship and an Affordable Energy Guarantee. Neither that guarantee nor the previous tiered package is a dashboard option. The Budget day news release and one earlier report were available only in search results."
+        },
+        {
+          "producer": "landman_economics",
+          "result": "none_found",
+          "queries": [
+            "\"Landman Economics\" energy bill support cost 2026 IPPR JRF NEF unions TUC price cap warm home discount",
+            "site:landmaneconomics.co.uk Autumn Budget 2026 energy bills electricity VAT levies",
+            "\"Landman Economics\" electricity energy bills 2026 site:ippr.org OR site:tuc.org.uk OR site:neweconomics.org OR site:jrf.org.uk OR site:resolutionfoundation.org modelling tariff 2026"
+          ],
+          "checked": [
+            "https://www.tuc.org.uk/sites/default/files/2026-05/Domestic_energy_support_policy_proposal.pdf"
+          ],
+          "claims": [],
+          "note": "The domain did not resolve and a staff profile could not be opened. Searches of commissioning organisations and unions rely on search results. The TUC social tariff paper does not credit Landman and costs a different scheme."
+        },
+        {
+          "producer": "tax_policy_associates",
+          "result": "none_found",
+          "queries": [
+            "site:taxpolicy.org.uk Autumn Budget 2026 energy bills electricity VAT zero rate cost 2027-28",
+            "site:taxpolicy.org.uk remaining levies off electricity bills cost energy bill support cost 2026"
+          ],
+          "checked": [
+            "https://taxpolicy.org.uk/2026/10/28/budget-2026-what-it-means/"
+          ],
+          "claims": [],
+          "note": "The Budget article reproduces the temporary VAT cut at -0.305 billion in 2027/28, the Treasury figure. No separate model found. The energy search page did not open."
+        },
+        {
+          "producer": "academic",
+          "result": "found",
+          "queries": [
+            "Google Scholar UK energy bill support cost 2026 targeted energy discount cost price cap freeze after:2021-12-21",
+            "SSRN UK household energy bills forecast 2027 energy price guarantee cost 2026 support",
+            "IZA discussion papers UK energy bills warm home discount expansion cost UK 2026",
+            "CEPR VoxEU UK Autumn Budget 2026 energy bills electricity VAT zero rate cost 2027-28",
+            "Institute for Social and Economic Research working papers energy bill support cost 2026 UK households",
+            "UK energy levies removal electricity bills 2026 academic 2027 Renewables Obligation general taxation research cost UKERC after:2026-10-20",
+            "site:papers.ssrn.com UK energy bills household support affordability estimates price cap after:2021-12-21",
+            "site:iza.org discussion paper energy price guarantee UK households after:2021-12-21",
+            "site:cepr.org UK energy price guarantee cost price cap after:2021-12-21",
+            "site:iser.essex.ac.uk energy bill support cost 2026 UKMOD",
+            "site:papers.ssrn.com household support UK electricity price caps energy bills estimates",
+            "site:docs.iza.org UK energy price cap bills UK government household energy subsidy impact distribution 2026",
+            "site:ucl.ac.uk \"Examining policy options\" bills VAT \"2026\" costs UK household",
+            "site:ssrn.com \"energy price guarantee\" households UK cap energy prices support UK 2026",
+            "Google Scholar, 2021 onwards: UK energy bill support cost 2026 (page unavailable)",
+            "\"Examining Policy Options to Reduce Electricity Bills\" 2026 \"March\" UCL launch March day Brown Lockwood site:ucl.ac.uk",
+            "\"Examining Policy Options\" electricity bills \"March 2026\" Brown publication date OR launch site:sussex.ac.uk",
+            "\"Examining Policy Options to Reduce Electricity Bills in Great Britain\" Brown Lockwood March 2026 site:ucl.ac.uk/bartlett/publications/",
+            "site:discovery.ucl.ac.uk/id/eprint/10223085/ \"Date\" 2026"
+          ],
+          "checked": [
+            "https://ukerc.ac.uk/news/ukerc-reacts-to-the-2026-autumn-budget/",
+            "https://www.iser.essex.ac.uk/research/publications/publication-589007",
+            "https://cepr.org/voxeu/columns/assisting-households-facing-rising-energy-costs",
+            "https://docs.iza.org/dp15959.pdf",
+            "https://docs.iza.org/dp17104.pdf",
+            "https://discovery.ucl.ac.uk/id/eprint/10223085/1/Examining%20Policy%20Options%20to%20Reduce%20Electricity%20Bills%20in%20Great%20Britain.pdf",
+            "https://www.ucl.ac.uk/bartlett/publications/2026/mar/examining-policy-options-reduce-electricity-bills-great-britain"
+          ],
+          "claims": [
+            "ucl_vat_saving",
+            "ucl_vat_share_homes"
+          ],
+          "note": "Brown and Lockwood give ongoing coverage for Great Britain in Table 1. In section 3.1 they calculate £48.23 using the October to December 2025 cap. Their annual VAT cost cites Nesta. Their levy package predates the current treatment of 75% of the RO. UKERC discusses the Budget and ISER and CEPR discuss other interventions. No other new estimate for these periods found. Scholar did not open directly. SSRN relied on search results. One CEPR page and the UCL repository landing page were unavailable. I read the UCL repository PDF. UKMOD is logged separately."
+        },
+        {
+          "producer": "open_search",
+          "result": "found",
+          "queries": [
+            "Autumn Budget 2026 energy bills cost estimate impact households poverty after:2026-10-21 -site:policyengine.org",
+            "UK household energy bills forecast 2027 average extra cost against April June 2026 rates energy price cap freeze cost after:2026-10-21",
+            "UK energy bill support cost 2026 £400 to every household £300 cost of living payment cost price cap freeze after:2026-10-21",
+            "site:gov.uk DESNZ warm home discount expansion cost 2026 £100 top-up qualifying households 8.3m impact assessment",
+            "site:gov.uk DESNZ energy bills budget 2026 electricity VAT £50 July 2027 cost households after:2026-10-21",
+            "site:ofgem.gov.uk January 2027 energy bills levy warm home discount price cap VAT",
+            "remaining levies off electricity bills cost 2026 Renewables Obligation Feed-in tariffs taxation £120 £3.2 billion after:2026-10-21 UK",
+            "Energy UK ECIU Green Alliance Cornwall Insight levies bills cost VAT budget households after:2026-10-21",
+            "UK autumn budget 2026 cost of moving levies to taxation electricity bills estimate household Warm Home Discount consultation",
+            "warm home discount top-up £100 cost £600 million 2026 Treasury increases energy support Guardian FT after:2026-10-21",
+            "UK targeted energy discount cost autumn budget 2026 Citizens Advice NEA NEF social tariff cost households after:2026-10-21",
+            "site:parliament.uk Autumn Budget 2026 energy bills price cap freeze cost targeted support VAT electricity committee Commons Library estimates",
+            "site:eciu.net OR site:green-alliance.org.uk OR site:energy-uk.org.uk October Budget energy bills levies VAT October 2026 bills support estimates cost",
+            "site:cornwall-insight.com OR site:uswitch.com OR site:moneysavingexpert.com UK energy bills price cap household electricity VAT Budget 2026 extension £50",
+            "TUC unions OR energy suppliers UK energy price guarantee cost cap freeze UK October 2026 £400 rebate £300 cost of living payment 2026 cost",
+            "UK \"energy price cap freeze\" cost £ billion April June 2026 freeze energy bills after:2026-10-20",
+            "UK \"energy bills\" \"£400\" every household cost billion October 2026 Budget after:2026-10-20 -site:policyengine.org",
+            "UK 2027 electricity VAT extension zero rate cost household savings analysis consultancy autumn Budget 2026 KPMG PwC UK energy bills 2027",
+            "site:gov.uk \"VAT\" \"domestic electricity\" \"1 July 2027\" tax impact exchequer cost extension savings DESNZ",
+            "site:gov.uk 2026 \"Warm Home Discount\" million households after:2026-10-21 eligibility changes DESNZ GB forecast winter 2026/27",
+            "site:parliament.uk cost £100 Warm Home Discount 2026 increase England 6 million Treasury written question",
+            "\"Philip Shaw\" \"Warm Home Discount\" \"£600m\" October 2026 Budget Investec",
+            "site:investec.com UK Budget Preview October 2026 Warm Home Discount cost £250 £600m",
+            "\"warm home discount\" \"£600\" £250 cost October 2026 top up support -site:policyengine.org",
+            "\"£100\" \"warm home discount\" cost £600 million Budget analysis October 2026 estimate -site:policyengine.org",
+            "site:uswitch.com VAT electricity £50 Budget extension price cap bills 2027",
+            "site:cornwall-insight.com \"VAT\" 2027 price cap extension budget October 2026",
+            "site:green-alliance.org.uk electricity bills policy costs levy removal costs 2026 VAT taxation",
+            "\"electricity\" \"levies\" \"Renewables Obligation\" \"Feed-in Tariffs\" costs remove household policy costs E3G 2026 estimates billions -site:policyengine.org",
+            "site:e3g.org \"Lowering GB electricity bills\" October 2026 £90 household date E3G",
+            "site:energy-uk.org.uk \"Sparking Change\" £2.5 billion October 2026 electricity bills",
+            "site:green-alliance.org.uk \"£41\" removal renewables obligation £2.5 billion bills 2026",
+            "site:green-alliance.org.uk \"How to bring down bills by\" December 2026 electrification",
+            "site:nesta.org.uk \"tax free electricity\" \"£1.4 billion\" levies 2026 budget domestic VAT cost",
+            "site:committees.parliament.uk \"Power struggle\" winter energy cost 2026 WHD report £",
+            "site:gov.uk HM Treasury analysis impact of government energy support on household incomes in England chart data november 2026",
+            "site:investec.com \"£600m\" \"warm homes discount\" Budget Phil Shaw 23 October PDF",
+            "site:business-news.org.uk Shaw budget do no harm Warm homes discount scheme £600m",
+            "site:cornwall-insight.com \"price cap\" January 2027 budget electricity VAT 2026",
+            "site:resolutionfoundation.org OR site:citizensadvice.org.uk OR site:nea.org.uk warm home discount top up \"£100\" cost estimate January 2027",
+            "site:energy-uk.org.uk \"£100\" \"Warm Home Discount\" cost households million increase 2026 levy additional support",
+            "site:nesta.org.uk \"Is removing VAT really\" £1.5 billion cost electricity annual UK",
+            "site:nesta.org.uk \"VAT\" electricity \"£1.5 billion\" 2026 October 2027 domestic energy invoices",
+            "site:gov.uk extension \"zero rate of VAT\" electricity July 2027  domestic electricity GB SI Northern Ireland HMRC impact note December 2026",
+            "site:parliament.uk \"Power struggle\" \"energy consumers\" \"Warm Home Discount\" estimate cost support December 2026 government",
+            "site:committees.parliament.uk \"support for energy consumers\" 2026 £600m warm homes",
+            "site:green-alliance.org.uk October 2026 \"renewables obligation\" £2.5 billion £41 household savings gas boiler industry electrification",
+            "\"remaining\" levies \"£41\" \"£2.5 billion\" RO FIT 2026 household taxation energy bills UK -site:policyengine.org",
+            "site:ofgem.gov.uk \"January\" \"2027\" changes energy price cap November 2026 discount",
+            "site:parliament.uk \"£600m\" \"Warm Home Discount\" increase £100 2026 Budget cost government levy",
+            "site:theguardian.com \"warm home discount\" October 2026 extra £100 cost energy bills Raft £3.2bn levies UK budget",
+            "site:ft.com \"Warm Home Discount\" October 2026 £600mn plan £120 levies UK cost",
+            "2026 uk energy price cap freeze 2027 costs government April 2026 prices costing \"billion\" GB targeted discount modelling company October Budget tax households -site:policyengine.org",
+            "site:energy-uk.org.uk OR site:nea.org.uk OR site:cpag.org.uk OR site:citizensadvice.org.uk \"VAT\" \"£\" electricity Budget December 2026 household support £100 top-up",
+            "site:gov.uk \"2026\" electricity VAT July 2027 domestic extension 1 April cost 2027 government Budget discount 29 million households Northern Ireland savings",
+            "site:nesta.org.uk \"Abolish the gas standing charge\" \"energy affordability options\" remaining renewables obligation £1.7 billion typical electricity VAT £41",
+            "site:nesta.org.uk 2026 £1.7 billion \"remaining\" RO FIT reducing electricity VAT £41 £42 cost household",
+            "site:nesta.org.uk levies electricity tax Autumn Budget 2026 household bills saving October 2026 VAT cost levies",
+            "site:energy-uk.org.uk \"£900 million\" warm home discount energy price cap November 2026 January",
+            "site:gov.uk \"Warm Home Discount\" \"£900 million\" rebates households 2026 budget top up Energy UK",
+            "site:committees.parliament.uk 22 December 2026 committee support winter consumers warm home discount energy prepayment households 150 additional cost £",
+            "2026 UK \"remaining renewables obligation\" feed-in tariff cost £ annual £1.7bn remaining household bill saving GB levies costs July 2026 -site:policyengine.org",
+            "\"£100\" \"£600m\" \"warm home discount\" cost of living government cost analysis top up budget -site:policyengine.org -site:github.com -site:ukfactcheck.com"
+          ],
+          "checked": [
+            "https://www.gov.uk/government/news/households-to-receive-150-warm-home-discount-confirmation-letter",
+            "https://www.gov.uk/government/publications/household-energy-payment-2027-guidance-for-billing-authorities/household-energy-payment-2027-guidance-for-billing-authorities",
+            "https://www.gov.uk/government/news/millions-reminded-to-get-150-off-energy-bills-this-winter",
+            "https://www.gov.uk/government/news/energy-bill-support-extended-for-millions-of-families",
+            "https://www.ukfactcheck.com/live/budget-2026-live-latest-updates-analysis-and-fact-checks/analyst-puts-reported-warm-home-discount-rise-to-ps250-at-ps60",
+            "https://www.gov.uk/government/news/what-the-autumn-budget-2026-means-for-your-energy-bills",
+            "https://assets.publishing.service.gov.uk/media/6ae8e0176861d7adfda272b6/Energy_support_-_Publication.pdf",
+            "https://mcsfoundation.org.uk/news/autumn-budget-2026-our-response/",
+            "https://www.e3g.org/wp-content/uploads/E3G-Report-Lowering-GB-Electricity-Bills.pdf",
+            "https://www.bcg.com/united-kingdom/centre-for-growth/insights/to-cut-electricity-bills-britain-needs-to-use-more-not-less",
+            "https://www.energy-uk.org.uk/wp-content/uploads/2026/10/Energy-UK-Sparking-Change-October-2026.pdf",
+            "https://www.energy-uk.org.uk/publications/economic-defence-tackling-energy-bills-in-winter-2026-27/",
+            "https://www.energy-uk.org.uk/news/energy-uk-responds-to-the-budget/",
+            "https://www.tuc.org.uk/news/tuc-calls-social-tariff-cut-energy-bills-two-thirds-households-new-price-cap-starts",
+            "https://eciu.net/media/press-releases/2026/families-in-least-efficient-homes-hardest-hit-by-energy-bill-increases-this-winter-as-government-cuts-support-for-cost-saving-home-energy-improvements?tag=145951",
+            "https://neweconomics.org/2026/10/budget-energy-bills-discount-could-have-included-all-low-income-households-for-just-700m-extra?body=%3A+&subject=",
+            "https://lordslibrary.parliament.uk/impact-of-policy-decisions-on-energy-bills/",
+            "https://commonslibrary.parliament.uk/research-briefings/CBP-10505/",
+            "https://www.ofgem.gov.uk/your-energy-supply/your-energy-bill/energy-price-cap-unit-rates-and-standing-charges?hsa_acc=509926203&hsa_ver=3",
+            "https://questions-statements.parliament.uk/written-questions/detail/2026-08-28/22656",
+            "https://www.energy-uk.org.uk/wp-content/uploads/2026/11/Energy-UK-presentation-price-cap-January-2027.pdf",
+            "https://kpmg.com/uk/en/budget.html",
+            "https://www.investec.com/en_gb/focus/economy/budget-preview-do-no-harm.html",
+            "https://www.investec.com/en_gb/focus/economy/autumn-budget-2026-reaction.html",
+            "https://green-alliance.org.uk/wp-content/uploads/2026/10/What-the-budget-means-for-climate-and-nature.pdf",
+            "https://www.nesta.org.uk/report/how-to-make-electricity-cheaper/",
+            "https://www.prosperity.com/media-publications/not-zero-how-green-taxes-put-british-energy-bills-in-the-red/",
+            "https://media.nesta.org.uk/documents/Tax_free_electricity_-_proposal_for_Budget_2025_6JFPbAu.pdf",
+            "https://www.energy-uk.org.uk/wp-content/uploads/2026/12/Energy-UK-The-economics-of-energy-security-December-2026.pdf",
+            "https://green-alliance.org.uk/wp-content/uploads/2026/12/Electrification-briefing.pdf",
+            "https://www.energy-uk.org.uk/news/energy-uk-warns-government-act-now-to-prevent-another-energy-bills-crisis/",
+            "https://www.gov.uk/government/publications/warm-home-discount-eligibility-statement-england-and-wales-2026-to-2027-scheme-year/warm-home-discount-eligibility-statement-england-and-wales-2026-to-2027",
+            "https://green-alliance.org.uk/briefing/how-to-bring-down-bills-by-accelerating-electrification/",
+            "https://www.e3g.org/publications/lowering-great-britains-electricity-bills-recommendations-for-government/",
+            "https://www.energy-uk.org.uk/publications/sparking-change-how-to-make-clean-heat-cheaper-and-accelerate-electrification/",
+            "https://www.energy-uk.org.uk/news/industry-sets-out-path-to-bring-down-electricity-prices-and-deliver-clean-heat-for-homes-and-businesses/",
+            "https://www.gov.uk/government/publications/analysis-of-the-impact-of-government-energy-support-on-household-incomes-in-england",
+            "https://www.gov.uk/government/publications/energy-independence-bill-factsheets/schemes-for-providing-support-for-energy-costs",
+            "https://www.gov.uk/government/publications/energy-independence-bill-factsheets/moving-the-renewables-obligation-to-the-exchequer",
+            "https://www.nesta.org.uk/report/tax-free-electricity/",
+            "https://www.cornwall-insight.com/predictions-and-insights-into-the-default-tariff-cap/",
+            "https://www.cornwall-insight.com/press-releases/energy-bills-set-for-steep-rise-in-january/",
+            "https://www.business-news.org.uk/healeys-first-budget-calls-for-restraint/",
+            "https://www.citizensadvice.org.uk/about-us/media-centre/press-releases/record-price-rises-could-swallow-government-energy-support-in-as-little-as-two-weeks-warns-citizens-advice/",
+            "https://www.citizensadvice.org.uk/about-us/media-centre/press-releases/chancellor-must-avoid-dangerous-winter-support-gap-for-working-parents-and-disabled-people-warns-citizens-advice/",
+            "https://www.energy-uk.org.uk/publications/improved-bill-support-the-case-for-a-social-discount/",
+            "https://www.nea.org.uk/news-insights/blog-budget/",
+            "https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2027",
+            "https://www.theguardian.com/politics/live/2026/dec/22/energy-support-poorer-households-andy-burnham-labour-kemi-badenoch-conservatives-uk-politics-latest-news",
+            "https://www.theguardian.com/money/2026/oct/29/john-healey-energy-support-package-budget-explainer",
+            "https://www.economy-ni.gov.uk/articles/household-electricity-discount-scheme-frequently-asked-questions",
+            "https://www.nesta.org.uk/blog/is-removing-vat-really-the-best-way-to-cut-energy-bills/",
+            "https://media.nesta.org.uk/documents/Options_Policy_brief_2.pdf",
+            "https://committees.parliament.uk/oralevidence/18332/html/",
+            "https://www.theguardian.com/money/2026/oct/06/chancellor-plans-major-intervention-to-help-poorer-uk-households-with-rising-energy-bills",
+            "https://moneytothemasses.com/news/autumn-budget-2026-latest-predictions/amp",
+            "https://www.nesta.org.uk/blog/seven-things-the-budget-changed-for-energy-bills-and-clean-heat/",
+            "https://www.nesta.org.uk/blog/what-does-the-ten-year-plan-mean-for-energy-and-heat/",
+            "https://www.nesta.org.uk/blog/with-energy-bills-to-surge-in-january-what-should-the-uk-government-do-next/",
+            "https://www.nesta.org.uk/blog/four-ways-to-get-a-handle-on-the-upcoming-energy-crisis/",
+            "https://www.nesta.org.uk/feature/energy-affordability/abolish-gas-standing-charge/",
+            "https://www.energy-uk.org.uk/publications/a-better-approach-to-energy-bill-support/",
+            "https://assets.publishing.service.gov.uk/media/6978a8b51c24881f40a4d675/continuing-the-warm-home-discount-scheme-impact-assessment.pdf"
+          ],
+          "claims": [
+            "desnz_whd_qualifying_households_fy2026",
+            "energy_uk_whd_150_winter",
+            "energy_uk_ro_fit_cost_fy2026",
+            "energy_uk_ro_fit_saving",
+            "nesta_ro_fit_cost",
+            "nesta_ro_fit_saving",
+            "green_alliance_ro_fit_cost",
+            "green_alliance_ro_fit_gas_boiler",
+            "green_alliance_ro_fit_heat_pump",
+            "nesta_vat_annual_cost",
+            "nesta_vat_saving",
+            "energy_uk_wider_levies_cost",
+            "energy_uk_wider_levies_saving",
+            "mcs_wider_levies_saving_bound",
+            "ebt_wider_levies_next_year",
+            "ebt_wider_levies_cost_low",
+            "ebt_wider_levies_cost_high"
+          ],
+          "note": "Confirmed DESNZ paragraph 40 and footnote 19. Its 22 October release rounds expected rebates to around 6 million. The Budget explainer repeats £45. Energy UK costs a £150 top-up, also proposed by Citizens Advice. Search results for the December committee report recommend £150 plus £100 emergency credit for prepayment customers. The report PDF and news page were unavailable. The Taskforce’s proposed expansion to 9 million with tiered support averaging £400 changes eligibility and benefit design. Its annual levy range includes businesses. Energy UK cites Nesta for £1.4bn avoided VAT spending, which the cited paper does not substantiate. Its £130 includes existing relief. Nesta’s November £43 updates July’s £42. Shaw’s article and the Investec preview report a £600m proposal. Neither identifies a public Treasury calculation. The Investec text opened in search but direct download failed. Nesta links to the Guardian, whose £1bn concerns a wider package. The Guardian’s possible £120 and £3.2bn are for all levies, with no primary costing found. Ofgem and supplier cap forecasts are price inputs. NEF costs making the £100 council tax payment universal. No new £400 universal payment, £300 means-tested payment or April-rate freeze found. Uswitch and MoneySavingExpert could not be opened."
+        }
+      ],
+      "results_pins": [
+        "PolicyEngine/uk-energy-autumn-budget@4d916d54c15f12407d6d463d23acb47ac89b55be:138a17f941e49c538d7dd1ccc9cdf5e6e746ce11834b453a4657773e86d1df19",
+        "PolicyEngine/uk-energy-autumn-budget@4d916d54c15f12407d6d463d23acb47ac89b55be:c047f33a2af9bfe3e6e872a2cbe76a45e173bb74b53d1ef332af4de896213cba"
+      ]
     }
   ]
 }

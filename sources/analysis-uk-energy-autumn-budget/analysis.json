@@ -82,6 +82,27 @@
     "elec_vat_cut_six_months": {
       "policy": "uk_domestic_electricity_vat_zero_oct_2026_mar_2027",
       "description": "The enacted temporary zero rate of VAT on domestic electricity in Great Britain from 1 October 2026 to 31 March 2027 (announced 21 July 2026)."
+    },
+    "budget_vat_oct_jun": {
+      "policy": "uk_energy_vat_zero_oct_2026_jun_2027",
+      "description": "The Budget zero rate on qualifying electricity from 1 October 2026 through 30 June 2027. The first six months were announced in July. Northern Ireland has separate support until the expected extension of VAT relief there in April.",
+      "baseline": "obr_pre_measures_autumn_budget_2026__policy_parameters"
+    },
+    "budget_vat_extension": {
+      "policy": "uk_energy_vat_zero_apr_jun_2027",
+      "description": "Keep the temporary domestic electricity VAT rate at zero from 1 April through 30 June 2027 instead of restoring 5% on 1 April."
+    },
+    "whd_top_up_150": {
+      "policy": "uk_energy_whd_top_up_150",
+      "description": "Energy UK proposes another £150 for households receiving the Warm Home Discount in winter 2026-27."
+    },
+    "green_alliance_levies": {
+      "policy": "uk_energy_ro_fit_households_and_firms",
+      "description": "Green Alliance proposes moving all remaining Renewables Obligation and Feed-in Tariff costs on homes, businesses and industry to government spending."
+    },
+    "vat_zero_ongoing": {
+      "policy": "uk_energy_vat_zero_ongoing",
+      "description": "Remove the 5% VAT charge on domestic electricity on an ongoing basis."
     }
   },
   "pe_estimates": [
