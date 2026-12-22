@@ -248,3 +248,33 @@ def ingest(db_path: Path):
         "results": len(results),
         "differences": len(diagnoses),
     }
+
+
+def difference_report():
+    """Render the review table from the same inputs and payments as the feed."""
+    scores, results, diagnoses, updated = stage()
+    causes = {cid: reason for cid, _, reason, _ in diagnoses}
+    lines = [
+        "# Monthly differences in USD",
+        "",
+        (
+            f"PolicyEngine US {results[0].engine_version}, run {updated}. "
+            "Each case links to its publication. SAVE uses the 2023 rule, since vacated."
+        ),
+        "",
+        "| Case | Plan | Published | PolicyEngine | Explanation |",
+        "|---|---|---:|---:|---|",
+    ]
+    for score, result in zip(scores, results, strict=True):
+        if result.claim_id in causes:
+            pub = score.publication
+            key = score.conditions["scenario"]
+            lines.append(
+                f"| [{key}]({pub['url']}) | {pub['inputs']['plan']} | "
+                f"{pub['printed']} | {result.computed_value:.2f} | {causes[result.claim_id]} |"
+            )
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    print(difference_report(), end="")

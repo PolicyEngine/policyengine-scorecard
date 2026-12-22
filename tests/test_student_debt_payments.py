@@ -186,3 +186,7 @@ def test_replay_every_payment_on_pinned_engine():
     ]
     cases = {r["id"]: r["inputs"] for r in run.adapter.read()}
     assert run.compute(cases) == artifact["cases"]
+
+
+def test_review_table_is_generated_from_the_run():
+    assert lane.difference_report() == (SRC / "docs/differences.md").read_text()
