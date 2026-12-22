@@ -835,11 +835,18 @@ YEARLY |= {"annually", "yearly", "p.a", "pa"}
 
 def qualifiers(quote, value_raw) -> list[str]:
     """Words that may make the figure something other than one year's point estimate:
-    a bound just before or after it, or a period anywhere in its sentence or cell."""
+    a bound just before or after it, or a period anywhere in its sentence or cell. The
+    staged text may take in the bound itself: "over £110"."""
     words = set()
     for left, raw, right in _cells(quote, value_raw):
         words.update(m[0].lower() for m in _PERIOD_WORDS.finditer(left + raw + right))
-        for m in (_BOUND_BEFORE.search(left), _BOUND_AFTER.match(right)):
+        head, tail = re.match(r"\D*", raw)[0], re.search(r"\D*$", raw)[0]
+        for m in (
+            _BOUND_BEFORE.search(left),
+            _BOUND_BEFORE.search(left + head),
+            _BOUND_AFTER.match(right),
+            _BOUND_AFTER.match(tail + right),
+        ):
             if m:
                 words.add(m[1].lower())
     return sorted(words)

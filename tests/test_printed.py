@@ -387,6 +387,25 @@ def test_qualifiers_beside_a_figure(quote, listed):
 
 
 @pytest.mark.parametrize(
+    "quote,raw,words",
+    [
+        ("would save the average household over £110 a year", "over £110", "over"),
+        (
+            "would cost the Treasury just over £3 billion",
+            "just over £3 billion",
+            "just over",
+        ),
+        ("would cost £3 billion or more", "£3 billion or more", "or more"),
+        ("would cost £3 billion or more", "£3 billion", "or more"),
+        ("would cost around £3 billion", "around £3 billion", None),
+    ],
+)
+def test_the_staged_text_may_take_in_the_bound(quote, raw, words):
+    found = [w for w in printed.qualifiers(quote, raw) if w not in printed.YEARLY]
+    assert found == ([words] if words else [])
+
+
+@pytest.mark.parametrize(
     "quote, raw, value, scale",
     [
         # signs
