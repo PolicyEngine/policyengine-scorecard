@@ -566,9 +566,11 @@ def _dated(q: str, a, b, *, first, scale, link) -> bool:
     marked = bool(_CURRENCY.search(link[2].rstrip()) or _SCALE.match(q, b.end()))
     if re.fullmatch(year, b.group()) and not marked:
         # "£1k to 2000" may be a range; "£1bn to 2030" is not.
-        thousands = scale and _after(q, a.end()) == "k"
+        thousands = scale and scale.lastgroup == "k"
         if link[1].strip() == "in" or (scale and not thousands):
             return True
+    if _ends_a_period(q, *b.span()):
+        return True
     if first or scale:
         return False
     return _ends_a_period(q, *a.span()) or bool(

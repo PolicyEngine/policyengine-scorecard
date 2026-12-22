@@ -423,6 +423,8 @@ def test_a_dash_that_may_join_a_range_gives_no_sign():
     [
         ("from 31% in 2024/25 to 29.5% by 2029/30", "29.5%"),
         ("fell in 2024 to 29.5%", "29.5%"),
+        ("£13 billion in 2030-31", "£13 billion in 2030-31"),
+        ("from 5%-−2000 or so", "5%"),
         ("from 1,100 in 2022 to 11,980", "11,980"),
         ("from £1.1bn in 2024/25 to £3.4bn", "£3.4bn"),
         ("costs £850 million in 2026-27", "£850 million"),
