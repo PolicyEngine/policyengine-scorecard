@@ -386,6 +386,125 @@ def test_qualifiers_beside_a_figure(quote, listed):
     assert bool(printed.qualifiers(quote, "£434m")) is listed
 
 
+@pytest.mark.parametrize(
+    "quote, raw, value, scale",
+    [
+        # signs
+        ("֊0.4%", "0.4%", -0.4, "pct"),
+        ("a|-0.4%|b", "-0.4%", -0.4, "pct"),
+        ('"-0.4%"', "-0.4%", -0.4, "pct"),
+        ("“-0.4%”", "-0.4%", -0.4, "pct"),
+        ("~-0.4%", "-0.4%", -0.4, "pct"),
+        ("−\ufe0f0.4%", "-0.4%", -0.4, "pct"),
+        ("+0.4%", "0.4%", 0.4, "pct"),
+        ("minus around 0.4%", "0.4%", -0.4, "pct"),
+        ("terminus 0.4%", "0.4%", 0.4, "pct"),
+        ("2027 -£28", "-£28", -28, None),
+        # scales
+        ("£5trn", "£5trn", 5, "tn"),
+        ("£5mn", "£5mn", 5, "m"),
+        ("£5mln", "£5mln", 5, "m"),
+        ("£5k", "£5k", 5, "k"),
+        ("£5 thousand", "£5 thousand", 5, "k"),
+        # what may touch a number
+        ("£4\u200b34m", "£434m", 434, "m"),
+        ("0.4%² of", "0.4%", 0.4, "pct"),
+        ("(46% of all)", "46%", 46, "pct"),
+        ("c.5%", "5%", 5, "pct"),
+        (")5%", "5%", 5, "pct"),
+        ("x=5%", "5%", 5, "pct"),
+        ("5-year", "5", 5, None),
+        # a number that could be a year is one only when it is bare
+        ("£2028", "£2028", 2028, None),
+        ("2028m", "2028m", 2028, "m"),
+        ("-2028", "-2028", -2028, None),
+    ],
+)
+def test_small_marks_read(quote, raw, value, scale):
+    assert read(quote, raw) == [(value, scale)]
+
+
+@pytest.mark.parametrize(
+    "quote, raw",
+    [
+        ("x ︱0.4%", "0.4%"),
+        ("£5t", "£5t"),
+        ("$64Basic", "$64"),
+        ("5 crore", "5"),
+        ("5 lakh", "5"),
+        ("5 dozen", "5"),
+        ("£5mil", "£5"),
+        ("£5 mio", "£5"),
+        ("£5bil", "£5"),
+        ("5 hundred", "5"),
+        ("£5* million", "£5"),
+        ("minus0.4%", "0.4%"),
+        ("2027 -28", "-28"),
+        ("a+0.4%", "0.4%"),
+        ("(£5) million", "£5"),
+        ("(£5 million)", "£5 million"),
+        ("0.4%-", "0.4%"),
+        ("5/6", "5"),
+        ("5/6", "6"),
+        ("FY 28", "28"),
+        ("in 2028", "2028"),
+        ("1,2", "1,2"),
+        ("a5", "5"),
+    ],
+)
+def test_small_marks_that_need_a_reading(quote, raw):
+    assert read(quote, raw) == [None]
+
+
+@pytest.mark.parametrize(
+    "quote, one, other",
+    [
+        ("£1bn to 3", "£1bn", "3"),  # a scale on the first bound only
+        ("2027 to 2028", "2027", "2028"),  # two years
+        ("£500m -£800m", "£500m", "£800m"),  # two cells, or a range
+    ],
+)
+def test_bounds_that_need_a_reading(quote, one, other):
+    assert read(quote, one, other) == read(quote, other, one) == [None]
+
+
+def test_a_range_is_between_whole_numbers():
+    assert not printed.prints_range("£1–3.5bn", "£1", "3bn")
+    assert not printed.prints_range("11 to 3%", "1", "3%")
+    first, second = (
+        printed.quoted("1bn to £3bn", a, b)[0]
+        for a, b in (("1bn", "£3bn"), ("£3bn", "1bn"))
+    )
+    assert first.currency == second.currency == "£"
+
+
+@pytest.mark.parametrize(
+    "raw, reading, same",
+    [
+        ("£1¾bn", "£1.75bn", True),
+        ("£1¾bn", "£1.7bn", False),
+        ("1,2", "1.2", True),
+        ("1,2", "12", True),
+        ("1,2", "13", False),
+    ],
+)
+def test_a_reading_of_odd_separators_and_fractions(raw, reading, same):
+    assert printed.same_number(raw, reading) is same
+
+
+def test_an_unclear_print_still_says_its_scale_and_currency():
+    (alone,) = printed.quoted("a cost of (£434m)", "£434")
+    (bound,) = printed.quoted("a change of -£2m to £5m", "£5", "-£2m")
+    for unclear in (alone, bound):
+        assert isinstance(unclear, printed.Unreadable)
+        assert (unclear.scale, unclear.currency) == ("m", "£")
+
+
+def test_a_period_label_is_not_two_numbers():
+    assert printed.count("In 2027-28 it cost 28", "28") == 1
+    assert printed.count("2027/28", "28") == 0
+
+
 def test_labels():
     assert printed.labels("Exchequer impact (£ million) | 1,045") == {("£", "m")}
     assert printed.labels("£ thousand | £bn") == {("£", "k"), ("£", "bn")}
