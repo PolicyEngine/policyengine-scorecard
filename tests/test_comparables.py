@@ -1739,8 +1739,42 @@ def test_a_nearest_estimate_must_be_near():
         )
         claim0(r)["conditions"].pop("fy")
         claim0(r)["conditions"]["program"] = "different_programme"
+        claim0(r)["metric"] = "benefit_cost_change"
 
     assert any("is not near this claim" in e for e in mutate(f))
+    assert any(
+        "is not near this claim" in e
+        for e in mutate(lambda r: (f(r), claim0(r).update(nearest_estimate="nothing")))
+    )
+
+
+def test_a_claim_keeps_its_own_year_beside_an_estimate(tmp_path):
+    r = synthetic(-100, -5)
+    c = claim0(r)
+    c.update(
+        period=2026,
+        time_basis="annual",
+        compare_to=None,
+        pe_missing="It is priced at 2026 rates.",
+    )
+    c["conditions"].pop("fy")
+    c["conditions"]["basis"] = "unstated"
+    # two things apart: the author may leave it alone, or pair it and say why
+    assert errors_of(r) == []
+    c["nearest_estimate"] = "pe_cost_fy2027"
+    assert any("must say why" in e for e in errors_of(r))
+    r.annotations.append(note("year", [c["key"]], "concept_mismatch"))
+    assert errors_of(r) == []
+    entry = cmp.review_sheet(r, POLICY)[0]
+    assert "period 2026 vs 2028" in entry["beside"]
+    # the result beside it says which year it covers
+    _write_record(r, tmp_path)
+    _, (result,), _ = ingest_analysis_comparables.stage(tmp_path)
+    assert json.loads(result.pe_construction)["period"] == "2028 fiscal_year"
+    for field, value in (("metric", "benefit_cost_change"), ("unit_concept", "usd")):
+        other = copy.deepcopy(r)
+        claim0(other)[field] = value
+        assert any("is not near this claim" in e for e in errors_of(other))
 
 
 def test_a_claim_beside_its_nearest_estimate_needs_a_cited_mismatch():
