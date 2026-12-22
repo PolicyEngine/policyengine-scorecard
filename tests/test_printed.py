@@ -186,7 +186,6 @@ RANGES = [
     ("from −£4bn – −£3.4bn", "−£4bn", "−£3.4bn", -4, -3.4, "bn"),
     ("0.5% — 1.5%", "0.5%", "1.5%", 0.5, 1.5, "pct"),
     ("about $1500-2000 each", "$1500", "2000", 1500, 2000, None),
-    ("from -£300m to +£500m", "-£300m", "+£500m", -300, 500, "m"),
 ]
 
 
@@ -232,6 +231,164 @@ def test_a_minus_before_a_range_is_unclear():
     assert read("a change of -2 to 5%", "-2", "5%") == [None]
 
 
+@pytest.mark.parametrize(
+    "quote, low, high",
+    [
+        # two policies, two years or a change, not one range
+        (
+            "would cost around £100 million or £250 million",
+            "£100 million",
+            "£250 million",
+        ),
+        ("£0.2bn and £0.8bn respectively", "£0.2bn", "£0.8bn"),
+        ("will rise from £0.4bn to £0.8bn by 2030-31", "£0.4bn", "£0.8bn"),
+        ("falls to between £800m and £100m", "£100m", "£800m"),
+        ("from -£300m to +£500m", "-£300m", "+£500m"),
+    ],
+)
+def test_two_figures_are_not_a_range_by_being_joined(quote, low, high):
+    assert not printed.prints_range(quote, low, high)
+
+
+@pytest.mark.parametrize(
+    "quote, low, high",
+    [
+        (
+            "between £0.4 billion and around £0.5 billion",
+            "£0.4 billion",
+            "£0.5 billion",
+        ),
+        ("ranging from £0.4bn to £0.5bn", "£0.4bn", "£0.5bn"),
+        ("£1bn up to £3bn", "£1bn", "£3bn"),
+        ("between 1 and 2 percentage points", "1", "2 percentage points"),
+        ("between £500m and £1.2bn", "£500m", "£1.2bn"),
+    ],
+)
+def test_a_range_may_qualify_its_bounds(quote, low, high):
+    assert printed.prints_range(quote, low, high)
+
+
+@pytest.mark.parametrize(
+    "quote, raw",
+    [
+        ("Net yield (£434m*)", "£434m"),
+        ("Net yield (£434m [1])", "£434m"),
+        ("minus nearly £434m", "£434m"),
+        ("minus an estimated £434m", "£434m"),
+        ("Net yield −c.£434m", "£434m"),
+        ("Net yield (-) £434m", "£434m"),
+        ("£800m minus £434m of behaviour", "£434m"),
+        ("a net £434m CR", "£434m"),
+        ("4.34 × 10^8", "4.34"),
+        ("a rise of 50 basis points", "50"),
+        ("45p for every pound", "45p"),
+        ("£1 434m", "434m"),
+        ("0,434 %", "0,434 %"),
+        ("£1 1⁄2 billion", "£1 1⁄2 billion"),
+    ],
+)
+def test_a_print_with_two_meanings_needs_a_reading(quote, raw):
+    assert read(quote, raw) == [None]
+
+
+@pytest.mark.parametrize(
+    "quote, raw",
+    [
+        # half of a number is not the number
+        ("£1.434bn a year", ".434bn"),
+        ("£1.434bn a year", "£1."),
+        ("£1\u00a0434m", "434m"),
+        ("£1'434m", "434m"),
+        ("£1·8bn", "£1"),
+        ("4.34E+08", "4.34"),
+        ("In 2027-28 it", "28"),
+    ],
+)
+def test_a_part_of_a_number_is_not_quoted(quote, raw):
+    assert not [f for f in printed.quoted(quote, raw) if isinstance(f, printed.Figure)]
+
+
+@pytest.mark.parametrize(
+    "quote, raw, value, scale",
+    [
+        ("cell | 4.34E+08", "4.34E+08", 4.34e8, None),
+        ('{"% change": 6.1e-05}', "6.1e-05", 6.1e-5, None),
+        ("£1\u00a0434m", "£1\u00a0434m", 1434, "m"),
+        ("£1'434m", "£1'434m", 1434, "m"),
+        ("£1·8bn", "£1·8bn", 1.8, "bn"),
+        ("grants for 5,000 K-12 students", "5,000", 5000, None),
+        ("0.2 m/m", "0.2", 0.2, None),
+        ("(−2.5 per cent)", "-2.5 per cent", -2.5, "pct"),
+        ("a rise of 3 per cent points", "3 per cent points", 3, "pp"),
+        ("a rise of 3%-points", "3%-points", 3, "pp"),
+        ("a rise of 3 percentage pts", "3 percentage pts", 3, "pp"),
+    ],
+)
+def test_other_plain_forms_read(quote, raw, value, scale):
+    figures = [f for f in printed.quoted(quote, raw) if isinstance(f, printed.Figure)]
+    assert [(f.value, f.scale) for f in figures] == [(pytest.approx(value), scale)]
+
+
+@pytest.mark.parametrize(
+    "quote, raw, currency",
+    [
+        ("434 million dollars", "434 million", "$"),
+        ("434 million USD", "434 million", "USD"),
+        ("434 million euros", "434 million", "€"),
+        ("CHF 434m", "434m", "CHF"),
+        ("Tackling benefit fraud 434", "434", None),
+    ],
+)
+def test_the_currency_may_stand_on_either_side(quote, raw, currency):
+    (figure,) = printed.quoted(quote, raw)
+    assert figure.currency == currency
+
+
+@pytest.mark.parametrize(
+    "raw, reading, same",
+    [
+        ("half a million", "0.5 million", True),
+        ("six million", "6 million", True),
+        ("one in four", "25%", True),
+        ("two-thirds", "66.7%", True),
+        ("one percentage point", "1 percentage point", True),
+        ("45p", "£0.45", True),
+        ("50 basis points", "0.5 percentage points", True),
+        ("half a million", "0.6 million", False),
+        ("one in four", "40%", False),
+        ("two-thirds", "33.3%", False),
+        ("45p", "£45", False),
+        ("45p", "45", False),
+        ("1p", "1 percentage point", True),
+        ("50 basis points", "50 percentage points", False),
+        ("not stated", "5", False),
+    ],
+)
+def test_a_reading_gives_the_number_the_words_give(raw, reading, same):
+    assert printed.same_number(raw, reading) is same
+
+
+@pytest.mark.parametrize(
+    "quote, listed",
+    [
+        ("up to £434m", True),
+        ("at least £434m", True),
+        ("£434m a month", True),
+        ("£434m over five years", True),
+        ("£434m a year", False),
+        ("costs £434m in 2027-28", False),
+    ],
+)
+def test_qualifiers_beside_a_figure(quote, listed):
+    assert bool(printed.qualifiers(quote, "£434m")) is listed
+
+
+def test_label_scales():
+    assert printed.label_scales("Exchequer impact (£ million) | 1,045") == {"m"}
+    assert printed.label_scales("£ thousand | £bn") == {"k", "bn"}
+    assert printed.label_scales("It costs £434 million") == set()
+
+
 # --- properties -------------------------------------------------------------------
 
 UNITS = {"m": "m", "bn": "bn", " billion": "bn", "%": "pct", "": None}
@@ -251,7 +408,10 @@ def test_printed_values_read_back(cents, currency, unit, minus, grouped):
     figure = printed.parse(raw)
     assert math.isclose(figure.value, value)
     assert figure.scale == UNITS[unit]
-    for quote in (f"a figure of {raw} in total", f"{raw}.", f"1.5 {raw} 2.5"):
+    quotes = [f"a figure of {raw} in total", f"{raw}."]
+    if minus not in ("minus ", "negative "):  # after a number, "minus" subtracts
+        quotes.append(f"1.5 {raw} 2.5")
+    for quote in quotes:
         found = read(quote, raw)
         assert found == [(figure.value, figure.scale)], quote
 
