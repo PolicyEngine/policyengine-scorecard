@@ -2541,20 +2541,15 @@ def _labels(row: dict, worlds: dict) -> str:
     """Every other label the author chose, and each default that stands in for one
     that is absent. A figure in real prices staged without `prices` reads as cash."""
     conditions = row["conditions"]
-    unit = str(row.get("unit_concept") or row.get("proposed_unit"))
-    assumed = {}
-    if _MONEY_UNIT.match(unit):
-        assumed["prices"] = "cash"
-    if "_per_" in unit:
-        assumed["statistic"] = "mean"
     parts = [row.get("metric") or f"{row.get('proposed_metric')} (proposed)"]
     for f in IDENTITY_CONDITIONS:
         if f in _DISPLAYED:
             continue
         if conditions.get(f) is not None:
             parts.append(f"{f} {conditions[f]}")
-        elif f in assumed:
-            parts.append(f"{f} {assumed[f]} (not stated)")
+        elif _condition(row, f) is not None:
+            # The validator compares on this value, whatever the unit.
+            parts.append(f"{f} {_condition(row, f)} (not stated)")
     baseline = (
         row.get("baseline_policy")
         if "value_kind" in row
@@ -2579,20 +2574,22 @@ _REAL_WORDS = re.compile(
     r"|\binflation[- ]adjusted\b|\badjusted for inflation\b",
     re.IGNORECASE,
 )
-_TYPICAL_WORDS = re.compile(r"\b(?:median|typical)\b", re.IGNORECASE)
+# "60 per cent of the median" is a poverty line, not a median figure.
+_TYPICAL_WORDS = re.compile(
+    r"(?<!\bof )(?<!\bof the )\b(?:median|typical)\b", re.IGNORECASE
+)
 _BEHAVIOUR_WORDS = re.compile(r"\bbehaviou?r|\bdynamic\b", re.IGNORECASE)
 
 
 def _label_cues(c: dict) -> list[str]:
-    unit = str(c.get("unit_concept") or c.get("proposed_unit"))
     found = []
-    for words, field, value, applies in (
-        (_REAL_WORDS, "prices", "cash", _MONEY_UNIT.match(unit)),
-        (_TYPICAL_WORDS, "statistic", "mean", "_per_" in unit),
-        (_BEHAVIOUR_WORDS, "basis", "static", True),
+    for words, field, value in (
+        (_REAL_WORDS, "prices", "cash"),
+        (_TYPICAL_WORDS, "statistic", "mean"),
+        (_BEHAVIOUR_WORDS, "basis", "static"),
     ):
         said = words.search(c["quote"])
-        if applies and said and _condition(c, field) == value:
+        if said and _condition(c, field) == value:
             found.append(f"Check {field} {value!r} against {said[0]!r}.")
     return found
 

@@ -4054,7 +4054,7 @@ def test_the_sheet_shows_every_label_and_every_default():
     ):
         assert said in labels
     assert "prices cash (not stated)" in theirs and "quintile_1" not in theirs
-    assert not any(label.startswith("statistic") for label in labels)
+    assert "statistic mean (not stated)" in labels
     c.update(metric=None, proposed_metric="a_new_metric", unit_concept="gbp_per_week")
     c.update(compare_to=None, nearest_estimate="pe_cost_fy2027", pe_missing="x" * 30)
     c["conditions"]["prices"] = "cash"
@@ -4092,12 +4092,23 @@ def test_words_that_contradict_a_label_are_marked(words, field, right):
     assert not cmp._label_cues(claim0(r))
 
 
+@pytest.mark.parametrize("unit", ["percent", "share", "gbp", "gbp_per_household"])
+def test_a_default_is_shown_and_checked_for_any_unit(unit):
+    r = synthetic(3, 3)
+    c = claim0(r)
+    for row in (c, r.analysis["pe_estimates"][0]):
+        row["unit_concept"] = unit
+    c["quote"] = "Typical incomes rise by 3 in real terms"
+    labels, theirs = _labels(r)
+    for default in ("prices cash (not stated)", "statistic mean (not stated)"):
+        assert default in labels and default in theirs
+    assert [m.split()[1] for m in cmp._label_cues(c)] == ["prices", "statistic"]
+
+
 def test_a_median_staged_as_a_mean_is_marked():
     r = synthetic(575, 575)
     c = claim0(r)
     c.update(value_raw="£575", quote="£575 for a typical family")
-    assert not cmp._label_cues(c)
-    c["unit_concept"] = "gbp_per_household"
     assert cmp._label_cues(c) == ["Check statistic 'mean' against 'typical'."]
     c["conditions"]["statistic"] = "median"
     assert not cmp._label_cues(c)

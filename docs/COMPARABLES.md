@@ -25,8 +25,8 @@ validator below fails it on seven rows.
   - `stored`: the value at full scale with its unit, period, kind, place, sign convention and
     normalization;
   - `labels`: every other label the claim carries, from its metric and price base to its notes.
-    A default that stands in for an absent label is shown as `(not stated)`: a money figure
-    without `prices` reads as cash, and an average without `statistic` as the mean;
+    A default that stands in for an absent label is shown as `(not stated)`: a claim without
+    `prices` is compared as cash, and one without `statistic` as a mean, whatever its unit;
   - `printed`: the quote, with the staged figure marked «like this»;
   - `beside`: the estimate it is compared with and the gap, or the estimates it is set beside,
     what differs and `pe_missing`;

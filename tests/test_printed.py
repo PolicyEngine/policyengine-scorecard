@@ -423,6 +423,8 @@ def test_a_dash_that_may_join_a_range_gives_no_sign():
     [
         ("from 31% in 2024/25 to 29.5% by 2029/30", "29.5%"),
         ("fell in 2024 to 29.5%", "29.5%"),
+        ("from 1,100 in 2022 to 11,980", "11,980"),
+        ("from £1.1bn in 2024/25 to £3.4bn", "£3.4bn"),
         ("costs £850 million in 2026-27", "£850 million"),
         ("stays at 5% to 2030", "5%"),
     ],
@@ -440,6 +442,11 @@ def test_a_year_is_not_the_other_end_of_a_range(quote, raw):
         ("£2000 to £2500 a year", "£2500"),
         ("2000 to 2500 children", "2500"),
         ("£1bn to £2030m", "£1bn"),
+        ("between £1.5 thousand and £2000 a year", "£2000"),
+        ("£1k to £2000 a year", "£2000"),
+        ("£1k to 2000 a year", "2000"),
+        ("by 2000 to 2500 a year", "2500"),
+        ("in 2000 to 2500 households", "2500"),
     ],
 )
 def test_a_figure_the_size_of_a_year_still_joins_a_range(quote, raw):

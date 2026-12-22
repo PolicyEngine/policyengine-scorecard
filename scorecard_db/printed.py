@@ -559,17 +559,22 @@ def _joined(quote: str, raw: str, other: str, separator: str = _SEPARATOR) -> di
     return out
 
 
-def _dated(q: str, a, b, *, first, scale, word: str) -> bool:
+def _dated(q: str, a, b, *, first, scale, link) -> bool:
     """One of the two is a year, so the words between them date a figure and don't
     join two: "£850 million in 2026-27", "31% in 2024/25 to 29.5%", "5% to 2030"."""
     year = r"(?:19|20)\d\d"
-    if re.fullmatch(year, b.group()) and (word == "in" or scale):
-        return not _SCALE.match(q, b.end())
+    marked = bool(_CURRENCY.search(link[2].rstrip()) or _SCALE.match(q, b.end()))
+    if re.fullmatch(year, b.group()) and not marked:
+        # "£1k to 2000" may be a range; "£1bn to 2030" is not.
+        thousands = scale and _after(q, a.end()) == "k"
+        if link[1].strip() == "in" or (scale and not thousands):
+            return True
     if first or scale:
         return False
     return _ends_a_period(q, *a.span()) or bool(
         re.fullmatch(year, a.group())
         and re.search(r"\b(?:in|by)\s+$", q[: a.start()], re.IGNORECASE)
+        and (marked or re.search(r"[.,]", b.group()))
     )
 
 
@@ -594,7 +599,7 @@ def neighbours(quote, value_raw):
         )
         if not link:
             continue
-        if _dated(q, a, b, first=first, scale=scale, word=link[1].strip()):
+        if _dated(q, a, b, first=first, scale=scale, link=link):
             continue
         scale = _SCALE.match(q, b.end())
         pair = ((start, end), (end + link.end(1), scale.end() if scale else b.end()))
