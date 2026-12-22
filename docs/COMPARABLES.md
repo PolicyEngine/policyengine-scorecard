@@ -19,12 +19,27 @@ validator below fails it on seven rows.
 
 - **Refused:** a claim whose quote contradicts its sign, scale, currency or range, and a gap over
   the threshold with no cited cause.
-- **Listed:** everything a passing record states and no rule can check. `check` prints each one
-  with the quote beside it: a `reading`, a `range_reason`, a chart reading, a one-sided or
-  per-period word beside a point figure, a note in a sign convention, `compare_to.reason`, a place
-  that differs, an uncompared claim with the estimate closest to it, and any estimate that one
-  label sets apart from a claim and that would be over the threshold. The reviewer reads each line
-  against the source.
+- **Shown:** every claim. The ways a source can print a figure have no end, so the validator
+  will misread some. For a passing record `check` prints a review sheet with one entry for each
+  claim, and the reviewer reads each entry against the source:
+  - `stored`: the value at full scale with its unit, period, kind, place, sign convention and
+    normalization;
+  - `labels`: every other label the claim carries, from its metric and price base to its notes.
+    A default that stands in for an absent label is shown as `(not stated)`: a claim without
+    `prices` is compared as cash, and one without `statistic` as a mean, whatever its unit;
+  - `printed`: the quote, with the staged figure marked «like this»;
+  - `beside`: the estimate it is compared with and the gap, or the estimates it is set beside,
+    what differs and `pe_missing`;
+  - `theirs`: the labels of the estimate it is compared with;
+  - `also`: estimates that one label sets apart from the claim and that would be over the
+    threshold, when its own is within it. A mislabelled claim shows up here.
+- **Marked:** entries that need a closer look come first, each with its reasons: a `reading`, a
+  `range_reason`, a chart reading, `shared_value_reason`, `compare_to.reason`, a comparison across
+  places or policy worlds, an uncompared claim one label from an estimate, a bound or period word
+  near the figure ("up to", "a month"), words that contradict a label ("in today's prices" on a
+  cash figure, "typical" on a mean, "behavioural" on a static cost), "minus" or a lone dash before a positive figure, a scale
+  or currency printed elsewhere in the quote, and figures joined as a range, ratio or list. An
+  entry with no mark is still read.
 - **Stageable:** a figure the source prints in a form the validator cannot read is staged with a
   statement of how it reads. A statement adds what the print lacks and never overrides it.
 
@@ -98,7 +113,7 @@ Start one with:
 
 ```bash
 PYTHONPATH=. python -m scorecard_db.comparables scaffold --country uk --kind app --slug <slug>
-# validate it, and list what the validator takes on trust
+# validate it, and print the review sheet
 PYTHONPATH=. python -m scorecard_db.comparables check analysis-uk-<slug>
 ```
 
@@ -197,14 +212,17 @@ mechanically where they can be:
   must print the whole number with its sign and scale, except for a chart reading, whose quote
   must not print it with the other sign. A currency or percentage must fit `unit_concept`, and a
   printed percentage point is never a percent. When a money figure has no scale of its own and the
-  quote gives one in a label ("£ million"), `normalization` uses it. A claim is never re-signed.
+  quote gives one in a label ("£ million", "$ in billions", "[Billions of Dollars]"),
+  `normalization` uses it. A label that gives only a currency must fit too. A claim is never
+  re-signed. Part of a longer number is refused: "10" from "10 000", or the "1" of "1 in 4".
 - **Plain print only.** `scorecard_db/printed.py` reads a figure where each mark has one meaning:
   a minus sign touching the number (or its currency), the words "minus" and "negative", and a
   scale after the number (`m`, `bn`, `bln`, `%`, `ppts`, an uppercase `B` or `T`), and an exponent
   (`6.1e-05`). It never guesses at the rest: brackets (an accounting negative, or an aside), a
   spaced dash or an em dash (a minus, a range or punctuation), a number in words, a fraction,
   pence, basis points, a unit such as `pw`, a footnote joined to the scale, a number that could be
-  a year. For those the claim states how the figure reads:
+  a year, three-digit cells in a row that could be one number ("165 166 167"). For those the claim
+  states how the figure reads:
 
   ```json
   "value_raw": "(£434m)",
@@ -212,22 +230,23 @@ mechanically where they can be:
   ```
 
   A reading may state the sign or the scale, and give a fraction or a number in words, pence or
-  basis points as a decimal ("half a million" as "0.5 million", "45p" as "£0.45"). It may not
-  change the number, or the scale or currency printed beside it, and it is refused where the quote
-  prints the figure plainly. `check` lists every reading, and the database keeps it with the
-  publication.
+  basis points as a decimal ("half a million" as "0.5 million", "45p" as "£0.45"). A proportion
+  such as "1 in 4" or "one in 15" is one figure, 0.25 or 25%, and "no households" is 0. A reading
+  may not change the number, or a sign, scale or currency the quote prints for it, and it is
+  refused where the quote prints the figure plainly. `check` marks every reading, and the database keeps it with the publication.
 - **Sign conventions.** A change metric's `conditions.sign_convention` is `positive = ` and one of
   the wordings in `CONVENTIONS` (`scorecard_db/comparables.py`), such as "yield to the Exchequer",
   "cost to the Exchequer", "increase in poverty" or "gain to households". The list is closed, and
   the error message gives the wordings for the metric. To add one, add it there and to
   `scorecard_db/signs.py`. A note may follow in brackets or after a comma, colon or semicolon, to
   say where the convention comes from. It may not turn the convention round or name someone else:
-  the validator refuses "cost (reduction)", "cost (to households)" and "sign reversed", and `check`
-  lists the note on every compared claim. If the convention has a `negative = ` leg, it must be a
+  the validator refuses "cost (reduction)", "cost (to households)", "yield (a cost to the
+  Exchequer)" and "sign reversed", and `check` prints both conventions in full. If the convention has a `negative = ` leg, it must be a
   listed wording for the other direction, or "the reverse".
 - **Chart readings.** For `value_kind: approx_chart_reading`, name a chart or figure in
   `publication.locator` and explain the method in `note`, for example interpolation
   between gridlines or reading coordinates from a vector file. A table locator is ineligible.
+  When the caption prints the figure itself, its sign, scale and currency must agree.
 - **Repeated figures.** When claims from one publication share a quote and `value_raw`,
   use distinct `publication.locator` entries for distinct rows or passages. For repeated
   numbers in the same row, name distinct `source_column` entries and quote each occurrence.
@@ -240,7 +259,8 @@ mechanically where they can be:
   includes what the statistic is and whom it covers: `statistic` (`mean` when absent),
   `income_concept`, `equivalisation`, `poverty_measure`, `poverty_line`, `poverty_line_anchor`,
   `population` and `subgroup`. A claim or estimate for one place names it in
-  `conditions.geography`. A claim for one nation or state is set beside a wider estimate, with a
+  `conditions.geography`; case and spacing don't matter, and an empty label is refused. A claim
+  for one nation or state is set beside a wider estimate, with a
   cited mismatch; it need not be compared. The basis is
   one word; a fuller account of it goes in `conditions.basis_note`. A claim whose producer does
   not say whether it allows for behaviour has basis `unstated`: it is never the same quantity as
@@ -265,12 +285,14 @@ mechanically where they can be:
   £3bn" may be a change, and "£1bn and £3bn" or "£1bn or £3bn" may be two figures. For those, and
   for the ends of a source's own scenarios or confidence interval, one bound carries a
   `range_reason` of 20 or more characters that says how the source gives them as one estimate;
-  `check` lists it. A one-sided figure ("over £1 billion") is `lower_bound` or `upper_bound`, set
+  `check` marks it. A `point` or `central` claim cannot take one end of a printed range: stage
+  both ends, or say in `range_reason` why the source gives one figure. A one-sided figure ("over £1 billion") is `lower_bound` or `upper_bound`, set
   beside an estimate and never compared with one. A multi-year figure carries its full
   `conditions.window` as `YYYY-YYYY` (for example `2026-2035`) and its `conditions.window_kind`
   (`total` or `annual_average`). For financial years the window gives end years: 2026-27 to
-  2030-31 is `2027-2031`. A claim for a window total uses `value_kind: cumulative`, and is compared
-  with an estimate that is a total for the same window. The final year
+  2030-31 is `2027-2031`. A claim for a window total uses `value_kind: cumulative`, a bound, an
+  end of a range or `approx_chart_reading`, never `point` or `central`. Unless it is a one-sided
+  bound, it is compared with an estimate that is a total for the same window. The final year
   stays in `period` for sorting, and the database and feeds carry both window bounds. Multi-year
   figures use `time_basis: annual` or `time_basis: fiscal_year`. An `FY` prefix requires the
   fiscal-year basis. Reserve `conditions.fy` for a single fiscal year; a window such as
@@ -309,8 +331,9 @@ measured from the nearer bound.
 ### The threshold
 
 `data/comparables/policy.json` `gap_threshold`, 0.25 by default and always below 1, so that a
-sign disagreement is always over it. A compared claim whose absolute gap exceeds it needs an
-annotation with `explains_gap: true`: its `cause`, and a `basis` that is one of:
+sign disagreement is always over it. A gap of exactly the threshold is within it. A compared
+claim whose absolute gap exceeds it needs an annotation with `explains_gap: true`: its `cause`,
+and a `basis` that is one of:
 
 - a GitHub issue or pull request URL;
 - engine metadata, as a GitHub blob pinned to a commit or a file in this repository;

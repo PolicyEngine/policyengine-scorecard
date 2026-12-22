@@ -64,6 +64,7 @@ from pathlib import Path
 
 from . import signs
 from .db import CURRENT_LAW_KEY, LATEST_RESULT_ID_SQL, ScorecardDB, historical_pin_sql
+from .ingest_analysis_comparables import _value_kind
 from .ingest_harvest import sync_lane_feed
 
 REPO = Path(__file__).resolve().parent.parent
@@ -299,7 +300,18 @@ def export(
         results = list(results_by_id.values())
         if is_comparables:
             for result in results:
-                result["compared"] = json.loads(result["construction"])["compared"]
+                # A legacy result can also be attached to this claim.
+                try:
+                    construction = json.loads(result["construction"] or "")
+                except json.JSONDecodeError:
+                    continue
+                if not isinstance(construction, dict):
+                    continue
+                if isinstance(construction.get("compared"), bool):
+                    result["compared"] = construction["compared"]
+                unit = construction.get("unit_concept")
+                if isinstance(unit, str) and unit and unit != c["unit_concept"]:
+                    result.update(unit_concept=unit, value_kind=_value_kind(unit))
         latest = (
             results_by_id[c["latest_result_id"]]
             if results

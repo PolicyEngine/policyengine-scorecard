@@ -284,7 +284,6 @@ def test_a_range_may_qualify_its_bounds(quote, low, high):
         ("45p for every pound", "45p"),
         ("a cost of £434 (thousands)", "£434"),
         ("a cost of £434 grand", "£434"),
-        ("£1 434m", "434m"),
         ("0,434 %", "0,434 %"),
         ("£1 1⁄2 billion", "£1 1⁄2 billion"),
     ],
@@ -297,6 +296,7 @@ def test_a_print_with_two_meanings_needs_a_reading(quote, raw):
     "quote, raw",
     [
         # half of a number is not the number
+        ("£1 434m", "434m"),
         ("£1.434bn a year", ".434bn"),
         ("£1.434bn a year", "£1."),
         ("£1\u00a0434m", "434m"),
@@ -378,12 +378,100 @@ def test_a_reading_gives_the_number_the_words_give(raw, reading, same):
         ("at least £434m", True),
         ("£434m a month", True),
         ("£434m over five years", True),
-        ("£434m a year", False),
+        ("£434m a year", True),
         ("costs £434m in 2027-28", False),
     ],
 )
 def test_qualifiers_beside_a_figure(quote, listed):
     assert bool(printed.qualifiers(quote, "£434m")) is listed
+
+
+@pytest.mark.parametrize(
+    "quote, word",
+    [
+        ("above £434m", "above"),
+        ("below £434m", "below"),
+        ("nearly £434m", "nearly"),
+        ("almost £434m", "almost"),
+        ("at most £434m", "at most"),
+        ("more than £434m", "more than"),
+        ("no more than £434m", "no more than"),
+        ("less than £434m", "less than"),
+        ("£434m+ in 2027-28", "+"),
+    ],
+)
+def test_each_bound_word_is_found(quote, word):
+    assert printed.qualifiers(quote, "£434m") == [word]
+
+
+@pytest.mark.parametrize("raw", ["one in 15", "three in 10", "1 in 15", "one in four"])
+def test_a_proportion_is_never_a_plain_number(raw):
+    (found,) = printed.quoted(f"affects {raw} children", raw)
+    assert isinstance(found, printed.Unreadable)
+
+
+def test_a_dash_that_may_join_a_range_gives_no_sign():
+    quote = "marginal rates of 6.9 -9.6pp"
+    (found,) = printed.quoted(quote, "9.6pp", "6.9")
+    assert isinstance(found, printed.Unreadable) and found.sign is None
+    (alone,) = printed.quoted(quote, "9.6pp")
+    assert alone.value == -9.6
+
+
+@pytest.mark.parametrize(
+    "quote, raw",
+    [
+        ("from 31% in 2024/25 to 29.5% by 2029/30", "29.5%"),
+        ("fell in 2024 to 29.5%", "29.5%"),
+        ("£13 billion in 2030-31", "£13 billion in 2030-31"),
+        ("from 5%-−2000 or so", "5%"),
+        ("from 1,100 in 2022 to 11,980", "11,980"),
+        ("from £1.1bn in 2024/25 to £3.4bn", "£3.4bn"),
+        ("costs £850 million in 2026-27", "£850 million"),
+        ("stays at 5% to 2030", "5%"),
+    ],
+)
+def test_a_year_is_not_the_other_end_of_a_range(quote, raw):
+    assert not list(printed.neighbours(quote, raw))
+
+
+@pytest.mark.parametrize(
+    "quote, raw",
+    [
+        ("1500 to 2000 children", "2000"),
+        ("1500 to 2000 children", "1500"),
+        ("£1500 to 2000 a year", "£1500"),
+        ("£2000 to £2500 a year", "£2500"),
+        ("2000 to 2500 children", "2500"),
+        ("£1bn to £2030m", "£1bn"),
+        ("between £1.5 thousand and £2000 a year", "£2000"),
+        ("£1k to £2000 a year", "£2000"),
+        ("£1k to 2000 a year", "2000"),
+        ("by 2000 to 2500 a year", "2500"),
+        ("in 2000 to 2500 households", "2500"),
+    ],
+)
+def test_a_figure_the_size_of_a_year_still_joins_a_range(quote, raw):
+    assert list(printed.neighbours(quote, raw))
+
+
+@pytest.mark.parametrize(
+    "quote,raw,words",
+    [
+        ("would save the average household over £110 a year", "over £110", "over"),
+        (
+            "would cost the Treasury just over £3 billion",
+            "just over £3 billion",
+            "just over",
+        ),
+        ("would cost £3 billion or more", "£3 billion or more", "or more"),
+        ("would cost £3 billion or more", "£3 billion", "or more"),
+        ("would cost around £3 billion", "around £3 billion", None),
+    ],
+)
+def test_the_staged_text_may_take_in_the_bound(quote, raw, words):
+    found = [w for w in printed.qualifiers(quote, raw) if w not in printed.YEARLY]
+    assert found == ([words] if words else [])
 
 
 @pytest.mark.parametrize(
@@ -604,3 +692,57 @@ def test_no_label_or_dash_changes_a_sign():
                 wrong.append((quote, value_raw, bound, expected))
     assert cells > 250_000
     assert not wrong, f"{len(wrong)} wrong cells, including {wrong[:3]}"
+
+
+@pytest.mark.parametrize(
+    "raw,reading", [("nothing", "0"), ("no households", "0"), ("124, 000", "124000")]
+)
+def test_zero_and_grouped_readings(raw, reading):
+    assert printed.same_number(raw, reading)
+    assert not printed.same_number(raw, "124")
+
+
+@pytest.mark.parametrize(
+    "label,scale",
+    [("£bln", "bn"), ("USD mln", "m"), ("£trn", "tn"), ("£B", "bn"), ("£T", "tn")],
+)
+def test_heading_abbreviations(label, scale):
+    assert printed.labels(label) == {(label.split()[0] if " " in label else "£", scale)}
+
+
+def test_a_date_is_not_a_linked_figure_and_a_count_like_a_year_is():
+    assert not list(printed.neighbours("£850 million in 2026-27", "£850 million"))
+    assert list(printed.neighbours("1500 to 2000 children", "1500"))
+
+
+def test_change_to_a_cash_level():
+    assert not printed.prints_range("increases by 35% to £301", "35%", "£301")
+    assert printed.prints_range("35% to 40%", "35%", "40%")
+
+
+def test_a_table_row_of_three_digit_cells_needs_a_reading():
+    quote = "Total estimated properties in scope 165 166 167"
+    assert read(quote, "166") == [None]
+    assert printed.same_number("166", "166")
+    assert not printed.quoted("Cost £12 345 678", "£12")
+    assert not printed.quoted("Cost £12 345 678", "345")
+    assert not printed.quoted("Cost £12 345 678", "678")
+    assert not printed.quoted("Cost £12 345.67", "£12")
+
+
+def test_sheet_cues_for_bare_numbers():
+    for quote in (
+        "Amounts in millions | 575",
+        "Tax in USD | 575",
+        "Only £1 is cash. Hours 575",
+    ):
+        assert any("scale" in m for m in printed.cautions(quote, "575", positive=True))
+    assert not printed.cautions("Decile 5 £15 20%", "20%", positive=True)
+    assert not printed.cautions("£1 – £3bn", "£3bn", positive=True, ranged=True)
+    assert not printed.qualifiers("up to 1. Cost 575 | 3 weekly", "575")
+
+
+def test_a_year_is_not_a_group_of_digits_or_a_denominator():
+    assert not printed.same_number("In May 2025, 124,000 families", "2025124000")
+    assert not printed.same_number("£554 in 2025-26", str(554 / 2025))
+    assert printed.same_number("124, 000 families", "124000")

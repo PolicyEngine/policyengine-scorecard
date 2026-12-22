@@ -34,7 +34,7 @@ import {
 /**
  * The reform-validation registry (issue #20): every non-Urban claim with a PE
  * result, plus claims explicitly opted into pre-result display. Available
- * results are shown with their full per-release history — one result per
+ * results are shown with their full per-release history — including reruns on a
  * certified Microcosm release, engine pins and OBBBA scoring mode in the
  * construction, so cross-release drift is visible. Descriptive only: statuses
  * and calibration relationships label, never grade.
@@ -90,13 +90,21 @@ export interface RowFilters {
   benchmarkClass: string;
 }
 
+export function releaseCount(row: PopulationRow): number {
+  return new Set(row.results.map((result) => result.data_bundle)).size;
+}
+
+export function historyKey(result: ReleaseResult, index: number): string {
+  return JSON.stringify([result.data_bundle, result.computed_at, result.engine_version, index]);
+}
+
 /** The table's filter, kept pure so it is testable without a DOM.
  *  "all" disables a filter; an empty string matches rows without the key. */
 export function filterRows(rows: PopulationRow[], f: RowFilters): PopulationRow[] {
   return rows.filter((r) => {
     if (f.source !== "all" && r.source !== f.source) return false;
     if (f.status !== "all" && r.latest.status_effective !== f.status) return false;
-    if (f.releasesOnly && r.results.length < 2) return false;
+    if (f.releasesOnly && releaseCount(r) < 2) return false;
     if (f.fiscalEvent !== "all" && (r.conditions.fiscal_event ?? "") !== f.fiscalEvent)
       return false;
     if (
@@ -507,10 +515,10 @@ export function ReformValidationView({
                     </span>
                   </td>
                   <td className="fig whitespace-nowrap px-3 py-2 text-right">
-                    {fmtV(r.external_value, r.value_kind)}
+                    {formatFigure(r)}
                   </td>
                   <td className="fig whitespace-nowrap px-3 py-2 text-right">
-                    {fmtV(r.latest.value, r.value_kind)}
+                    {formatFigure(r, r.latest)}
                     <DatasetTag res={r.latest} className="mt-1 block w-fit ml-auto" />
                   </td>
                   <td className="fig whitespace-nowrap px-3 py-2 text-right">
@@ -538,7 +546,7 @@ export function ReformValidationView({
                     </Tag>
                   </td>
                   <td className="fig whitespace-nowrap px-3 py-2 text-right">
-                    {r.results.length}
+                    {releaseCount(r)}
                   </td>
                 </tr>
                 {claim === r.claim_id && (
@@ -589,8 +597,8 @@ function RowDetail({
                       </td>
                     </tr>
                   ) : (
-                    row.results.map((res) => (
-                      <tr key={res.data_bundle} className="border-t border-border">
+                    row.results.map((res, index) => (
+                      <tr key={historyKey(res, index)} className="border-t border-border">
                         <td className="fig py-1 pr-3">
                           {res.release}
                           <DatasetTag res={res} className="ml-1.5" />
@@ -607,7 +615,7 @@ function RowDetail({
                           )}
                         </td>
                         <td className="fig py-1 pr-3 text-right">
-                          {fmtV(res.value, row.value_kind)}
+                          {formatFigure(row, res)}
                         </td>
                         <td className="fig py-1 pr-3 text-right">
                           {comparabilityFigure(
@@ -628,9 +636,9 @@ function RowDetail({
             </div>
             {row.results.some((res) => res.annotations.length > 0) && (
               <ul className="mt-2 space-y-1 text-muted-foreground">
-                {row.results.flatMap((res) =>
+                {row.results.flatMap((res, index) =>
                   res.annotations.map((a, i) => (
-                    <li key={`${res.data_bundle}-${i}`}>
+                    <li key={`${historyKey(res, index)}-${i}`}>
                       <Tag className="mr-1.5">{res.release}</Tag>
                       {a}
                     </li>
@@ -700,10 +708,10 @@ function RowDetail({
                           {year.window || windowFromPeriod(year)}
                         </td>
                         <td className="fig py-1 pr-3 text-right">
-                          {fmtYear(year.external_value, year.value_kind, scale)}
+                          {formatFigure(year, undefined, scale)}
                         </td>
                         <td className="fig py-1 text-right">
-                          {fmtYear(year.latest.value, year.value_kind, scale)}
+                          {formatFigure(year, year.latest, scale)}
                         </td>
                       </tr>
                     ))}
@@ -835,6 +843,21 @@ export function fmtYear(
   return `${v < 0 ? "−" : ""}${currencyOf(kind)}${Math.abs(v).toPrecision(2)}`;
 }
 
+
+/** The claim supplies defaults for results recorded in the same unit. */
+export function formatFigure(
+  row: PopulationRow,
+  result?: ReleaseResult,
+  scale?: PathScale,
+): string {
+  const value = result ? result.value : row.external_value;
+  const unit = result?.unit_concept ?? row.unit_concept;
+  const kind =
+    unit === "percent" || unit === "share" ? unit : (result?.value_kind ?? row.value_kind);
+  if (value == null) return "—";
+  if (unit === "percentage_points") return `${value.toFixed(1)}pp`;
+  return scale ? fmtYear(value, kind, scale) : fmtV(value, kind);
+}
 
 function fmtV(v: number | null, kind: string): string {
   if (v === null || v === undefined) return "—";

@@ -162,6 +162,9 @@ export const STATUS_LABELS: Record<Status, string> = {
 
 /** One PE computation of a claim at a certified release (populations feed). */
 export interface ReleaseResult {
+  /** Present when the estimate uses a different unit from the claim. */
+  unit_concept?: string;
+  value_kind?: string;
   value: number | null;
   status: Status;
   engine_version: string;
