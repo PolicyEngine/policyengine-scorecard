@@ -4370,8 +4370,8 @@ def _sheet_text(r):
     return "\n".join([*map(_entry_text, sheet), *cmp.sheet_preamble(r, sheet)])
 
 
-# The validator decides these: `status` is "ok", the hash is the manifest's, and an
-# annotation's claims are printed as each claim's `why`.
+# The validator decides that `status` is "ok", and an annotation's claims are printed as
+# each claim's `why`.
 DECIDED = {("status",), ("claims",)}
 
 
@@ -4813,6 +4813,18 @@ def test_an_estimate_beside_a_claim_is_shown_with_its_label():
     assert errors_of(r) == []
     entry = cmp.review_sheet(r, POLICY)[0]
     assert "Cost, 2027-28" in entry["beside"] and "apart" in entry["why"]
+
+
+@pytest.mark.parametrize("label", ["2028", "Cost,\n2027-28"])
+def test_a_label_is_written_one_way_wherever_it_is_shown(label):
+    r = synthetic(-100, -5)
+    _uncompared(r)
+    claim0(r)["conditions"]["geography"] = "Wales"
+    r.analysis["pe_estimates"][0]["label"] = label
+    assert errors_of(r) == []
+    beside = cmp.review_sheet(r, POLICY)[0]["beside"]
+    for line in (beside, *_preamble(r, "estimate")):
+        assert json.dumps(label) in line and "\n" not in line
 
 
 def test_a_convention_a_comparison_would_refuse():
