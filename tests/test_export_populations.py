@@ -708,7 +708,8 @@ def test_supplemental_poverty_changes_are_in_points(deployed_analysis_rows):
     assert {row["unit_concept"] for row in changes.values()} == {"percentage_points"}
     everyone = changes["census_wp22_cpiu_change_from_2024_all"]
     assert everyone["external_value"] == -0.7
-    assert everyone["latest"]["unit_concept"] == "percentage_points"
+    # a result names its unit only when it differs from the claim's
+    assert "unit_concept" not in everyone["latest"]
     assert everyone["latest"]["value"] == pytest.approx(-0.6911, abs=5e-5)
 
 

@@ -2250,7 +2250,7 @@
      "nearest_estimate": "remove_levies_cost_fy2027",
      "nearest_pe_value": -3830000000,
      "status": "concept_mismatch",
-     "cause": "The dashboard is £2.33 billion above Energy UK and £2.13 billion above Nesta. Both put the typical saving at £43, £87 below the £130 UK average. The main reason is the £120 starting assumption, £77 above the typical saving. The dashboard turns it into a percentage cut to each electricity bill in Great Britain. Its UK mean includes higher users and zeros in Northern Ireland. Energy UK prices the levies for 2026-27. Nesta prices them per year and does not document a demand adjustment. Neither gives the same 2027-28 estimate.",
+     "cause": "The dashboard is £2.33 billion above Energy UK and £2.13 billion above Nesta. Both put the typical saving at £43, £87 below the £130 UK average. The main reason is the £120 starting assumption, £77 above the typical saving. The dashboard turns it into a percentage cut to each electricity bill in Great Britain. Its UK mean includes higher users and zeros in Northern Ireland. Energy UK prices the levies for 2026-27. Nesta prices them per year on the projected January 2027 cap and does not document a demand adjustment. Neither gives the same 2027-28 estimate.",
      "pe_missing": "Energy UK costs the two levies a year earlier than the dashboard, in 2026-27."
     },
     {
@@ -2282,7 +2282,7 @@
      "nearest_estimate": "remove_levies_avg_gain_fy2027",
      "nearest_pe_value": 130,
      "status": "concept_mismatch",
-     "cause": "The dashboard is £2.33 billion above Energy UK and £2.13 billion above Nesta. Both put the typical saving at £43, £87 below the £130 UK average. The main reason is the £120 starting assumption, £77 above the typical saving. The dashboard turns it into a percentage cut to each electricity bill in Great Britain. Its UK mean includes higher users and zeros in Northern Ireland. Energy UK prices the levies for 2026-27. Nesta prices them per year and does not document a demand adjustment. Neither gives the same 2027-28 estimate.",
+     "cause": "The dashboard is £2.33 billion above Energy UK and £2.13 billion above Nesta. Both put the typical saving at £43, £87 below the £130 UK average. The main reason is the £120 starting assumption, £77 above the typical saving. The dashboard turns it into a percentage cut to each electricity bill in Great Britain. Its UK mean includes higher users and zeros in Northern Ireland. Energy UK prices the levies for 2026-27. Nesta prices them per year on the projected January 2027 cap and does not document a demand adjustment. Neither gives the same 2027-28 estimate.",
      "pe_missing": "The dashboard starts with £120 off a typical bill. The producer prices the levies. A typical Great Britain bill and a UK household mean also have different denominators."
     },
     {
@@ -2296,7 +2296,7 @@
      "metric": "revenue_change",
      "basis": "unstated",
      "program": "renewables_obligation_and_feed_in_tariffs",
-     "period": 2026,
+     "period": 2027,
      "fy": null,
      "value_kind": "point",
      "range_group": null,
@@ -2314,7 +2314,7 @@
      "nearest_estimate": "remove_levies_cost_fy2027",
      "nearest_pe_value": -3830000000,
      "status": "concept_mismatch",
-     "cause": "The dashboard is £2.33 billion above Energy UK and £2.13 billion above Nesta. Both put the typical saving at £43, £87 below the £130 UK average. The main reason is the £120 starting assumption, £77 above the typical saving. The dashboard turns it into a percentage cut to each electricity bill in Great Britain. Its UK mean includes higher users and zeros in Northern Ireland. Energy UK prices the levies for 2026-27. Nesta prices them per year and does not document a demand adjustment. Neither gives the same 2027-28 estimate.",
+     "cause": "The dashboard is £2.33 billion above Energy UK and £2.13 billion above Nesta. Both put the typical saving at £43, £87 below the £130 UK average. The main reason is the £120 starting assumption, £77 above the typical saving. The dashboard turns it into a percentage cut to each electricity bill in Great Britain. Its UK mean includes higher users and zeros in Northern Ireland. Energy UK prices the levies for 2026-27. Nesta prices them per year on the projected January 2027 cap and does not document a demand adjustment. Neither gives the same 2027-28 estimate.",
      "pe_missing": "Nesta gives a yearly cost at its own projected prices with no stated response to changes in prices. The dashboard costs a particular year at fixed consumption."
     },
     {
@@ -2328,7 +2328,7 @@
      "metric": "average_annual_gain",
      "basis": "unstated",
      "program": "renewables_obligation_and_feed_in_tariffs",
-     "period": 2026,
+     "period": 2027,
      "fy": null,
      "value_kind": "point",
      "range_group": null,
@@ -2346,7 +2346,7 @@
      "nearest_estimate": "remove_levies_avg_gain_fy2027",
      "nearest_pe_value": 130,
      "status": "concept_mismatch",
-     "cause": "The dashboard is £2.33 billion above Energy UK and £2.13 billion above Nesta. Both put the typical saving at £43, £87 below the £130 UK average. The main reason is the £120 starting assumption, £77 above the typical saving. The dashboard turns it into a percentage cut to each electricity bill in Great Britain. Its UK mean includes higher users and zeros in Northern Ireland. Energy UK prices the levies for 2026-27. Nesta prices them per year and does not document a demand adjustment. Neither gives the same 2027-28 estimate.",
+     "cause": "The dashboard is £2.33 billion above Energy UK and £2.13 billion above Nesta. Both put the typical saving at £43, £87 below the £130 UK average. The main reason is the £120 starting assumption, £77 above the typical saving. The dashboard turns it into a percentage cut to each electricity bill in Great Britain. Its UK mean includes higher users and zeros in Northern Ireland. Energy UK prices the levies for 2026-27. Nesta prices them per year on the projected January 2027 cap and does not document a demand adjustment. Neither gives the same 2027-28 estimate.",
      "pe_missing": "The dashboard starts with £120 off a typical bill. The producer prices the levies. A typical Great Britain bill and a UK household mean also have different denominators."
     },
     {
@@ -2360,7 +2360,7 @@
      "metric": "revenue_change",
      "basis": "unstated",
      "program": "renewables_obligation_and_feed_in_tariffs",
-     "period": 2026,
+     "period": 2027,
      "fy": null,
      "value_kind": "point",
      "range_group": null,
@@ -2392,7 +2392,7 @@
      "metric": "average_annual_gain",
      "basis": "unstated",
      "program": "renewables_obligation_and_feed_in_tariffs",
-     "period": 2026,
+     "period": 2027,
      "fy": null,
      "value_kind": "point",
      "range_group": null,
@@ -2424,7 +2424,7 @@
      "metric": "average_annual_gain",
      "basis": "unstated",
      "program": "renewables_obligation_and_feed_in_tariffs",
-     "period": 2026,
+     "period": 2027,
      "fy": null,
      "value_kind": "point",
      "range_group": null,
@@ -8438,8 +8438,8 @@
      "metric": "revenue_change",
      "basis": "unstated",
      "program": "energy_price_guarantee",
-     "period": 2027,
-     "fy": "2026-27",
+     "period": 2026,
+     "fy": null,
      "value_kind": "point",
      "range_group": null,
      "value": 5000000000,
