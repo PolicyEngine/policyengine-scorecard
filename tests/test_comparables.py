@@ -4380,7 +4380,7 @@ def _edits(node, path, value):
     elif isinstance(value, (int, float)) and not isinstance(value, bool):
         yield "changed", put(last, -value)
     if isinstance(holder, dict) and isinstance(value, str):
-        for other in ("population", "zz_new"):
+        for other in {"population", "zz_new"} - {last}:
 
             def move(part, other=other):
                 part = _at(part, above)
@@ -4392,8 +4392,9 @@ def _edits(node, path, value):
 
 
 def _tell_apart(record, edits):
-    """Two records the validator might both pass never print the same sheet."""
+    """Two records the validator passes never print the same sheet."""
     before, tried, same = _sheet_text(record), 0, []
+    known = set(errors_of(record))
     for part, what, edit in edits:
         other = copy.deepcopy(record)
         edit(_parts(other)[part])
@@ -4401,9 +4402,8 @@ def _tell_apart(record, edits):
         try:
             after = _sheet_text(other)
         except (KeyError, TypeError, ValueError, ArithmeticError):
-            assert errors_of(other), (part, what)
-            continue
-        if after == before:
+            after = before
+        if after == before and not set(errors_of(other)) - known:
             same.append((part, what))
     assert same == []
     return tried
