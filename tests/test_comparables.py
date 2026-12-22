@@ -3846,6 +3846,8 @@ def test_point_range_end(quote, raw, kind, value):
         ("one in four", 0.25),
         ("around one-in-eight", 0.125),
         ("two out of three", 2 / 3),
+        ("one in 16", 0.0625),
+        ("three in 10", 0.3),
     ],
 )
 def test_printed_proportion(raw, share):
@@ -4028,6 +4030,77 @@ def test_ordinary_print_is_not_marked(text):
     r = synthetic(575, 575)
     claim0(r).update(value_raw="£575", quote=text)
     assert cmp.review_sheet(r, POLICY)[0]["marks"] == []
+
+
+def _labels(record):
+    entry = cmp.review_sheet(record, POLICY)[0]
+    return entry["labels"].split(" · "), entry["theirs"]
+
+
+def test_the_sheet_shows_every_label_and_every_default():
+    r = synthetic(575, 575)
+    c = claim0(r)
+    c["conditions"]["income_group"] = "quintile_1"
+    labels, theirs = _labels(r)
+    for said in (
+        "revenue_change",
+        "basis static",
+        "program test_programme",
+        "prices cash (not stated)",
+        "world test_reform",
+        "baseline current_law",
+        "attribution own",
+        "income_group quintile_1",
+    ):
+        assert said in labels
+    assert "prices cash (not stated)" in theirs and "quintile_1" not in theirs
+    assert not any(label.startswith("statistic") for label in labels)
+    c.update(metric=None, proposed_metric="a_new_metric", unit_concept="gbp_per_week")
+    c.update(compare_to=None, nearest_estimate="pe_cost_fy2027", pe_missing="x" * 30)
+    c["conditions"]["prices"] = "cash"
+    entry = cmp.review_sheet(r, POLICY)[0]
+    assert entry["theirs"] is None
+    assert "metric a_new_metric (proposed) vs revenue_change" in entry["beside"]
+    labels = entry["labels"].split(" · ")
+    assert "a_new_metric (proposed)" in labels
+    assert "statistic mean (not stated)" in labels and "prices cash" in labels
+
+
+@pytest.mark.parametrize("path", cmp.analysis_dirs(), ids=lambda p: p.name)
+def test_the_sheet_leaves_out_no_condition(path):
+    record = cmp.load_analysis(path)
+    for c, entry in zip(record.claims, cmp.review_sheet(record, POLICY)):
+        shown = f"{entry['stored']} · {entry['labels']}"
+        assert all(v in shown for v in c["conditions"].values()), c["key"]
+        assert c["world"] in shown and c["attribution"] in shown
+
+
+@pytest.mark.parametrize(
+    "words, field, right",
+    [
+        ("£575 in today's prices", "prices", "real"),
+        ("£575 in 2025-26 prices", "prices", "real"),
+        ("£575 in real terms", "prices", "real"),
+        ("£575 after behavioural responses", "basis", "post_behavioural"),
+    ],
+)
+def test_words_that_contradict_a_label_are_marked(words, field, right):
+    r = synthetic(575, 575)
+    claim0(r).update(value_raw="£575", quote=words)
+    assert any(f"Check {field}" in m for m in cmp.review_sheet(r, POLICY)[0]["marks"])
+    claim0(r)["conditions"][field] = right
+    assert not cmp._label_cues(claim0(r))
+
+
+def test_a_median_staged_as_a_mean_is_marked():
+    r = synthetic(575, 575)
+    c = claim0(r)
+    c.update(value_raw="£575", quote="£575 for a typical family")
+    assert not cmp._label_cues(c)
+    c["unit_concept"] = "gbp_per_household"
+    assert cmp._label_cues(c) == ["Check statistic 'mean' against 'typical'."]
+    c["conditions"]["statistic"] = "median"
+    assert not cmp._label_cues(c)
 
 
 def test_a_yearly_word_qualifies_a_window_total():

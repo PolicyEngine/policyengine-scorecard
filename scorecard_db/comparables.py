@@ -2526,6 +2526,77 @@ def _display(row: dict) -> str:
     return " · ".join(p for p in parts if p)
 
 
+# What _display prints, so _labels need not.
+_DISPLAYED = (
+    "window",
+    "window_kind",
+    "geography",
+    "population",
+    "subgroup",
+    "sign_convention",
+)
+
+
+def _labels(row: dict, worlds: dict) -> str:
+    """Every other label the author chose, and each default that stands in for one
+    that is absent. A figure in real prices staged without `prices` reads as cash."""
+    conditions = row["conditions"]
+    unit = str(row.get("unit_concept") or row.get("proposed_unit"))
+    assumed = {}
+    if _MONEY_UNIT.match(unit):
+        assumed["prices"] = "cash"
+    if "_per_" in unit:
+        assumed["statistic"] = "mean"
+    parts = [row.get("metric") or f"{row.get('proposed_metric')} (proposed)"]
+    for f in IDENTITY_CONDITIONS:
+        if f in _DISPLAYED:
+            continue
+        if conditions.get(f) is not None:
+            parts.append(f"{f} {conditions[f]}")
+        elif f in assumed:
+            parts.append(f"{f} {assumed[f]} (not stated)")
+    baseline = (
+        row.get("baseline_policy")
+        if "value_kind" in row
+        else worlds.get(row["world"], {}).get("baseline")
+    )
+    parts.append(f"world {row['world']}")
+    parts.append(f"baseline {baseline or 'current_law'}")
+    if "attribution" in row:
+        parts.append(f"attribution {row['attribution']}")
+    parts.extend(
+        f"{f} {v}"
+        for f, v in conditions.items()
+        if f not in IDENTITY_CONDITIONS and f not in _DISPLAYED
+    )
+    return " · ".join(parts)
+
+
+# Words in a quote that a label may contradict. They only mark the claim.
+_REAL_WORDS = re.compile(
+    r"\breal[- ]terms\b|\btoday['’]s (?:prices|money)\b|\bconstant (?:prices|dollars)\b"
+    r"|\b(?:19|20)\d\d(?:[-/–]\d{2,4})? (?:prices|dollars)\b"
+    r"|\binflation[- ]adjusted\b|\badjusted for inflation\b",
+    re.IGNORECASE,
+)
+_TYPICAL_WORDS = re.compile(r"\b(?:median|typical)\b", re.IGNORECASE)
+_BEHAVIOUR_WORDS = re.compile(r"\bbehaviou?r|\bdynamic\b", re.IGNORECASE)
+
+
+def _label_cues(c: dict) -> list[str]:
+    unit = str(c.get("unit_concept") or c.get("proposed_unit"))
+    found = []
+    for words, field, value, applies in (
+        (_REAL_WORDS, "prices", "cash", _MONEY_UNIT.match(unit)),
+        (_TYPICAL_WORDS, "statistic", "mean", "_per_" in unit),
+        (_BEHAVIOUR_WORDS, "basis", "static", True),
+    ):
+        said = words.search(c["quote"])
+        if applies and said and _condition(c, field) == value:
+            found.append(f"Check {field} {value!r} against {said[0]!r}.")
+    return found
+
+
 def _apart(c: dict, e: dict, worlds: dict) -> dict:
     """Show the actual differences, before grouping date and price fields."""
     diff = {}
@@ -2533,6 +2604,9 @@ def _apart(c: dict, e: dict, worlds: dict) -> dict:
         a, b = (
             r.get(key) if key in IDENTITY_FIELDS else _condition(r, key) for r in (c, e)
         )
+        proposed = {"metric": "proposed_metric", "unit_concept": "proposed_unit"}
+        if a is None and c.get(proposed.get(key)):
+            a = f"{c[proposed[key]]} (proposed)"
         if key == "window":
             a, b = (r["conditions"].get(key) for r in (c, e))
         diff[key] = (a, b)
@@ -2592,7 +2666,7 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
     for row, c in zip(rows, record.claims):
         quote, raw, kind = c["quote"], c["value_raw"], c["value_kind"]
         seen = printed.context(quote, raw)
-        also = None
+        also = theirs = None
         marks = printed.cautions(
             quote, raw, positive=c["value"] > 0, ranged=kind in RANGE_KINDS
         )
@@ -2603,6 +2677,7 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
             marks.append(f"Check {kind} against {', '.join(words)!r}.")
         elif kind in ONE_SIDED_KINDS:
             marks.append(f"Check {kind} without a printed qualifier.")
+        marks.extend(_label_cues(c))
         if "reading" in c:
             reading = c["reading"]
             marks.append(f"{raw!r} read as {reading['value']!r}. {reading['reason']}")
@@ -2620,6 +2695,7 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
             shown = "unbounded" if gap is None or math.isinf(gap) else f"{gap:+.1%}"
             label = "range gap" if row["range_group"] else "gap"
             beside = f"{e['key']} · {_display(e)} · {label} {shown}"
+            theirs = _labels(e, worlds)
             mine = signs.convention_text(c["conditions"])
             if (
                 c["metric"] not in signs.ORIENTATION
@@ -2665,8 +2741,10 @@ def review_sheet(record: AnalysisRecord, policy: dict) -> list[dict]:
             {
                 "key": c["key"],
                 "stored": f"{_display(c)} · {c['normalization']}",
+                "labels": _labels(c, worlds),
                 "printed": seen,
                 "beside": beside,
+                "theirs": theirs,
                 "also": also,
                 "marks": marks,
             }
@@ -2679,7 +2757,7 @@ def _print_sheet(name: str, sheet: list[dict]) -> None:
     print(f"ok   {name} ({len(sheet)} claims, {n} marked)")
     for entry in sorted(sheet, key=lambda e: not e["marks"]):
         print(f"  {entry['key']}")
-        for label in ("stored", "printed", "beside", "also"):
+        for label in ("stored", "labels", "printed", "beside", "theirs", "also"):
             if entry[label]:
                 print(f"    {label:<7} {entry[label]}")
         for mark in entry["marks"]:

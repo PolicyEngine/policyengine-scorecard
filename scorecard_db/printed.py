@@ -507,7 +507,8 @@ def quoted(quote, value_raw, other_bound=None) -> list[Figure | Unreadable]:
         pairs, loose = _joined(q, raw, other), _joined(q, raw, other, _LOOSE_SEPARATOR)
     for lo, hi in _spans(q, raw):
         try:
-            if len(numbers) != 1:
+            # "one in 15" has one number, and it is not the figure.
+            if len(numbers) != 1 or proportion(raw):
                 reason = Unreadable(f"{value_raw!r} is not one plainly printed number")
                 if numbers:
                     _retain(reason, q, lo + numbers[0].start(), lo + numbers[-1].end())
@@ -517,7 +518,15 @@ def quoted(quote, value_raw, other_bound=None) -> list[Figure | Unreadable]:
                 continue
             if (lo, hi) in loose:
                 reason = Unreadable("the dash beside it may join a range or be a minus")
-                _retain(reason, q, lo + numbers[0].start(), lo + numbers[0].end())
+                # A dash that may join the range is not evidence of the second's sign.
+                _, (second, _), is_first = loose[lo, hi]
+                at = 0 if is_first else second
+                _retain(
+                    reason,
+                    q[at:],
+                    lo - at + numbers[0].start(),
+                    lo - at + numbers[0].end(),
+                )
                 raise reason
             start, end = (lo + i for i in numbers[0].span())
             if any(table and a <= start and end <= b for (a, b), table in _spaced(q)):
@@ -550,6 +559,20 @@ def _joined(quote: str, raw: str, other: str, separator: str = _SEPARATOR) -> di
     return out
 
 
+def _dated(q: str, a, b, *, first, scale, word: str) -> bool:
+    """One of the two is a year, so the words between them date a figure and don't
+    join two: "£850 million in 2026-27", "31% in 2024/25 to 29.5%", "5% to 2030"."""
+    year = r"(?:19|20)\d\d"
+    if re.fullmatch(year, b.group()) and (word == "in" or scale):
+        return not _SCALE.match(q, b.end())
+    if first or scale:
+        return False
+    return _ends_a_period(q, *a.span()) or bool(
+        re.fullmatch(year, a.group())
+        and re.search(r"\b(?:in|by)\s+$", q[: a.start()], re.IGNORECASE)
+    )
+
+
 def neighbours(quote, value_raw):
     """Figures linked by words or a dash, with their signs and units.
     Whitespace alone separates cells, so it is never a link."""
@@ -571,8 +594,8 @@ def neighbours(quote, value_raw):
         )
         if not link:
             continue
-        if link[1] == " in " and re.match(r"(?:19|20)\d\d\b", q[b.start() :]):
-            continue  # "£850 million in 2026-27" is dated
+        if _dated(q, a, b, first=first, scale=scale, word=link[1].strip()):
+            continue
         scale = _SCALE.match(q, b.end())
         pair = ((start, end), (end + link.end(1), scale.end() if scale else b.end()))
         for i, (lo, hi) in enumerate(pair):

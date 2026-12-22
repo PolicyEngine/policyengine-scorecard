@@ -387,6 +387,66 @@ def test_qualifiers_beside_a_figure(quote, listed):
 
 
 @pytest.mark.parametrize(
+    "quote, word",
+    [
+        ("above £434m", "above"),
+        ("below £434m", "below"),
+        ("nearly £434m", "nearly"),
+        ("almost £434m", "almost"),
+        ("at most £434m", "at most"),
+        ("more than £434m", "more than"),
+        ("no more than £434m", "no more than"),
+        ("less than £434m", "less than"),
+        ("£434m+ in 2027-28", "+"),
+    ],
+)
+def test_each_bound_word_is_found(quote, word):
+    assert printed.qualifiers(quote, "£434m") == [word]
+
+
+@pytest.mark.parametrize("raw", ["one in 15", "three in 10", "1 in 15", "one in four"])
+def test_a_proportion_is_never_a_plain_number(raw):
+    (found,) = printed.quoted(f"affects {raw} children", raw)
+    assert isinstance(found, printed.Unreadable)
+
+
+def test_a_dash_that_may_join_a_range_gives_no_sign():
+    quote = "marginal rates of 6.9 -9.6pp"
+    (found,) = printed.quoted(quote, "9.6pp", "6.9")
+    assert isinstance(found, printed.Unreadable) and found.sign is None
+    (alone,) = printed.quoted(quote, "9.6pp")
+    assert alone.value == -9.6
+
+
+@pytest.mark.parametrize(
+    "quote, raw",
+    [
+        ("from 31% in 2024/25 to 29.5% by 2029/30", "29.5%"),
+        ("fell in 2024 to 29.5%", "29.5%"),
+        ("costs £850 million in 2026-27", "£850 million"),
+        ("stays at 5% to 2030", "5%"),
+    ],
+)
+def test_a_year_is_not_the_other_end_of_a_range(quote, raw):
+    assert not list(printed.neighbours(quote, raw))
+
+
+@pytest.mark.parametrize(
+    "quote, raw",
+    [
+        ("1500 to 2000 children", "2000"),
+        ("1500 to 2000 children", "1500"),
+        ("£1500 to 2000 a year", "£1500"),
+        ("£2000 to £2500 a year", "£2500"),
+        ("2000 to 2500 children", "2500"),
+        ("£1bn to £2030m", "£1bn"),
+    ],
+)
+def test_a_figure_the_size_of_a_year_still_joins_a_range(quote, raw):
+    assert list(printed.neighbours(quote, raw))
+
+
+@pytest.mark.parametrize(
     "quote,raw,words",
     [
         ("would save the average household over £110 a year", "over £110", "over"),

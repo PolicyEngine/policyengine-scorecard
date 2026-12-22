@@ -24,15 +24,20 @@ validator below fails it on seven rows.
   claim, and the reviewer reads each entry against the source:
   - `stored`: the value at full scale with its unit, period, kind, place, sign convention and
     normalization;
+  - `labels`: every other label the claim carries, from its metric and price base to its notes.
+    A default that stands in for an absent label is shown as `(not stated)`: a money figure
+    without `prices` reads as cash, and an average without `statistic` as the mean;
   - `printed`: the quote, with the staged figure marked «like this»;
   - `beside`: the estimate it is compared with and the gap, or the estimates it is set beside,
     what differs and `pe_missing`;
+  - `theirs`: the labels of the estimate it is compared with;
   - `also`: estimates that one label sets apart from the claim and that would be over the
     threshold, when its own is within it. A mislabelled claim shows up here.
 - **Marked:** entries that need a closer look come first, each with its reasons: a `reading`, a
   `range_reason`, a chart reading, `shared_value_reason`, `compare_to.reason`, a comparison across
   places or policy worlds, an uncompared claim one label from an estimate, a bound or period word
-  near the figure ("up to", "a month"), "minus" or a lone dash before a positive figure, a scale
+  near the figure ("up to", "a month"), words that contradict a label ("in today's prices" on a
+  cash figure, "typical" on a mean, "behavioural" on a static cost), "minus" or a lone dash before a positive figure, a scale
   or currency printed elsewhere in the quote, and figures joined as a range, ratio or list. An
   entry with no mark is still read.
 - **Stageable:** a figure the source prints in a form the validator cannot read is staged with a
@@ -225,10 +230,10 @@ mechanically where they can be:
   ```
 
   A reading may state the sign or the scale, and give a fraction or a number in words, pence or
-  basis points as a decimal ("half a million" as "0.5 million", "45p" as "£0.45"). "1 in 4" is
-  one figure, 0.25 or 25%, and "no households" is 0. A reading may not change the number, or a
-  sign, scale or currency the quote prints for it, and it is refused where the quote prints the
-  figure plainly. `check` marks every reading, and the database keeps it with the publication.
+  basis points as a decimal ("half a million" as "0.5 million", "45p" as "£0.45"). A proportion
+  such as "1 in 4" or "one in 15" is one figure, 0.25 or 25%, and "no households" is 0. A reading
+  may not change the number, or a sign, scale or currency the quote prints for it, and it is
+  refused where the quote prints the figure plainly. `check` marks every reading, and the database keeps it with the publication.
 - **Sign conventions.** A change metric's `conditions.sign_convention` is `positive = ` and one of
   the wordings in `CONVENTIONS` (`scorecard_db/comparables.py`), such as "yield to the Exchequer",
   "cost to the Exchequer", "increase in poverty" or "gain to households". The list is closed, and
