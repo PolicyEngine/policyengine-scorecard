@@ -52,5 +52,51 @@
         "ref": "https://github.com/PolicyEngine/child-poverty-impact-dashboard/blob/0525a73cb25f50cfad5cbb77355837f32ca95e0c/scripts/modal_cpid_endpoint.py"
       }
     ]
+  },
+  {
+    "id": "itep-arpa-ctc-2023-year-and-design",
+    "claims": [
+      "itep_arpa_ctc_cost_ca_2023"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "ITEP scores the 2021 design in 2023, on federal income tax alone. The dashboard scores 2026 only, and its figure also counts changes in state income tax and household benefits. ITEP's design covers 17-year-olds. The pinned run left them out, which child-poverty-impact-dashboard#147 later fixed.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://itep.org/wp-content/uploads/Two-Approaches-to-Expanding-the-Child-Tax-Credit-Data-for-Download.xlsx"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/child-poverty-impact-dashboard/blob/0525a73cb25f50cfad5cbb77355837f32ca95e0c/scripts/modal_cpid_endpoint.py"
+      },
+      {
+        "kind": "issue",
+        "ref": "https://github.com/PolicyEngine/child-poverty-impact-dashboard/pull/147"
+      }
+    ]
+  },
+  {
+    "id": "garfinkel-national-2018",
+    "claims": [
+      "garfinkel_arpa_allowance_net_cost_us_2018"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The paper costs the allowance for the whole United States on 2018 incomes. The dashboard costs it for California households in 2026. The paper's design covers 17-year-olds. The pinned run left them out, which child-poverty-impact-dashboard#147 later fixed.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/665380DF301F990D8FDB06A7BB3D5BD9/S219458882200015Xa.pdf/div-class-title-the-benefits-and-costs-of-a-child-allowance-div.pdf"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/child-poverty-impact-dashboard/blob/0525a73cb25f50cfad5cbb77355837f32ca95e0c/scripts/modal_cpid_endpoint.py"
+      },
+      {
+        "kind": "issue",
+        "ref": "https://github.com/PolicyEngine/child-poverty-impact-dashboard/pull/147"
+      }
+    ]
   }
 ]
