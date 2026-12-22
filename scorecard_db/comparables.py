@@ -179,8 +179,8 @@ PRICE_BASES = ("cash", "real", "unstated")
 
 def _condition(row: dict, f: str):
     value = (row.get("conditions") or {}).get(f)
-    if isinstance(value, str) and not value.strip():
-        value = None
+    if isinstance(value, str):
+        value = " ".join(value.split()) or None
     if f == "prices" and value is None:
         return "cash"
     if f == "statistic" and value is None:
@@ -2536,10 +2536,22 @@ def _chosen_estimate_errors(record: AnalysisRecord, policy: dict) -> list[str]:
     return errors
 
 
+SEPARATOR = " · "  # between the fields on a line of the sheet
+
+
+def _name(key: str) -> str:
+    """A field's name, quoted unless it is a plain word."""
+    return key if re.fullmatch(r"[\w-]+", key) else json.dumps(key, ensure_ascii=False)
+
+
 def _text(value) -> str:
     """A value as the sheet prints it. JSON where plain text would hide what it is: a
     blank, a number stored as text, or anything that is not text."""
-    if isinstance(value, str) and value.strip() == value != "":
+    if (
+        isinstance(value, str)
+        and value.strip() == value != ""
+        and SEPARATOR not in value
+    ):
         try:
             json.loads(value)
         except ValueError:
@@ -2576,12 +2588,13 @@ class _Entry:
         return node
 
     def say(self, *path, title: str = "") -> str | None:
-        """The field's text under its title, or None (and not taken) if it is blank."""
+        """The field's text under its title. A blank, or a value that is not text, is
+        None and left for ``rest``, which shows what it is."""
         value = self.get(*path)
-        if value in (None, "", [], {}):
+        if not _nonempty_str(value):
             return None
         self.taken.add(path)
-        text = value if isinstance(value, str) else _text(value)
+        text = _text(value) if SEPARATOR in value else value
         return f"{title} {text}" if title else text
 
     def rest(self, *root) -> str:
@@ -2601,16 +2614,18 @@ class _Entry:
                 return
             else:
                 self.taken.add(path)
-                place = "".join(
-                    f"[{p}]" if isinstance(p, int) else f".{p}"
-                    for p in path[len(root) :]
-                )
-                out.append(f"{place.lstrip('.')} {_text(node)}")
+                place = ""
+                for step in path[len(root) :]:
+                    if isinstance(step, int):
+                        place += f"[{step}]"
+                    else:
+                        place += ("." if place else "") + _name(step)
+                out.append(f"{place} {_text(node)}".lstrip())
 
         node = self.get(*root)
         if node is not None or not root:
             walk(node, root)
-        return " · ".join(out)
+        return SEPARATOR.join(out)
 
     def bases(self, *path) -> str:
         """What kind of evidence each citation is, as the author classed it, where it
@@ -2624,7 +2639,7 @@ class _Entry:
 
 
 def _join(parts) -> str:
-    return " · ".join(p for p in parts if p)
+    return SEPARATOR.join(p for p in parts if p)
 
 
 def _display(entry: _Entry, *, claim: bool) -> str:
@@ -2694,7 +2709,7 @@ def _labels(entry: _Entry, worlds: dict, *, claim: bool) -> str:
     if claim:
         parts.append(entry.say("attribution", title="attribution"))
     parts.extend(
-        entry.say("conditions", f, title=f)
+        entry.say("conditions", f, title=_name(f))
         for f in conditions
         if f not in IDENTITY_CONDITIONS and f not in _DISPLAYED
     )
@@ -2748,9 +2763,10 @@ def _estimate(e: dict, worlds: dict) -> str:
         f"{made('repo')}@{made('commit')} {made('path')}",
         made("sha256", title="sha256"),
         ", ".join(
-            entry.say("provenance", "engine", k, title=k) or k for k in prov["engine"]
+            entry.say("provenance", "engine", k, title=_name(k)) or _name(k)
+            for k in prov["engine"]
         ),
-        made("note", title="note"),
+        made("note", title="provenance.note"),
     ]
     return _join([*parts, entry.rest()])
 

@@ -1774,7 +1774,7 @@ def test_a_reason_for_comparing_across_worlds_always_cites_its_basis():
 def test_an_odd_note_on_an_estimate_still_prints():
     r = synthetic(100, 100)
     r.analysis["pe_estimates"][0]["provenance"]["note"] = ["one", "two"]
-    assert '["one", "two"]' in _preamble(r, "estimate")[0]
+    assert "provenance.note[1] two" in _preamble(r, "estimate")[0]
 
 
 def test_a_nearest_estimate_must_be_near():
@@ -4335,10 +4335,12 @@ def _full_record(compared):
     cited += [c["compare_to"]["across_worlds"]["basis"]] if compared else []
     for basis in cited:
         basis.append({"kind": "issue", "ref": basis[0]["ref"] + "2"})
+    c.update(value_raw="(300)", quote="Cost (300)")
     c["reading"] = {"value": "-300", "reason": WHY}
     c["conditions"].update(subgroup="working_age", geography="UK")
     e["conditions"].update(subgroup="working_age", geography="UK")
     e["provenance"]["note"] = "the second run"
+    assert errors_of(r) == []
     return r
 
 
@@ -4369,42 +4371,63 @@ def _edits(node, path, value):
     *above, last = path
     holder = _at(node, above)
 
-    def put(key, new):
+    def put(new):
         def edit(part):
-            _at(part, above)[key] = new
+            _at(part, above)[last] = new
+
+        return edit
+
+    def move(target, name):
+        def edit(part):
+            text = _at(part, above).pop(last)
+            _at(part, target)[name] = text
 
         return edit
 
     if isinstance(value, str):
-        yield "changed", put(last, value + " x")
+        yield "changed", put(value + " x")
+        yield "listed", put([value])
     elif isinstance(value, (int, float)) and not isinstance(value, bool):
-        yield "changed", put(last, -value)
+        yield "changed", put(-value)
+    if value not in (None, ""):
+        # null and "" mean the same as no field
+        for blank in (None, "", " "):
+            yield f"blanked with {blank!r}", put(blank)
     if isinstance(holder, dict) and isinstance(value, str):
-        for other in {"population", "zz_new"} - {last}:
-
-            def move(part, other=other):
-                part = _at(part, above)
-                part[other] = part.pop(last)
-
-            yield f"moved to {other}", move
+        # to another name beside it, and to the same name at another level
+        for name in sorted({"population", "zz_new", f".{last}", f"{last}[0]"} - {last}):
+            yield f"moved to {name}", move(above, name)
+        for level in ([], ["conditions"], ["provenance"], ["publication"]):
+            if level != above and all(k in node for k in level):
+                if last not in _at(node, level):
+                    yield f"moved to {level}", move(level, last)
     if isinstance(holder, list) and len(holder) > 1:
         yield "reordered", lambda part: _at(part, above).reverse()
 
 
-def _tell_apart(record, edits):
-    """Two records the validator passes never print the same sheet."""
+def _tell_apart(record, edits, whole=None):
+    """Two records the validator passes never print the same sheet. The sheet is
+    ``record``'s; ``whole`` is the valid record it is a part of."""
+    whole = whole or record
+    assert errors_of(whole) == []
     before, tried, same = _sheet_text(record), 0, []
-    known = set(errors_of(record))
     for part, what, edit in edits:
         other = copy.deepcopy(record)
         edit(_parts(other)[part])
         tried += 1
         try:
             after = _sheet_text(other)
-        except (KeyError, TypeError, ValueError, ArithmeticError):
+        except (AttributeError, KeyError, TypeError, ValueError, ArithmeticError):
             after = before
-        if after == before and not set(errors_of(other)) - known:
-            same.append((part, what))
+        if after == before:
+            complete = copy.deepcopy(whole)
+            edit(_parts(complete)[part])
+            try:
+                refused = bool(errors_of(complete))
+            except (AttributeError, TypeError):
+                refused = True  # a list or a map where text belongs stops the check
+            if not refused:
+                same.append((part, what))
     assert same == []
     return tried
 
@@ -4430,7 +4453,7 @@ def _every_edit(record):
 @pytest.mark.parametrize("compared", [True, False])
 def test_no_two_records_print_the_same_sheet(compared):
     r = _full_record(compared)
-    assert _tell_apart(r, _every_edit(r)) > 300
+    assert _tell_apart(r, _every_edit(r)) > 700
 
 
 @pytest.mark.parametrize("path", cmp.analysis_dirs(), ids=lambda p: p.name)
@@ -4449,6 +4472,8 @@ def test_no_two_claims_print_the_same_entry(path):
         }
         r = copy.deepcopy(whole)
         r.claims = [copy.deepcopy(c)]
+        complete = copy.deepcopy(whole)
+        complete.claims.sort(key=lambda x, key=c["key"]: x["key"] != key)
         r.annotations = [n for n in r.annotations if c["key"] in n["claims"]]
         r.analysis["pe_estimates"] = [
             e for e in r.analysis["pe_estimates"] if e["key"] in named
@@ -4457,7 +4482,7 @@ def test_no_two_claims_print_the_same_entry(path):
         r.analysis["worlds"] = {
             k: w for k, w in r.analysis["worlds"].items() if k in used
         }
-        assert _tell_apart(r, _every_edit(r)) > 100
+        assert _tell_apart(r, _every_edit(r), complete) > 300
     assert seen
 
 
@@ -4491,6 +4516,44 @@ def test_a_blank_field_never_sets_two_figures_apart(blank):
     assert any("same quantity" in e for e in errors_of(r))
     worlds["same_reform"]["exclusions"] = ["pensioners"]
     assert not any("same quantity" in e for e in errors_of(r))
+
+
+def test_spacing_never_sets_two_figures_apart():
+    r = synthetic(-800, -434)
+    _uncompared(r)
+    r.analysis["pe_estimates"][0]["conditions"]["subgroup"] = "working age"
+    claim0(r)["conditions"]["subgroup"] = "working  age"
+    assert any("same quantity" in e for e in errors_of(r))
+
+
+@pytest.mark.parametrize(
+    "mine, theirs",
+    [
+        ({".exclusions": "pensioners"}, {"exclusions": "pensioners"}),
+        ({"exclusions[0]": "pensioners"}, {"exclusions": ["pensioners"]}),
+        ({"exclusions.a": "pensioners"}, {"exclusions": {"a": "pensioners"}}),
+        ({"exclusions": "0"}, {"exclusions": 0}),
+        ({"exclusions a": "b"}, {"exclusions": "a b"}),
+    ],
+)
+def test_worlds_that_differ_never_print_alike(mine, theirs):
+    texts = []
+    for extra in (mine, theirs):
+        r = synthetic(-800, -434)
+        r.analysis["worlds"]["test_reform"].update(extra)
+        texts.append(_preamble(r, "world"))
+    assert texts[0] != texts[1]
+
+
+def test_a_blank_label_shows_the_default_it_leaves():
+    r = synthetic(100, 100)
+    for row in (claim0(r), r.analysis["pe_estimates"][0]):
+        row["conditions"]["statistic"] = " "
+    assert errors_of(r) == []
+    entry = cmp.review_sheet(r, POLICY)[0]
+    for line in (entry["labels"] + entry["other"], _preamble(r, "estimate")[0]):
+        assert "statistic mean (not stated)" in line
+        assert 'conditions.statistic " "' in line
 
 
 def test_only_two_policy_worlds_are_marked_as_different():
