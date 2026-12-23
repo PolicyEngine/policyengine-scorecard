@@ -11,7 +11,8 @@ One directory per analysis, ``sources/analysis-<country>-<slug>/``:
                           in data/comparables/producers.json (found /
                           none_found / found_not_staged / not_applicable, the
                           queries run and the pages checked)
-    manifest.jsonl        one line per primary publication, hashed
+    manifest.jsonl        one line per saved version of a primary publication,
+                          with its SHA-256
     claims_staged.jsonl   every comparable found, staged under the harvest
                           rules: the value as printed and normalised, the
                           quantity it measures (metric, unit, period, basis,

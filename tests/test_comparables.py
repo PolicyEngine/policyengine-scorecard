@@ -4823,7 +4823,8 @@ def test_a_label_is_written_one_way_wherever_it_is_shown(label):
     r.analysis["pe_estimates"][0]["label"] = label
     assert errors_of(r) == []
     beside = cmp.review_sheet(r, POLICY)[0]["beside"]
-    for line in (beside, *_preamble(r, "estimate")):
+    (estimate,) = _preamble(r, "estimate")
+    for line in (beside, estimate):
         assert json.dumps(label) in line and "\n" not in line
 
 

@@ -1,0 +1,53 @@
+name: Rebuild feeds
+
+# Builds the scorecard database from a branch's committed records and keeps the
+# feeds it regenerates as an artifact for a week, so that nobody has to build
+# them on their own machine:
+#
+#   gh workflow run rebuild-feeds.yml --ref <branch>
+#   gh run download <run id> -n feeds -D <empty folder>
+#
+# The artifact holds the files the rebuild changed, at their paths, with
+# changed.txt (what git status shows) and SHA256SUMS. It commits nothing: the
+# author adds the files, and CI fails if they are out of date.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  feeds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # The version CI builds with
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: false
+      - run: uv run python -m scorecard_db.build_db data/scorecard.db > "$RUNNER_TEMP/build.json"
+      - run: uv run python -m scorecard_db.export_populations data/scorecard.db
+      - run: uv run python -m scorecard_db.comparables index
+      - name: Collect what changed
+        run: |
+          set -euo pipefail
+          cp data/populations.json data/lanes.json app/public/data/
+          mkdir "$RUNNER_TEMP/feeds"
+          git status --porcelain | tee "$RUNNER_TEMP/feeds/changed.txt"
+          git diff --name-only -z | xargs -0 -r cp --parents -t "$RUNNER_TEMP/feeds"
+          cp "$RUNNER_TEMP/build.json" "$RUNNER_TEMP/feeds"
+          cd "$RUNNER_TEMP/feeds"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/SHA256SUMS"
+          mv "$RUNNER_TEMP/SHA256SUMS" .
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: feeds
+          path: ${{ runner.temp }}/feeds
+          retention-days: 7
