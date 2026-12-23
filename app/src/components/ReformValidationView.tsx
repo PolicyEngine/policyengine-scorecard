@@ -34,7 +34,7 @@ import {
 /**
  * The reform-validation registry (issue #20): every non-Urban claim with a PE
  * result, plus claims explicitly opted into pre-result display. Available
- * results are shown with their full per-release history — one result per
+ * results are shown with their full per-release history — including reruns on a
  * certified Microcosm release, engine pins and OBBBA scoring mode in the
  * construction, so cross-release drift is visible. Descriptive only: statuses
  * and calibration relationships label, never grade.
@@ -47,7 +47,7 @@ export const BE_REFORM_DESCRIPTION =
   "seven Belgian PIT-reform claims plus two JRC EUROMOD-BE claims — EUROMOD J1.0+ totals simulated on uprated EU-SILC 2022 survey input (income year 2021, private households), not administrative statistics — with demo-grade Axiom worker concept-mismatch attachments. Five of the reform claims are PolicyEngine self-attachments: each claim and result records the same Axiom-over-Microcosm-BE computation for income years 2026–2030. The SPF Finances and Cour des comptes claims each carry a constructed cross-attachment. The two official horizon-2030 statements do not specify whether 2030 is an income or assessment year; no shared period basis with the PolicyEngine income-year rows is asserted";
 
 const SCOPE_COPY: Record<Country, string> = {
-  US: "the Microcosm reform-validation registry (JCT scores, state fiscal notes, agency actuals, IRS and Census references) plus the compute campaign's TPC, CPSP, PWBM and CBO comparisons",
+  US: "the Microcosm reform-validation registry (JCT scores, state fiscal notes, agency actuals, IRS and Census references), the compute campaign's TPC, CPSP, PWBM and CBO comparisons, and Fiscal Lab's health bill scores",
   UK: "the complete OBR Policy measures database from Budget 1970 to Autumn Budget 2025, including historical HM Treasury costings before the OBR existed, plus the HMRC ready-reckoner comparisons and Autumn Budget 2025 scores from 27 producers. Historical PMD scores load when a fiscal event is selected. Scores without a PolicyEngine result retain their external value and are labeled Not yet computed; a recorded gap finding does not count as a PolicyEngine value",
   BE: BE_REFORM_DESCRIPTION,
   NZ: "New Zealand Treasury official budget-score replication candidates, with fiscal timing and the IWTC termination scenario explicit before a PolicyEngine counterpart attaches",
@@ -90,13 +90,21 @@ export interface RowFilters {
   benchmarkClass: string;
 }
 
+export function releaseCount(row: PopulationRow): number {
+  return new Set(row.results.map((result) => result.data_bundle)).size;
+}
+
+export function historyKey(result: ReleaseResult, index: number): string {
+  return JSON.stringify([result.data_bundle, result.computed_at, result.engine_version, index]);
+}
+
 /** The table's filter, kept pure so it is testable without a DOM.
  *  "all" disables a filter; an empty string matches rows without the key. */
 export function filterRows(rows: PopulationRow[], f: RowFilters): PopulationRow[] {
   return rows.filter((r) => {
     if (f.source !== "all" && r.source !== f.source) return false;
     if (f.status !== "all" && r.latest.status_effective !== f.status) return false;
-    if (f.releasesOnly && r.results.length < 2) return false;
+    if (f.releasesOnly && releaseCount(r) < 2) return false;
     if (f.fiscalEvent !== "all" && (r.conditions.fiscal_event ?? "") !== f.fiscalEvent)
       return false;
     if (
@@ -507,10 +515,10 @@ export function ReformValidationView({
                     </span>
                   </td>
                   <td className="fig whitespace-nowrap px-3 py-2 text-right">
-                    {fmtV(r.external_value, r.value_kind)}
+                    {formatFigure(r)}
                   </td>
                   <td className="fig whitespace-nowrap px-3 py-2 text-right">
-                    {fmtV(r.latest.value, r.value_kind)}
+                    {formatFigure(r, r.latest)}
                     <DatasetTag res={r.latest} className="mt-1 block w-fit ml-auto" />
                   </td>
                   <td className="fig whitespace-nowrap px-3 py-2 text-right">
@@ -520,6 +528,7 @@ export function ReformValidationView({
                           r.latest.status_effective,
                           "not comparable",
                           () => fmtDiv(r),
+                          r.latest.compared,
                         )}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2">
@@ -537,7 +546,7 @@ export function ReformValidationView({
                     </Tag>
                   </td>
                   <td className="fig whitespace-nowrap px-3 py-2 text-right">
-                    {r.results.length}
+                    {releaseCount(r)}
                   </td>
                 </tr>
                 {claim === r.claim_id && (
@@ -588,8 +597,8 @@ function RowDetail({
                       </td>
                     </tr>
                   ) : (
-                    row.results.map((res) => (
-                      <tr key={res.data_bundle} className="border-t border-border">
+                    row.results.map((res, index) => (
+                      <tr key={historyKey(res, index)} className="border-t border-border">
                         <td className="fig py-1 pr-3">
                           {res.release}
                           <DatasetTag res={res} className="ml-1.5" />
@@ -606,13 +615,14 @@ function RowDetail({
                           )}
                         </td>
                         <td className="fig py-1 pr-3 text-right">
-                          {fmtV(res.value, row.value_kind)}
+                          {formatFigure(row, res)}
                         </td>
                         <td className="fig py-1 pr-3 text-right">
                           {comparabilityFigure(
                             res.status_effective,
                             "—",
                             () => ratioOf(res.value, row),
+                            res.compared,
                           )}
                         </td>
                         <td className="fig break-all py-1 text-muted-foreground">
@@ -626,9 +636,9 @@ function RowDetail({
             </div>
             {row.results.some((res) => res.annotations.length > 0) && (
               <ul className="mt-2 space-y-1 text-muted-foreground">
-                {row.results.flatMap((res) =>
+                {row.results.flatMap((res, index) =>
                   res.annotations.map((a, i) => (
-                    <li key={`${res.data_bundle}-${i}`}>
+                    <li key={`${historyKey(res, index)}-${i}`}>
                       <Tag className="mr-1.5">{res.release}</Tag>
                       {a}
                     </li>
@@ -698,10 +708,10 @@ function RowDetail({
                           {year.window || windowFromPeriod(year)}
                         </td>
                         <td className="fig py-1 pr-3 text-right">
-                          {fmtYear(year.external_value, year.value_kind, scale)}
+                          {formatFigure(year, undefined, scale)}
                         </td>
                         <td className="fig py-1 text-right">
-                          {fmtYear(year.latest.value, year.value_kind, scale)}
+                          {formatFigure(year, year.latest, scale)}
                         </td>
                       </tr>
                     ))}
@@ -833,6 +843,68 @@ export function fmtYear(
   return `${v < 0 ? "−" : ""}${currencyOf(kind)}${Math.abs(v).toPrecision(2)}`;
 }
 
+
+/** A published figure that is only a bound says so. */
+const BOUNDS: Record<string, string> = { lower_bound: "≥ ", upper_bound: "≤ " };
+
+/** The claim supplies defaults for results recorded in the same unit. */
+export function formatFigure(
+  row: PopulationRow,
+  result?: ReleaseResult,
+  scale?: PathScale,
+): string {
+  const bound = result ? undefined : BOUNDS[row.conditions.estimate_kind ?? ""];
+  if (!bound || row.external_value == null) return figureInUnit(row, result, scale);
+  return bound + exactFigure(row.external_value, row.unit_concept, kindOf(row), scale);
+}
+
+/** What a figure is printed as: its own unit where that is a rate, else its kind. */
+function kindOf(row: PopulationRow, result?: ReleaseResult): string {
+  const unit = result?.unit_concept ?? row.unit_concept;
+  return unit === "percent" || unit === "share" ? unit : (result?.value_kind ?? row.value_kind);
+}
+
+/** Rounding would move a bound: "up to £7,100" is not "≤ £7k". */
+function exactFigure(
+  v: number,
+  unit: string | null | undefined,
+  kind: string,
+  scale?: PathScale,
+): string {
+  const sign = v < 0 ? "−" : "";
+  const a = Math.abs(v);
+  if (unit === "percentage_points") return `${sign}${shifted(a, 0)}pp`;
+  if (kind === "share") return `${sign}${shifted(a, 2)}%`;
+  if (kind === "percent") return `${sign}${shifted(a, 0)}%`;
+  if (kind === "index") return sign + shifted(a, 0);
+  const [div, suffix] = scale ?? UNITS.find(([u]) => a >= u) ?? [1, ""];
+  return `${sign}${currencyOf(kind)}${shifted(a, -Math.round(Math.log10(div)))}${suffix}`;
+}
+
+/** a × 10^places in full. It moves the point in a's own digits, so nothing rounds. */
+function shifted(a: number, places: number): string {
+  const [digits, exponent = "0"] = String(a).split("e");
+  const [whole, fraction = ""] = digits.split(".");
+  const point = whole.length + Number(exponent) + places;
+  const all = "0".repeat(Math.max(0, 1 - point)) + whole + fraction;
+  const at = Math.max(1, point);
+  const units = all.slice(0, at).padEnd(at, "0").replace(/^0+(?=\d)/, "");
+  const rest = all.slice(at).replace(/0+$/, "");
+  return rest ? `${units}.${rest}` : units;
+}
+
+function figureInUnit(
+  row: PopulationRow,
+  result?: ReleaseResult,
+  scale?: PathScale,
+): string {
+  const value = result ? result.value : row.external_value;
+  const unit = result?.unit_concept ?? row.unit_concept;
+  const kind = kindOf(row, result);
+  if (value == null) return "—";
+  if (unit === "percentage_points") return `${value.toFixed(1)}pp`;
+  return scale ? fmtYear(value, kind, scale) : fmtV(value, kind);
+}
 
 function fmtV(v: number | null, kind: string): string {
   if (v === null || v === undefined) return "—";

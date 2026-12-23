@@ -52,6 +52,7 @@ Chain order is dependency order and is part of the contract:
                 totals and each year; pe_gap verdicts on the bills, and 15
                 score-table line claims with fiscal-lab-comparison results)
     nz_budget_scores New Zealand Treasury Budget score tables (official-only)
+    analysis_comparables  pre-publish comparables records (sources/analysis-*)
     be_pit_reform Belgian PIT-reform claims + Axiom result attachments
     be_jrc      JRC EUROMOD-BE model claims + honest demo attachments;
                 final so its 2026-08-21 lane update cannot be regressed by
@@ -73,40 +74,42 @@ from be import ingest_jrc_country_report, ingest_pit_reform_2026
 from nz import ingest_official_budget_scores
 
 from . import (
+    ingest_analysis_comparables,
     ingest_aspe_welfare_indicators,
     ingest_ca_fiscal_notes,
     ingest_campaign,
     ingest_census_stc,
     ingest_diagnoses,
+    ingest_dwp_pensions,
     ingest_fiscal_lab,
     ingest_fns_snap_rates,
     ingest_harvest,
     ingest_hmt_distributional,
     ingest_irs_eitc_participation,
-    ingest_obr_divergence,
+    ingest_lpc_minimum_wage,
     ingest_obr_costings,
+    ingest_obr_divergence,
     ingest_obr_pmd,
     ingest_obr_pmd_march2026,
     ingest_obr_policy_effects,
+    ingest_ons_etb,
     ingest_platform,
     ingest_reform_validation,
     ingest_solo,
     ingest_student_debt_payments,
-    ingest_uk_deductions,
-    ingest_uk_externals,
-    ingest_dwp_pensions,
-    ingest_lpc_minimum_wage,
     ingest_uk_ab2025,
     ingest_uk_benefit_uprating,
     ingest_uk_childcare_100k,
+    ingest_uk_deductions,
+    ingest_uk_externals,
     ingest_uk_thinktanks,
     ingest_uk_two_child_limit_poverty,
-    ingest_us_admin_outturns,
-    ingest_ons_etb,
     ingest_urban,
+    ingest_us_admin_outturns,
     produce_campaign_uk,
     produce_obr_costings,
 )
+from .db import historical_pin_sql
 
 
 def _assert_every_imported_ingest_runs(steps) -> None:
@@ -170,6 +173,22 @@ def content_hash(db_path: Path) -> str:
             digest.update(row.encode())
     conn.close()
     return digest.hexdigest()
+
+
+def _assert_deterministic_result_order(db_path: Path) -> None:
+    # Physical IDs are excluded from the content hash. Reject rows that
+    # still need an ID to break a tie after ordering by pin status, date and
+    # the canonical recipe of each superseded comparables pin.
+    conn = sqlite3.connect(db_path)
+    try:
+        ties = conn.execute(
+            f"SELECT claim_id, computed_at, {historical_pin_sql('r')}, COUNT(*)"
+            " FROM pe_results r GROUP BY 1, 2, 3 HAVING COUNT(*) > 1"
+        ).fetchall()
+    finally:
+        conn.close()
+    if ties:
+        raise SystemExit(f"pe_results ordering ties: {ties[:3]}")
 
 
 def build(db_path: Path) -> dict:
@@ -349,6 +368,13 @@ def build(db_path: Path) -> dict:
         ),
         ("fiscal_lab", lambda: ingest_fiscal_lab.ingest(db_path)),
         ("nz_budget_scores", lambda: ingest_official_budget_scores.ingest(db_path)),
+        # Pre-publish comparables (docs/COMPARABLES.md): held-out claims from
+        # logged searches, with the analysis's figure where one is attached.
+        # Incomplete sources/analysis-* records fail the build.
+        (
+            "analysis_comparables",
+            lambda: ingest_analysis_comparables.ingest(db_path),
+        ),
         ("be_pit_reform", lambda: ingest_pit_reform_2026.ingest(db_path)),
         ("be_jrc", lambda: ingest_jrc_country_report.ingest(db_path)),
     ]
@@ -356,18 +382,7 @@ def build(db_path: Path) -> dict:
     summary: dict = {"steps": {}}
     for name, fn in steps:
         summary["steps"][name] = fn()
-    # id-columns are excluded from the content hash as physical artifacts;
-    # that is only sound while no (claim_id, computed_at) pair repeats,
-    # because the exporters use id as the tie-breaker in ORDER BY — a tie
-    # would let insert order leak into populations.json.
-    conn = sqlite3.connect(db_path)
-    ties = conn.execute(
-        "SELECT claim_id, computed_at, COUNT(*) FROM pe_results"
-        " GROUP BY 1, 2 HAVING COUNT(*) > 1"
-    ).fetchall()
-    conn.close()
-    if ties:
-        raise SystemExit(f"pe_results (claim_id, computed_at) ties: {ties[:3]}")
+    _assert_deterministic_result_order(db_path)
     summary["content_hash"] = content_hash(db_path)
     summary["bytes"] = db_path.stat().st_size
     return summary
