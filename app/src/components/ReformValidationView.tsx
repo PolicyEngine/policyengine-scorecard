@@ -53,6 +53,38 @@ const SCOPE_COPY: Record<Country, string> = {
   NZ: "New Zealand Treasury official budget-score replication candidates, with fiscal timing and the IWTC termination scenario explicit before a PolicyEngine counterpart attaches",
 };
 
+/**
+ * US data releases whose incomes above $500,000 don't match IRS records. A row
+ * whose latest result ran on any other release has no note, so before adding a
+ * result from a new release, read it beside the source's own estimate.
+ */
+const HIGH_INCOMES_OFF = new Set([
+  "populace-us-2024-buildp-sparse-rmloss100-cae8640-20260728T011454Z",
+  "populace-us-2024-spm-20260915",
+]);
+
+export const HIGH_INCOME_NOTE =
+  "Estimates for taxes on incomes above $500,000 aren’t reliable right now, because the data behind them doesn’t match IRS records of incomes that high. We’re working on a fix.";
+
+/** Text in a result's construction that marks a reform mostly on those incomes. */
+const HIGH_INCOME_REFORMS = [
+  // Tax Policy Center: a new top bracket.
+  "additional 39.6% bracket",
+  // CBO option 37: the two highest brackets.
+  "gov.irs.income.bracket.rates.6-7 +0.02",
+  // CBO option 38: the surtax with the highest threshold.
+  "from 300,000 single and 600,000 joint",
+];
+
+/** Whether a row's latest result is for one of those reforms on one of those releases. */
+export function showsHighIncomeNote({ latest }: Pick<PopulationRow, "latest">): boolean {
+  const construction = latest.construction ?? "";
+  return (
+    HIGH_INCOMES_OFF.has(latest.data_bundle ?? "") &&
+    HIGH_INCOME_REFORMS.some((text) => construction.includes(text))
+  );
+}
+
 /** Distinct values of one condition key across rows, sorted; rows that
  *  lack the key are counted under "" so a filter can still select them. */
 function DatasetTag({
@@ -504,6 +536,14 @@ export function ReformValidationView({
                     </span>
                     {r.conditions.fiscal_measure === "exchequer_impact" && (
                       <Tag className="mt-1">Exchequer impact</Tag>
+                    )}
+                    {showsHighIncomeNote(r) && (
+                      <p
+                        role="note"
+                        className="mt-1 max-w-xs whitespace-normal text-xs text-muted-foreground lg:max-w-sm"
+                      >
+                        {HIGH_INCOME_NOTE}
+                      </p>
                     )}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2">
