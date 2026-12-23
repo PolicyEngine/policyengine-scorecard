@@ -360,6 +360,14 @@ Operating rules for the agent stage:
   grid to measure how the September 2026 estimate became October's, and
   splits the engine step by policyengine-uk release.
 
+- **Pre-publish comparables** (`sources/analysis-<country>-<slug>/`,
+  lanes `analysis-comparables-uk` and `-us`; docs/COMPARABLES.md): one
+  directory per recorded UK or US analysis. It holds search logs, staged
+  external figures, the analysis's own pinned figures, and explanations or
+  tracking issues for gaps over the threshold. `scorecard_db/comparables.py`
+  validates the records and writes `data/comparables/index.json` for the
+  proposed app-v2 (#1380 there) and newsletter (#29 there) gates.
+
 ### Staged for Chronicle, not claims
 
 Administrative outturn tables (caseloads, units, spending) are calibration

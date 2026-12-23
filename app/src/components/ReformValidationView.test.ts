@@ -9,6 +9,9 @@ import {
   conditionValues,
   filterRows,
   fmtYear,
+  formatFigure,
+  historyKey,
+  releaseCount,
   pathScale,
   showsHighIncomeNote,
   yearPath,
@@ -331,6 +334,118 @@ describe("a window total's year path", () => {
     expect(yearPath(rows[1], rows)).toEqual([]);
     const average = { ...total, conditions: { ...conditions, window_kind: "annual_average" } };
     expect(yearPath(average, rows)).toEqual([]);
+  });
+});
+
+describe("figures and releases", () => {
+  test("percentage points stay distinct from percentages", () => {
+    const point = row({
+      claim_id: "change",
+      external_value: 3.4,
+      unit_concept: "percentage_points",
+      value_kind: "percent",
+    });
+    expect(formatFigure(point)).toBe("3.4pp");
+    expect(formatFigure(point, { ...point.latest, value: 3.4 })).toBe("3.4pp");
+  });
+
+  test("a published bound is shown as one, and its counterpart isn't", () => {
+    const bound = (kind: string, external_value: number | null = 3e9) =>
+      row({
+        claim_id: kind,
+        external_value,
+        unit_concept: "gbp",
+        value_kind: "gbp",
+        conditions: { estimate_kind: kind },
+      });
+    expect(formatFigure(bound("lower_bound"))).toBe("≥ £3B");
+    expect(formatFigure(bound("upper_bound"))).toBe("≤ £3B");
+    expect(formatFigure(bound("central"))).toBe("£3.00B");
+    expect(formatFigure(bound("lower_bound", null))).toBe("—");
+    const claim = bound("lower_bound");
+    expect(formatFigure(claim, { ...claim.latest, value: 3e9 })).toBe("£3.00B");
+  });
+
+  // Each unit with the value_kind the feed gives it.
+  test.each([
+    [7100, "gbp_per_household", "gbp", "≤ £7.1k"],
+    [0.45, "gbp", "gbp", "≤ £0.45"],
+    [1_000_000_000_001, "gbp", "gbp", "≤ £1000.000000001B"],
+    [123_456_789.123, "usd", "usd", "≤ $123.456789123M"],
+    [2500, "households", "count", "≤ 2.5k"],
+    [12, "children_under_18", "count", "≤ 12"],
+    [0.5, "index_0_1", "index", "≤ 0.5"],
+    [-1.234e9, "gbp", "gbp", "≤ −£1.234B"],
+    [0.0667, "share", "share", "≤ 6.67%"],
+    [0.00000012, "share", "share", "≤ 0.000012%"],
+    [12.55, "percent", "percent", "≤ 12.55%"],
+    [-0.25, "percentage_points", "percent", "≤ −0.25pp"],
+    [0, "gbp", "gbp", "≤ £0"],
+  ])("a bound of %s %s is never rounded", (external_value, unit_concept, value_kind, shown) => {
+    const claim = row({
+      claim_id: "bound",
+      external_value,
+      unit_concept,
+      value_kind,
+      conditions: { estimate_kind: "upper_bound" },
+    });
+    expect(formatFigure(claim)).toBe(shown);
+  });
+
+  test("a bound in a path keeps the path's unit and its own digits", () => {
+    const claim = row({
+      claim_id: "bound",
+      external_value: 7.125e8,
+      unit_concept: "gbp",
+      value_kind: "gbp",
+      conditions: { estimate_kind: "lower_bound" },
+    });
+    expect(formatFigure(claim, undefined, [1e9, "B", 1])).toBe("≥ £0.7125B");
+  });
+
+  test("a nearby estimate has its own unit, including in history", () => {
+    const rate = row({
+      claim_id: "rate",
+      unit_concept: "share",
+      value_kind: "share",
+      external_value: 0.1,
+    });
+    const estimate = {
+      ...rate.latest,
+      value: 12,
+      unit_concept: "percent",
+      value_kind: "percent",
+    };
+    expect(formatFigure(rate)).toBe("10.0%");
+    expect(formatFigure(rate, estimate)).toBe("12.0%");
+    expect(formatFigure(rate, { ...estimate, value: null })).toBe("—");
+    expect(formatFigure(rate, { ...estimate, unit_concept: "percentage_points" })).toBe(
+      "12.0pp",
+    );
+    expect(formatFigure(rate, estimate, [1, "", 1])).toBe("12.0%");
+    expect(formatFigure(rate, { ...estimate, unit_concept: "gbp", value_kind: "gbp" })).toBe(
+      "£12",
+    );
+  });
+
+  test("reruns have distinct keys and count as one release", () => {
+    const r = row({ claim_id: "rerun" });
+    const first = { ...r.latest, data_bundle: "a", computed_at: "2026-10-19" };
+    const next = { ...first, computed_at: "2026-10-20" };
+    r.results = [first, next];
+    const filters = {
+      source: "all",
+      status: "all",
+      releasesOnly: true,
+      fiscalEvent: "all",
+      benchmarkClass: "all",
+    };
+    expect(releaseCount(r)).toBe(1);
+    expect(filterRows([r], filters)).toEqual([]);
+    expect(historyKey(first, 0)).not.toBe(historyKey(next, 1));
+    r.results.push({ ...next, data_bundle: "b" });
+    expect(filterRows([r], filters)).toEqual([r]);
+    expect(releaseCount(r)).toBe(2);
   });
 });
 
