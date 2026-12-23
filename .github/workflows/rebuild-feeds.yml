@@ -7,9 +7,11 @@ name: Rebuild feeds
 #   gh workflow run rebuild-feeds.yml --ref <branch>
 #   gh run download <run id> -n feeds -D <empty folder>
 #
-# The artifact holds the files the rebuild changed, at their paths, with
-# changed.txt (what git status shows) and SHA256SUMS. It commits nothing: the
-# author adds the files, and CI fails if they are out of date.
+# The artifact holds the files the rebuild added or changed, at their paths,
+# with changed.txt (one line per file: A added, M changed, D deleted) and
+# SHA256SUMS. It commits nothing: the author adds the files and deletes the
+# ones marked D, and CI fails if the feeds are out of date. Two builds of the
+# same records on different days differ only in the feeds' build date.
 on:
   workflow_dispatch:
 
@@ -37,10 +39,14 @@ jobs:
       - name: Collect what changed
         run: |
           set -euo pipefail
-          cp data/populations.json data/lanes.json app/public/data/
+          # The app serves copies; the export writes and removes event archives
+          rm -r app/public/data/populations-pmd
+          cp -r data/populations.json data/lanes.json data/populations-pmd app/public/data/
           mkdir "$RUNNER_TEMP/feeds"
-          git status --porcelain | tee "$RUNNER_TEMP/feeds/changed.txt"
-          git diff --name-only -z | xargs -0 -r cp --parents -t "$RUNNER_TEMP/feeds"
+          git add --all
+          git diff --cached --no-renames --name-status | tee "$RUNNER_TEMP/feeds/changed.txt"
+          git diff --cached --no-renames --name-only --diff-filter=d -z \
+            | xargs -0 -r cp --parents -t "$RUNNER_TEMP/feeds"
           cp "$RUNNER_TEMP/build.json" "$RUNNER_TEMP/feeds"
           cd "$RUNNER_TEMP/feeds"
           find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/SHA256SUMS"
