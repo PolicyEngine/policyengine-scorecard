@@ -13,6 +13,7 @@ from scorecard_db.export_populations import (
     PMD_REGISTRY,
     REPO,
     _compact_rows,
+    analysis_release_label,
     export,
     release_label,
     uk_measures,
@@ -501,6 +502,36 @@ def test_release_label():
     )
 
 
+@pytest.mark.parametrize(
+    ("bundle", "label"),
+    [
+        (
+            "microcosm_uk_2024_25@a6299504 (runtime sha256 b96a8cd625b645a4)",
+            "microcosm_uk_2024_25@a6299504",
+        ),
+        (
+            "enhanced_frs_2024_25 policyengine-uk-data-1.56.16 (bundle uk-5.3.0)",
+            "enhanced_frs_2024_25 policyengine-uk-data-1.56.16",
+        ),
+        (
+            "enhanced_frs_2024_25@7b0a06f0f08bec4bdb81c5d0fdb4057fe4e7fd1a",
+            "enhanced_frs_2024_25@7b0a06f0",
+        ),
+        (
+            "hf://policyengine/policyengine-us-data/states/CA.h5 (per-state file)",
+            "policyengine/policyengine-us-data/states/CA.h5",
+        ),
+        (
+            "microcosm-uk-2024-25-national-20261002T230158Z-5c6b3f68",
+            "microcosm-uk-2024-25-national-20261002T230158Z-5c6b3f68",
+        ),
+        ("populace-us-2024-spm-20260915", "spm-20260915"),
+    ],
+)
+def test_an_analysis_release_label_names_its_dataset(bundle, label):
+    assert analysis_release_label(bundle) == label
+
+
 @pytest.fixture()
 def analysis_rows(memory_db, tmp_path):
     db = memory_db
@@ -575,6 +606,190 @@ def test_spm_releases_use_the_complete_bundle_identifier(analysis_rows):
             assert "CPS ASEC public-use file" in result["release"]
 
 
+@pytest.fixture(scope="module")
+def deployed_analysis_rows():
+    feed = json.loads((REPO / "app/public/data/populations.json").read_text())
+    return [row for row in feed["rows"] if "analysis_claim" in row["conditions"]]
+
+
+def test_only_compared_deployed_results_carry_gaps(deployed_analysis_rows):
+    compared = side_by_side = 0
+    for row in deployed_analysis_rows:
+        if not row["results"]:
+            continue
+        latest = row["latest"]
+        for result in [*row["results"], latest]:
+            assert result["compared"] is json.loads(result["construction"])["compared"]
+        if latest["compared"]:
+            assert {"ratio", "delta"} <= latest.keys()
+            compared += 1
+        else:
+            assert not {"ratio", "delta"} & latest.keys()
+            side_by_side += 1
+    assert compared > 0
+    assert side_by_side > 0
+
+
+def test_futa_totals_keep_their_full_windows(deployed_analysis_rows):
+    totals = {
+        row["conditions"]["analysis_claim"]: row
+        for row in deployed_analysis_rows
+        if row["conditions"]["analysis"] == "us/futa-wage-base-dashboard"
+        and row["conditions"].get("estimate_kind") == "cumulative"
+    }
+    assert {
+        key: (row["window"], row["period_start"], row["period_end"], row["time_basis"])
+        for key, row in totals.items()
+    } == {
+        "budget_lab_base_14000_cpi_indexed_cy2026_2035": (
+            "2026-2035",
+            2026,
+            2035,
+            "annual",
+        ),
+        "budget_lab_base_14000_no_index_cy2026_2035": (
+            "2026-2035",
+            2026,
+            2035,
+            "annual",
+        ),
+        "budget_lab_base_14000_wage_indexed_cy2026_2035": (
+            "2026-2035",
+            2026,
+            2035,
+            "annual",
+        ),
+        "budget_lab_baseline_futa_revenue_cy2026_2035": (
+            "2026-2035",
+            2026,
+            2035,
+            "annual",
+        ),
+        "cbo_option_2016_futa_base_fy2017_2026": (
+            "2017-2026",
+            2017,
+            2026,
+            "fiscal_year",
+        ),
+        "cbo_option_2018_futa_base_fy2019_2028": (
+            "2019-2028",
+            2019,
+            2028,
+            "fiscal_year",
+        ),
+    }
+    for key, row in totals.items():
+        assert row["period"] == row["period_end"]
+        assert bool(row["results"]) == key.startswith("budget_lab")
+        if row["results"]:
+            assert json.loads(row["latest"]["construction"])["estimate"] == (
+                "additional_revenue_adjusted_cy2026_2035"
+                if key.startswith("budget_lab_base_14000")
+                else "baseline_revenue_adjusted_cy2026_2035"
+            )
+
+
+def test_changes_in_poverty_rates_share_one_unit(deployed_analysis_rows):
+    units = {
+        row["unit_concept"]
+        for row in deployed_analysis_rows
+        if row["conditions"].get("change_type") == "percentage_point"
+    }
+    assert units == {"percentage_points"}
+
+
+def test_supplemental_poverty_changes_are_in_points(deployed_analysis_rows):
+    changes = {
+        row["conditions"]["analysis_claim"]: row
+        for row in deployed_analysis_rows
+        if row["conditions"]["analysis"] == "us/2025-supplemental-poverty-measure"
+        and row["metric"] == "poverty_rate_change"
+    }
+    assert len(changes) == 12
+    assert {row["unit_concept"] for row in changes.values()} == {"percentage_points"}
+    everyone = changes["census_wp22_cpiu_change_from_2024_all"]
+    assert everyone["external_value"] == -0.7
+    # a result names its unit only when it differs from the claim's
+    assert "unit_concept" not in everyone["latest"]
+    assert everyone["latest"]["value"] == pytest.approx(-0.6911, abs=5e-5)
+
+
+@pytest.mark.parametrize(
+    ("claim", "estimate", "gap"),
+    [
+        (
+            "budget_lab_baseline_futa_revenue_cy2026_2035",
+            "baseline_revenue_adjusted_cy2026_2035",
+            -0.05,
+        ),
+        (
+            "rf_smoothed_triple_lock_since_2012_net_fy2026",
+            "history_since_2012_net_fy2026",
+            -0.13,
+        ),
+    ],
+)
+def test_claims_on_the_same_quantity_export_their_gap(
+    deployed_analysis_rows, claim, estimate, gap
+):
+    row = next(
+        row
+        for row in deployed_analysis_rows
+        if row["conditions"]["analysis_claim"] == claim
+    )
+    latest = row["latest"]
+    assert latest["compared"] is True
+    assert json.loads(latest["construction"])["estimate"] == estimate
+    assert latest["ratio"] - 1 == pytest.approx(gap, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    ("claim", "estimate"),
+    [
+        ("itep_wptra_cost_ca_2026", "wptra_cost_2026"),
+        # averages over Great Britain households, beside averages over UK ones
+        ("cbp_ro_fit_saving_2026", "remove_levies_avg_gain_fy2027"),
+        ("rf_ted_share_fy2026", "rf_targeted_discount_share_fy2026"),
+        ("dwp_ame_real_fy2039", "central_gb_gross_fy2039"),
+        # DWP's own figure includes related benefits; RF chose its budget
+        ("dwp_ame_nominal_fy2039", "central_gb_gross_fy2039"),
+        ("rf_ted_cost_fy2026", "rf_targeted_discount_cost_fy2026"),
+        # priced at 2026 rates, beside a 2027-28 cost
+        ("cbp_ro_fit_cost_2026", "remove_levies_cost_fy2027"),
+        ("desnz_whd_rebates_fy2026", "whd_top_up_households_fy2026"),
+        ("urban_arpa_ctc_child_poverty_pct_ca_2018", "arpa_ctc_child_poverty_pct_2026"),
+        # after refunds, beside a figure before them
+        ("cbo_jan2025_futa_revenues_fy2025", "futa_collections_model_adjusted_fy2025"),
+    ],
+)
+def test_scope_mismatches_keep_existing_values_as_context(
+    deployed_analysis_rows, claim, estimate
+):
+    row = next(
+        row
+        for row in deployed_analysis_rows
+        if row["conditions"]["analysis_claim"] == claim
+    )
+    assert row["latest"]["status"] == "concept_mismatch"
+    assert row["latest"]["compared"] is False
+    assert row["latest"]["value"] is not None
+    assert json.loads(row["latest"]["construction"])["estimate"] == estimate
+
+
+def test_deployed_spm_rows_use_the_complete_bundle_identifier(deployed_analysis_rows):
+    rows = [
+        row
+        for row in deployed_analysis_rows
+        if row["conditions"]["analysis"] == "us/2025-supplemental-poverty-measure"
+    ]
+    assert len(rows) == 26
+    for row in rows:
+        assert row["results"]
+        for result in [*row["results"], row["latest"]]:
+            assert result["release"] == result["data_bundle"]
+            assert result["release"].startswith("2026 CPS ASEC public-use file")
+
+
 @pytest.mark.skipif(not COMMITTED_DB.exists(), reason="no committed DB")
 def test_integration_committed_db(tmp_path):
     stats = export(COMMITTED_DB, out_path=tmp_path / "p.json", built="2026-08-05")
@@ -641,9 +856,13 @@ def test_integration_committed_db(tmp_path):
     # us-6.2.1 counterpart (18 of them pe_gap without a value).
     # Student debt adds 342 stated-household payments.
     # + 22 UK childcare comparables, with or without a result.
+    # + 102 US and 233 UK claims from the eight September and October 2026
+    # analyses recorded under the comparables gate, with or without a result.
+    # Their other 88 claims stay out of the feed: 86 have no scorecard measure
+    # yet and 2 restate another producer's estimate.
     assert dist == {
-        "US": 540 + 1363 + 102 + 34 + 240 + 149 + 342,
-        "UK": 5163 + 23_752 + 246 + 13 + 36 + 123 + 22,
+        "US": 540 + 1363 + 102 + 34 + 240 + 149 + 342 + 102,
+        "UK": 5163 + 23_752 + 246 + 13 + 36 + 123 + 22 + 233,
         "BE": 9,
         "NZ": 12,
     }
@@ -691,10 +910,10 @@ def test_integration_committed_db(tmp_path):
     # + 240 CBO budget-option claims (cbo-budget-options), each with a
     # us-6.2.1 result (180 with a value, 60 pe_gap)
     # + 149 JCX-56-26 tax-expenditure claims (jct-reform-scores)
-    # + 342 stated-household student debt payments, and 22 UK childcare
-    # comparables.
+    # + 342 stated-household student debt payments, 22 UK childcare comparables,
+    # and 335 claims from the eight September and October 2026 analyses.
     assert len(payload["rows"]) == (
-        5737 + 36 + 123 + 1363 + 102 + 34 + 240 + 149 + 342 + 22
+        5737 + 36 + 123 + 1363 + 102 + 34 + 240 + 149 + 342 + 22 + 335
     )
     for archive in payload["event_archives"]:
         relative = archive["path"].removeprefix("data/")

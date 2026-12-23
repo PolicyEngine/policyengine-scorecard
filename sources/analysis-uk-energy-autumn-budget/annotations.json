@@ -1,0 +1,690 @@
+[
+  {
+    "id": "levy-scope-120-assumption",
+    "claims": [
+      "cbp_ro_fit_cost_2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "CBP's £1.5bn is a yearly cost at 2026 levy rates and the dashboard's £3.83bn is for 2027-28, so the two are shown side by side and not compared. The dashboard does not price the two levies. It sets the cut so that it takes £120 off a typical 2027-28 electricity bill of 2,500 kWh, a figure it takes from press reports with a £3.2bn price tag (a fixed £120 in the dashboard's code, citing the Guardian of 6 October and the FT of 11 October 2026), and applies that share, 12.6%, to every GB household's electricity bill. Average bills are higher than the typical one, so the cut averages about £134 across the 28.68m households helped. That adds about £0.4bn to the £3.44bn that a flat £120 would cost, and puts the option above the £3.2bn in the press reports. The remaining 25% of the Renewables Obligation and the Feed-in Tariffs are worth far less: CBP prices them together at c. £1.5bn and £53 a household (£780m and £730m), RF at £42 a year and, as mean averages, £26 and £24 a year, Good Energy at £0.61bn and £0.57bn (£20.45 and £19.25 on a typical bill), and HM Treasury's costing of the 75% of the domestic RO already funded (-£2,100m in 2027-28) puts the remaining quarter near £0.7bn. £120 is nearer to what producers give for removing a wider set of levies, but their figures vary: RF's average of £128 (which also counts the Carbon Price Support and levies on gas bills), the MCS Foundation's £120 (at a higher use of 3,955 kWh), the REA's £112 on a typical bill, the Electricity Bills Taskforce's £100, Octopus's £75, and JRF's £60 for the two levies plus the Warm Home Discount. So the option's size is closer to that of a wider change than to the two levies it names (see the note on the wider set of levies). RF's £3.75bn prices every remaining policy cost plus the Carbon Price Support. The REA and the MCS Foundation also price wider sets of levies. The year does not close the gap. CBP and Good Energy price the two levies at 2026 costs. The RO part falls in 2027-28 (the Treasury's 75% costing goes from £2,580m in 2026-27 to £2,100m), and the FiT part (£0.57bn in Good Energy's table to c. £0.73bn in CBP's) is too small to make up a difference of about £2.3bn whatever its indexation.",
+    "basis": [
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L56-L61"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L228-L233"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/components/Dashboard.jsx#L522"
+      },
+      {
+        "kind": "document",
+        "ref": "https://britishprogress.org/api/media/file/quid-pro-quo-cheaper-electricity-now-for-longer-te-2.pdf#page=14"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/app/uploads/2026/03/Power-struggle.pdf#page=9"
+      },
+      {
+        "kind": "document",
+        "ref": "https://mcsfoundation.org.uk/wp-content/uploads/2026/06/MCSF-The-case-for-further-levy-reform-Report-2026-1.pdf#page=15"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.r-e-a.net/geopolitical-tensions-are-making-uk-energy-bills-more-expensive/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.goodenergy.co.uk/wp-content/uploads/2026/06/Lowering-energy-bills-report.pdf#page=19"
+      },
+      {
+        "kind": "document",
+        "ref": "https://assets.publishing.service.gov.uk/media/692872fd2a37784b16ecf676/Budget_2025-Policy_Costings.pdf#page=12"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/comment/trimming-the-vat/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://octopus.energy/press/more-news-press-releases/new-prime-minister-can-slash-household-energy-bills-by-almost-pound200-a-year-by-fixing-britain-s-broken-electricity-market/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.e3g.org/news/over-120-organisations-call-for-hidden-taxes-to-come-off-electricity-bills/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.jrf.org.uk/cost-of-living/helping-households-with-energy-costs-this-winter"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
+      }
+    ]
+  },
+  {
+    "id": "cbp-saving-great-britain-average",
+    "claims": [
+      "cbp_ro_fit_saving_2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "CBP's £53 is an average over Great Britain households. The dashboard's £130 is an average over all UK households, and Northern Ireland households get nothing. The results file gives no Great Britain average, so the two are shown side by side and not compared. The different households are not why the figures are so far apart: they lower the dashboard's average by only about 3%, and it is still 145% above CBP's. The dashboard assumes £120 off a typical bill instead of pricing the two levies, which is also why its total cost is 155% above CBP's (see the note on the £120 assumption).",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://britishprogress.org/api/media/file/quid-pro-quo-cheaper-electricity-now-for-longer-te-2.pdf#page=14"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L56-L61"
+      }
+    ]
+  },
+  {
+    "id": "rf-share-great-britain-households",
+    "claims": [
+      "rf_ted_share_fy2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "RF's 40% is a share of Great Britain households. The dashboard's 41.7% is a share of all UK households, and Northern Ireland households get nothing. Over Great Britain households alone the dashboard's share would be about 43%. The results file gives no Great Britain share, so the two are shown side by side and not compared.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/app/uploads/2026/10/Hitting-the-buffers.pdf#page=29"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
+      }
+    ]
+  },
+  {
+    "id": "whd-proxy-caseload",
+    "claims": [
+      "desnz_whd_rebates_fy2026",
+      "desnz_whd_qualifying_households_fy2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The dashboard's 7.85m is meant to stand in for Warm Home Discount recipients and is 33% above DESNZ's 5.9m, because it assumes that every household on a qualifying benefit receives the discount. DESNZ forecasts rebates after supplier matching and delivery losses. The dashboard's proxy pays the £100 to every Great Britain household where anyone receives a listed means-tested benefit (the note on the option in its results file), so it reaches 7.85m households, 5% below the 8.3m that DESNZ estimates are on a qualifying benefit. DESNZ's 8.3m is 2024 survey data for England scaled to Great Britain; the cause of the 5% is not established. Not all of the 8.3m receive the Warm Home Discount: the benefit recipient or partner must be named on the energy bill and data matching misses some households, so DESNZ expects around 5.9m rebates, from about 85% of Pension Credit recipients and about 70% of recipients of other means-tested benefits (impact assessment, paragraphs 38 to 40). The proxy is higher because it leaves out these losses. The dashboard states the gap itself ('Modelled caseload 7.8m households against about 6m in official estimates').",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://assets.publishing.service.gov.uk/media/6978a8b51c24881f40a4d675/continuing-the-warm-home-discount-scheme-impact-assessment.pdf#page=11"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L306-L316"
+      }
+    ]
+  },
+  {
+    "id": "wider-levy-scope",
+    "claims": [
+      "rf_remaining_levies_cost_2026",
+      "mcs_all_levies_cost_2026",
+      "mcs_all_levies_saving_2026",
+      "rea_all_levies_cost_2027",
+      "rea_all_levies_saving_2027",
+      "jrf_ro_fit_whd_saving_2026",
+      "ebt_ro_fit_whd_nuclear_saving_2026",
+      "octopus_all_levies_saving_2026",
+      "rf_all_policy_costs_saving_2026",
+      "rf_policy_costs_cost_2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "These producers price a wider change than the option, which moves only the remaining 25% of the Renewables Obligation and the Feed-in Tariffs off household electricity bills. The MCS Foundation removes all remaining social and environmental levies and the REA all remaining levies on household electricity bills; Octopus lists the Warm Home Discount, RO, Sizewell C, Network Charging Compensation, AAHEDC and FiT; JRF adds the Warm Home Discount; the Electricity Bills Taskforce adds the Warm Home Discount and the nuclear levy; RF's Power struggle moves the rest of the RO, the FiT, the Warm Home Discount, the nuclear RAB, Network Charging Compensation, the Green Gas Levy and AAHEDC and removes the Carbon Price Support, and its August 'remaining levies' are not listed. They are shown beside the option because its £120 assumption is closer to several of these wider changes than to the two levies it names (see the note on the £120 assumption).",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://mcsfoundation.org.uk/wp-content/uploads/2026/06/MCSF-The-case-for-further-levy-reform-Report-2026-1.pdf#page=16"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.r-e-a.net/geopolitical-tensions-are-making-uk-energy-bills-more-expensive/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://octopus.energy/press/more-news-press-releases/new-prime-minister-can-slash-household-energy-bills-by-almost-pound200-a-year-by-fixing-britain-s-broken-electricity-market/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.jrf.org.uk/cost-of-living/helping-households-with-energy-costs-this-winter"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.e3g.org/news/over-120-organisations-call-for-hidden-taxes-to-come-off-electricity-bills/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/app/uploads/2026/08/Billing-me-softly.pdf#page=3"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/app/uploads/2026/03/Power-struggle.pdf#page=9"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/app/uploads/2026/03/Power-struggle.pdf#page=5"
+      }
+    ]
+  },
+  {
+    "id": "levy-components",
+    "claims": [
+      "rf_ro_remainder_saving_2026",
+      "rf_fit_saving_2026",
+      "good_energy_ro_remainder_cost_2026",
+      "good_energy_ro_remainder_saving_2026",
+      "good_energy_fit_cost_2026",
+      "good_energy_fit_saving_2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "Each figure prices one of the option's two levies, the remaining 25% of the Renewables Obligation or the Feed-in Tariffs, not the option; the dashboard publishes no figure for either alone. Good Energy prices the two at £0.61bn and £0.57bn (£20.45 and £19.25 on a typical bill) and RF at £26 and £24 a year as mean averages; each pair is far below the dashboard's £3.83bn and £130 for both together (see the note on the £120 assumption).",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/app/uploads/2026/03/Power-struggle.pdf#page=9"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.goodenergy.co.uk/wp-content/uploads/2026/06/Lowering-energy-bills-report.pdf#page=19"
+      }
+    ]
+  },
+  {
+    "id": "per-eligible-vs-all-households",
+    "claims": [
+      "rf_ted_per_eligible_fy2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "RF's £175 is the average discount per eligible household; the dashboard publishes the average gain over all households (£73 in 2026-27). Its per-eligible amount is the flat £175 it takes from RF as an input (the option's assumptions in its results file), so the two figures are not independent estimates.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/app/uploads/2026/10/Hitting-the-buffers.pdf#page=29"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
+      }
+    ]
+  },
+  {
+    "id": "whd-recipients-vs-means-tested-households",
+    "claims": [
+      "good_energy_whd_payment_cost_fy2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "Good Energy pays £300 to the roughly 6 million Warm Home Discount recipients; the dashboard's £300 Cost of Living Payment, the 2022-24 design, goes to every household on a means-tested benefit (8.1m in 2026-27 in its results file). The two pay different households, so their costs measure different policies.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.goodenergy.co.uk/wp-content/uploads/2026/06/Lowering-energy-bills-report.pdf#page=11"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
+      }
+    ]
+  },
+  {
+    "id": "cap-freeze-unstated-period",
+    "claims": [
+      "jrf_epg_style_cap_cost_2026",
+      "green_party_cap_freeze_cost_2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "Neither producer states the period its cost covers, and both priced the freeze before the October 2026 cap and the January 2027 forecast: JRF on 'current cost projections for July 2026' (9 April 2026), the Green Party in March 2026 against 'a rise of up to £300 per household'. The dashboard's 2026-27 cost holds every quarter of the year at April-June 2026 rates on its price path (Ofgem caps of £1,663 and £1,723, Cornwall Insight's £1,999 forecast for January-March 2027), as each household's forecast bill minus its bill at April-June tariffs. The figures are therefore shown side by side and not formally compared. The dashboard's £7.22bn is 44% above JRF's £5bn and 14% below the Green Party's £8.4bn. The earlier price forecasts would also make them differ. The Green Party's figure equals £300 for each of 28m households, which suggests a full year, but the party does not say so.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.jrf.org.uk/cost-of-living/addressing-the-2026-energy-price-crisis"
+      },
+      {
+        "kind": "document",
+        "ref": "https://greenparty.org.uk/2026/03/18/zack-polanski-lays-out-plans-to-back-the-caring-majority-in-major-speech/"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/price_path.json"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L221-L225"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
+      }
+    ]
+  },
+  {
+    "id": "rf-vat-annual-cost-fy2027",
+    "claims": [
+      "rf_vat_annual_cost_fy2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "RF puts the same policy at £1.7bn a year; the dashboard's £1.45bn is about 15% lower. RF does not give its electricity prices or say how it treats demand, so the two are shown side by side and not formally compared.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/comment/trimming-the-vat/"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
+      }
+    ]
+  },
+  {
+    "id": "ifs-vat-permanent-cost-fy2027",
+    "claims": [
+      "ifs_vat_permanent_cost_fy2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "IFS prices the same policy at around £1.5bn a year; the dashboard's £1.45bn is about 3% lower. IFS says the exact cost depends on future electricity spending and does not say how it treats demand, so the two are shown side by side and not formally compared.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://ifs.org.uk/system/files/2026-10/IFS_Green_Budget_2026_0.pdf#page=89"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
+      }
+    ]
+  },
+  {
+    "id": "rf-ro-fit-saving-fy2027",
+    "claims": [
+      "rf_ro_fit_saving_2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "RF puts the same two levies at £42 a year; the dashboard's £130 is about three times that. The main reason is that the dashboard assumes £120 off a typical bill instead of pricing the two levies (see the note on the £120 assumption). RF does not say whether £42 is for a typical or an average household, which year's levy rates it uses, or how it treats demand, so the two are shown side by side and not formally compared.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/comment/trimming-the-vat/"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L56-L61"
+      }
+    ]
+  },
+  {
+    "id": "budget-vat-three-month-cost",
+    "claims": [
+      "obr_vat_cost_fy2027",
+      "hmt_vat_cost_fy2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The dashboard costs twelve months from April 2027 at £1.45 billion. The Treasury costs only the first three at £305 million, £1.145 billion less. The OBR table shows £304 million, £1.146 billion less. Duration accounts for most of the difference. The OBR workbook displays a total of £304 million to the nearest million. It includes £296 million in VAT receipts forgone and £8 million in spending. The Treasury prints the same forecast at coarser precision. Both allow for fuel switching and cover more than households. The dashboard applies 5/105 to household bills in Great Britain at fixed use.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://assets.publishing.service.gov.uk/media/6ae1883fe4367e5c8b0467df/AB26_Policy_Costing.pdf#page=12"
+      },
+      {
+        "kind": "document",
+        "ref": "https://obr.uk/docs/sodugn2q20l901oy19v1cz5e/efo-october-2026-detailed-forecast-tables-zipfile.zip"
+      },
+      {
+        "kind": "document",
+        "ref": "https://assets.publishing.service.gov.uk/media/6ae4a7a9ec36e258a1998484/economic-and-fiscal-outlook-october-2026-web-accessible.pdf#page=75"
+      },
+      {
+        "kind": "document",
+        "ref": "https://assets.publishing.service.gov.uk/media/6ae20b85460c1346f7be784e/E03668986_HMT_Budget_2026_ELAY__2_.pdf#page=49"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L236-L241"
+      }
+    ]
+  },
+  {
+    "id": "vat-typical-bill-and-uk-mean",
+    "claims": [
+      "hmt_vat_cap_apr2027",
+      "rf_vat_extension_apr_jun"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The dashboard gives £49 on average over UK households for a year. The Treasury’s £50 is £1 higher but is an annualised April rate for typical consumption in Great Britain. The actual extra relief lasts only three months. The Resolution Foundation puts that quarter at £12 for typical use, £37 less than the dashboard year. Duration is the main reason for that difference. Typical use, prices and the inclusion of Northern Ireland households at zero also separate the figures.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://assets.publishing.service.gov.uk/media/6ae20b85460c1346f7be784e/E03668986_HMT_Budget_2026_ELAY__2_.pdf#page=49"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/app/uploads/2026/10/Spread-thin-1.pdf#page=17"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/app/uploads/2026/10/Spread-thin-1.pdf#page=18"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L236-L241"
+      }
+    ]
+  },
+  {
+    "id": "vat-nine-month-relief",
+    "claims": [
+      "rf_vat_saving_oct_jun",
+      "ifs_vat_saving_oct_jun"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "These figures cover the cut begun in October 2026. Only the final three months overlap the dashboard extension. The Resolution Foundation’s £40 for typical use in Great Britain and the IFS mean of £36 in England are £9 and £13 below the dashboard’s £49. Nine months include the winter but fall short of a year. The IFS also uses 2026-27 prices.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/app/uploads/2026/10/Spread-thin-1.pdf#page=17"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/app/uploads/2026/10/Spread-thin-1.pdf#page=18"
+      },
+      {
+        "kind": "document",
+        "ref": "https://ifs.org.uk/system/files/2026-10/Cost-of-living-measures-TW_1.pdf#page=4"
+      },
+      {
+        "kind": "document",
+        "ref": "https://assets.publishing.service.gov.uk/media/6ae20b85460c1346f7be784e/E03668986_HMT_Budget_2026_ELAY__2_.pdf#page=49"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L236-L241"
+      }
+    ]
+  },
+  {
+    "id": "whd-top-up-amount-and-eligibility",
+    "claims": [
+      "energy_uk_whd_150_winter"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The dashboard costs £120 million less. The £150 payment proposed by Energy UK is half as large again as the dashboard’s £100. Its £900 million is consistent with six million rebates. The dashboard pays more households, 7.85 million, because it uses benefit receipt without checking names on electricity accounts or supplier matching. That offsets some of the difference in payment size.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.energy-uk.org.uk/wp-content/uploads/2026/11/Energy-UK-presentation-price-cap-January-2027.pdf#page=6"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.gov.uk/government/news/households-to-receive-150-warm-home-discount-confirmation-letter"
+      },
+      {
+        "kind": "document",
+        "ref": "https://assets.publishing.service.gov.uk/media/6978a8b51c24881f40a4d675/continuing-the-warm-home-discount-scheme-impact-assessment.pdf#page=11"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L272-L285"
+      }
+    ]
+  },
+  {
+    "id": "two-levies-at-published-rates",
+    "claims": [
+      "energy_uk_ro_fit_cost_fy2026",
+      "energy_uk_ro_fit_saving",
+      "nesta_ro_fit_cost",
+      "nesta_ro_fit_saving"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The dashboard is £2.33 billion above Energy UK and £2.13 billion above Nesta. Both put the typical saving at £43, £87 below the £130 UK average. The main reason is the £120 starting assumption, £77 above the typical saving. The dashboard turns it into a percentage cut to each electricity bill in Great Britain. Its UK mean includes higher users and zeros in Northern Ireland. Energy UK prices the levies for 2026-27. Nesta prices them per year on the projected January 2027 cap and does not document a demand adjustment. Neither gives the same 2027-28 estimate.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.energy-uk.org.uk/publications/a-better-approach-to-energy-bill-support/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.nesta.org.uk/blog/four-ways-to-get-a-handle-on-the-upcoming-energy-crisis/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.nesta.org.uk/blog/seven-things-the-budget-changed-for-energy-bills-and-clean-heat/"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L56-L61"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L228-L241"
+      }
+    ]
+  },
+  {
+    "id": "green-alliance-heating-and-scope",
+    "claims": [
+      "green_alliance_ro_fit_cost",
+      "green_alliance_ro_fit_gas_boiler",
+      "green_alliance_ro_fit_heat_pump"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The dashboard’s £3.83 billion is £1.33 billion above the Green Alliance figure. The proposal includes business and industrial bills and gives no separate cost for homes. For homes the dashboard starts from a much larger assumed cut, £120 at typical use. Its £130 UK mean exceeds the gas boiler example by £89 and the heat pump example by £39. The heat pump uses more electricity, so it saves more on levies. Green Alliance’s separate £138 heating saving is excluded.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://green-alliance.org.uk/wp-content/uploads/2026/12/Electrification-briefing.pdf#page=1"
+      },
+      {
+        "kind": "document",
+        "ref": "https://green-alliance.org.uk/wp-content/uploads/2026/12/Electrification-briefing.pdf#page=6"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L56-L61"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L228-L241"
+      }
+    ]
+  },
+  {
+    "id": "nesta-vat-at-current-prices",
+    "claims": [
+      "nesta_vat_annual_cost",
+      "nesta_vat_saving"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The dashboard costs the cut at £1.45 billion, £50 million below Nesta’s annual figure. Nesta does not describe any adjustment for demand. The UK average of £49 exceeds the typical bill saving by £8. Nesta uses the prices prevailing in July and a typical bill in Great Britain. The dashboard applies 5/105 to forecast 2027-28 bills across the full range of use and counts Northern Ireland at zero. The figures do not separate the effects of prices and consumption.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://media.nesta.org.uk/documents/Options_Policy_brief_2.pdf#page=10"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L236-L241"
+      }
+    ]
+  },
+  {
+    "id": "energy-uk-additional-relief",
+    "claims": [
+      "energy_uk_wider_levies_cost",
+      "energy_uk_wider_levies_saving"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The dashboard is £1.33 billion higher and its UK mean saving is £100 higher. Energy UK includes more levies, including nuclear costs and part of the Warm Home Discount. Its £30 is the extra saving after allowing for the return of VAT and excluding existing relief. Its £130 total includes the 75% of the Renewables Obligation already removed. The dashboard starts with an additional £120 at typical use for two levies alone.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.energy-uk.org.uk/wp-content/uploads/2026/10/Energy-UK-Sparking-Change-October-2026.pdf#page=10"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.energy-uk.org.uk/wp-content/uploads/2026/10/Energy-UK-Sparking-Change-October-2026.pdf#page=11"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L228-L241"
+      }
+    ]
+  },
+  {
+    "id": "mcs-levies-lower-bound",
+    "claims": [
+      "mcs_wider_levies_saving_bound"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The dashboard’s £130 is £20 above the stated floor. The MCS Foundation gives no precise saving in this response, so the distance from its estimate is unknown. MCS covers more levies and the dashboard assumes £120 on a typical bill for two levies alone.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://mcsfoundation.org.uk/news/autumn-budget-2026-our-response/"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L228-L241"
+      }
+    ]
+  },
+  {
+    "id": "taskforce-all-levies",
+    "claims": [
+      "ebt_wider_levies_next_year",
+      "ebt_wider_levies_cost_low",
+      "ebt_wider_levies_cost_high"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The dashboard’s £3.83 billion lies £4.17 billion below even the low end because the Taskforce includes business bills and other levies including nuclear and Warm Home Discount costs. Its £90 household saving is £40 below the dashboard’s £130. The Taskforce prices levies at 2,700 kWh. The dashboard assumes £120 off a typical bill for two levies alone and then averages across the UK.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.e3g.org/wp-content/uploads/E3G-Report-Lowering-GB-Electricity-Bills.pdf#page=8"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.e3g.org/wp-content/uploads/E3G-Report-Lowering-GB-Electricity-Bills.pdf#page=15"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.e3g.org/wp-content/uploads/E3G-Report-Lowering-GB-Electricity-Bills.pdf#page=42"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.e3g.org/wp-content/uploads/E3G-Report-Lowering-GB-Electricity-Bills.pdf#page=47"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.e3g.org/wp-content/uploads/E3G-Report-Lowering-GB-Electricity-Bills.pdf#page=48"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L228-L241"
+      }
+    ]
+  },
+  {
+    "id": "ucl-vat-reach-gb",
+    "claims": [
+      "ucl_vat_share_homes",
+      "hmt_vat_extension_households"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The Treasury’s 29 million counts households across the UK, including intended relief for Northern Ireland. The dashboard gives a share, so there is no matching count. The 2.6 percentage point difference between 100% and 97.4% reflects the denominator. Brown and Lockwood cover homes in Great Britain and assume all electricity bills benefit. The dashboard applies the relief in Great Britain and averages over the UK, assigning Northern Ireland households zero.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://discovery.ucl.ac.uk/id/eprint/10223085/1/Examining%20Policy%20Options%20to%20Reduce%20Electricity%20Bills%20in%20Great%20Britain.pdf#page=11"
+      },
+      {
+        "kind": "document",
+        "ref": "https://discovery.ucl.ac.uk/id/eprint/10223085/1/Examining%20Policy%20Options%20to%20Reduce%20Electricity%20Bills%20in%20Great%20Britain.pdf#page=24"
+      },
+      {
+        "kind": "document",
+        "ref": "https://assets.publishing.service.gov.uk/media/6ae20b85460c1346f7be784e/E03668986_HMT_Budget_2026_ELAY__2_.pdf#page=49"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L236-L241"
+      }
+    ]
+  },
+  {
+    "id": "ucl-vat-benchmark-bill",
+    "claims": [
+      "ucl_vat_saving"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "Brown and Lockwood take 5% VAT off a benchmark electricity bill at the October to December 2025 price cap, £1,012.77, which saves £48.23. The dashboard's £49 is the average over all UK households at its 2027-28 prices, with Northern Ireland households at zero. The figures are less than £1 apart, but they use different prices, use and households.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://discovery.ucl.ac.uk/id/eprint/10223085/1/Examining%20Policy%20Options%20to%20Reduce%20Electricity%20Bills%20in%20Great%20Britain.pdf#page=24"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L236-L241"
+      }
+    ]
+  },
+  {
+    "id": "rf-discount-budget-and-income-test",
+    "claims": [
+      "rf_ted_cost_fy2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "RF chooses a £2bn budget and divides it into an average discount of £175. The dashboard takes the £175 from RF and multiplies it by the households it finds eligible, 12.25m against the 11.4m or so that RF's figures imply, which gives £2.14bn. RF tests income over the previous three months and the dashboard over a year, so the two can pick different households. The figures are shown side by side and not compared.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/app/uploads/2026/10/Hitting-the-buffers.pdf#page=29"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
+      }
+    ]
+  }
+]
