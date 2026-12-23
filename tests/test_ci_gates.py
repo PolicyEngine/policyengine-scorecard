@@ -205,6 +205,17 @@ def test_every_real_replay_job_reads_the_repository_and_nothing_more():
     assert overreach(workflow) == []
 
 
+def test_the_feed_rebuild_reads_the_repository_and_nothing_more():
+    """Anyone who can start it runs a branch's own code, so it holds no
+    secret and no token that writes. Only a person or a job starts it."""
+    workflow = workflows()["rebuild-feeds.yml"]
+    assert triggers(workflow) == {"workflow_dispatch"}
+    assert workflow["permissions"] == READ
+    assert not set(NEEDS_MORE) & set(workflow["jobs"])
+    assert overreach(workflow) == []
+    assert not named_secrets(workflow)
+
+
 @pytest.mark.parametrize(
     "edit",
     [

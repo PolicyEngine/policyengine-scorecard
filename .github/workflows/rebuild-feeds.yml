@@ -1,0 +1,60 @@
+name: Rebuild feeds
+
+# Builds the scorecard database from a branch's committed records and keeps the
+# feeds it regenerates as an artifact for a week, so that nobody has to build
+# them on their own machine:
+#
+#   gh workflow run rebuild-feeds.yml --ref <branch>
+#   gh run download <run id> -n feeds -D <empty folder>
+#
+# The artifact holds the files the rebuild added or changed, at their paths,
+# with changed.txt (one line per file: A added, M changed, D deleted) and
+# SHA256SUMS. It commits nothing: the author adds the files and deletes the
+# ones marked D, and CI fails if the feeds are out of date. Two builds of the
+# same records on different days differ only in the feeds' build date.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  feeds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # The version CI builds with
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: false
+      - uses: oven-sh/setup-bun@v2
+      - run: uv run python -m scorecard_db.build_db data/scorecard.db > "$RUNNER_TEMP/build.json"
+      - run: uv run python -m scorecard_db.export_populations data/scorecard.db
+      - run: uv run python -m scorecard_db.comparables index
+      # The app serves its own copies; its build makes them the same way
+      - run: bun scripts/copy-data.ts
+        working-directory: app
+      - name: Collect what changed
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/feeds"
+          git add --all
+          git diff --cached --no-renames --name-status | tee "$RUNNER_TEMP/feeds/changed.txt"
+          git diff --cached --no-renames --name-only --diff-filter=d -z \
+            | xargs -0 -r cp --parents -t "$RUNNER_TEMP/feeds"
+          cp "$RUNNER_TEMP/build.json" "$RUNNER_TEMP/feeds"
+          cd "$RUNNER_TEMP/feeds"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/SHA256SUMS"
+          mv "$RUNNER_TEMP/SHA256SUMS" .
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: feeds
+          path: ${{ runner.temp }}/feeds
+          retention-days: 7
