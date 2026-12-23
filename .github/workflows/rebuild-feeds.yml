@@ -33,15 +33,16 @@ jobs:
         with:
           python-version: "3.12"
           enable-cache: false
+      - uses: oven-sh/setup-bun@v2
       - run: uv run python -m scorecard_db.build_db data/scorecard.db > "$RUNNER_TEMP/build.json"
       - run: uv run python -m scorecard_db.export_populations data/scorecard.db
       - run: uv run python -m scorecard_db.comparables index
+      # The app serves its own copies; its build makes them the same way
+      - run: bun scripts/copy-data.ts
+        working-directory: app
       - name: Collect what changed
         run: |
           set -euo pipefail
-          # The app serves copies; the export writes and removes event archives
-          rm -r app/public/data/populations-pmd
-          cp -r data/populations.json data/lanes.json data/populations-pmd app/public/data/
           mkdir "$RUNNER_TEMP/feeds"
           git add --all
           git diff --cached --no-renames --name-status | tee "$RUNNER_TEMP/feeds/changed.txt"
