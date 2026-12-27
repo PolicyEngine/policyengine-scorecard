@@ -114,8 +114,9 @@ per week from calendar 2025. £175/week corresponds to the pre-announcement
 recorded approximation to the announced £5,000/year threshold. Date windows
 are explicit, and years before commencement retain their real zero effects.
 A registry keeps the parameter path it was written with. From 2.146.1,
-policyengine-uk holds the Class 1 and Class 4 rates and thresholds in scales;
-on such a version the replay submits and reads the scale path instead, here
+policyengine-uk holds these two parameters and eight other National Insurance
+rates and thresholds in scales; on such a version the replay submits and reads
+the scale path instead, for the rate
 `gov.hmrc.national_insurance.class_1.employer_scale[1].rate`
 (`NATIONAL_INSURANCE_SCALE_PATHS` in `pipeline/compute_uk_ab2025.py`).
 

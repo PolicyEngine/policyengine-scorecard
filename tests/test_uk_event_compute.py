@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import sys
+from operator import attrgetter
 from types import SimpleNamespace
 
 import pytest
@@ -13,6 +14,7 @@ from hypothesis import strategies as st
 
 from pipeline import compute_uk_ab2025 as ab
 from pipeline import compute_uk_event as compute
+from pipeline import diagnose_uk_event_models as diagnose
 from pipeline import stage_uk_event as stage
 
 
@@ -343,11 +345,24 @@ def test_the_scales_are_found_by_their_file_in_the_installed_engine(
     assert find_scales() is engine_has_scales
 
 
-def test_a_processed_value_is_read_at_the_scale_and_recorded_under_the_registry_path(
-    monkeypatch,
-):
-    monkeypatch.setattr(ab, "engine_has_national_insurance_scales", lambda: True)
-    # The two paths answer differently here, so the value shows which was read.
+def test_a_health_element_reform_takes_scale_paths_into_its_scenario(monkeypatch):
+    submitted = record_managed_reforms(monkeypatch, engine_has_scales=True)
+    in_scenario = []
+    monkeypatch.setattr(
+        compute,
+        "uc_health_scenario",
+        lambda reform, *, parameter_checks: in_scenario.append(reform) or object(),
+    )
+    windows = {"2026-01-01.2029-12-31": 0.138}
+    health = {compute.UC_HEALTH_ELEMENT_PARAMETER: windows}
+    registry_reform = {**health, EMPLOYER_RATE: windows}
+    compute.run_sim(2026, ["ni_employer"], registry_reform, replay_inputs())
+    assert in_scenario == [{**health, EMPLOYER_RATE_ON_SCALE: windows}]
+    assert submitted == [None]
+
+
+def system_whose_paths_answer_differently():
+    """0.15 on the scale and 0.138 at the old path show which one was read."""
     class_1 = SimpleNamespace(
         rates=SimpleNamespace(employer=lambda instant: 0.138),
         employer_scale=SimpleNamespace(
@@ -357,14 +372,28 @@ def test_a_processed_value_is_read_at_the_scale_and_recorded_under_the_registry_
             ]
         ),
     )
-    parameters = SimpleNamespace(
-        gov=SimpleNamespace(
-            hmrc=SimpleNamespace(national_insurance=SimpleNamespace(class_1=class_1))
-        )
-    )
-    sim = SimpleNamespace(tax_benefit_system=SimpleNamespace(parameters=parameters))
+    hmrc = SimpleNamespace(national_insurance=SimpleNamespace(class_1=class_1))
+    return SimpleNamespace(parameters=SimpleNamespace(gov=SimpleNamespace(hmrc=hmrc)))
+
+
+def test_a_processed_value_is_read_at_the_scale_and_recorded_under_the_registry_path(
+    monkeypatch,
+):
+    monkeypatch.setattr(ab, "engine_has_national_insurance_scales", lambda: True)
+    sim = SimpleNamespace(tax_benefit_system=system_whose_paths_answer_differently())
     check = {"year": 2026, "intended_values": {EMPLOYER_RATE: 0.15}}
     assert compute.check_processed_parameters(sim, [check]) == {EMPLOYER_RATE: 0.15}
+
+
+@pytest.mark.parametrize("engine_has_scales, value", [(True, 0.15), (False, 0.138)])
+def test_a_diagnosis_reads_an_old_path_where_the_engine_holds_it(
+    monkeypatch, engine_has_scales, value
+):
+    monkeypatch.setattr(
+        ab, "engine_has_national_insurance_scales", lambda: engine_has_scales
+    )
+    system = system_whose_paths_answer_differently()
+    assert diagnose.resolve(system, EMPLOYER_RATE, "2026-01-01") == value
 
 
 def test_an_old_path_and_its_scale_path_give_the_same_national_insurance():
@@ -414,10 +443,15 @@ def test_an_old_path_and_its_scale_path_give_the_same_national_insurance():
 
     def simulated(reform):
         sim = uk.Simulation(situation=situation, reform=reform)
-        read = sim.tax_benefit_system.parameters.get_child
+        tree = sim.tax_benefit_system.parameters
+        # Plain attributes reach the old name's own node; get_child would
+        # convert the old path to the scale path itself.
         parameters = {
-            path: (float(read(path)("2026-01-01")), float(read(scale)("2026-01-01")))
-            for path, scale in ab.NATIONAL_INSURANCE_SCALE_PATHS.items()
+            path: (
+                float(attrgetter(path)(tree)("2026-01-01")),
+                float(tree.get_child(scale_path)("2026-01-01")),
+            )
+            for path, scale_path in ab.NATIONAL_INSURANCE_SCALE_PATHS.items()
         }
         contributions = {
             name: round(float(sim.calculate(name, 2026)[0]), 2) for name in variables
