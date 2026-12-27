@@ -268,6 +268,84 @@ def test_uc_health_reform_uses_managed_scenario_and_other_dicts_keep_path(monkey
     assert "scenario" not in calls[1]
 
 
+NATIONAL_INSURANCE = "gov.hmrc.national_insurance."
+EMPLOYER_RATE = NATIONAL_INSURANCE + "class_1.rates.employer"
+EMPLOYER_RATE_ON_SCALE = NATIONAL_INSURANCE + "class_1.employer_scale[1].rate"
+
+
+def record_managed_reforms(monkeypatch, *, engine_has_scales):
+    """The reform each run_sim call hands to the managed simulation, on a
+    stand-in for an engine with or without the National Insurance scales."""
+    monkeypatch.setattr(
+        ab,
+        "engine_has_national_insurance_scales",
+        lambda: engine_has_scales,
+        raising=False,
+    )
+    submitted = []
+
+    def managed(**kwargs):
+        submitted.append(kwargs["reform"])
+        return {**simulation(), "processed_parameter_values": {}}
+
+    monkeypatch.setattr(compute.fiscal, "run_managed_simulation", managed)
+    monkeypatch.setattr(compute.fiscal, "assert_managed_bundle", lambda *args: None)
+    return submitted
+
+
+def replay_inputs():
+    return {
+        "runtime_dataset_source": "/certified.h5",
+        "sha256": "a" * 64,
+        "release_bundle": {},
+        "parameter_checks": [],
+    }
+
+
+def test_a_replay_submits_scale_paths_to_an_engine_that_has_them(monkeypatch):
+    submitted = record_managed_reforms(monkeypatch, engine_has_scales=True)
+    windows = {"2025-01-01.2035-12-31": 0.138}
+    registry_reform = {EMPLOYER_RATE: windows, "gov.tax.rate": windows}
+    result = compute.run_sim(2026, ["ni_employer"], registry_reform, replay_inputs())
+    assert submitted == [{EMPLOYER_RATE_ON_SCALE: windows, "gov.tax.rate": windows}]
+    # The record keeps the registry's paths, so variants compare key by key.
+    route = result["parameter_reform_route"]
+    assert route["submitted_reform"] == registry_reform
+
+    both_names = {EMPLOYER_RATE: windows, EMPLOYER_RATE_ON_SCALE: windows}
+    with pytest.raises(ValueError) as refusal:
+        compute.run_sim(2026, ["ni_employer"], both_names, replay_inputs())
+    assert EMPLOYER_RATE in str(refusal.value)
+    assert EMPLOYER_RATE_ON_SCALE in str(refusal.value)
+    assert len(submitted) == 1
+
+
+def test_a_processed_value_is_read_at_the_scale_and_recorded_under_the_registry_path(
+    monkeypatch,
+):
+    monkeypatch.setattr(
+        ab, "engine_has_national_insurance_scales", lambda: True, raising=False
+    )
+    # The two paths answer differently here, so the value shows which was read.
+    class_1 = SimpleNamespace(
+        rates=SimpleNamespace(employer=lambda instant: 0.138),
+        employer_scale=SimpleNamespace(
+            brackets=[
+                SimpleNamespace(rate=lambda instant: 0.0),
+                SimpleNamespace(rate=lambda instant: 0.15),
+            ]
+        ),
+    )
+    parameters = SimpleNamespace(
+        gov=SimpleNamespace(
+            hmrc=SimpleNamespace(national_insurance=SimpleNamespace(class_1=class_1))
+        )
+    )
+    sim = SimpleNamespace(tax_benefit_system=SimpleNamespace(parameters=parameters))
+    check = {"year": 2026, "intended_values": {EMPLOYER_RATE: 0.15}}
+    assert compute.check_processed_parameters(sim, [check]) == {EMPLOYER_RATE: 0.15}
+
+
 class FakeParameter:
     """The simulation's value inside the reform's years, read at 1 January;
     current law (217.26) on any other date, as a 30 April sample of an
