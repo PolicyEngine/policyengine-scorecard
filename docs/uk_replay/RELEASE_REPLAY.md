@@ -444,6 +444,12 @@ annual-lookup and statutory-reprocessing routes without predicting either
 from a version string. Legacy-layout runs omit the field and retain their
 artifact bytes.
 
+Registries keep the parameter paths they were written with, and so do the
+records above. Where the installed policyengine-uk has the National Insurance
+scales (from 2.146.1), the executor submits and reads the scale path in place
+of a registry's older path, so results of different variants still compare
+path by path.
+
 In policyengine-uk 2.130.1, a construction-time reform's `start.stop`
 interval is written onto the statutory timeline before processing
 (`utils/dated_reforms.py`, `read_reform_dict`, and

@@ -252,6 +252,26 @@ def annual_reform(reform: dict | None) -> dict | None:
     return normalized
 
 
+def engine_path_reform(reform: dict | None) -> dict | None:
+    """The reform under the paths at which the installed engine holds its
+    parameters. Two names for one parameter are refused: one value would
+    silently replace the other."""
+    if reform is None:
+        return None
+    named_as = {}
+    engine_reform = {}
+    for path, windows in reform.items():
+        engine_path = worlds.engine_parameter_path(path)
+        if engine_path in named_as:
+            raise ValueError(
+                f"{named_as[engine_path]} and {path} name the same parameter on "
+                "the installed policyengine-uk; a reform may set it only once"
+            )
+        named_as[engine_path] = path
+        engine_reform[engine_path] = windows
+    return engine_reform
+
+
 def uc_health_scenario(reform: dict, *, parameter_checks: list[dict] | None = None):
     """Refresh the pinned UC inputs after changing its new-claimant rate.
 
@@ -627,12 +647,15 @@ def materialized_preflight(
 def run_sim(year: int, variables: list[str], reform: dict | None, pre: dict) -> dict:
     reform = annual_reform(reform)
     reform = revision_reform_route(reform, pre.get("construction_revision"))
+    # Only the engine sees its own paths. The record below keeps the registry's,
+    # so the results of different engines compare key by key.
+    engine_reform = engine_path_reform(reform)
     scenario = None
-    if reform and UC_HEALTH_ELEMENT_PARAMETER in reform:
+    if engine_reform and UC_HEALTH_ELEMENT_PARAMETER in engine_reform:
         scenario = (
-            uc_health_scenario(reform, parameter_checks=pre["parameter_checks"])
+            uc_health_scenario(engine_reform, parameter_checks=pre["parameter_checks"])
             if "parameter_checks" in pre
-            else uc_health_scenario(reform)
+            else uc_health_scenario(engine_reform)
         )
     scenario_kwargs = {"scenario": scenario} if scenario is not None else {}
     if "parameter_checks" in pre:
@@ -642,7 +665,7 @@ def run_sim(year: int, variables: list[str], reform: dict | None, pre: dict) -> 
     result = fiscal.run_managed_simulation(
         year=year,
         variables=variables,
-        reform=None if scenario is not None else reform,
+        reform=None if scenario is not None else engine_reform,
         runtime_dataset_source=Path(pre["runtime_dataset_source"]),
         expected_dataset_sha256=pre["sha256"],
         include_engine_provenance=True,
