@@ -25,12 +25,14 @@ import os
 import re
 from pathlib import Path
 
+from pipeline import compute_uk_ab2025 as worlds
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
 def resolve(system, path: str, date: str):
     node = system.parameters
-    for part in path.split("."):
+    for part in worlds.engine_parameter_path(path).split("."):
         match = re.fullmatch(r"(.+)\[(\d+)\]", part)
         node = (
             getattr(node, match.group(1)).brackets[int(match.group(2))]

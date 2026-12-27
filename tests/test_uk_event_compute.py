@@ -277,10 +277,7 @@ def record_managed_reforms(monkeypatch, *, engine_has_scales):
     """The reform each run_sim call hands to the managed simulation, on a
     stand-in for an engine with or without the National Insurance scales."""
     monkeypatch.setattr(
-        ab,
-        "engine_has_national_insurance_scales",
-        lambda: engine_has_scales,
-        raising=False,
+        ab, "engine_has_national_insurance_scales", lambda: engine_has_scales
     )
     submitted = []
 
@@ -320,12 +317,36 @@ def test_a_replay_submits_scale_paths_to_an_engine_that_has_them(monkeypatch):
     assert len(submitted) == 1
 
 
+def test_a_replay_submits_the_registry_paths_to_an_engine_without_scales(monkeypatch):
+    submitted = record_managed_reforms(monkeypatch, engine_has_scales=False)
+    windows = {"2025-01-01.2035-12-31": 0.138}
+    registry_reform = {EMPLOYER_RATE: windows, "gov.tax.rate": windows}
+    result = compute.run_sim(2026, ["ni_employer"], registry_reform, replay_inputs())
+    assert submitted == [registry_reform]
+    assert result["parameter_reform_route"]["submitted_reform"] == registry_reform
+
+
+@pytest.mark.parametrize("engine_has_scales", [True, False])
+def test_the_scales_are_found_by_their_file_in_the_installed_engine(
+    tmp_path, monkeypatch, engine_has_scales
+):
+    package = tmp_path / "policyengine_uk"
+    class_1 = package / "parameters/gov/hmrc/national_insurance/class_1"
+    class_1.mkdir(parents=True)
+    # Importing the engine takes seconds; finding a file must not need it.
+    (package / "__init__.py").write_text("raise AssertionError('imported')\n")
+    if engine_has_scales:
+        (class_1 / "employee_scale.yaml").write_text("brackets: []\n")
+    monkeypatch.delitem(sys.modules, "policyengine_uk", raising=False)
+    monkeypatch.syspath_prepend(tmp_path)
+    find_scales = ab.engine_has_national_insurance_scales.__wrapped__  # uncached
+    assert find_scales() is engine_has_scales
+
+
 def test_a_processed_value_is_read_at_the_scale_and_recorded_under_the_registry_path(
     monkeypatch,
 ):
-    monkeypatch.setattr(
-        ab, "engine_has_national_insurance_scales", lambda: True, raising=False
-    )
+    monkeypatch.setattr(ab, "engine_has_national_insurance_scales", lambda: True)
     # The two paths answer differently here, so the value shows which was read.
     class_1 = SimpleNamespace(
         rates=SimpleNamespace(employer=lambda instant: 0.138),
@@ -344,6 +365,78 @@ def test_a_processed_value_is_read_at_the_scale_and_recorded_under_the_registry_
     sim = SimpleNamespace(tax_benefit_system=SimpleNamespace(parameters=parameters))
     check = {"year": 2026, "intended_values": {EMPLOYER_RATE: 0.15}}
     assert compute.check_processed_parameters(sim, [check]) == {EMPLOYER_RATE: 0.15}
+
+
+def test_an_old_path_and_its_scale_path_give_the_same_national_insurance():
+    """Skipped in CI, whose Python job has no policyengine-uk."""
+    uk = pytest.importorskip("policyengine_uk")
+    if not ab.engine_has_national_insurance_scales():
+        pytest.skip("the installed policyengine-uk has no National Insurance scales")
+    # The thresholds are weekly for Class 1 and annual for Class 4. Pay and
+    # profits of £60,000 each lie above every one of them.
+    new_values = {
+        "class_1.rates.employee.main": 0.10,
+        "class_1.rates.employee.additional": 0.03,
+        "class_1.thresholds.primary_threshold": 200.0,
+        "class_1.thresholds.upper_earnings_limit": 900.0,
+        "class_1.rates.employer": 0.16,
+        "class_1.thresholds.secondary_threshold": 120.0,
+        "class_4.rates.main": 0.08,
+        "class_4.rates.additional": 0.04,
+        "class_4.thresholds.lower_profits_limit": 11_000.0,
+        "class_4.thresholds.upper_profits_limit": 48_000.0,
+    }
+    new_values = {NATIONAL_INSURANCE + path: v for path, v in new_values.items()}
+    assert set(new_values) == set(ab.NATIONAL_INSURANCE_SCALE_PATHS)
+    registry_reform = {
+        path: {"2026-01-01.2035-12-31": value} for path, value in new_values.items()
+    }
+    scale_reform = compute.engine_path_reform(registry_reform)
+    assert set(scale_reform) == set(ab.NATIONAL_INSURANCE_SCALE_PATHS.values())
+    situation = {
+        "people": {
+            "person": {
+                "age": {"2026": 40},
+                "employment_income": {"2026": 60_000},
+                "self_employment_income": {"2026": 60_000},
+            }
+        },
+        "benunits": {"benunit": {"members": ["person"]}},
+        "households": {"household": {"members": ["person"]}},
+    }
+    variables = (
+        "ni_class_1_employee_primary",
+        "ni_class_1_employee_additional",
+        "ni_class_1_employer",
+        "ni_class_4",
+        "national_insurance",
+    )
+
+    def simulated(reform):
+        sim = uk.Simulation(situation=situation, reform=reform)
+        read = sim.tax_benefit_system.parameters.get_child
+        parameters = {
+            path: (float(read(path)("2026-01-01")), float(read(scale)("2026-01-01")))
+            for path, scale in ab.NATIONAL_INSURANCE_SCALE_PATHS.items()
+        }
+        contributions = {
+            name: round(float(sim.calculate(name, 2026)[0]), 2) for name in variables
+        }
+        return parameters, contributions
+
+    _, current_law = simulated(None)
+    old_parameters, old_contributions = simulated(registry_reform)
+    scale_parameters, scale_contributions = simulated(scale_reform)
+    print("current law", current_law)
+    print("old paths  ", old_contributions)
+    print("scale paths", scale_contributions)
+    assert old_parameters == {
+        path: pytest.approx((value, value)) for path, value in new_values.items()
+    }
+    assert scale_parameters == old_parameters
+    assert scale_contributions == old_contributions
+    # The reform changes every one, so equal results are not both current law.
+    assert all(old_contributions[name] != current_law[name] for name in variables)
 
 
 class FakeParameter:
