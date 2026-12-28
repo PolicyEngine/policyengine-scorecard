@@ -29,10 +29,15 @@ def test_imposed_agreement_is_never_comparable():
     assert abs(r["delta"]) < 0.05
 
 
-def test_policy_claims_wait_for_a_model_run():
-    policy = [x for x in rows().values() if x["metric"] == "policy_effect_on_gdp_level"]
+def test_only_year_5_policy_claims_have_a_model_run():
+    policy = {
+        k: x for k, x in rows().items() if x["metric"] == "policy_effect_on_gdp_level"
+    }
     assert len(policy) == 4
-    assert all(x["status"] == "not_computed" and x["pe_value"] is None for x in policy)
+    for claim, x in policy.items():
+        solved = claim.endswith("_y5")
+        assert (x["pe_value"] is not None) == solved
+        assert x["status"] == ("concept_mismatch" if solved else "not_computed")
 
 
 def test_no_row_claims_full_comparability():

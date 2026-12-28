@@ -7,12 +7,18 @@
  "baseline_growth_file": "uk_growth_with_ai/data/scenarios.json",
  "baseline_growth_file_sha256": "0bc5c30ff5fb1b272a01c39677f3866be16e06398a93da1160ff20afbb0ee73f",
  "baseline_growth_note": "The two baseline growth values come from this file through `python -m uk_growth_with_ai obr`; every other value is from `file`.",
+ "policy_file": "analysis/policy/results.json",
+ "policy_commit": "c5bf8d5b218a589624937bd6d97c89cd74cd9400",
+ "policy_file_sha256": "c154ffe99c291bb98518020f67c7856884cfa90bb70b51cfced11d893024eefb",
+ "policy_note": "The four IMF counterparts come from this file: the same model and closure, the IMF's own year-5 TFP inputs, reached in 2031.",
  "values": {
   "baseline_gdp_growth_mean_2027_30": 1.5749,
   "balanced_growth_rate_2030": 1.7709,
   "stress_test_uk_central_gdp_2030": 0.0055,
   "korinek_main_gdp_2030": 4.8751,
-  "uk_central_main_gdp_2031": 0.9269,
-  "uk_central_main_gdp_2036": 0.9125
+  "imf_input_gdp_2031": 1.1946,
+  "imf_input_gdp_2036": 1.1941,
+  "regulatory_reform_gdp_2031": 0.5533,
+  "skills_investment_gdp_2031": 0.3738
  }
 }

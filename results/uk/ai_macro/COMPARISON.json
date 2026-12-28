@@ -7,7 +7,11 @@
   "model": "OG-UK d0e6ae5 on OG-Core 0.17.0 with a time-varying capital share; zeta_K = 0.1; AI unannounced from 2027",
   "baseline_growth_file": "uk_growth_with_ai/data/scenarios.json",
   "baseline_growth_file_sha256": "0bc5c30ff5fb1b272a01c39677f3866be16e06398a93da1160ff20afbb0ee73f",
-  "baseline_growth_note": "The two baseline growth values come from this file through `python -m uk_growth_with_ai obr`; every other value is from `file`."
+  "baseline_growth_note": "The two baseline growth values come from this file through `python -m uk_growth_with_ai obr`; every other value is from `file`.",
+  "policy_file": "analysis/policy/results.json",
+  "policy_commit": "c5bf8d5b218a589624937bd6d97c89cd74cd9400",
+  "policy_file_sha256": "c154ffe99c291bb98518020f67c7856884cfa90bb70b51cfced11d893024eefb",
+  "policy_note": "The four IMF counterparts come from this file: the same model and closure, the IMF's own year-5 TFP inputs, reached in 2031."
  },
  "rows": [
   {
@@ -93,12 +97,12 @@
    "measured_against": "year 0, no AI",
    "locator": "SIP/2026/072, Table 1 (p.29), baseline",
    "url": "https://www.imf.org/-/media/files/publications/selected-issues-papers/2026/english/sipea2026072.pdf",
-   "pe_value": 0.9269,
-   "delta": -2.3331,
+   "pe_value": 1.1946,
+   "delta": -2.0654,
    "status": "concept_mismatch",
    "imposed": false,
-   "note": "Year 5 of adoption is matched to 2031. The study's input is a 0.4% gain held after 2030; the IMF's TFP gain is 0.53% at year 5 and still rising. The IMF measures against no AI, the study against a path that already contains some.",
-   "basis": "SIP/2026/072 Table 1; uk-growth-with-ai docs/uk_calibration.md"
+   "note": "Same TFP input as the IMF (0.53%), reached in 2031. Capital supply is much less elastic in this model. The IMF measures against no AI, the study against a path that already contains some.",
+   "basis": "SIP/2026/072 Table 1; uk-growth-with-ai docs/ai_policy_scoring_plan.md"
   },
   {
    "id": "imf_ai_output_y10",
@@ -111,12 +115,12 @@
    "measured_against": "year 0, no AI",
    "locator": "SIP/2026/072, Table 1 (p.29), baseline",
    "url": "https://www.imf.org/-/media/files/publications/selected-issues-papers/2026/english/sipea2026072.pdf",
-   "pe_value": 0.9125,
-   "delta": -7.0475,
+   "pe_value": 1.1941,
+   "delta": -6.7659,
    "status": "concept_mismatch",
    "imposed": false,
-   "note": "Year 10 is matched to 2036. The study holds its input after 2030, while the IMF's TFP gain reaches 1.40%, so the two diverge by design.",
-   "basis": "SIP/2026/072 Table 1; uk-growth-with-ai docs/uk_calibration.md"
+   "note": "The study holds the year-5 input after 2031, while the IMF's TFP gain reaches 1.40%, so the two diverge by design.",
+   "basis": "SIP/2026/072 Table 1; uk-growth-with-ai docs/ai_policy_scoring_plan.md"
   },
   {
    "id": "imf_regulatory_reform_y5",
@@ -129,12 +133,12 @@
    "measured_against": "the IMF's own AI baseline",
    "locator": "SIP/2026/072, Table 1 (p.29), regulatory reform",
    "url": "https://www.imf.org/-/media/files/publications/selected-issues-papers/2026/english/sipea2026072.pdf",
-   "pe_value": null,
-   "delta": null,
-   "status": "not_computed",
+   "pe_value": 0.5533,
+   "delta": -0.6867,
+   "status": "concept_mismatch",
    "imposed": false,
-   "note": "The IMF removes half of an estimated regulatory limit on AI use. No PolicyEngine model has solved this policy yet.",
-   "basis": "SIP/2026/072 paras 48-49 and Table 1 notes"
+   "note": "Same TFP gain as the IMF (0.22pp), reached in 2031, and a labour-share fall derived with the IMF's 27% cost saving. The policy enters only through these inputs: the model has no regulation in it. Neither side includes the policy's cost.",
+   "basis": "SIP/2026/072 Table 1; uk-growth-with-ai docs/ai_policy_scoring_plan.md"
   },
   {
    "id": "imf_regulatory_reform_y10",
@@ -151,8 +155,8 @@
    "delta": null,
    "status": "not_computed",
    "imposed": false,
-   "note": "As at year 5.",
-   "basis": "SIP/2026/072 paras 48-49 and Table 1 notes"
+   "note": "Solved only for the year-5 input. Year 10 needs an input path that keeps growing after 2031.",
+   "basis": "SIP/2026/072 Table 1; uk-growth-with-ai docs/ai_policy_scoring_plan.md"
   },
   {
    "id": "imf_skills_investment_y5",
@@ -165,12 +169,12 @@
    "measured_against": "the IMF's own AI baseline",
    "locator": "SIP/2026/072, Table 1 (p.29), skills investment",
    "url": "https://www.imf.org/-/media/files/publications/selected-issues-papers/2026/english/sipea2026072.pdf",
-   "pe_value": null,
-   "delta": null,
-   "status": "not_computed",
+   "pe_value": 0.3738,
+   "delta": -0.4562,
+   "status": "concept_mismatch",
    "imposed": false,
-   "note": "The IMF halves the AI wage premium. No PolicyEngine model has solved this policy yet.",
-   "basis": "SIP/2026/072 Table 1 notes"
+   "note": "Same TFP gain as the IMF (0.15pp), reached in 2031, and a labour-share fall derived with the IMF's 27% cost saving. The policy enters only through these inputs: the model has no AI skills in it. Neither side includes the policy's cost.",
+   "basis": "SIP/2026/072 Table 1; uk-growth-with-ai docs/ai_policy_scoring_plan.md"
   },
   {
    "id": "imf_skills_investment_y10",
@@ -187,8 +191,8 @@
    "delta": null,
    "status": "not_computed",
    "imposed": false,
-   "note": "As at year 5.",
-   "basis": "SIP/2026/072 Table 1 notes"
+   "note": "Solved only for the year-5 input. Year 10 needs an input path that keeps growing after 2031.",
+   "basis": "SIP/2026/072 Table 1; uk-growth-with-ai docs/ai_policy_scoring_plan.md"
   }
  ]
 }
