@@ -58,8 +58,10 @@ def markdown(data):
         "",
         f"Counterparts: `{p['file']}` in {p['repository']} at `{p['commit'][:8]}`. {p['model']}.",
         "",
-        f"The IMF rows use `{p['policy_file']}` at `{p['policy_commit'][:8]}`: same model and closure, "
-        "the IMF's own year-5 TFP inputs, reached in 2031.",
+        (
+            f"The IMF rows use `{p['policy_file']}` at `{p['policy_commit'][:8]}`: same model and closure, "
+            "the IMF's own year-5 TFP inputs, reached in 2031."
+        ),
         "",
         "| Publisher | Claim | Where | Period | Published | OG-UK | Status | Note |",
         "|---|---|---|---|---:|---:|---|---|",
