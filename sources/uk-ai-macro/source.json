@@ -1,0 +1,12 @@
+{
+ "id": "uk-ai-macro",
+ "name": "Published macroeconomic effects of AI on the UK, with OG-UK counterparts",
+ "organization": "OBR; IMF; Korinek et al. (Anthropic Institute)",
+ "country": "UK",
+ "claim_class": "scenario_effect",
+ "url": "https://github.com/PolicyEngine/uk-growth-with-ai",
+ "period": "2027 to 2036",
+ "metrics": ["real_gdp_growth_mean", "potential_output_growth", "gdp_level_effect", "policy_effect_on_gdp_level"],
+ "coverage_note": "Ten output claims. The labour-share and TFP figures the study takes from these sources are model inputs, so they are left out: matching them validates nothing. The claims are transcribed with page or paragraph locators; no PDF is vendored. Not in the database or the app yet: the claims need a scenario-effect class there first.",
+ "counterpart": "uk-growth-with-ai 2027 set, central closure, pinned by commit and file hash in raw/study_values.json"
+}

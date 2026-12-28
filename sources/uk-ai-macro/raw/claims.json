@@ -1,0 +1,122 @@
+[
+ {
+  "id": "obr_gdp_growth_2027_30",
+  "publisher": "OBR",
+  "metric": "real_gdp_growth_mean",
+  "geography": "UK",
+  "period": "2027-2030",
+  "value": 1.6,
+  "unit": "percent_per_year",
+  "measured_against": "none (forecast level)",
+  "locator": "March 2026 EFO, para 1.9",
+  "url": "https://assets.publishing.service.gov.uk/media/69a6d7b62e1f4fbda4252208/economic-and-fiscal-outlook-march-2026-web-accessible.pdf"
+ },
+ {
+  "id": "obr_potential_growth_2030",
+  "publisher": "OBR",
+  "metric": "potential_output_growth",
+  "geography": "UK",
+  "period": "2030",
+  "value": 1.5,
+  "unit": "percent_per_year",
+  "measured_against": "none (forecast level)",
+  "locator": "March 2026 EFO, para 2.10",
+  "url": "https://assets.publishing.service.gov.uk/media/69a6d7b62e1f4fbda4252208/economic-and-fiscal-outlook-march-2026-web-accessible.pdf"
+ },
+ {
+  "id": "obr_displacement_gdp",
+  "publisher": "OBR",
+  "metric": "gdp_level_effect",
+  "geography": "UK",
+  "period": "2030",
+  "value": 0.0,
+  "unit": "percent",
+  "measured_against": "OBR central forecast",
+  "locator": "March 2026 EFO, Box 2.2 (pp.30-31) and para 6.18: GDP unchanged",
+  "url": "https://assets.publishing.service.gov.uk/media/69a6d7b62e1f4fbda4252208/economic-and-fiscal-outlook-march-2026-web-accessible.pdf"
+ },
+ {
+  "id": "korinek_substantial_gdp",
+  "publisher": "Korinek et al.",
+  "metric": "gdp_level_effect",
+  "geography": "US",
+  "period": "2030",
+  "value": 8.3,
+  "unit": "percent",
+  "measured_against": "no-AI path",
+  "locator": "Economic scenarios for transformative AI, Table 3 (p.31), substantial",
+  "url": "https://www-cdn.anthropic.com/files/4zrzovbb/website/cf58f84d46a4a76bf5a5b039ac695fba6b80041c.pdf"
+ },
+ {
+  "id": "imf_ai_output_y5",
+  "publisher": "IMF",
+  "metric": "gdp_level_effect",
+  "geography": "UK",
+  "period": "year 5 of adoption",
+  "value": 3.26,
+  "unit": "percent",
+  "measured_against": "year 0, no AI",
+  "locator": "SIP/2026/072, Table 1 (p.29), baseline",
+  "url": "https://www.imf.org/-/media/files/publications/selected-issues-papers/2026/english/sipea2026072.pdf"
+ },
+ {
+  "id": "imf_ai_output_y10",
+  "publisher": "IMF",
+  "metric": "gdp_level_effect",
+  "geography": "UK",
+  "period": "year 10 of adoption",
+  "value": 7.96,
+  "unit": "percent",
+  "measured_against": "year 0, no AI",
+  "locator": "SIP/2026/072, Table 1 (p.29), baseline",
+  "url": "https://www.imf.org/-/media/files/publications/selected-issues-papers/2026/english/sipea2026072.pdf"
+ },
+ {
+  "id": "imf_regulatory_reform_y5",
+  "publisher": "IMF",
+  "metric": "policy_effect_on_gdp_level",
+  "geography": "UK",
+  "period": "year 5 of adoption",
+  "value": 1.24,
+  "unit": "percentage_points",
+  "measured_against": "the IMF's own AI baseline",
+  "locator": "SIP/2026/072, Table 1 (p.29), regulatory reform",
+  "url": "https://www.imf.org/-/media/files/publications/selected-issues-papers/2026/english/sipea2026072.pdf"
+ },
+ {
+  "id": "imf_regulatory_reform_y10",
+  "publisher": "IMF",
+  "metric": "policy_effect_on_gdp_level",
+  "geography": "UK",
+  "period": "year 10 of adoption",
+  "value": 1.72,
+  "unit": "percentage_points",
+  "measured_against": "the IMF's own AI baseline",
+  "locator": "SIP/2026/072, Table 1 (p.29), regulatory reform",
+  "url": "https://www.imf.org/-/media/files/publications/selected-issues-papers/2026/english/sipea2026072.pdf"
+ },
+ {
+  "id": "imf_skills_investment_y5",
+  "publisher": "IMF",
+  "metric": "policy_effect_on_gdp_level",
+  "geography": "UK",
+  "period": "year 5 of adoption",
+  "value": 0.83,
+  "unit": "percentage_points",
+  "measured_against": "the IMF's own AI baseline",
+  "locator": "SIP/2026/072, Table 1 (p.29), skills investment",
+  "url": "https://www.imf.org/-/media/files/publications/selected-issues-papers/2026/english/sipea2026072.pdf"
+ },
+ {
+  "id": "imf_skills_investment_y10",
+  "publisher": "IMF",
+  "metric": "policy_effect_on_gdp_level",
+  "geography": "UK",
+  "period": "year 10 of adoption",
+  "value": 1.58,
+  "unit": "percentage_points",
+  "measured_against": "the IMF's own AI baseline",
+  "locator": "SIP/2026/072, Table 1 (p.29), skills investment",
+  "url": "https://www.imf.org/-/media/files/publications/selected-issues-papers/2026/english/sipea2026072.pdf"
+ }
+]

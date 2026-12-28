@@ -1,0 +1,18 @@
+{
+ "repository": "https://github.com/PolicyEngine/uk-growth-with-ai",
+ "commit": "39d7e05e9752c77280507b4c95bacffb944b3f4b",
+ "file": "dashboard/src/data/surprise2027.json",
+ "file_sha256": "cd58b589dd0170223993848fa232dfe69c59280b8effd7e65a5e2571d6295d1f",
+ "model": "OG-UK d0e6ae5 on OG-Core 0.17.0 with a time-varying capital share; zeta_K = 0.1; AI unannounced from 2027",
+ "baseline_growth_file": "uk_growth_with_ai/data/scenarios.json",
+ "baseline_growth_file_sha256": "0bc5c30ff5fb1b272a01c39677f3866be16e06398a93da1160ff20afbb0ee73f",
+ "baseline_growth_note": "The two baseline growth values come from this file through `python -m uk_growth_with_ai obr`; every other value is from `file`.",
+ "values": {
+  "baseline_gdp_growth_mean_2027_30": 1.5749,
+  "balanced_growth_rate_2030": 1.7709,
+  "stress_test_uk_central_gdp_2030": 0.0055,
+  "korinek_main_gdp_2030": 4.8751,
+  "uk_central_main_gdp_2031": 0.9269,
+  "uk_central_main_gdp_2036": 0.9125
+ }
+}
