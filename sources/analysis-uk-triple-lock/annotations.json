@@ -1,0 +1,533 @@
+[
+  {
+    "id": "gb-cash-saving-vs-dwp",
+    "claims": [
+      "dwp_ame_nominal_fy2039"
+    ],
+    "status": "pending",
+    "explains_gap": false,
+    "cause": "DWP's figure includes spending on relevant DWP benefits, and the dashboard's covers the State Pension alone. That is not enough to account for £15bn against £0.465bn. The rest is unexplained and tracked in https://github.com/PolicyEngine/uk-triple-lock/issues/13",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.gov.uk/government/publications/state-pension-uprating-analysis-2026/state-pension-uprating"
+      },
+      {
+        "kind": "document",
+        "ref": "https://questions-statements.parliament.uk/written-questions/detail/2026-10-05/hl3774"
+      },
+      {
+        "kind": "document",
+        "ref": "https://questions-statements-api.parliament.uk/api/writtenquestions/questions/1944151?expandMember=true"
+      },
+      {
+        "kind": "issue",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/issues/13"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      },
+      {
+        "kind": "document",
+        "ref": "https://questions-statements-api.parliament.uk/api/writtenquestions/questions/1950232"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/src/triple_lock/central.py#L149-L194"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/src/triple_lock/rules.py#L108-L129"
+      },
+      {
+        "kind": "document",
+        "ref": "https://questions-statements-api.parliament.uk/api/writtenquestions/questions/1948974"
+      }
+    ],
+    "tracking_issue": "https://github.com/PolicyEngine/uk-triple-lock/issues/13"
+  },
+  {
+    "id": "dwp-real-terms-table",
+    "claims": [
+      "dwp_ame_real_fy2039"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "Both figures cover Great Britain. Table 2 uses 2025-26 prices. The central path on Microcosm UK a6299504 gives £0.465bn in cash, so Table 1 is the closer figure. DWP also includes relevant DWP benefits. Restating the PolicyEngine figure in 2025-26 prices would lower it, so prices do not account for the difference. The Table 1 difference is unexplained and tracked in https://github.com/PolicyEngine/uk-triple-lock/issues/13.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.gov.uk/government/publications/state-pension-uprating-analysis-2026/state-pension-uprating"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      },
+      {
+        "kind": "issue",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/issues/13"
+      },
+      {
+        "kind": "document",
+        "ref": "https://questions-statements-api.parliament.uk/api/writtenquestions/questions/1948974"
+      }
+    ]
+  },
+  {
+    "id": "dwp-gb-vs-uk-relative-poverty",
+    "claims": [
+      "dwp_pensioner_relative_poverty_ahc_fy2034",
+      "dwp_pensioner_relative_poverty_ahc_fy2039"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "DWP projects the Great Britain poverty line from 2024-25 with earnings. PolicyEngine covers the UK. Both measure pensioner relative poverty after housing costs under the adjusted rule. DWP's chart gives about 10.3% in 2034-35 and 9.2% in 2039-40, against 11.09% and 11.37% for the UK. The UK rates are about 0.79 and 2.17 percentage points higher (8% and 24%). DWP's 1.1 point fall accounts for about four fifths of the widening. The UK rate rises by 0.28 points. Switching rules moves the UK rate by only 0.02 and 0.03 points in those years. The difference is mainly in the projected poverty levels. The evidence does not isolate the effects of geography, the poverty line or other modelling assumptions.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.gov.uk/government/publications/state-pension-uprating-analysis-2026/state-pension-uprating"
+      },
+      {
+        "kind": "document",
+        "ref": "https://assets.publishing.service.gov.uk/media/6abbac623fe1a15db6aff25e/Adjusted_TL_poverty_chart.svg"
+      },
+      {
+        "kind": "document",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/src/components/StepPopulation.jsx#L168-L204"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      }
+    ]
+  },
+  {
+    "id": "cbp-full-rate-base-and-own-paths",
+    "claims": [
+      "cbp_post_mean_fy2034",
+      "cbp_post_pretax_fy2039",
+      "cbp_tool_gross_fy2027",
+      "cbp_tool_gross_fy2028",
+      "cbp_tool_gross_fy2029",
+      "cbp_tool_gross_fy2030",
+      "cbp_tool_gross_fy2031",
+      "cbp_tool_gross_fy2032",
+      "cbp_tool_gross_fy2033",
+      "cbp_tool_gross_fy2034",
+      "cbp_tool_gross_fy2035",
+      "cbp_tool_gross_fy2036",
+      "cbp_tool_gross_fy2037",
+      "cbp_tool_gross_fy2038",
+      "cbp_tool_gross_fy2039"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The CBP article and calculator report simulation means. The calculator applies full weekly rates to DWP caseloads on 10,000 paths. The Microcosm UK a6299504 central path supplies one cash scenario for every matching year. Its first gross saving is in 2032-33. No expected value is published. PolicyEngine's two earnings scenarios are averages of 160 runs each, with earnings growth 0.5 points higher or lower. For 2039-40 the calculator's mean is £14.9bn and the central path gives £0.478bn.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://britishprogress.substack.com/p/how-much-will-the-governments-triple"
+      },
+      {
+        "kind": "document",
+        "ref": "https://triple-lock.britishprogress.org/methodology"
+      },
+      {
+        "kind": "document",
+        "ref": "https://triple-lock.britishprogress.org/data/tool_data.json"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      }
+    ]
+  },
+  {
+    "id": "cbp-net-after-income-tax-only",
+    "claims": [
+      "cbp_tool_net_fy2027",
+      "cbp_tool_net_fy2028",
+      "cbp_tool_net_fy2029",
+      "cbp_tool_net_fy2030",
+      "cbp_tool_net_fy2031",
+      "cbp_tool_net_fy2032",
+      "cbp_tool_net_fy2033",
+      "cbp_tool_net_fy2034",
+      "cbp_tool_net_fy2035",
+      "cbp_tool_net_fy2036",
+      "cbp_tool_net_fy2037",
+      "cbp_tool_net_fy2038",
+      "cbp_tool_net_fy2039"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "CBP’s mean across 10,000 paths deducts income tax alone. Each same-year Microcosm UK a6299504 central estimate is one scenario and includes other taxes and benefits. The net account includes Pension Credit and Housing Benefit. No expectation is published. For 2039-40 CBP's mean is £11.7bn and the central path gives £0.327bn.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://triple-lock.britishprogress.org/methodology"
+      },
+      {
+        "kind": "document",
+        "ref": "https://triple-lock.britishprogress.org/data/tool_data.json"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      }
+    ]
+  },
+  {
+    "id": "ifs-price-basis-not-stated",
+    "claims": [
+      "ifs_saving_fy2034"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "IFS gives the saving it expects, and adds that the saving could be nothing if earnings growth is strong. The nearest Microcosm UK a6299504 figure is one gross cash saving, £0.37bn, on the smooth OBR central path, and the release publishes no expected value. IFS does not state its price base or tax treatment, but neither would account for a difference this large. IFS publishes no method with its £4bn, so the difference is not explained here.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://ifs.org.uk/articles/savings-triple-lock-reform-could-be-large-will-not-be-able-fund-social-care"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      }
+    ]
+  },
+  {
+    "id": "ifs-range-of-outcomes",
+    "claims": [
+      "ifs_range_low_fy2039",
+      "ifs_range_high_fy2039"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "IFS gives a range of possible savings without a price base. The Microcosm UK a6299504 central path gives one gross cash outcome. The central path's £0.478bn is below IFS's lower bound of £4bn on either price basis. IFS does not publish the analysis behind its range, so the difference is not explained here. The other PolicyEngine scenarios give £10.9bn to £11.9bn.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://ifs.org.uk/articles/savings-triple-lock-reform-could-be-large-will-not-be-able-fund-social-care"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      }
+    ]
+  },
+  {
+    "id": "rf-one-decade-replayed",
+    "claims": [
+      "rf_decade_2010s_fy2039"
+    ],
+    "status": "comparable",
+    "explains_gap": true,
+    "cause": "RF’s cash illustration repeats the volatile decade after 2016. Its adjusted pension ends 8.3% below the triple lock. RF does not print the calculation, but 8.3% of its £286bn projected bill is £23.7bn, which matches. RF also finds no saving if the 2030s repeat the 1990s or 2000s. On the Microcosm UK a6299504 central path only April 2032 has different upratings (2.7% versus 2.5%). The full new pension therefore ends about 0.195% below the triple lock. The smooth path generates much less compounding. RF uses the total bill while the model changes only the basic and new flat rates. The 2039-40 year is inferred from RF’s ten-year illustration.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/comment/why-nobody-knows-how-much-well-save-from-the-triple-lock-announcement/"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/src/triple_lock/rules.py#L108-L129"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/src/triple_lock/central.py#L149-L194"
+      }
+    ]
+  },
+  {
+    "id": "rf-reconstruction-of-government-figure",
+    "claims": [
+      "rf_reconstruction_fy2039"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "RF reconstructs the government's figure by applying an average premium to the total projected State Pension bill. The UK OBR long-term triple lock path on Microcosm UK a6299504 gives a gross saving of £10.87 billion in 2039-40. It applies the OBR long-term triple lock rate from April 2032 and changes only basic and new State Pension spending between rules. This is RF's arithmetic. DWP has not said that it used this method, so it does not explain the gap between DWP's £15bn and the central path, which is unexplained and tracked in https://github.com/PolicyEngine/uk-triple-lock/issues/13.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/comment/why-nobody-knows-how-much-well-save-from-the-triple-lock-announcement/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.gov.uk/government/publications/state-pension-uprating-analysis-2026/state-pension-uprating"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      },
+      {
+        "kind": "issue",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/issues/13"
+      }
+    ]
+  },
+  {
+    "id": "rf-triple-lock-against-earnings-link",
+    "claims": [
+      "rf_typical_after_five_years_fy2034",
+      "rf_typical_after_ten_years_fy2039"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "RF describes the typical extra cost of the triple lock after five and ten years against a system that grows in line with earnings in the long run. Its release also describes the adjustment's minimum rises, but does not identify those typical costs as savings on the OBR central path. The Microcosm UK a6299504 central scenario models the CPI and 2.5% floors explicitly.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/press-releases/recycling-savings-from-ending-the-triple-lock-into-social-care-is-good-news-for-vulnerable-pensioners/"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      }
+    ]
+  },
+  {
+    "id": "ifs-historical-uprating-window",
+    "claims": [
+      "ifs_since_2011_fy2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "IFS compares the new rule since 2011 with what the State Pension actually costs in 2026–27. Its new-rule path matches the one replayed on Microcosm UK a6299504. The comparators differ: the pension actually rose 4.6% with RPI in April 2011, while the replay uses CPI (3.1%) under both rules. That alone would put the new rule about 7.6% below the rate paid. The rises paid from 2012 to 2026 add up to about 0.4% less than the replayed triple lock, which uses the latest earnings data, and this brings it to 7.2%. The new rule leaves the basic State Pension about 7.2% below the rate paid, against 6.2% below the triple lock in the replay. IFS does not publish the calculation, so this is inferred from its datafile and the rates paid. IFS gives £9bn and the replay gives £7.85bn.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://ifs.org.uk/articles/how-will-new-triple-lock-work-and-what-effects-will-it-have"
+      },
+      {
+        "kind": "document",
+        "ref": "https://ifs.org.uk/system/files/2026-09/Triple%20lock%20datafile.xlsx"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      }
+    ]
+  },
+  {
+    "id": "rf-pension-reduction-and-level",
+    "claims": [
+      "rf_level_since_2012_fy2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "Both figures give the State Pension in 2026-27 had the rule applied since 2012. RF says 5.9% lower; the replay on Microcosm UK a6299504 gives 6.2% lower. RF states a reduction and the results file stores a level (93.793%), so the scorecard shows no calculated gap. RF does not say how it treats the 2022 suspension.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/press-releases/recycling-savings-from-ending-the-triple-lock-into-social-care-is-good-news-for-vulnerable-pensioners/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/src/components/StepTripleLock.jsx#L127-L136"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      }
+    ]
+  },
+  {
+    "id": "obr-april-2032-guarantee",
+    "claims": [
+      "obr_guarantee_fy2032"
+    ],
+    "status": "comparable",
+    "explains_gap": true,
+    "cause": "OBR Table A.3 uses Q2 pay and Q3 CPI for the following April. For the 2031 input year the Microcosm UK a6299504 central path switches to calendar growth from the March long-term determinants. Earnings of 2.6839% exceed CPI and the floor, rounding to 2.7% against the OBR’s 2.6%. April 2032 is the only year in which the two rules pay different rises on the central path (2.7% against 2.5%), so the whole central saving comes from that year. At the OBR's 2.6% the April 2032 difference would be half as large, but the adjusted rule would then pay 2.9% against 3.0% in April 2033. The pension would still end about 0.19% below the triple lock, as it does now. This applies the two rules to the published inputs; it is not a model run.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://obr.uk/download/october-2026-economic-and-fiscal-outlook-charts-and-tables-annex-a/"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/src/triple_lock/central.py#L149-L194"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/src/triple_lock/rules.py#L108-L129"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      }
+    ]
+  },
+  {
+    "id": "budget-repeats-dwp",
+    "claims": [
+      "hmt_budget_dwp_fy2039"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "HM Treasury repeats DWP’s GB nominal projection. Footnote 61 and the answer to HL4281 identify the same source and year. The figure closest to Microcosm UK a6299504 is DWP Table 1. That difference is unexplained and tracked in https://github.com/PolicyEngine/uk-triple-lock/issues/13.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html"
+      },
+      {
+        "kind": "document",
+        "ref": "https://assets.publishing.service.gov.uk/media/6ae1e9a2460c1346f7be77ff/Budget_2026_-_Data_Sources.pdf"
+      },
+      {
+        "kind": "document",
+        "ref": "https://questions-statements-api.parliament.uk/api/writtenquestions/questions/1950231"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.gov.uk/government/publications/state-pension-uprating-analysis-2026/state-pension-uprating"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      },
+      {
+        "kind": "issue",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/issues/13"
+      }
+    ]
+  },
+  {
+    "id": "if-real-distribution-vs-cash-scenario",
+    "claims": [
+      "if_low_median_fy2035",
+      "if_low_p10_fy2035",
+      "if_low_p90_fy2035",
+      "if_low_median_fy2039",
+      "if_low_p10_fy2039",
+      "if_low_p90_fy2039",
+      "if_medium_median_fy2035",
+      "if_medium_p10_fy2035",
+      "if_medium_p90_fy2035",
+      "if_medium_median_fy2039",
+      "if_medium_p10_fy2039",
+      "if_medium_p90_fy2039",
+      "if_high_median_fy2035",
+      "if_high_p10_fy2035",
+      "if_high_p90_fy2035",
+      "if_high_median_fy2039",
+      "if_high_p10_fy2039",
+      "if_high_p90_fy2039"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "Table 1 reports medians and middle 80% ranges in 2025-26 prices over 20,000 simulations at each volatility. The Foundation uses the OBR's March 2026 forecast to 2031-32 and its July 2026 long-run assumptions after that, and adds correlated earnings and inflation shocks. The Microcosm UK a6299504 central path uses the OBR's October 2026 outlook for April 2028 to April 2031 and its March 2026 long-term assumptions after that, has no shocks and reports cash. The release supplies no matching distribution. For 2039-40 the medians are £5.6bn, £8.8bn and £10.1bn, and the central path gives £0.478bn. Restating the central path in 2025-26 prices would lower it and widen the difference.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://if.org.uk/wp-content/uploads/2026/11/IF-policy-briefing-final.pdf"
+      },
+      {
+        "kind": "document",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/src/triple_lock/central.py"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      }
+    ]
+  },
+  {
+    "id": "obr-march-forecast-and-long-term-rates",
+    "claims": [
+      "obr_march_2026_triple_lock_fy2027",
+      "obr_march_2026_triple_lock_fy2028",
+      "obr_march_2026_triple_lock_fy2029",
+      "obr_march_2026_triple_lock_fy2030",
+      "obr_march_2026_triple_lock_fy2031",
+      "obr_march_2026_triple_lock_fy2032",
+      "obr_march_2026_triple_lock_fy2033",
+      "obr_march_2026_triple_lock_fy2034",
+      "obr_march_2026_triple_lock_fy2035",
+      "obr_march_2026_triple_lock_fy2036",
+      "obr_march_2026_triple_lock_fy2037",
+      "obr_march_2026_triple_lock_fy2038",
+      "obr_march_2026_triple_lock_fy2039"
+    ],
+    "status": "comparable",
+    "explains_gap": true,
+    "cause": "The OBR's March figures in row 19 apply the following April. For April 2027 the dashboard uses published readings. For April 2028 it uses the October outlook. Table A.4 shows a 0.9 point increase in the guarantee since March. Tables 1.6 and 1.7 give 3.30% pay growth in 2027 Q2 and 3.38% CPI inflation in Q3. Inflation sets the 3.4% rise, 36% above March's 2.5% floor. The two forecasts agree for April 2029 to 2031. From April 2032 the OBR row starts to include an allowance for past volatility. The central path takes the highest of calendar earnings growth, CPI and 2.5% each year. The separate long-term scenario uses the OBR row, but the dashboard publishes annual uprating rates only for the central path.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://obr.uk/docs/dlm_uploads/Long-term-economic-determinants-March-2026-EFO.xlsx"
+      },
+      {
+        "kind": "document",
+        "ref": "https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://obr.uk/download/october-2026-economic-and-fiscal-outlook-charts-and-tables-annex-a/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://obr.uk/frs/fiscal-risks-and-sustainability-july-2026/"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/src/triple_lock/central.py#L149-L194"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/src/triple_lock/rules.py#L108-L129"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      }
+    ]
+  },
+  {
+    "id": "cbp-income-tax-mean-vs-central-path",
+    "claims": [
+      "cbp_tool_income_tax_fy2034",
+      "cbp_tool_income_tax_fy2039"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "CBP gives mean income tax losses over 10,000 paths. PolicyEngine gives the change in receipts on one central path. CBP's £803m and £3,172m losses exceed the central £76.5m and £103.7m by about £726.5m and £3,068.3m in 2034-35 and 2039-40. The main difference is the fall in pension payments. Gross savings average £3.906bn and £14.901bn at CBP, against £0.367bn and £0.478bn on the central path. Income tax offsets about 21% of the saving in both models. CBP simulates shocks to prices and pay and applies full rates to projected caseloads. On the central path only the April 2032 rise differs between rules.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://triple-lock.britishprogress.org/data/tool_data.json"
+      },
+      {
+        "kind": "document",
+        "ref": "https://triple-lock.britishprogress.org/methodology"
+      },
+      {
+        "kind": "document",
+        "ref": "https://triple-lock.britishprogress.org/solutions.html"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/src/triple_lock/central.py#L149-L194"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
+      }
+    ]
+  }
+]

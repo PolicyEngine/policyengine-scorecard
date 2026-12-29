@@ -1,0 +1,40 @@
+{
+  "id": "tax-foundation-arpa-eitc",
+  "name": "Tax Foundation — Restoring the 2021 Earned Income Tax Credit Expansion Could Cost $80 to $140 Billion",
+  "organization": "Tax Foundation",
+  "country": "US",
+  "url": "https://taxfoundation.org/blog/arpa-eitc-expansion-cost-analysis/",
+  "data_urls": [
+    "https://taxfoundation.org/blog/arpa-eitc-expansion-cost-analysis/"
+  ],
+  "raw_sha256": {
+    "arpa-eitc-expansion-cost-analysis.html": "b5c55859fa29b1d72b9fc947b8b148f41e14bf4566729bf6bc6e671dafefc52e"
+  },
+  "citation": "Andrew Lautz and Garrett Watson, \"Restoring the 2021 Earned Income Tax Credit Expansion Could Cost $80 to $140 Billion,\" Tax Foundation (blog), December 15, 2026, https://taxfoundation.org/blog/arpa-eitc-expansion-cost-analysis/. Page title: \"Restoring the ARPA's Expanded EITC Could Cost $80-$140 Billion\".",
+  "published": "2026-12-15",
+  "fetched": "2026-12-15",
+  "fetch_route": "Direct fetch with an honest user agent naming the scorecard (policyengine-scorecard-research/1.0): robots.txt first (fetched the same day; it disallows only search, filter-pagination, /wp-json/ and ?rest_route paths, so /blog/ is allowed), then the page once, 7 seconds later, within the crawl delay the 2026-08-02 harvest observed. HTTP 200, 118,333 bytes; byte-identical (same SHA-256) to a copy fetched earlier the same day with a browser user agent.",
+  "license": "Tax Foundation's copyright notice (taxfoundation.org/copyright-notice, read 2026-12-04 for the CTC-expansion piece): work by the Tax Foundation is licensed under Creative Commons Attribution-NonCommercial 4.0 International unless otherwise noted, and may be reproduced and distributed for non-commercial purposes with attribution and a link to the page. The page is vendored in raw/ on that basis, with this attribution.",
+  "model": {
+    "name": "Tax Foundation General Equilibrium Model (Taxes and Growth, TAG)",
+    "vintage": "Tax Foundation General Equilibrium Model, December 2026",
+    "source_model_slug": "taxes_and_growth",
+    "open_source": false,
+    "method": "Conventional revenue effects by year, 2027-2036, in billions (negative = revenue loss), and the 2036 percent change in after-tax income by quintile on a conventional basis. The page does not state whether the years are calendar or fiscal years, nor the quintiles' ranking measure. Tax Foundation states it had not incorporated the IRS's 2027 inflation adjustments.",
+    "method_basis": "Table 1 and Table 3 captions and notes; appendix 'Modeling Notes' (Table 4 and the sentence after it)"
+  },
+  "reforms": {
+    "eitc_childless_arpa_2027_2021_amounts": "Table 1 row 1, 'ARPA childless EITC expansion, 2021 dollar amounts, indexed after 2027': for workers without a qualifying child, a $1,502 maximum credit reached at $9,820 of earnings, 15.3% phase-in and phaseout rates, phaseout from $11,610 single / $19,070 joint, all in 2027 and indexed from 2028 (Table 4's 2036: $1,801, $11,770, $13,910 / $22,850).",
+    "eitc_childless_arpa_2027_indexed_from_2021": "Table 1 row 2, 'ARPA childless EITC expansion, amounts indexed from 2021': as row 1 with ARPA's 2021 amounts indexed to 2027: a $1,883 maximum reached at $12,310, phaseout from $14,560 single / $22,020 joint in 2027, indexed from 2028 (Table 4's 2036: $2,257, $14,750, $17,450 / $26,390)."
+  },
+  "counterfactual": "Current law (P.L. 119-21): Table 4's reference column is a $681 maximum childless credit reached at $8,900, 7.65% phase-in and phaseout rates and $11,140 / $18,600 phaseout thresholds in 2027; $816, $10,670 and $13,350 / $22,290 in 2036. Current law limits the childless credit to ages 25 to 64; each option restores ARPA's 2021 childless EITC, whose age rules (minimum 19, 24 for students, no maximum; IRC 32(n)(1)) Table 4 does not list. The claims carry the null current-law baseline.",
+  "staged": "34 claims in data/externals/tax-foundation-arpa-eitc.json (adapter.py): Table 1, 22 conventional revenue claims (2 options x 10 years + the 2027-2036 totals); Table 3, 12 distribution claims for 2036 (2 options x 5 quintiles + total), 8 of them printed as 'Less than +0.05%' and staged suppressed. Ingested by scorecard_db/ingest_tax_foundation.py into the tax-foundation-scores lane.",
+  "not_staged": {
+    "Table 2": "Long-run GDP, GNP, capital stock, wage rate and full-time-equivalent jobs: general-equilibrium outputs of Tax Foundation's model. PolicyEngine has no macroeconomic model, so no counterpart exists; the adapter still parses every cell, and checks the prose's 41,000 jobs against it, so a changed page fails loudly.",
+    "JCT sentence": "'The Joint Committee on Taxation estimates the EITC costs about $67 billion per year' quotes another scorekeeper without a year or source table.",
+    "deficit sentence": "'The most recent federal budget deficit was $2 trillion' is not an estimate of these options.",
+    "Table 4": "Modelling assumptions, not estimates. adapter.py parse_spec reads it so tests/test_tf_arpa_eitc.py can check the PolicyEngine reforms encode it."
+  },
+  "counterparts": "pipeline/campaign_us/tf_arpa_eitc.py on us-6.2.1, run on Modal (pipeline/campaign_us/modal_run.py); rows staged to sources/campaign-20261215/us/tf_arpa_eitc.jsonl and attached by scorecard_db/ingest_campaign.py.",
+  "diagnosis_upstream": "Tax Foundation's model is closed-source; a divergence classified as an external-model issue becomes a comparison memo, not an upstream PR."
+}

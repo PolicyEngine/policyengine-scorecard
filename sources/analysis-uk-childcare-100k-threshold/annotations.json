@@ -1,0 +1,106 @@
+[
+ {
+  "id": "hours-draw-microcosm-1126",
+  "claims": [
+   "centax_static_central_fy2027",
+   "centax_static_central_fy2029",
+   "centax_static_high_cost_fy2027",
+   "centax_static_high_cost_fy2029",
+   "centax_static_low_cost_fy2027",
+   "centax_static_low_cost_fy2029",
+   "centax_static_central_fy2028"
+  ],
+  "status": "constructed",
+  "explains_gap": true,
+  "cause": "These are the figures of the 12 October 2026 run. PolicyEngine took the dashboard off policyengine.org on 21 October 2026 (app-v2#1379), so they are no longer its published estimate. The run's Microcosm release drew each family's use of the extended hours with a mean of about 15 of the 30 weekly hours (microcosm#1126, which derives DfE's mean as about 28.5), so the static cost of the 30 hours is about half what CenTax's take-up implies. The dashboard's own full-use sensitivity adds £0.60bn in 2027-28 and £0.70bn in 2029-30 (results.json budget.sensitivities.effects_bn.full_30_hour_usage). The rebuild with the corrected draw (uk-childcare-100k-threshold#8, merged 24 October 2026, on the uncertified Microcosm UK 2024-25 release of 23 October 2026, build a133f37a, with policyengine-uk 2.147.2) puts the 30 hours at £0.902bn in 2027-28 and £1.037bn in 2029-30. That rebuild is not listed on policyengine.org.",
+  "basis": [
+   {
+    "kind": "issue",
+    "ref": "https://github.com/PolicyEngine/microcosm/issues/1126"
+   },
+   {
+    "kind": "engine_metadata",
+    "ref": "https://github.com/PolicyEngine/uk-childcare-100k-threshold/blob/f25f0dbd46c31d336bde06898d801a1887a8cf89/data/results.json"
+   },
+   {
+    "kind": "issue",
+    "ref": "https://github.com/PolicyEngine/policyengine-app-v2/pull/1379"
+   },
+   {
+    "kind": "issue",
+    "ref": "https://github.com/PolicyEngine/uk-childcare-100k-threshold/pull/8"
+   },
+   {
+    "kind": "engine_metadata",
+    "ref": "https://github.com/PolicyEngine/uk-childcare-100k-threshold/blob/1b83dd465848e12bbf28aa61e7d0cb969800dbf4/data/results.json"
+   }
+  ]
+ },
+ {
+  "id": "centax-net-vs-dashboard-dynamic",
+  "claims": [
+   "centax_net_central_fy2027",
+   "centax_net_central_fy2029",
+   "centax_net_high_cost_fy2027",
+   "centax_net_high_cost_fy2029",
+   "centax_net_low_cost_fy2027",
+   "centax_net_low_cost_fy2029",
+   "centax_net_central_fy2028"
+  ],
+  "status": "concept_mismatch",
+  "explains_gap": false,
+  "cause": "These are the figures of the 12 October 2026 run. PolicyEngine took the dashboard off policyengine.org on 21 October 2026 (app-v2#1379), so they are no longer its published estimate. CenTax's net fiscal cost is for the free hours alone and adds two responses: parents who stop holding income below £100,000 (bunching) and partners who enter work (Table 4.2 and notes). The dashboard's net figure covers both schemes and models the labour-supply response only; it lists bunching as not modelled (results.json labour_supply.not_modelled). The two measure different things; the like-for-like comparison is CenTax's static cost.",
+  "basis": [
+   {
+    "kind": "document",
+    "ref": "https://centax.org.uk/wp-content/uploads/2026/09/AdvaniFlewPepin-HallSummers2026_Removing-the-childcare-cliff-edge.pdf#page=42"
+   },
+   {
+    "kind": "engine_metadata",
+    "ref": "https://github.com/PolicyEngine/uk-childcare-100k-threshold/blob/f25f0dbd46c31d336bde06898d801a1887a8cf89/data/results.json"
+   },
+   {
+    "kind": "issue",
+    "ref": "https://github.com/PolicyEngine/policyengine-app-v2/pull/1379"
+   }
+  ]
+ },
+ {
+  "id": "cbp-bunching-vs-labour-supply",
+  "claims": [
+   "cbp_net_table2_fy2026",
+   "cbp_net_table2_fy2027",
+   "cbp_net_table2_fy2028",
+   "cbp_net_table2_fy2029",
+   "cbp_net_table3_fy2026",
+   "cbp_net_table3_fy2027",
+   "cbp_net_table3_fy2028",
+   "cbp_net_table3_fy2029"
+  ],
+  "status": "comparable",
+  "explains_gap": true,
+  "cause": "These are the figures of the 12 October 2026 run. PolicyEngine took the dashboard off policyengine.org on 21 October 2026 (app-v2#1379), so they are no longer its published estimate. Both figures are the net fiscal effect of removing both limits after behavioural responses, and they have opposite signs: CBP finds a net gain to the Exchequer, the dashboard a net cost. CBP's gain comes from parents who stop holding income below £100,000, through pension contributions (Table 2) or hours worked (Table 3). The dashboard does not model that bunching response (results.json labour_supply.not_modelled) and starts from a static cost that the hours draw understates (microcosm#1126).",
+  "basis": [
+   {
+    "kind": "document",
+    "ref": "https://britishprogress.org/api/media/file/rates_and_wrongs_technical_appendix.pdf#page=8"
+   },
+   {
+    "kind": "document",
+    "ref": "https://britishprogress.org/api/media/file/rates_and_wrongs_technical_appendix.pdf#page=10"
+   },
+   {
+    "kind": "engine_metadata",
+    "ref": "https://github.com/PolicyEngine/uk-childcare-100k-threshold/blob/f25f0dbd46c31d336bde06898d801a1887a8cf89/data/results.json"
+   },
+   {
+    "kind": "issue",
+    "ref": "https://github.com/PolicyEngine/microcosm/issues/1126"
+   },
+   {
+    "kind": "issue",
+    "ref": "https://github.com/PolicyEngine/policyengine-app-v2/pull/1379"
+   }
+  ]
+ }
+]

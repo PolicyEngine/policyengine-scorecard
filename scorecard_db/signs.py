@@ -69,6 +69,8 @@ ORIENTATION = {
 }
 
 # family -> (unanswerable, opposite, same) phrasings
+# A trailing $ requires the entire wording up to the start of a note.
+# Legacy source-specific fragments keep their existing substring semantics.
 _PHRASES: dict[str, tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = {
     "exchequer": (
         (
@@ -101,6 +103,8 @@ _PHRASES: dict[str, tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = 
             "positive = additional spending",
             "positive = ame increase",
             "positive = pension spending increase",
+            "positive = loss to the exchequer$",
+            "positive = increase in the deficit$",
         ),
         (
             "positive_gain_to_exchequer",
@@ -130,13 +134,27 @@ _PHRASES: dict[str, tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = 
             "positive = reduction in resource spending",
             "positive = spending reduction",
             "positive = welfare spending reduction",
+            "positive = reduction in the deficit$",
+            "positive = higher receipts$",
         ),
     ),
     "spending": (
         ("from the two-child limit",),
-        ("positive = saving", "positive = cut"),
+        (
+            "positive = saving",
+            "positive = cut",
+            "positive = reduction in spending$",
+            "positive = reduction in government spending$",
+            "positive = reduction in public spending$",
+            "positive = reduction in benefit spending$",
+            "positive = reduction in welfare spending$",
+            "positive = reduction in outlays$",
+            "positive = reduction in federal outlays$",
+        ),
         (
             "higher government expenditure",
+            "positive = higher spending$",
+            "positive = higher government spending$",
             "positive = cost to the exchequer",
             "positive = increase in",
         ),
@@ -157,6 +175,7 @@ _PHRASES: dict[str, tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = 
             # keeps on cash_requirement_change
             "positive = cash inflow",
             "improves the public sector's cash position",
+            "positive = reduction in the deficit$",
         ),
         (
             "increase in borrowing",
@@ -166,13 +185,21 @@ _PHRASES: dict[str, tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = 
             # OBR paragraph 3.20's rise in the financing requirement, on
             # cash_requirement_change
             "increase in the financing requirement",
+            "positive = increase in the deficit$",
         ),
     ),
     "household_gain": (
         ("reduction in benefit entitlement from the two-child limit",),
-        ("loss to households", "positive = decrease in real"),
+        (
+            "loss to households",
+            "positive = decrease in real",
+            "positive = reduction in household income$",
+            "positive = reduction in after-tax income$",
+        ),
         (
             "positive = gain to",
+            "positive = increase in household income$",
+            "positive = increase in after-tax income$",
             "higher mean household income",
             "positive = growth",
             "positive = real income growth",
@@ -183,10 +210,16 @@ _PHRASES: dict[str, tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = 
         (),
         # the red book's per-person savings, which the AB2026 ingest keeps
         # on average_tax_change
-        ("positive = saving or gain",),
+        (
+            "positive = saving or gain",
+            "positive = tax cut$",
+            "positive = reduction in tax$",
+            "positive = reduction in taxes$",
+        ),
         (
             "positive = increase in",
             "positive = tax increase",
+            "positive = more tax paid$",
             "positive = charge paid",
             "positive = deduction from",
         ),
@@ -210,6 +243,13 @@ _PHRASES: dict[str, tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = 
             "fewer children in poverty",
             "reduction in the child poverty rate",
             "reduction in the number of children in poverty",
+            "positive = reduction in poverty$",
+            "positive = reduction in the poverty rate$",
+            "positive = reduction in the number of people in poverty$",
+            "positive = reduction in the number of households in poverty$",
+            "positive = fewer people in poverty$",
+            "positive = fewer households in poverty$",
+            "positive = fewer pensioners in poverty$",
             "fall in the number",
             "prevented from being drawn into poverty",
             "depth of poverty is reduced",
@@ -226,7 +266,17 @@ _PHRASES: dict[str, tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = 
     "higher_output": (
         ("claimants moved into work",),
         ("positive = reduction",),
-        ("higher gdp", "higher real gdp", "addition to gdp", "real gdp increase"),
+        (
+            "higher gdp",
+            "higher real gdp",
+            "addition to gdp",
+            "real gdp increase",
+            "positive = increase in gdp$",
+            "positive = increase in real gdp$",
+            "positive = increase in potential output$",
+            "positive = increase in labour supply$",
+            "positive = addition to labour supply$",
+        ),
     ),
     "higher_inflation": (
         # a bound on the effect's size with no direction (OBR paragraph 3.6)
@@ -236,10 +286,25 @@ _PHRASES: dict[str, tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = 
     ),
     "more_units": (
         ("than in the march 2025 forecast",),
-        (),
+        (
+            "positive = fewer taxpayers$",
+            "positive = fewer participants$",
+            "positive = fewer recipients$",
+            "positive = fewer claimants$",
+        ),
         ("positive = more", "positive = additional"),
     ),
-    "higher_benefit": ((), (), ()),
+    "higher_benefit": (
+        (),
+        (
+            "positive = lower monthly benefit$",
+            "positive = reduction in the average monthly benefit$",
+        ),
+        (
+            "positive = higher monthly benefit$",
+            "positive = increase in the average monthly benefit$",
+        ),
+    ),
 }
 
 _ORIENTED_TO_CLAIM = ("PE oriented to it", "PE's own orientation")
@@ -254,11 +319,20 @@ def _latest_annotations(row: dict) -> list[str]:
     return list((row.get("latest") or {}).get("annotations") or [])
 
 
+def convention_text(conditions: dict) -> str:
+    """The stated convention in one spelling: lower case, single spaces."""
+    text = conditions.get("sign_convention")
+    text = " ".join(text.lower().split()) if isinstance(text, str) else ""
+    return re.sub(r"\b(positive|negative) ?= ?", r"\1 = ", text)
+
+
 def classify(row: dict) -> tuple[str, str]:
     """(relation, basis) for one exported row; see the module docstring."""
     conditions = row.get("conditions") or {}
-    text = (conditions.get("sign_convention") or "").lower()
-    if any(
+    text = convention_text(conditions)
+    # An analysis's comparables record states every convention itself, so words
+    # in its annotations' causes never orient a value.
+    if not conditions.get("analysis") and any(
         mark in note for note in _latest_annotations(row) for mark in _ORIENTED_TO_CLAIM
     ):
         return SAME, "result_oriented_to_claim"
@@ -275,6 +349,7 @@ def classify(row: dict) -> tuple[str, str]:
         if any(p in text for p in unanswerable):
             return UNKNOWN, f"stated:{family}:not_this_quantity"
         positive = _NEGATIVE_LEG.sub(" ", text)
+        wording = re.split(r"[(;:,]", text, maxsplit=1)[0].strip(" .'’\"")
 
         def spans(phrases):
             # a phrase that names the negative side itself ("a negative sign
@@ -282,6 +357,10 @@ def classify(row: dict) -> tuple[str, str]:
             out = []
             for p in phrases:
                 where = text if "negative" in p else positive
+                if p.endswith("$"):
+                    if wording == p[:-1]:
+                        out.append((0, len(wording), where is text))
+                    continue
                 i = where.find(p)
                 while i >= 0:
                     out.append((i, i + len(p), where is text))

@@ -80,6 +80,7 @@ class Metric(str, Enum):
     MAXIMUM_MONTHLY_BENEFIT = "maximum_monthly_benefit"
     AVERAGE_WEEKLY_BENEFIT = "average_weekly_benefit"
     FIRST_PAYMENT_COUNT = "first_payment_count"
+    MONTHLY_STUDENT_LOAN_PAYMENT = "monthly_student_loan_payment"
     # UK externals ingest (#33). Levels, not changes: taxpayer counts are
     # individuals with positive liability (not returns — the UK has no
     # joint filing), unclaimed amounts are the DWP take-up publication's

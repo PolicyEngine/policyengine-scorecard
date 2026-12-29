@@ -2,9 +2,9 @@
 
 A template for comparing PolicyEngine/Microcosm estimates against every
 external score or analysis the model can plausibly run — as a filterable,
-honest scorecard. Every external number appears alongside its PolicyEngine
-counterpart with the delta and any concept-mismatch annotation; the misses
-stay on the page.
+honest scorecard. Rows with a computed PolicyEngine counterpart show that
+value and any available delta or mismatch annotation. External-only scores,
+including Fiscal Lab estimates, stay visible with their status.
 
 **Instance 1: Urban Institute's [State of the Safety
 Net](https://apps.urban.org/features/state-safety-net/)** — nine programs
@@ -75,6 +75,16 @@ python sources/tpc-tariffs/adapter.py
 python pipeline/compute_tariff_counterparts.py   # parquet if present, else the committed extract
 python pipeline/build_moments.py                 # -> app/public/data/moments.json
 ```
+
+## Pre-publish comparables
+
+For UK and US analyses, authors log their searches, stage figures with
+readable primaries, and explain gaps over the threshold (25% by default).
+`scorecard_db/comparables.py` validates the records under
+`sources/analysis-<country>-<slug>/` and builds a public index. Companion
+changes propose using the index to gate publication and promotion
+(PolicyEngine/policyengine-app-v2#1380 and PolicyEngine/newsletters#29).
+See `docs/COMPARABLES.md` for the workflow.
 
 ## Reproducing
 

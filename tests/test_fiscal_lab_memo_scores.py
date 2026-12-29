@@ -456,6 +456,11 @@ def test_feed_shows_every_claim_and_the_line_values(tmp_path, monkeypatch):
         "concept_mismatch",
         "constructed",
     }
+    assert "Claims without a recorded result" in feed["note"]
+    assert all(
+        bool(r["results"]) == (r["latest"]["status_effective"] != "not_computed")
+        for r in feed["rows"]
+    )
     valued = [r for r in feed["rows"] if r["latest"]["value"] is not None]
     assert len(valued) == 15
     assert all(r["source_column"].startswith("FY2027-2036 total, ") for r in valued)

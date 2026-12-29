@@ -11,6 +11,7 @@ const SOURCE_SPECIAL: Record<string, string> = {
   cpsp: "Columbia CPSP",
   fns_snap_rates: "FNS SNAP rates",
   irs_eitc_participation: "IRS EITC participation",
+  student_debt_payments: "Student loan examples",
   aspe_welfare_indicators: "ASPE welfare indicators",
   budget_lab: "Budget Lab",
   tax_foundation: "Tax Foundation",
@@ -65,7 +66,7 @@ const SOURCE_SPECIAL: Record<string, string> = {
   niesr: "NIESR",
   // State bills as PolicyEngine's state legislative tracker stores them
   // (lane tracker-state-bills): the think tanks whose estimates it records
-  itep: "ITEP",
+  // (ITEP's label is with the comparables producers below)
   gbpi: "Georgia Budget and Policy Institute",
   idaho_center_fiscal_policy: "Idaho Center for Fiscal Policy",
   mass_budget_policy_center: "Massachusetts Budget and Policy Center",
@@ -74,6 +75,38 @@ const SOURCE_SPECIAL: Record<string, string> = {
   unc_tax_center: "UNC Tax Center",
   ok_policy_institute: "Oklahoma Policy Institute",
   economic_progress_institute: "Economic Progress Institute",
+  // Pre-publish comparables (docs/COMPARABLES.md): producers on
+  // data/comparables/producers.json that no earlier lane staged.
+  dfe: "DfE",
+  lse_case: "LSE CASE",
+  landman_economics: "Landman Economics",
+  urban: "Urban Institute",
+  cbpp: "CBPP",
+  itep: "ITEP",
+  crfb: "CRFB",
+  centre_for_social_justice: "Centre for Social Justice",
+  desnz: "DESNZ",
+  electricity_bills_taskforce: "Electricity Bills Taskforce",
+  energy_uk: "Energy UK",
+  garfinkel_et_al: "Garfinkel et al.",
+  good_energy: "Good Energy",
+  green_alliance: "Green Alliance",
+  green_party: "Green Party",
+  intergenerational_foundation: "Intergenerational Foundation",
+  marriage_foundation: "Marriage Foundation",
+  mcs_foundation: "MCS Foundation",
+  nesta: "Nesta",
+  octopus_energy: "Octopus Energy",
+  oecd: "OECD",
+  ppic: "PPIC",
+  rea: "REA",
+  tuc: "TUC",
+  ucl_iipp: "UCL IIPP",
+  anderberg_kondylis_walker: "Anderberg, Kondylis and Walker",
+  care: "CARE",
+  centre_for_policy_studies: "Centre for Policy Studies",
+  omb: "OMB",
+  us_dol: "US Department of Labor",
 };
 
 export function sourceLabel(s: string): string {

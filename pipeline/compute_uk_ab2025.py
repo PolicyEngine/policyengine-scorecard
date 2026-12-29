@@ -38,11 +38,13 @@ import argparse
 import datetime as dt
 import hashlib
 import importlib.metadata
+import importlib.util
 import json
 import os
 import re
 import sys
 import time
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -165,7 +167,52 @@ def _merge_reform(into: dict, add: dict, key: str, what: str) -> None:
         into[path] = periods
 
 
+# From 2.146.1 policyengine-uk holds these National Insurance values as brackets
+# of marginal-rate scales. The registries keep the path they were written with:
+# results are bound to a registry's SHA-256, and earlier engines, which have no
+# scales, run the same registries.
+_NATIONAL_INSURANCE = "gov.hmrc.national_insurance."
+NATIONAL_INSURANCE_SCALE_PATHS = {
+    _NATIONAL_INSURANCE + registry_path: _NATIONAL_INSURANCE + scale_path
+    for registry_path, scale_path in {
+        "class_1.rates.employee.main": "class_1.employee_scale[1].rate",
+        "class_1.rates.employee.additional": "class_1.employee_scale[2].rate",
+        "class_1.thresholds.primary_threshold": "class_1.employee_scale[1].threshold",
+        "class_1.thresholds.upper_earnings_limit": "class_1.employee_scale[2].threshold",
+        "class_1.rates.employer": "class_1.employer_scale[1].rate",
+        "class_1.thresholds.secondary_threshold": "class_1.employer_scale[1].threshold",
+        "class_4.rates.main": "class_4.contribution_scale[1].rate",
+        "class_4.rates.additional": "class_4.contribution_scale[2].rate",
+        "class_4.thresholds.lower_profits_limit": "class_4.contribution_scale[1].threshold",
+        "class_4.thresholds.upper_profits_limit": "class_4.contribution_scale[2].threshold",
+    }.items()
+}
+
+
+@lru_cache(maxsize=1)
+def engine_has_national_insurance_scales() -> bool:
+    """Whether the installed policyengine-uk holds the scales: looks for a
+    scale's file, without importing the engine or comparing version strings."""
+    engine = importlib.util.find_spec("policyengine_uk")
+    if engine is None:
+        return False
+    scale_file = "parameters/gov/hmrc/national_insurance/class_1/employee_scale.yaml"
+    return any(
+        (Path(package) / scale_file).is_file()
+        for package in engine.submodule_search_locations or ()
+    )
+
+
+def engine_parameter_path(path: str) -> str:
+    """The path at which the installed engine holds a registry's parameter."""
+    scale_path = NATIONAL_INSURANCE_SCALE_PATHS.get(path)
+    if scale_path is None or not engine_has_national_insurance_scales():
+        return path
+    return scale_path
+
+
 def _resolve_parameter(params, path: str):
+    path = engine_parameter_path(path)
     node = params
     for part in path.split("."):
         m = re.fullmatch(r"(.+)\[(\d+)\]", part)

@@ -1,0 +1,250 @@
+{
+  "id": "student-debt-payments",
+  "country": "US",
+  "reviewed": "2026-12-22",
+  "publications": {
+    "RF": {
+      "publisher": "US Department of Education",
+      "date": "2026-05-01",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-05-01/html/2026-08556.htm",
+      "reuse_terms": "No explicit reuse license in the publication reviewed.",
+      "title": "RISE final rule, 91 FR 23768"
+    },
+    "ERIC": {
+      "publisher": "Congressional Research Service",
+      "date": "2026-01-08",
+      "url": "https://files.eric.ed.gov/fulltext/ED678628.pdf",
+      "reuse_terms": "CRS US government work, may reproduce in full in US, third-party caveat (final notice).",
+      "title": "CRS R48727, repayment illustrations"
+    },
+    "EDSLIDES": {
+      "publisher": "Federal Student Aid",
+      "date": "2026-03 (file path, year on cover)",
+      "url": "https://fsapartners.ed.gov/sites/default/files/attachments/2026-03/The%20Future%20of%20Federal%20Loan%20Repayment%20-%20Servicing%20and%20System%20Impacts.pdf",
+      "reuse_terms": "No explicit reuse license in the publication reviewed.",
+      "title": "2026 FSA repayment training"
+    },
+    "MARRIED": {
+      "publisher": "Federal Student Aid",
+      "date": "Undated web article (accessed 2026-12-22)",
+      "url": "https://studentaid.gov/articles/marriage-student-loans/",
+      "reuse_terms": "No explicit reuse license in the publication reviewed.",
+      "title": "Filing status and loan payments"
+    },
+    "CA5": {
+      "publisher": "Center for American Progress",
+      "date": "2026-10-19",
+      "url": "https://datawrapper.dwcdn.net/VkcNB/5/dataset.csv",
+      "reuse_terms": "No explicit reuse license in the publication reviewed.",
+      "title": "Repayment comparison, Figure 2 data"
+    },
+    "CAPO": {
+      "publisher": "Center for American Progress",
+      "date": "2026-10-19",
+      "url": "https://www.americanprogress.org/article/the-devil-is-in-the-details-trump-student-loan-changes-raise-costs-and-weaken-safety-net-for-borrowers/",
+      "reuse_terms": "No explicit reuse license in the publication reviewed.",
+      "title": "Repayment comparison, Figures 1 and 2"
+    },
+    "RISEB": {
+      "publisher": "Brookings Institution",
+      "date": "2026-08-04",
+      "url": "https://www.brookings.edu/articles/income-driven-repayment-for-federal-student-loans-from-icr-to-rap/",
+      "reuse_terms": "No explicit reuse license in the publication reviewed.",
+      "title": "Income-driven plan examples"
+    },
+    "TCF26": {
+      "publisher": "The Century Foundation",
+      "date": "2026-08-04",
+      "url": "https://tcf.org/content/commentary/as-save-ends-millions-of-student-borrowers-could-face-higher-payments-and-difficult-choices/",
+      "reuse_terms": "No explicit reuse license in the publication reviewed.",
+      "title": "Four borrower scenarios after SAVE"
+    },
+    "SBPS": {
+      "publisher": "Student Borrower Protection Center / Protect Borrowers",
+      "date": "2025-09-11",
+      "url": "https://protectborrowers.org/resource/deep-dive-the-obbba-law-makes-paying-for-college-more-expensive-and-risky/",
+      "reuse_terms": "© 2026 Protect Borrowers, no reuse grant shown.",
+      "title": "Borrowing costs under the 2025 law"
+    },
+    "BRO26": {
+      "publisher": "Brookings Institution",
+      "date": "2025-09-24",
+      "url": "https://www.brookings.edu/articles/capping-the-wrong-problem-why-parent-plus-loan-limits-may-miss-the-mark/",
+      "reuse_terms": "No explicit reuse license in the publication reviewed.",
+      "title": "Parent PLUS limits and family borrowing"
+    },
+    "AEI": {
+      "publisher": "American Enterprise Institute",
+      "date": "2025-07",
+      "url": "https://cosm.aei.org/wp-content/uploads/2025/07/Cooper_An-Analysis-of-the-One-Big-Beautiful-Bill-Acts.pdf",
+      "reuse_terms": "© 2025 AEI for Public Policy Research, all rights reserved.",
+      "title": "Student loan changes under the 2025 law"
+    },
+    "EDPAY": {
+      "publisher": "Education Data Initiative",
+      "date": "2026-03-15",
+      "url": "https://educationdata.org/average-student-loan-payment",
+      "reuse_terms": "© 2026 EducationData.org, all rights reserved.",
+      "title": "Ten-year payment examples"
+    },
+    "WA26": {
+      "publisher": "Washington Student Achievement Council (host, multistate ombuds webinar)",
+      "date": "2026-06",
+      "url": "https://wsac.wa.gov/sites/default/files/2026-06-MultiState.Ombuds.Webinar.pdf",
+      "reuse_terms": "No explicit reuse license in the publication reviewed.",
+      "title": "Multistate ombuds webinar on repayment"
+    },
+    "IL": {
+      "publisher": "Illinois Attorney General",
+      "date": "Undated (before July 2026 launch, read 2026-12-22)",
+      "url": "https://illinoisattorneygeneral.gov/Page-Attachments/RepaymentAssistancePlanEnglish.pdf",
+      "reuse_terms": "No explicit reuse license in the publication reviewed.",
+      "title": "RAP borrower guide"
+    },
+    "MAR26": {
+      "publisher": "Federal Student Aid",
+      "date": "2026-06-23",
+      "url": "https://fsapartners.ed.gov/knowledge-center/library/electronic-announcements/2026-06-23/federal-student-aid-posts-updated-reports-fsa-data-center",
+      "reuse_terms": "No explicit reuse license in the publication reviewed."
+    },
+    "SEP26": {
+      "publisher": "Federal Student Aid",
+      "date": "2026-12-02",
+      "url": "https://fsapartners.ed.gov/knowledge-center/library/electronic-announcements/2026-12-02/federal-student-aid-posts-updated-reports-fsa-data-center",
+      "reuse_terms": "No explicit reuse license in the publication reviewed."
+    },
+    "GAO4": {
+      "publisher": "US Government Accountability Office",
+      "date": "2024-07-29",
+      "url": "https://files.gao.gov/assets/gao-24-107150.pdf",
+      "reuse_terms": "US government work, full reproduction allowed in US subject to third-party rights (end notice)."
+    },
+    "PHILLY": {
+      "publisher": "Federal Reserve Bank of Philadelphia",
+      "date": "2024-02-01",
+      "url": "https://www.philadelphiafed.org/-/media/frbp/assets/consumer-finance/reports/cfi-sl-payments-3-resumption.pdf?hash=485321B075C9D1DE763F23CC2C912380&la=en",
+      "reuse_terms": "No explicit reuse license in the publication reviewed."
+    },
+    "CF7": {
+      "publisher": "Consumer Financial Protection Bureau",
+      "date": "2024-11-26",
+      "url": "https://www.consumerfinance.gov/data-research/research-reports/analysis-of-first-seven-months-of-federal-student-loan-return-to-repayment/",
+      "reuse_terms": "No explicit reuse license in the publication reviewed."
+    },
+    "NY1": {
+      "publisher": "Federal Reserve Bank of New York",
+      "date": "2026-11",
+      "url": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/HHDC_2026Q3.pdf",
+      "reuse_terms": "© 2026 Federal Reserve Bank of New York, all rights reserved. Equifax trademark notice."
+    },
+    "SH25": {
+      "publisher": "Federal Reserve Board",
+      "date": "2026-05-26",
+      "url": "https://www.federalreserve.gov/publications/2026-economic-well-being-of-us-households-in-2025-credit.htm",
+      "reuse_terms": "No explicit reuse license in the publication reviewed."
+    },
+    "SH24": {
+      "publisher": "Federal Reserve Board",
+      "date": "2025-06-12 (updated)",
+      "url": "https://www.federalreserve.gov/publications/2025-economic-well-being-of-us-households-in-2024-higher-education-and-student-loans.htm",
+      "reuse_terms": "No explicit reuse license in the publication reviewed."
+    },
+    "SH24ACC": {
+      "publisher": "Federal Reserve Board",
+      "date": "2025-06-12 (updated)",
+      "url": "https://www.federalreserve.gov/publications/2025-economic-well-being-of-us-households-in-2024-accessibility-tables.htm",
+      "reuse_terms": "No explicit reuse license in the publication reviewed."
+    },
+    "SCF25": {
+      "publisher": "Federal Reserve Board",
+      "date": "2026-10",
+      "url": "https://www.federalreserve.gov/publications/files/scf26.pdf",
+      "reuse_terms": "No explicit reuse license in the publication reviewed."
+    },
+    "SCFCSV": {
+      "publisher": "Federal Reserve Board",
+      "date": "2026-10-09",
+      "url": "https://www.federalreserve.gov/econres/scf/dataviz/download/zips/scf.zip",
+      "reuse_terms": "No explicit reuse license in the publication reviewed."
+    },
+    "URBPAY": {
+      "publisher": "Urban Institute",
+      "date": "2026-01",
+      "url": "https://www.urban.org/sites/default/files/2026-01/Final_Student_Loan_Repyament_Since_the_Payment_Restart.pdf",
+      "reuse_terms": "© Jan 2026 Urban Institute, reproduction of file permitted with attribution (end notice)."
+    },
+    "G19": {
+      "publisher": "Federal Reserve Board",
+      "date": "2026-12-07",
+      "url": "https://www.federalreserve.gov/releases/g19/20261207/",
+      "reuse_terms": "No explicit reuse license in the publication reviewed."
+    },
+    "FR23": {
+      "publisher": "US Department of Education",
+      "date": "2023-07-10",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2023-07-10/pdf/2023-13112.pdf",
+      "reuse_terms": "No explicit reuse license in the publication reviewed."
+    },
+    "MDATA": {
+      "publisher": "Center for American Progress",
+      "date": "2026-10-19",
+      "url": "https://datawrapper.dwcdn.net/AuCKi/5/dataset.csv",
+      "reuse_terms": "No explicit reuse license in the publication reviewed."
+    },
+    "CDATA": {
+      "publisher": "US Census Bureau",
+      "date": "2026-07",
+      "url": "https://www2.census.gov/programs-surveys/demo/tables/wealth/2023/wealth-asset-ownership/debt_tables_dy2024.xlsx",
+      "reuse_terms": "No explicit reuse license in the publication reviewed."
+    },
+    "EDREP": {
+      "publisher": "EdTrust",
+      "date": "2025-11",
+      "url": "https://edtrust.org/wp-content/uploads/2025/11/OBBBA-Student-Loan-Repayment.pdf",
+      "reuse_terms": "No explicit reuse license in the publication reviewed."
+    },
+    "CF2": {
+      "publisher": "Consumer Financial Protection Bureau",
+      "date": "2019-11",
+      "url": "https://files.consumerfinance.gov/f/documents/cfpb_data-point_borrower-experiences-on-IDR.pdf",
+      "reuse_terms": "No explicit reuse license in the publication reviewed."
+    },
+    "CFPAID": {
+      "publisher": "Consumer Financial Protection Bureau",
+      "date": "2024-11-26",
+      "url": "https://files.consumerfinance.gov/f/documents/cfpb_Student-Loan-Return-to-Repayment_Report_11-2024.pdf",
+      "reuse_terms": "No explicit reuse license in the publication reviewed."
+    },
+    "GAOP": {
+      "publisher": "US Government Accountability Office",
+      "date": "2024-07-29",
+      "url": "https://www.gao.gov/assets/880/870313.pdf",
+      "reuse_terms": "US government work, full reproduction allowed in US subject to third-party rights (end notice)."
+    },
+    "JUNE": {
+      "publisher": "Federal Student Aid",
+      "date": "2026-09-22",
+      "url": "https://fsapartners.ed.gov/knowledge-center/library/electronic-announcements/2026-09-22/federal-student-aid-posts-updated-reports-fsa-data-center",
+      "reuse_terms": "No explicit reuse license in the publication reviewed."
+    },
+    "USAF": {
+      "publisher": "USAFacts",
+      "date": "Undated page, through June 2026 (read 2026-12-22)",
+      "url": "https://usafacts.org/answers/what-is-the-average-student-loan-debt/country/united-states/",
+      "reuse_terms": "© 2026 USAFacts, all rights reserved."
+    },
+    "XL9": {
+      "publisher": "Federal Student Aid",
+      "date": "Catalog modified 2022-02-07",
+      "url": "https://data.ed.gov/dataset/fb615e1a-f95f-478d-bf7b-350fdf21133e/resource/a5ad35a6-2463-4e80-882c-d060c07b1222/download/portfoliobyloantype.xls",
+      "reuse_terms": "Catalog lists CC BY at https://catalog.data.gov/dataset/federal-student-loan-portfolio"
+    }
+  },
+  "guidelines": {
+    "2024": "https://www.govinfo.gov/content/pkg/FR-2024-01-17/html/2024-00796.htm",
+    "2025": "https://www.govinfo.gov/content/pkg/FR-2025-01-17/pdf/2025-01218.pdf",
+    "2026": "https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm"
+  },
+  "save_rule": "https://www.govinfo.gov/content/pkg/FR-2023-07-10/pdf/2023-13112.pdf",
+  "save_vacatur": "https://www.govinfo.gov/content/pkg/FR-2026-05-01/html/2026-08556.htm"
+}

@@ -370,3 +370,20 @@ def test_every_exported_row_carries_a_declared_sign():
         assert r["external_value_pe_sign"] == signs.external_value_pe_sign(
             r["external_value"], relation
         )
+
+
+@pytest.mark.parametrize(
+    "metric,phrase",
+    [
+        ("avg_tax_change_usd", "reduction in tax"),
+        ("benefit_cost_change", "reduction in spending"),
+        ("taxpayer_count_change", "fewer taxpayers"),
+        ("poverty_rate_change", "reduction in poverty"),
+        ("average_monthly_benefit_change", "lower monthly benefit"),
+    ],
+)
+def test_complete_feed_wording(metric, phrase):
+    text = "positive = " + phrase
+    assert signs.classify(_row(metric, text + " credits"))[0] == signs.UNKNOWN
+    for suffix in ("", " (Table 1)", ", see notes", ": table 2", "; note"):
+        assert signs.classify(_row(metric, text + suffix))[0] == signs.OPPOSITE

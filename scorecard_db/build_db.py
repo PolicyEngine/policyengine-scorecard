@@ -18,7 +18,9 @@ Chain order is dependency order and is part of the contract:
     diagnoses    curated diagnosis rows
     campaign_us  staged day-1/day-2 campaign results (claim matching), the
                 us-6.2.1 recompute, and families added after it (Tax
-                Foundation CTC expansion, 2026-12-04)
+                Foundation CTC expansion, 2026-12-04; CBO budget options and
+                JCT tax expenditures, 2026-12-10; Tax Foundation childless
+                EITC, 2026-12-15)
     harvest_lane_stages  harvest lanes ingested -> computed where results
                 attached (derived from the DB, so the feed can't drift)
     fns_snap_rates  FNS state SNAP participation rates + PE counterparts
@@ -28,6 +30,7 @@ Chain order is dependency order and is part of the contract:
     ca_fiscal_notes  CA FTB fiscal notes (YCTC bills) + PE counterparts
     tracker_state_bills  the state legislative tracker's 73 2026 state bills:
                 stored fiscal notes and outside analyses + ACS-local re-scores
+    student_debt_payments  printed household bills and PE counterparts
     diagnoses_batch3  diagnosis batch 3 on the FNS, EITC and ASPE lanes
     us_admin_outturns  US admin outturns -> data/ledger (Chronicle; no claims)
     uk_externals five UK primary-source families + Chronicle staging
@@ -51,6 +54,7 @@ Chain order is dependency order and is part of the contract:
                 totals and each year; pe_gap verdicts on the bills, and 15
                 score-table line claims with fiscal-lab-comparison results)
     nz_budget_scores New Zealand Treasury Budget score tables (official-only)
+    analysis_comparables  pre-publish comparables records (sources/analysis-*)
     be_pit_reform Belgian PIT-reform claims + Axiom result attachments
     be_jrc      JRC EUROMOD-BE model claims + honest demo attachments;
                 final so its 2026-08-21 lane update cannot be regressed by
@@ -72,40 +76,43 @@ from be import ingest_jrc_country_report, ingest_pit_reform_2026
 from nz import ingest_official_budget_scores
 
 from . import (
+    ingest_analysis_comparables,
     ingest_aspe_welfare_indicators,
     ingest_ca_fiscal_notes,
     ingest_campaign,
     ingest_census_stc,
     ingest_diagnoses,
+    ingest_dwp_pensions,
     ingest_fiscal_lab,
     ingest_fns_snap_rates,
     ingest_harvest,
     ingest_hmt_distributional,
     ingest_irs_eitc_participation,
-    ingest_obr_divergence,
+    ingest_lpc_minimum_wage,
     ingest_obr_costings,
+    ingest_obr_divergence,
     ingest_obr_pmd,
     ingest_obr_pmd_march2026,
     ingest_obr_policy_effects,
+    ingest_ons_etb,
     ingest_platform,
     ingest_reform_validation,
     ingest_solo,
+    ingest_student_debt_payments,
     ingest_tracker_state_bills,
-    ingest_uk_deductions,
-    ingest_uk_externals,
-    ingest_dwp_pensions,
-    ingest_lpc_minimum_wage,
     ingest_uk_ab2025,
     ingest_uk_benefit_uprating,
     ingest_uk_childcare_100k,
+    ingest_uk_deductions,
+    ingest_uk_externals,
     ingest_uk_thinktanks,
     ingest_uk_two_child_limit_poverty,
-    ingest_us_admin_outturns,
-    ingest_ons_etb,
     ingest_urban,
+    ingest_us_admin_outturns,
     produce_campaign_uk,
     produce_obr_costings,
 )
+from .db import historical_pin_sql
 
 
 def _assert_every_imported_ingest_runs(steps) -> None:
@@ -171,6 +178,22 @@ def content_hash(db_path: Path) -> str:
     return digest.hexdigest()
 
 
+def _assert_deterministic_result_order(db_path: Path) -> None:
+    # Physical IDs are excluded from the content hash. Reject rows that
+    # still need an ID to break a tie after ordering by pin status, date and
+    # the canonical recipe of each superseded comparables pin.
+    conn = sqlite3.connect(db_path)
+    try:
+        ties = conn.execute(
+            f"SELECT claim_id, computed_at, {historical_pin_sql('r')}, COUNT(*)"
+            " FROM pe_results r GROUP BY 1, 2, 3 HAVING COUNT(*) > 1"
+        ).fetchall()
+    finally:
+        conn.close()
+    if ties:
+        raise SystemExit(f"pe_results ordering ties: {ties[:3]}")
+
+
 def build(db_path: Path) -> dict:
     """Build from scratch. Refuses to overwrite an existing file so a
     stale artifact can never absorb a partial chain — delete it first."""
@@ -198,6 +221,23 @@ def build(db_path: Path) -> dict:
             "campaign_us_20261204",
             lambda: ingest_campaign.ingest(db_path, ingest_campaign.STAGED_US_20261204),
         ),
+        # CBO's budget options (publication 62259, 2026-12-10) and JCT's tax
+        # expenditures (JCX-56-26, 2026-12-08): counterparts on us-6.2.1 for
+        # the claims the harvest step staged from
+        # sources/cbo-budget-options-2026 (lane cbo-budget-options) and
+        # sources/jct-tax-expenditures-2026 (each-provision-alone repeal
+        # scores). Both families stage in sources/campaign-20261210/us.
+        (
+            "campaign_us_20261210",
+            lambda: ingest_campaign.ingest(db_path, ingest_campaign.STAGED_US_20261210),
+        ),
+        # Tax Foundation's childless-EITC options (2026-12-15): counterparts
+        # on us-6.2.1 for the claims the harvest step staged from
+        # sources/tax-foundation-arpa-eitc.
+        (
+            "campaign_us_20261215",
+            lambda: ingest_campaign.ingest(db_path, ingest_campaign.STAGED_US_20261215),
+        ),
         (
             "harvest_lane_stages",
             lambda: ingest_harvest.advance_computed_lanes(db_path),
@@ -222,6 +262,7 @@ def build(db_path: Path) -> dict:
             "tracker_state_bills",
             lambda: ingest_tracker_state_bills.ingest(db_path),
         ),
+        ("student_debt_payments", lambda: ingest_student_debt_payments.ingest(db_path)),
         # Diagnosis batch 3 (FNS, EITC, ASPE lanes): after their claims exist.
         ("diagnoses_batch3", lambda: ingest_diagnoses.ingest_batch3(db_path)),
         # US administrative outturns staged for Chronicle (boundary rule
@@ -334,6 +375,13 @@ def build(db_path: Path) -> dict:
         ),
         ("fiscal_lab", lambda: ingest_fiscal_lab.ingest(db_path)),
         ("nz_budget_scores", lambda: ingest_official_budget_scores.ingest(db_path)),
+        # Pre-publish comparables (docs/COMPARABLES.md): held-out claims from
+        # logged searches, with the analysis's figure where one is attached.
+        # Incomplete sources/analysis-* records fail the build.
+        (
+            "analysis_comparables",
+            lambda: ingest_analysis_comparables.ingest(db_path),
+        ),
         ("be_pit_reform", lambda: ingest_pit_reform_2026.ingest(db_path)),
         ("be_jrc", lambda: ingest_jrc_country_report.ingest(db_path)),
     ]
@@ -341,18 +389,7 @@ def build(db_path: Path) -> dict:
     summary: dict = {"steps": {}}
     for name, fn in steps:
         summary["steps"][name] = fn()
-    # id-columns are excluded from the content hash as physical artifacts;
-    # that is only sound while no (claim_id, computed_at) pair repeats,
-    # because the exporters use id as the tie-breaker in ORDER BY — a tie
-    # would let insert order leak into populations.json.
-    conn = sqlite3.connect(db_path)
-    ties = conn.execute(
-        "SELECT claim_id, computed_at, COUNT(*) FROM pe_results"
-        " GROUP BY 1, 2 HAVING COUNT(*) > 1"
-    ).fetchall()
-    conn.close()
-    if ties:
-        raise SystemExit(f"pe_results (claim_id, computed_at) ties: {ties[:3]}")
+    _assert_deterministic_result_order(db_path)
     summary["content_hash"] = content_hash(db_path)
     summary["bytes"] = db_path.stat().st_size
     return summary

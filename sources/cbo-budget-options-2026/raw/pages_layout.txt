@@ -1,0 +1,606 @@
+=== PDF page 2 (front matter) ===
+Notes About This Report
+
+The estimates for the options in this report were completed in October 2026. They may dif-
+fer from previous or subsequent cost estimates for legislative proposals that resemble the options
+presented here.
+
+Unless this report indicates otherwise, all years referred to regarding budgetary spending and revenues
+are federal fiscal years, which run from October 1 to September 30 and are designated by the calendar
+year in which they end.
+
+Some of the tables in this report give values for two related concepts: budget authority and outlays.
+Budget authority is the authority provided by federal law to incur financial obligations that will result
+in immediate or future outlays of federal government funds. Outlays generally represent the issuance
+of checks, disbursement of cash, or electronic transfer of funds made to liquidate an obligation.
+
+The numbers in the text and tables are in nominal (current-year) dollars unless otherwise indicated.
+Those numbers may not add up to totals because of rounding. In the tables, for changes in out-
+lays, revenues, and the deficit, negative numbers indicate decreases, and positive numbers indicate
+increases. Thus, negative numbers for outlays and positive numbers for revenues reduce the deficit;
+positive numbers for outlays and negative numbers for revenues increase it.
+
+Certain changes in tax provisions would reduce outlays for refundable tax credits; those effects are
+incorporated in the estimates.
+
+Unless otherwise noted, the budgetary effects of spending and revenue options are calculated relative
+to the 10-year spending and revenue projections in Congressional Budget Office, The Budget and
+Economic Outlook: 2026 to 2036 (February 2026), www.cbo.gov/publication/61882. Consistent with
+CBO’s regular practice, spending and revenue projections are updated to reflect legislation as it is
+enacted. For all options, the date of enactment is assumed to be January 1, 2027. For most options,
+the effective date is also January 1, 2027; exceptions are noted.
+
+CBO’s website includes a search tool that allows users to filter options by savings amount, major bud-
+get category, budget function, topic, and date (www.cbo.gov/budget-options). The tool includes all
+the options that appear in this report. It also includes options that were analyzed in the past and were
+not updated for this report but that remain informative. In addition, the website includes previous
+editions of this report (www.cbo.gov/recurring-publication/55128).
+=== PDF page 7 (printed page 1) ===
+Chapter 1: Introduction
+
+Congress faces an array of policy choices as it con-                 appendix of this report presents the long-term effects on
+fronts large federal deficits and rising federal debt. In            Social Security’s finances and distributional effects of the
+February 2026, under the assumption that current                     5 options that have significant direct effects on Social
+laws governing taxes and spending generally remain                   Security spending or revenues.
+unchanged, the Congressional Budget Office projected
+that the federal deficit would average $2.4 trillion per             The options in this report come from various sources.
+year from 2027 to 2036, or 6.1 percent of gross domestic             Some originate in proposed legislation or budget pro-
+product (GDP).1 By comparison, over the past 50 years,               posals of various Administrations; others come from
+the annual deficit averaged 3.8 percent of GDP.                      Congressional offices, federal agencies, or the private
+                                                                     sector. Some options are broad-based structural changes
+CBO also projected that federal debt held by the public              to spending or revenue policies, and others are more
+would rise to 120 percent of GDP by the end of 2036.                 targeted adjustments. The parameters of the options were
+Debt would continue to increase thereafter, reaching                 generally specified to illustrate reductions in the deficit of
+175 percent of GDP in 2056.2 Debt that is high and rising            at least $10 billion over the 10-year projection period. As
+as a percentage of GDP could slow economic growth; raise             a collection, the options are intended to reflect a range of
+interest payments to foreign holders of U.S. debt; heighten          possibilities, not a ranking of priorities or an exhaustive
+the risk of a fiscal crisis; elevate the likelihood of other, less   list. The inclusion or exclusion of any particular option
+abrupt adverse effects; make the U.S. fiscal position more           does not imply approval or disapproval by CBO, and the
+vulnerable to an increase in interest rates; and cause law-          report makes no recommendations.
+makers to feel more constrained in their policy choices.
+                                                                     The options cover many areas in the federal budget (see
+To put the federal budget on a sustainable long-term                 Table 1-1). The budgetary effects identified for the options
+path, lawmakers would need to make significant policy                span the 10 years from 2027 to 2036 (the period covered
+changes—taking actions to increase revenues above the                by the baseline budget projections CBO produced in
+amounts projected under current law, reducing spend-                 February 2026, updated for legislation through June 10).
+ing below currently projected amounts, or adopting                   This report presents options in the following categories:
+some combination of those approaches. To help inform
+lawmakers as they address budgetary challenges, CBO                  • Mandatory outlays (or direct spending), which
+                                                                        include outlays for some federal benefit programs
+periodically issues a compendium of policy options and
+                                                                        and for certain other payments to people, businesses,
+their effects on the federal budget.
+                                                                        and state and local governments. Such outlays are
+                                                                        generally governed by statutory criteria and are not
+This report presents 64 options for altering spending
+                                                                        normally constrained by the annual appropriation
+or revenues to reduce federal budget deficits over the
+                                                                        process.
+next decade. Some options contain links to extended
+discussions from the 2022 edition of this report.3 The               • Discretionary outlays, which are controlled by
+                                                                        appropriation acts in which policymakers specify how
+1. Congressional Budget Office, The Budget and Economic Outlook:        much money will be provided for certain government
+   2026 to 2036 (February 2026), www.cbo.gov/publication/61882.         programs and activities in specific years.
+2. For CBO’s most recent long-term projections of federal            • Revenues, the majority of which are generated from
+   debt, see Congressional Budget Office, The Long-Term                 individual income and payroll taxes.4
+   Budget Outlook Data: 2026 to 2056 (February 2026),
+   www.cbo.gov/publication/62044.
+                                                                     4. For an extended discussion of these categories and an explanation
+3. Congressional Budget Office, Options for Reducing the Deficit,       of common budgetary terms, see Congressional Budget
+   2023 to 2032—Volume I: Larger Reductions (December 2022),            Office, Common Budgetary Terms Explained (December 2021),
+   www.cbo.gov/publication/58164.                                       www.cbo.gov/publication/57420.
+=== PDF page 9 (printed page 3) ===
+CHAPTER 1: INTRODUCTION                                                                                          OPTIONS FOR REDUCING THE DEFICIT: 2027 TO 2036   3
+
+
+
+Table 1-1.                                                                                                                                       Continued
+
+Projected Savings From Options for Reducing the Deficit
+Billions of dollars
+                                                                                                                                                Savings,
+Option     Title                                                                                                                              2027–2036a
+                                                                      Revenues
+37         Increase Individual Income Tax Rates on Ordinary Income                                                                            353 to 2,933
+38         Impose a Surtax on Individuals’ Adjusted Gross Income                                                                              455 to 3,158
+39         Eliminate or Modify Head-of-Household Filing Status                                                                                 121 to 324
+40         Eliminate or Limit Itemized Deductions                                                                                             711 to 1,484
+41         Limit the Tax Exclusion for Employment-Based Health Benefits                                                                       677 to 1,206
+42         Eliminate Certain Tax Preferences for Education Expenses                                                                            114 to 125
+43         Further Limit Retirement Contributions and Maximum Pension Benefits                                                                    203
+44         Impose a Surtax on Certain Tax-Preferred Retirement Account Balances                                                                    71
+45         Increase the Tax Rates on Long-Term Capital Gains and Qualified Dividends                                                              129
+46         Tax Profit Allocations Such as Carried Interest as Ordinary Compensation                                                               197
+47         Change the Taxation of Assets Transferred at Death                                                                                  280 to 758
+48         Impose a New Payroll Tax                                                                                                          2,733 to 3,690
+49         Subject All Earnings to the Social Security Payroll Tax                                                                           1,827 to 1,893
+50         Expand Social Security Coverage to Include Newly Hired State and Local Government Employees                                            158
+51         Increase the Corporate Income Tax Rate                                                                                                 310
+52         Tax Different Types of Foreign Income of U.S. Corporations More Uniformly                                                              468
+53         Eliminate the Low-Income Housing Tax Credit                                                                                             95
+54         Eliminate the “Last In, First Out” Approach to Inventory Identification and the “Lower of Cost or Market” and “Subnormal
+           Goods” Methods of Inventory Valuation                                                                                                    95
+55         Eliminate the Tax Exemption for New Qualified Private Activity Bonds                                                                     45
+56         Expand the Base of the Net Investment Income Tax to Include the Income of Active Participants in S Corporations and
+           Limited Partnerships                                                                                                                   342
+57         Increase Excise Taxes on Alcoholic Beverages                                                                                         81 to 95
+58         Increase Excise Taxes on Tobacco Products                                                                                            43 to 50
+59         Increase Excise Taxes on Motor Fuels and Adjust Them for Inflation                                                                  284 to 534
+60         Impose a Value-Added Tax                                                                                                          2,750 to 4,400
+61         Impose a Tax on Emissions of Greenhouse Gases                                                                                       689 to 981
+62         Impose a Tax on Financial Transactions                                                                                                 340
+63         Increase Tariff Rates                                                                                                                  471
+64         Increase Federal Civilian Employees’ Contributions to the Federal Employees Retirement System                                          35
+
+Data sources: Congressional Budget Office; staff of the Joint Committee on Taxation.
+VA = Department of Veterans Affairs.
+a. For options affecting primarily mandatory spending or revenues, savings sometimes would derive from changes in both. When that is the case, the savings
+   shown include effects on both mandatory spending and revenues. For options affecting primarily discretionary spending, the savings shown are the decrease
+   in discretionary outlays.
+b. Savings do not encompass all budgetary effects.
+
+
+The estimates in this report generally reflect changes in                         generally make such calculations for individual pieces of
+the behavior of individuals, businesses, and other entities.                      legislation or for individual options of the type dis-
+                                                                                  cussed here. For options in this report that would reduce
+The estimated budgetary effects of the options do not                             the deficit by large amounts, the interest savings could
+reflect the extent to which the options would reduce                              be significant, especially for options that would generate
+interest payments on federal debt. Those savings may be
+included as part of a comprehensive budget plan (such as
+a Congressional budget resolution), but CBO does not
+=== PDF page 10 (printed page 4) ===
+4   OPTIONS FOR REDUCING THE DEFICIT: 2027 TO 2036                                                                        December 2026
+
+
+
+
+    large savings in the earlier years of the 10-year period.5           would have additional budgetary effects resulting from
+    For instance, reducing outlays or increasing revenues by             changes in the economy.
+    $50 billion in 2027 would reduce outlays for interest by
+    approximately $20 billion from 2028 to 2036.                         Estimates for options could differ from cost estimates
+                                                                         for similar proposals that CBO or the staff of the Joint
+    Options that would increase indirect taxes or employers’             Committee on Taxation might produce in the future,
+    contributions for payroll taxes would reduce the amount              for several reasons: First, the proposals on which those
+    of income subject to income and payroll taxes. (Indirect             estimates would be based might not precisely match
+    taxes are imposed on goods and services rather than                  the options presented here. Second, the baseline budget
+    directly on wages, profits, or other forms of income.) The           projections against which the effects of such proposals
+    estimates for options in this report that would increase             would be measured might differ from the projections
+    indirect taxes or employers’ contributions for payroll               used for this report. Third, future estimates might reflect
+    taxes include an offset that accounts for that reduction.6           more recent data and improvements in estimating meth-
+                                                                         odology. Finally, estimates for legislation directly affect-
+    In certain instances, CBO analyzes how legislation would             ing one program might include indirect effects on other
+    affect the overall economy and how those economic                    programs that are not encompassed by the estimates in
+    changes would, in turn, affect the federal budget.7 The              this report.
+    estimates in this volume do not include such effects.
+    Because of their potential effects on the deficit or on              For many options in this volume, the budgetary
+    incentives to work, save, and invest, many of the options            effects would depend on how they were implemented.
+                                                                         Administrative and regulatory decisions made after
+                                                                         enactment could resolve details left unspecified in
+                                                                         legislation, and those choices could change, perhaps
+    5. For estimates of how changes in revenues and outlays
+       would affect debt service, deficits, and debt under CBO’s
+                                                                         substantially, an option’s budgetary effects. Many of the
+       February 2026 baseline projections, see Congressional Budget      options in this report could be used as building blocks
+       Office, “How Changes in Revenues and Outlays Would Affect         for broader changes. In some cases, however, combining
+       Debt Service, Deficits, and Debt: 2026 to 2036” (interactive,     various spending or revenue options would produce
+       March 2026), www.cbo.gov/publication/61912.                       budgetary effects that would differ from the sums of
+    6. Congressional Budget Office, CBO’s Use of the Income and          those estimates as presented here because some options
+       Payroll Tax Offset in Its Budget Projections and Cost Estimates   would overlap or interact in ways that would change
+       (October 2022), www.cbo.gov/publication/58421.                    their budgetary impact. Furthermore, some options are
+    7. For more information about such analysis, see “Does CBO Do        mutually exclusive.
+       Dynamic Analysis?” under CBO’s “Frequently Asked Questions”
+       at www.cbo.gov/faqs#dynamic.
+=== PDF page 33 (printed page 27) ===
+CHAPTER 2: MANDATORY SPENDING OPTIONS                                                                    OPTIONS FOR REDUCING THE DEFICIT: 2027 TO 2036   27
+
+
+
+Option 16 —Mandatory Spending                                                                                                         Function 600
+Eliminate Subsidies for Certain Meals in the National School Lunch, School Breakfast, and
+Child and Adult Care Food Programs
+
+                                                                                                                                       Total
+                                                                                                                                  2027–        2027–
+ Billions of dollars                          2027    2028    2029    2030    2031    2032    2033    2034    2035      2036       2031         2036
+ Change in mandatory outlays                   -0.1    -0.8    -1.0    -1.0    -1.1    -1.1    -1.2    -1.2     -1.3      -1.3        -4.0      -10.1
+
+Data source: Congressional Budget Office.
+This option would take effect in July 2027.
+
+
+
+The National School Lunch Program, the School                                 This option would eliminate the subsidies for meals
+Breakfast Program, and the Child and Adult Care Food                          and snacks served to participants from households with
+Program provide funds that enable public schools,                             income greater than 185 percent of the FPL through the
+nonprofit private schools, child and adult care centers,                      National School Lunch Program, the School Breakfast
+and residential child care institutions to offer subsidized                   Program, and the Child and Adult Care Food Program
+meals and snacks to participants. The programs provide                        (except for participants in day care homes). Meals and
+subsidies for all meals served, though those subsidies are                    snacks served to participants from households with
+larger for meals served to participants from households                       income at or below 185 percent of the FPL would still be
+with income at or below 185 percent of the federal pov-                       subsidized. Similarly, all meals served in schools partic-
+erty guidelines (commonly known as the federal poverty                        ipating in the Community Eligibility Provision, which
+level, or FPL).                                                               allows certain schools in low-income areas to offer free
+                                                                              meals to all enrolled students, would still be subsidized.
+=== PDF page 55 (printed page 49) ===
+Chapter 4: Revenue Options
+
+Option 37 —Revenues
+Increase Individual Income Tax Rates on Ordinary Income
+
+                                                                                                                                    Total
+                                                                                                                                 2027–      2027–
+ Billions of dollars                         2027        2028    2029    2030    2031    2032    2033    2034    2035    2036     2031       2036
+ Decrease (-) in the deficit
+   Raise tax rates on ordinary income
+   in all tax brackets by 2 percentage
+   points                                   -174.7 -248.4 -267.4 -282.9 -295.0 -306.9 -319.2 -332.3 -346.0 -360.2 -1,268.4 -2,933.1
+   Raise tax rates on ordinary income
+   in the four highest tax brackets by
+   2 percentage points                       -47.5       -62.3   -68.5   -72.8   -76.4   -79.6   -83.0   -86.9   -91.1   -95.4   -327.5     -763.5
+   Raise tax rates on ordinary income
+   in the two highest tax brackets by
+   2 percentage points                       -24.5       -29.0   -32.9   -34.0   -35.2   -36.5   -37.8   -39.3   -41.2   -42.9   -155.6     -353.3
+
+Data source: Staff of the Joint Committee on Taxation.
+This option would take effect in January 2027.
+
+
+
+Taxable ordinary income consists of all income subject                           12 percent, 22 percent, 24 percent, 32 percent, 35 per-
+to the individual income tax, except for most long-term                          cent, and 37 percent.
+capital gains and dividends, minus allowable adjust-
+ments, exemptions, and deductions. The tax code speci-                           This option consists of three alternatives for increasing
+fies the tax rates that apply to ordinary income.                                statutory rates under the individual income tax. Under
+                                                                                 the first alternative, tax rates on ordinary income in
+Tax rates vary depending on the tax bracket, or income                           all tax brackets would increase by 2 percentage points.
+range, in which a taxpayer’s income falls. (Tax brackets                         Under the second alternative, tax rates on ordinary
+vary by taxpayers’ filing status and are adjusted each year                      income in the four highest brackets would increase by
+for inflation.) Taxable ordinary income earned by most                           2 percentage points. Under the third alternative, tax rates
+individuals is subject to seven statutory rates: 10 percent,                     on ordinary income in the two highest brackets would
+                                                                                 increase by 2 percentage points.
+
+ Extended Discussion of This Option in 2022: “Increase Individual Income Tax Rates,”
+ www.cbo.gov/budget-options/58634
+ Related Options: Option 38, “Impose a Surtax on Individuals’ Adjusted Gross Income” (page 50); Option 40,
+ “Eliminate or Limit Itemized Deductions” (page 52); Option 45, “Increase the Tax Rates on Long-Term Capital
+ Gains and Qualified Dividends” (page 59)
+ Related CBO Publications: The Distribution of Household Income, 2023 (September 2026),
+ www.cbo.gov/publication/62761; The Distribution of Major Tax Expenditures in 2019 (October 2021),
+ www.cbo.gov/publication/57413
+=== PDF page 56 (printed page 50) ===
+50   OPTIONS FOR REDUCING THE DEFICIT: 2027 TO 2036                                                                                      December 2026
+
+
+
+
+     Option 38 —Revenues
+     Impose a Surtax on Individuals’ Adjusted Gross Income
+
+                                                                                                                                         Total
+                                                                                                                                      2027–      2027–
+      Billions of dollars                             2027    2028    2029    2030    2031    2032    2033    2034    2035    2036     2031       2036
+      Decrease (-) in the deficit
+        Impose a surtax of 2 percentage
+        points on AGI above $20,000
+        for single filers and $40,000 for
+        joint filers                              -184.4 -277.5 -289.4 -304.7 -316.6 -329.1 -342.3 -356.3 -371.0 -386.2 -1,372.6 -3,157.7
+        Impose a surtax of 2 percentage
+        points on AGI above $100,000
+        for single filers and $200,000 for
+        joint filers                                  -66.3 -102.6 -107.4 -114.6 -119.3 -124.5 -129.8 -135.8 -142.1 -148.7            -510.2 -1,191.2
+        Impose a surtax of 2 percentage
+        points on AGI above $300,000
+        for single filers and $600,000 for
+        joint filers                                  -24.9   -39.5   -41.2   -44.4   -46.1   -47.8   -49.6   -51.7   -54.0   -56.3   -196.1     -455.4
+
+     Data source: Staff of the Joint Committee on Taxation.
+     This option would take effect in January 2027.
+     AGI = adjusted gross income.
+
+
+
+     Adjusted gross income (AGI) consists of income from                              deductions for tips, income from overtime, and interest
+     all sources not specifically excluded by the tax code,                           payments on car loans.
+     minus certain deductions called statutory adjustments.
+     Those adjustments to income include a portion of the                             This option consists of three alternatives for imposing
+     self-employment tax, certain contributions to retirement                         a surtax on AGI. Under the first alternative, a surtax of
+     accounts, and interest on student loans.                                         2 percentage points would be imposed on AGI above
+                                                                                      $20,000 for single filers and $40,000 for joint filers.
+     Under current law, AGI is not directly taxed. A narrower                         Under the second alternative, a surtax of 2 percentage
+     measure of income—taxable income—is subject to the                               points would be imposed on AGI above $100,000 for
+     individual income tax. Taxable income is AGI minus                               single filers and $200,000 for joint filers. Under the
+     certain additional deductions, such as a standard or                             third alternative, a surtax of 2 percentage points would
+     itemized deduction; a deduction for certain income from                          be imposed on AGI above $300,000 for single filers and
+     pass-through businesses; and, for tax years 2025 to 2028,                        $600,000 for joint filers. After 2027, the thresholds for
+                                                                                      the surtax would be adjusted for inflation.
+
+      Extended Discussion of This Option in 2022: “Increase Individual Income Tax Rates,”
+      www.cbo.gov/budget-options/58634
+      Related Options: Option 37, “Increase Individual Income Tax Rates on Ordinary Income” (page 49); Option
+      40, “Eliminate or Limit Itemized Deductions” (page 52); Option 45, “Increase the Tax Rates on Long-Term
+      Capital Gains and Qualified Dividends” (page 59)
+      Related CBO Publications: The Distribution of Household Income, 2023 (September 2026),
+      www.cbo.gov/publication/62761; The Distribution of Major Tax Expenditures in 2019 (October 2021),
+      www.cbo.gov/publication/57413
+=== PDF page 57 (printed page 51) ===
+CHAPTER 4: REVENUE OPTIONS                                                                                  OPTIONS FOR REDUCING THE DEFICIT: 2027 TO 2036   51
+
+
+
+Option 39 —Revenues
+Eliminate or Modify Head-of-Household Filing Status
+
+                                                                                                                                          Total
+                                                                                                                                     2027–        2027–
+ Billions of dollars                         2027        2028    2029    2030    2031    2032    2033    2034    2035      2036       2031         2036
+ Decrease (-) in the deficit
+   Eliminate head-of-household filing
+   status                                    -17.9       -26.3   -28.5   -30.9   -32.6   -34.2   -35.9   -37.5   -39.3     -41.2      -136.2      -324.1
+   Limit head-of-household filing
+   status to unmarried people with a
+   qualifying child under age 17                 -6.4     -9.5   -10.3   -11.4   -12.2   -12.9   -13.6   -14.3   -15.0     -15.8       -49.8      -121.3
+
+Data source: Staff of the Joint Committee on Taxation.
+This option would take effect in January 2027.
+
+
+
+On their tax returns, people must indicate their filing                          qualifying person vary: A child claimed as a qualifying
+status (such as married filing jointly, single, or head of                       person must meet certain residency and relationship
+household), which has implications for the amount of                             criteria and must be under age 19, a full-time student
+taxes they owe. Taxpayers who are not married generally                          under age 24, or permanently and totally disabled. Other
+file as single or as head of household, and those who file                       dependent relatives, who also must meet residency and
+as head of household receive tax preferences not available                       relationship criteria, must have more than half of their
+to other unmarried people: They are eligible for a larger                        total living costs covered by the head of household
+standard deduction, and lower tax rates apply to a greater                       and must have gross income below a specified amount
+share of their income. Moreover, heads of households                             ($5,300 in calendar year 2026).
+qualify for some tax preferences at higher levels of
+income than those who file as single.                                            This option consists of two alternatives. The first alterna-
+                                                                                 tive would eliminate head-of-household filing status. The
+To qualify for head-of-household filing status, unmarried                        second alternative would retain that status but limit it to
+people must pay more than half of the costs of maintain-                         unmarried taxpayers who pay more than half of the costs
+ing a household in which a qualifying person has resided                         of maintaining a household in which a qualifying child
+for more than half of the year. The rules for claiming a                         under age 17 has resided for more than half of the year.
+
+ Related CBO Publication: How Dependents Affect Federal Income Taxes (January 2020),
+ www.cbo.gov/publication/56004
+=== PDF page 58 (printed page 52) ===
+52   OPTIONS FOR REDUCING THE DEFICIT: 2027 TO 2036                                                                                         December 2026
+
+
+
+
+     Option 40 —Revenues
+     Eliminate or Limit Itemized Deductions
+
+                                                                                                                                            Total
+                                                                                                                                         2027–      2027–
+      Billions of dollars                             2027    2028    2029       2030    2031    2032    2033    2034    2035    2036     2031       2036
+      Decrease (-) in the deficit
+        Eliminate itemized deductions                 -92.6 -130.1 -133.9 -114.5 -113.8 -120.8 -126.1 -131.1 -136.7 -142.6               -584.9 -1,242.1
+        Eliminate itemized deductions and
+        close the PTE SALT workaround             -104.9 -151.0 -156.0 -137.9 -138.2 -146.3 -152.7 -158.7 -165.3 -172.4                  -688.0 -1,483.5
+        Limit the tax benefit of itemized
+        deductions to 22 percent of their
+        total value                                   -47.3   -71.9      -73.8   -68.1   -67.8   -70.7   -73.5   -76.4   -79.3   -82.4   -328.9     -711.2
+        Limit the tax benefit of itemized
+        deductions to 22 percent of their
+        total value and close the PTE SALT
+        workaround                                    -58.6   -91.1      -94.1   -90.7   -92.2   -96.1   -99.9 -103.9 -108.0 -112.2      -426.7     -946.9
+
+     Data source: Staff of the Joint Committee on Taxation.
+     This option would take effect in January 2027.
+     PTE = pass-through business entity; SALT = state and local taxes.
+
+
+
+     When preparing their income tax returns, taxpayers may                              Many states have passed laws that allow certain taxpayers to
+     choose to take the standard deduction—a flat dollar                                 partially avoid the limitation on SALT deductions. Those
+     amount—or to itemize and deduct certain expenses,                                   laws allow owners of pass-through business entities (PTEs),
+     such as state and local taxes (SALT), mortgage interest,                            such as Subchapter S corporations and partnerships, to pay
+     charitable contributions, and some medical expenses.                                state and local income taxes on their profits through their
+     Both the standard deduction and itemized deductions                                 businesses instead of on their individual returns. (A pass-
+     reduce taxable income, but taxpayers benefit from item-                             through business owner’s share of profits is subject to the
+     izing only when the combined value of their deductions                              individual income tax as opposed to the corporate income
+     exceeds the standard deduction.                                                     tax.) Those tax payments are not subject to any limit when
+                                                                                         characterized as business expenses and deducted from
+     The tax code imposes limits on itemized deductions.                                 business income. That workaround circumvents the SALT
+     For instance, SALT deductions are generally limited to                              limitation by allowing business owners to fully deduct their
+     $10,000, but for 2025 through 2029, that limit has been                             individual state and local income tax obligations on their
+     temporarily increased—to $40,000 in 2025, followed by                               share of business profits, thus reducing federal tax receipts.
+     a 1 percent increase in each of the following four years—
+     for taxpayers with income below a certain threshold.                                This option consists of four alternatives. The first alter-
+     Starting in 2026, only the portion of charitable contribu-                          native would eliminate all itemized deductions, and the
+     tions exceeding 0.5 percent of a taxpayer’s adjusted gross                          second would do the same and close the PTE SALT
+     income, or AGI, is allowable as an itemized deduction.                              workaround that allows business owners to deduct state
+     (AGI consists of income from all sources not specifically                           and local income taxes through PTEs. The third alterna-
+     excluded by the tax code, minus certain deductions.) Also                           tive would limit the tax benefit of itemized deductions
+     starting in 2026, a new overall limitation on the tax ben-                          (the reduction in tax liabilities from those deductions) to
+     efit of itemized deductions reduces their dollar value for                          22 percent of their total value, and the fourth would do
+     taxpayers in the highest tax bracket (37 percent).                                  the same and close the PTE SALT workaround.
+
+      Extended Discussion of This Option in 2022: “Eliminate or Limit Itemized Deductions,”
+      www.cbo.gov/budget-options/58635
+      Related Options: Option 37, “Increase Individual Income Tax Rates on Ordinary Income” (page 49); Option
+      38, “Impose a Surtax on Individuals’ Adjusted Gross Income” (page 50)
+      Related CBO Publication: The Distribution of Major Tax Expenditures in 2019 (October 2021),
+      www.cbo.gov/publication/57413
+=== PDF page 61 (printed page 55) ===
+CHAPTER 4: REVENUE OPTIONS                                                                                  OPTIONS FOR REDUCING THE DEFICIT: 2027 TO 2036   55
+
+
+
+Option 42 —Revenues
+Eliminate Certain Tax Preferences for Education Expenses
+
+                                                                                                                                          Total
+                                                                                                                                     2027–        2027–
+ Billions of dollars                         2027        2028    2029    2030    2031    2032    2033    2034    2035      2036       2031         2036
+ Decrease (-) in the deficit
+   Eliminate the AOTC and the                    -2.6    -12.9   -12.9   -12.7   -12.6   -12.5   -12.3   -12.1   -11.9     -11.7       -53.7      -114.3
+   Lifetime Learning Credit
+   Phase out the deduction for
+   student loan interest payments
+   and eliminate the AOTC and the
+   Lifetime Learning Credit                      -2.6    -13.1   -13.2   -13.3   -13.4   -13.5   -13.7   -14.0   -14.1     -14.4       -55.6      -125.2
+
+Data source: Staff of the Joint Committee on Taxation.
+This option would take effect in January 2027.
+AOTC = American Opportunity Tax Credit.
+
+
+
+The tax code directly supports students pursuing higher                          tax return per year for qualifying tuition and fees and
+education through several tax preferences, including                             is nonrefundable. Third, taxpayers may deduct up to
+two credits and a deduction available to taxpayers with                          $2,500 per year from their taxable income for interest
+income below certain thresholds. First, the American                             payments on student loans; that deduction is available
+Opportunity Tax Credit (AOTC) covers qualifying edu-                             regardless of whether a taxpayer itemizes deductions.
+cational expenses for up to four years of postsecondary
+education. In 2026, the AOTC provides up to $2,500                               This option consists of two alternatives. The first alter-
+per student per year and is partially refundable—that is,                        native would eliminate the AOTC and the Lifetime
+families may receive a portion of the credit as payment if                       Learning Credit starting in 2027. The second alternative
+their income tax liability (before the credit is applied) is                     would, in addition to eliminating those two tax credits,
+less than the total amount of the credit. (Such payments                         gradually phase out the deductibility of interest pay-
+are classified as outlays in the federal budget.) Second,                        ments on student loans, reducing the limit by $250 per
+the Lifetime Learning Credit provides up to $2,000 per                           year over a 10-year period.
+
+ Related Option: Option 34, “Tighten Eligibility for Pell Grants” (page 46)
+ Related CBO Publication: Distribution of Federal Support for Students Pursuing Higher Education in 2016 (June 2018),
+ www.cbo.gov/publication/53732
+=== PDF page 65 (printed page 59) ===
+CHAPTER 4: REVENUE OPTIONS                                                                                  OPTIONS FOR REDUCING THE DEFICIT: 2027 TO 2036   59
+
+
+
+Option 45 —Revenues
+Increase the Tax Rates on Long-Term Capital Gains and Qualified Dividends
+
+                                                                                                                                          Total
+                                                                                                                                     2027–        2027–
+ Billions of dollars                         2027        2028    2029    2030    2031    2032    2033    2034    2035      2036       2031         2036
+ Decrease (-) in the deficit                     -2.6     -9.2   -10.2   -13.4   -14.1   -14.6   -15.2   -15.9   -16.5     -17.2       -49.5      -129.0
+
+Data source: Staff of the Joint Committee on Taxation.
+This option would take effect in January 2027.
+
+
+
+When people sell an asset for more than the price at                             20 percent, depending on a taxpayer’s filing status and
+which they obtained it, they generally realize a net                             taxable income.
+capital gain that is subject to taxation. Under current
+law, long-term capital gains (those realized on assets held                      This option would raise the statutory tax rates on long-
+for more than a year) and qualified dividends (which                             term capital gains and qualified dividends by 2 per-
+include most dividends) are usually taxed at lower rates                         centage points. The new rates would then be 2 percent,
+than other sources of income, such as wages and inter-                           17 percent, and 22 percent. The option would not
+est. The statutory rate on most long-term capital gains                          change other provisions of the tax code, such as the net
+and qualified dividends is zero percent, 15 percent, or                          investment income tax or the special tax rates that apply
+                                                                                 to the sale of collectibles.
+
+ Related Options: Option 37, “Increase Individual Income Tax Rates on Ordinary Income” (page 49); Option
+ 38, “Impose a Surtax on Individuals’ Adjusted Gross Income” (page 50); Option 46, “Tax Profit Allocations Such
+ as Carried Interest as Ordinary Compensation” (page 60); Option 47, “Change the Taxation of Assets Transferred
+ at Death” (page 61); Option 56, “Expand the Base of the Net Investment Income Tax to Include the Income of
+ Active Participants in S Corporations and Limited Partnerships” (page 70)
+ Related CBO Publications: “Sensitivity of the Distribution of Household Income to Capital Gains, 1979 to
+ 2021” (March 2025), www.cbo.gov/publication/61046; “CBO’s Projections of Realized Capital Gains Subject to
+ Individual Income Tax” (February 2023), www.cbo.gov/publication/58914; The Distribution of Asset Holdings and
+ Capital Gains (August 2016), www.cbo.gov/publication/51831
+=== PDF page 68 (printed page 62) ===
+62   OPTIONS FOR REDUCING THE DEFICIT: 2027 TO 2036                                                                                December 2026
+
+
+
+
+     Option 48 —Revenues
+     Impose a New Payroll Tax
+
+                                                                                                                                   Total
+                                                                                                                               2027–       2027–
+      Billions of dollars                             2027    2028   2029   2030   2031   2032   2033   2034    2035   2036     2031        2036
+      Decrease (-) in the deficit
+        Impose a payroll tax of 2 percent
+        on all earnings                           -121.0 -252.2 -261.2 -270.4 -279.8 -289.4 -299.2 -309.2 -319.7 -330.3 -1,184.6 -2,732.6
+        Impose a payroll tax of 2 percent
+        on all compensation                       -176.8 -336.2 -349.0 -361.9 -375.2 -389.0 -403.1 -417.6 -432.8 -448.3 -1,599.1 -3,689.9
+
+     Data source: Staff of the Joint Committee on Taxation.
+     This option would take effect in January 2027.
+
+
+
+     Payroll taxes are levied on the earnings of people who                        This option consists of two alternatives. The first would
+     work for an employer and on the net earnings of people                        impose a new payroll tax of 2 percent on all earnings; the
+     who are self-employed. Unlike individual income taxes,                        second would impose the same tax on all compensation.
+     those taxes have few or no adjustments and are not                            For the second alternative, compensation includes all
+     applied to other sources of income, such as interest, div-                    earnings as well as employer-provided group term life
+     idends, or capital gains. Earnings include wages and sal-                     insurance, the employer’s share of other payroll taxes,
+     aries; they do not include other benefits. Compensation                       and employers’ contributions to health insurance and
+     consists of earnings and other benefits.                                      to pension and retirement plans. (A comprehensive tax
+                                                                                   base would include any additional compensation that
+     Payroll taxes are used to finance social insurance pro-                       is deductible by the employer as a business expense,
+     grams, including Social Security and Medicare. Only                           but this estimate is limited to those categories.) Under
+     earnings up to a statutory maximum—$192,300 in                                both alternatives, the new tax would be paid entirely
+     calendar year 2027—are subject to Social Security taxes,                      by employees, and self-employed people would face the
+     and Social Security benefits likewise accrue only for earn-                   same tax rate as those who work for an employer. The
+     ings up to the same amount. The Medicare payroll tax is                       proceeds of the new tax would be added to general reve-
+     levied on all earnings, and no taxable maximum applies.                       nues rather than tied to the financing of a specific social
+                                                                                   insurance program. This option would not make any
+                                                                                   changes to existing payroll taxes.
+
+      Extended Discussion of This Option in 2022: “Impose a New Payroll Tax,” www.cbo.gov/budget-options/58636
+      Related CBO Publications: Dorian Carloni, Revisiting the Extent to Which Payroll Taxes Are Passed Through to
+      Employees, Working Paper 2021-06 (June 2021), www.cbo.gov/publication/57089; Marginal Federal Tax Rates on
+      Labor Income: 1962 to 2028 (January 2019), www.cbo.gov/publication/54911
+=== PDF page 69 (printed page 63) ===
+CHAPTER 4: REVENUE OPTIONS                                                                                             OPTIONS FOR REDUCING THE DEFICIT: 2027 TO 2036   63
+
+
+
+Option 49 —Revenues
+Subject All Earnings to the Social Security Payroll Tax
+
+                                                                                                                                                     Total
+                                                                                                                                                2027–        2027–
+ Billions of dollars                          2027      2028      2029     2030      2031      2032      2033      2034     2035         2036    2031         2036
+ Decrease (-) in the deficit
+   Do not provide additional benefits
+   on earnings above the taxable
+   maximum                                    -54.4 -184.3 -190.1 -194.9 -199.2 -203.7 -208.4 -213.4 -219.4 -225.6                               -822.9 -1,893.3
+   Provide benefits on all taxed
+   earningsa                                  -54.4 -183.6 -188.3 -191.8 -194.6 -197.4 -200.0 -202.6 -205.8 -208.7                               -812.7 -1,827.2
+
+Data sources: Congressional Budget Office; staff of the Joint Committee on Taxation.
+This option would take effect in January 2027.
+An offset to reflect reduced income and payroll taxes has been applied to the estimates in this table.
+This option would increase receipts from Social Security payroll taxes (which would be off-budget). That increase would be offset in part by a reduction in
+individual income tax revenues (which would be on-budget).
+a. Estimates include increased outlays for additional payments of Social Security benefits; that spending is classified as off-budget.
+
+
+
+Social Security—which consists of Old-Age and Survivors                              Security payroll tax and thus subject all earnings covered
+Insurance and Disability Insurance—is financed primar-                               by Social Security to the payroll tax. The alternatives differ
+ily by payroll taxes on employers, employees, and people                             in how benefits would be calculated. The first alternative
+who are self-employed. Only earnings up to a maximum,                                would retain the taxable maximum for calculating ben-
+$192,300 in calendar year 2027, are subject to the taxes,                            efits; earnings above that threshold would be taxed but
+and only earnings below the maximum are used to deter-                               would not result in additional benefits. As under current
+mine benefits. The Social Security tax rate is 12.4 percent                          law, that threshold would be adjusted over time for wage
+of earnings. Employees have 6.2 percent of earnings                                  growth. The second alternative would eliminate the taxable
+deducted from their paychecks, and the remaining 6.2 per-                            maximum for calculating benefits; all taxed earnings would
+cent is paid by their employers. Self-employed people                                therefore count toward benefits. Some of the resulting
+generally pay 12.4 percent of their net self-employment                              increase in revenues would be offset by a corresponding
+income. In 2024, about 83 percent of earnings from                                   increase in benefits.
+employment fell below the maximum taxable amount and
+were thus subject to the Social Security payroll tax.                                For information about the long-term effects on Social
+                                                                                     Security’s finances and the distributional effects of this
+This option consists of two alternatives, both of which                              option, see the appendix.
+would eliminate the taxable maximum for the Social
+
+ Extended Discussion of This Option in 2022: “Increase the Maximum Taxable Earnings That Are Subject to
+ Social Security Payroll Taxes,” www.cbo.gov/budget-options/58630
+ Related Options: Option 17, “Reduce Social Security Benefits for High Earners” (page 28); Option 18,
+ “Establish a Uniform Social Security Benefit” (page 30); Option 48, “Impose a New Payroll Tax” (page 62)
+ Related CBO Publications: CBO’s 2026 Long-Term Projections for Social Security (September 2026),
+ www.cbo.gov/publication/62556; The Long-Term Budget Outlook Data: 2026 to 2056 (February 2026),
+ www.cbo.gov/publication/62044
+

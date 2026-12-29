@@ -654,7 +654,7 @@ def verified_artifact_path():
     skippable: no digest, no run.
     """
     # compat: populace alias, remove after the next release
-    raw = os.environ.get(UK_ARTIFACT_ENV, os.environ.get(UK_ARTIFACT_ENV_OLD))
+    raw = os.environ.get(UK_ARTIFACT_ENV) or os.environ.get(UK_ARTIFACT_ENV_OLD)
     if not raw:
         return None
     path = Path(raw)

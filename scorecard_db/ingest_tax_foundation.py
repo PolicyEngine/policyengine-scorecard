@@ -21,6 +21,15 @@ total) and 36 distribution claims (2036), 21 of them printed as signed
 bounds and staged suppressed. Each option is its own policy world; the US
 campaign attaches PolicyEngine counterparts to all 102
 (pipeline/campaign_us/tf_ctc_expansion.py).
+
+The December 2026 childless-EITC piece ("Restoring the 2021 Earned Income
+Tax Credit Expansion Could Cost $80 to $140 Billion") stages the same way
+from sources/tax-foundation-arpa-eitc (data/externals/
+tax-foundation-arpa-eitc.json): 22 conventional revenue claims (two
+options, 2027-2036 and the total) and 12 distribution claims (2036), 8 of
+them printed as "Less than +0.05%" and staged suppressed. Each option is its
+own policy world; the US campaign attaches PolicyEngine counterparts to all
+34 (pipeline/campaign_us/tf_arpa_eitc.py).
 """
 
 from __future__ import annotations
@@ -85,6 +94,27 @@ CTC_EXPANSION_EXTRACT = (
     REPO / "data" / "externals" / "tax-foundation-ctc-expansion.json"
 )
 CTC_EXPANSION_CLAIMS = 102
+# The December 2026 childless-EITC options, keyed by Tax Foundation's own row
+# labels (Tables 1-3). Each takes effect 2027-01-01 against current law with
+# Table 4's maximum credit, 15.3% phase-in and phaseout rates and thresholds,
+# indexed from 2028, and ARPA's 2021 age rules (IRC 32(n)(1)). The page
+# describes both options as restoring the ARPA childless EITC but lists no
+# ages (Table 4 has no age row), so the age rules are the scorecard's
+# reading of that description; a current-law-ages sensitivity is quoted.
+EITC_EXPANSION_REFORMS = {
+    "ARPA childless EITC expansion, 2021 dollar amounts, indexed after 2027": (
+        "eitc_childless_arpa_2027_2021_amounts"
+    ),
+    "ARPA childless EITC expansion, amounts indexed from 2021": (
+        "eitc_childless_arpa_2027_indexed_from_2021"
+    ),
+}
+REFORMS.update(EITC_EXPANSION_REFORMS)
+EITC_EXPANSION_EXTRACT = REPO / "data" / "externals" / "tax-foundation-arpa-eitc.json"
+EITC_EXPANSION_CLAIMS = 34
+# Every option world staged beside the harvest, by Tax Foundation's label;
+# the campaign's "tf" family resolves its counterparts through it.
+OPTION_REFORMS = {**CTC_EXPANSION_REFORMS, **EITC_EXPANSION_REFORMS}
 # Tariff Tracker rows: one regime world; the component rides
 # conditions["tariff_policy"] (staged alongside the hint).
 _TRACKER_PREFIX = "2025-2026 Trump tariffs: "
@@ -131,27 +161,47 @@ def _reform_slug(hint: str) -> str:
     raise ValueError(f"tax_foundation: unmapped reform_hint {hint!r}")
 
 
-def _ctc_expansion_rows() -> list[dict]:
-    """The December 2026 CTC-expansion rows (adapter output, QC'd there)."""
-    if not CTC_EXPANSION_EXTRACT.exists():
-        raise FileNotFoundError(
-            f"{CTC_EXPANSION_EXTRACT} missing — run python3 "
-            "sources/tax-foundation-ctc-expansion/adapter.py"
-        )
-    rows = json.loads(CTC_EXPANSION_EXTRACT.read_text())
-    if len(rows) != CTC_EXPANSION_CLAIMS:
-        raise ValueError(
-            f"tax_foundation: {len(rows)} CTC-expansion rows, "
-            f"want {CTC_EXPANSION_CLAIMS}"
-        )
-    if {r["reform_hint"] for r in rows} != set(CTC_EXPANSION_REFORMS):
-        raise ValueError("tax_foundation: CTC-expansion options drifted")
+def _extract_rows(
+    extract: Path, adapter: str, claims: int, reforms: dict, what: str
+) -> list[dict]:
+    """A December 2026 piece's rows (adapter output, QC'd there)."""
+    if not extract.exists():
+        raise FileNotFoundError(f"{extract} missing — run python3 {adapter}")
+    rows = json.loads(extract.read_text())
+    if len(rows) != claims:
+        raise ValueError(f"tax_foundation: {len(rows)} {what} rows, want {claims}")
+    if {r["reform_hint"] for r in rows} != set(reforms):
+        raise ValueError(f"tax_foundation: {what} options drifted")
     return rows
+
+
+def _ctc_expansion_rows() -> list[dict]:
+    """The December 2026 CTC-expansion rows."""
+    return _extract_rows(
+        CTC_EXPANSION_EXTRACT,
+        "sources/tax-foundation-ctc-expansion/adapter.py",
+        CTC_EXPANSION_CLAIMS,
+        CTC_EXPANSION_REFORMS,
+        "CTC-expansion",
+    )
+
+
+def _eitc_expansion_rows() -> list[dict]:
+    """The December 2026 childless-EITC rows."""
+    return _extract_rows(
+        EITC_EXPANSION_EXTRACT,
+        "sources/tax-foundation-arpa-eitc/adapter.py",
+        EITC_EXPANSION_CLAIMS,
+        EITC_EXPANSION_REFORMS,
+        "EITC-expansion",
+    )
 
 
 def stage_scores() -> list[ExternalScore]:
     scores = []
-    for row in load_staged("tax_foundation") + _ctc_expansion_rows():
+    for row in (
+        load_staged("tax_foundation") + _ctc_expansion_rows() + _eitc_expansion_rows()
+    ):
         require_fields(row, _KNOWN_FIELDS, "tax_foundation")
         staged_conds = row["conditions"]
         unknown = set(staged_conds) - _KNOWN_CONDITIONS
@@ -170,8 +220,8 @@ def stage_scores() -> list[ExternalScore]:
             metric = Metric.PCT_CHANGE_AFTER_TAX_INCOME
             unit = UnitConcept.PERCENT
             # null only for a cell the source prints as a bound
-            # ("<+0.05%" or "<-0.05%"), staged suppressed with the bound
-            # verbatim
+            # ("<+0.05%" or "<-0.05%"; "Less than +0.05%" on the EITC
+            # piece), staged suppressed with the bound verbatim
             value = row["value"]
             value_kind = "share"
         else:
@@ -258,10 +308,10 @@ def ingest(db_path: Path) -> dict:
         "ingested",
         f"{n} claims: OBBBA conv/dyn revenue + provision-level TCJA "
         "permanence + tariff tracker (July-2026 vintage) + CTC expansion "
-        "options (Dec. 2026 vintage: conventional revenue 2027-2036 and 2036 "
-        "distribution); state/district Datawrapper CSVs pending follow-up "
-        "fetch",
-        "2026-12-04",
+        "options and childless EITC options (Dec. 2026 vintage: conventional "
+        "revenue 2027-2036 and 2036 distribution); state/district Datawrapper "
+        "CSVs pending follow-up fetch",
+        "2026-12-15",
     )
     db.close()
     return {"scores": n}

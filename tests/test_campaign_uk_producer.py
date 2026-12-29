@@ -121,10 +121,15 @@ def test_blocked_targets_have_no_claims_yet():
     def n(sql, *args):
         return db.conn.execute(sql, args).fetchone()[0]
 
+    # A comparables record may stage an OBR costing beside one PolicyEngine
+    # analysis, tagged with `conditions.analysis`. The archived rows target
+    # EFO receipts lines and the policy-measures database, and neither is
+    # staged, so both families stay blocked.
     assert (
         n(
             "SELECT COUNT(*) FROM external_scores WHERE source='obr'"
             " AND metric IN ('revenue_level', 'revenue_change')"
+            " AND json_extract(conditions,'$.analysis') IS NULL"
         )
         == 0
     )

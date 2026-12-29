@@ -1,0 +1,348 @@
+{
+ "source": "cbo-budget-options-2026",
+ "annotations": [
+  {
+   "id": "conventional-vs-static",
+   "alternatives": "all",
+   "statuses": [
+    "constructed",
+    "concept_mismatch"
+   ],
+   "text": "CBO and JCT estimates are conventional: they 'generally reflect changes in the behavior of individuals, businesses, and other entities' (printed page 3), such as changes in how much income is reported and when, but hold the size of the economy fixed ('The estimates in this volume do not include such effects', printed page 4). PolicyEngine's figure is static: the pinned engine's labor-supply elasticities (income and substitution, for every decile and for secondary earners) and its capital-gains response elasticity are all zero: read back in each of the run's 150 CBO jobs (every world and year), and a nonzero reading would stop the run.",
+   "basis": "sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed pages 3-4 (PDF pages 9-10; raw/pages_layout.txt); policyengine-us 2.2.1 parameters/gov/simulation/labor_supply_responses/elasticities/income.yaml and substitution.yaml and parameters/gov/simulation/capital_gains_responses/elasticity.yaml (all 0; read back in each of the 150 CBO jobs, pipeline/campaign_us/runs/cbo_budget_options__us-6.2.1.json applied_check.static_readbacks)"
+  },
+  {
+   "id": "cbo-baseline-vintage",
+   "alternatives": "all",
+   "text": "CBO measures each option against its February 2026 baseline 'updated for legislation through June 10' (printed page 1). PolicyEngine's counterfactual is current law as encoded in policyengine-us 2.2.1, run on populace-us-2024-spm-20260915 and projected to each year with the engine's own uprating. Their inputs and projections may differ; the report prints no wage, price or income series to set beside PolicyEngine's, so this comparison cannot say whether or how far they do.",
+   "basis": "sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed page 1 (PDF page 7); sources/cbo-budget-options-2026/source.json counterfactual"
+  },
+  {
+   "id": "primary-deficit-sign",
+   "alternatives": [
+    "37a",
+    "37b",
+    "37c",
+    "38a",
+    "38b",
+    "38c",
+    "39a",
+    "39b",
+    "40a",
+    "40b",
+    "40c",
+    "40d",
+    "42a",
+    "42b",
+    "45",
+    "48a",
+    "48b",
+    "49a",
+    "49b"
+   ],
+   "statuses": [
+    "constructed",
+    "concept_mismatch"
+   ],
+   "text": "CBO's row is 'Decrease (-) in the deficit' and leaves out effects on interest on federal debt (printed page 3), so it is a primary-deficit effect, negative for a deficit reduction. PolicyEngine's value is -1 x the change in revenue, on the same convention; income_tax is net of refundable credits, so credit outlays are inside it, as they are in CBO's estimates (notes page).",
+   "basis": "sources/cbo-budget-options-2026/raw/62259-budget-options.pdf Notes About This Report (PDF page 2) and printed page 3 (PDF page 9); pipeline/campaign_us/cbo_budget_options.py assemble()"
+  },
+  {
+   "id": "fiscal-year-timing",
+   "alternatives": [
+    "37a",
+    "37b",
+    "37c",
+    "38a",
+    "38b",
+    "38c",
+    "39a",
+    "40a",
+    "42a",
+    "42b",
+    "45",
+    "48a",
+    "49a",
+    "49b"
+   ],
+   "statuses": [
+    "constructed",
+    "concept_mismatch"
+   ],
+   "text": "PolicyEngine computes tax years. Fiscal year t = 0.25 x tax year t-1 + 0.75 x tax year t, with tax year 2026 = 0 because the option starts on 1 January 2027: FY2027 = 0.75 x TY2027, and the 2027-2036 total = TY2027 through TY2035 + 0.75 x TY2036 (the tax-year values are in the run log). The split is the scorecard's own timing assumption: the report does not say how CBO and JCT place each option's receipts in fiscal years. Because the split only moves amounts between adjacent years, the annual rows depend on it more than the ten-year total does.",
+   "basis": "pipeline/campaign_us/cbo_budget_options.py fiscal_years(); pipeline/campaign_us/runs/cbo_budget_options__us-6.2.1.json revenue_change_ty and pe_fiscal_year; sources/cbo-budget-options-2026/raw/62259-budget-options.pdf Notes About This Report (fiscal years run from October 1 to September 30)"
+  },
+  {
+   "id": "capital-gains-timing",
+   "alternatives": [
+    "45"
+   ],
+   "statuses": [
+    "constructed",
+    "concept_mismatch"
+   ],
+   "text": "CBO's FY2027 figure ({cbo_45_fy2027}) is {cbo_45_ratio} percent of its FY2028 figure ({cbo_45_fy2028}); PolicyEngine's FY2027 figure is {pe_45_ratio} percent of its FY2028 figure. The report does not explain the timing behind option 45's estimate: printed page 59 gives the new rates and the amounts, and printed page 3 says only that the estimates generally reflect behavioral responses. Two possible reasons, neither confirmed by the report: tax on capital gains is paid through estimated payments and final returns rather than withholding, so its receipts may come later than the 0.25 / 0.75 split assumes; and taxpayers may change when they realize gains in response to the higher rates. PolicyEngine holds realizations fixed (gov.simulation.capital_gains_responses.elasticity = 0).",
+   "basis": "sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed pages 3 and 59 (PDF pages 9 and 65), the option 45 table; pipeline/campaign_us/runs/cbo_budget_options__us-6.2.1.json diagnostics.option_45_timing and pe_fiscal_year; policyengine-us 2.2.1 parameters/gov/simulation/capital_gains_responses/elasticity.yaml; pipeline/campaign_us/cbo_budget_options.py fiscal_years()"
+  },
+  {
+   "id": "construction-37",
+   "alternatives": [
+    "37a",
+    "37b",
+    "37c"
+   ],
+   "statuses": [
+    "constructed",
+    "concept_mismatch"
+   ],
+   "text": "The rates are raised in gov.irs.income.bracket.rates, which the regular tax (income_tax_main_rates) and the AMT's regular-tax comparison (regular_tax_before_credits) both read, so the AMT owed falls where regular tax rises. Rates on long-term capital gains and qualified dividends are unchanged: CBO's option raises the rates on ordinary income.",
+   "basis": "policyengine-us 2.2.1 variables/gov/irs/tax/federal_income/before_credits/income_tax_main_rates.py and alternative_minimum_tax/regular_tax_before_credits.py; sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed page 49 (PDF page 55)"
+  },
+  {
+   "id": "construction-38",
+   "alternatives": [
+    "38a",
+    "38b",
+    "38c"
+   ],
+   "statuses": [
+    "constructed",
+    "concept_mismatch"
+   ],
+   "text": "PolicyEngine uses the contributed CRFB AGI surtax: a 2 percent marginal rate on AGI above the threshold, added to income tax before credits, so non-refundable credits can offset it. CBO states single and joint thresholds only; the contributed reform applies the single schedule to heads of household, married people filing separately and surviving spouses. CBO says the thresholds are 'adjusted for inflation' after 2027 without naming an index or rounding; PolicyEngine indexes them on the engine's IRS uprating index (gov.irs.uprating) from 2028, unrounded.",
+   "basis": "policyengine-us 2.2.1 reforms/crfb/agi_surtax.py and parameters/gov/contrib/crfb/surtax/; sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed page 50 (PDF page 56); pipeline/campaign_us/runs/cbo_budget_options__us-6.2.1.json applied_check.surtax_thresholds"
+  },
+  {
+   "id": "construction-39a",
+   "alternatives": [
+    "39a"
+   ],
+   "statuses": [
+    "constructed",
+    "concept_mismatch"
+   ],
+   "text": "policyengine_us/reforms/congress/romney/family_security_act/remove_head_of_household.py neutralizes head_of_household_eligible: {hoh_units_2027} head-of-household tax units at baseline in 2027, none under the option (checked in every year). On its own that would make filing_status send a separated taxpayer with a qualifying child, who files as head of household under section 7703(b), to married filing separately, although 7703(b) treats them as unmarried, so without head-of-household status they file as single. The run therefore sets filing status after calculating the eligibility inputs and before measuring taxes: joint filers and surviving spouses as under current law, a separated taxpayer with no qualifying child filing separately (as at baseline), and everyone else single. The separated-with-a-child rule is the model's proxy for section 7703(b): it uses PolicyEngine's is_separated and qualifying-child flags, not the statute's household-maintenance and residence tests (CBO describes such conditions on printed page 51). In 2028 it files {former_heads_2028} tax units as single rather than separately; the run counts them but does not read their current-law status record by record. The run reads the set status back (no mismatch in any year), requires the number filing separately to equal current law's, and checks that no payroll tax moves, Additional Medicare Tax included, which filing separately would have raised.",
+   "basis": "26 U.S.C. 2(b) and 7703(b); sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed page 51 (PDF page 57); policyengine-us 2.2.1 reforms/congress/romney/family_security_act/remove_head_of_household.py (neutralize_variable('head_of_household_eligible') only), variables/household/demographic/tax_unit/filing_status.py and head_of_household_eligible.py (the 7703(b) path: is_separated, not married, a qualifying child); https://github.com/PolicyEngine/policyengine-us/issues/12245#issuecomment-7603702495; pipeline/campaign_us/cbo_budget_options.py single_for_former_heads() and former_heads_status(); pipeline/campaign_us/runs/cbo_budget_options__us-6.2.1.json diagnostics.head_of_household_units and diagnostics.former_heads_39a"
+  },
+  {
+   "id": "construction-40a",
+   "alternatives": [
+    "40a"
+   ],
+   "statuses": [
+    "constructed",
+    "concept_mismatch"
+   ],
+   "text": "Every itemized deduction is removed (gov.irs.deductions.itemized_deductions emptied and wagering losses dropped from the deductions for itemizers), so no tax unit itemizes: {itemizers_2027} itemize at baseline in 2027, none under the option (checked in every year). The deduction for charitable gifts by people who do not itemize stays, since it is not an itemized deduction.",
+   "basis": "policyengine-us 2.2.1 parameters/gov/irs/deductions/itemized_deductions.yaml, deductions_if_itemizing.yaml and deductions_if_not_itemizing.yaml; pipeline/campaign_us/runs/cbo_budget_options__us-6.2.1.json diagnostics.itemizers"
+  },
+  {
+   "id": "construction-42",
+   "alternatives": [
+    "42a",
+    "42b"
+   ],
+   "statuses": [
+    "constructed",
+    "concept_mismatch"
+   ],
+   "text": "The engine's abolition switches zero the American Opportunity Tax Credit, including its refundable part (an outlay CBO's estimate also counts), and the Lifetime Learning Credit. At baseline PolicyEngine has {aotc_2027} of the American Opportunity Tax Credit in 2027 and {llc_years} of the Lifetime Learning Credit, so of the two credits only the American Opportunity Tax Credit has a nonzero baseline: the credits' part of PolicyEngine's change comes from it alone, and the check that both credits are zero under the option shows nothing about the Lifetime Learning Credit.",
+   "basis": "policyengine-us 2.2.1 parameters/gov/irs/credits/education/american_opportunity_credit/abolition.yaml and lifetime_learning_credit/abolition.yaml; pipeline/campaign_us/runs/cbo_budget_options__us-6.2.1.json diagnostics.education_credits; sources/cbo-budget-options-2026/raw/62259-budget-options.pdf Notes About This Report (refundable credit outlays included)"
+  },
+  {
+   "id": "construction-42b",
+   "alternatives": [
+    "42b"
+   ],
+   "statuses": [
+    "constructed",
+    "concept_mismatch"
+   ],
+   "text": "CBO's 'reducing the limit by $250 per year over a 10-year period' is read as a limit of $2,250 in 2027 falling to $0 in 2036, for single, joint, head-of-household and surviving-spouse filers; married people filing separately already get no deduction.",
+   "basis": "sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed page 55 (PDF page 61); policyengine-us 2.2.1 parameters/gov/irs/ald/student_loan_interest/cap.yaml; pipeline/campaign_us/runs/cbo_budget_options__us-6.2.1.json applied_check.student_loan_interest_cap"
+  },
+  {
+   "id": "phaseout-42b",
+   "alternatives": [
+    "42b"
+   ],
+   "statuses": [
+    "constructed",
+    "concept_mismatch"
+   ],
+   "text": "Alternative 2 also phases out the deduction for student loan interest (annotation construction-42b). In PolicyEngine that phaseout adds {sli_phaseout_total} over 2027-2036 to the two credits' change (alternative 2 minus alternative 1, interactions included), so the American Opportunity Tax Credit accounts only for the credits' part of alternative 2's figure.",
+   "basis": "pipeline/campaign_us/runs/cbo_budget_options__us-6.2.1.json diagnostics.student_loan_phaseout_42b and pe_windows"
+  },
+  {
+   "id": "construction-45",
+   "alternatives": [
+    "45"
+   ],
+   "statuses": [
+    "constructed",
+    "concept_mismatch"
+   ],
+   "text": "The rates are gov.irs.capital_gains.rates (0 / 15 / 20 -> 2 / 17 / 22 percent), which capital_gains_tax and the AMT read. The net investment income tax, the collectibles rate and the unrecaptured section 1250 rate are unchanged: CBO's option 'would not change other provisions of the tax code, such as the net investment income tax or the special tax rates that apply to the sale of collectibles'.",
+   "basis": "policyengine-us 2.2.1 parameters/gov/irs/capital_gains/rates.yaml and variables/gov/irs/tax/federal_income/capital_gains/capital_gains_tax.py; sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed page 59 (PDF page 65)"
+  },
+  {
+   "id": "construction-48a",
+   "alternatives": [
+    "48a"
+   ],
+   "statuses": [
+    "constructed",
+    "concept_mismatch"
+   ],
+   "text": "CBO's tax is a new one: 'the new tax would be paid entirely by employees, and self-employed people would face the same tax rate as those who work for an employer', and 'This option would not make any changes to existing payroll taxes' (printed page 62). PolicyEngine's figure is 2 percent of each person's payroll-tax wages (payroll_tax_gross_wages) plus taxable self-employment income (net earnings from self-employment: 92.35 percent of net profit, zero below $400), uncapped, in the current-law simulation of each year: {earnings_tax_2028} in 2028. CBO's assurance covers existing payroll taxes; holding every other tax fixed, including any indirect income-tax effect, is the scorecard's static construction. Encoded instead as 2 points on the existing employee and self-employment Medicare rates (world 48a, run as a sensitivity), the option would raise {medicare_encoding_2028} in 2028 and change the deficit by {medicare_encoding_total} over 2027-2036, against {earnings_tax_total}, because that encoding also changes existing taxes (2028): the self-employment tax base, net profit less half the combined rate, falls from 92.35 to 91.35 percent of net profit (existing self-employment Social Security tax changes by {se_ss_delta_2028}); half the added self-employment tax becomes deductible (the deduction changes by {se_ald_delta_2028}); the refundable CTC formula counts employee Medicare tax (refundable CTC changes by {rctc_delta_2028}); and Additional Medicare Tax changes by {amt_48a_2028}.",
+   "basis": "sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed page 62 (PDF page 68); policyengine-us 2.2.1 variables/gov/irs/tax/payroll/payroll_tax_gross_wages.py, variables/gov/irs/tax/self_employment/taxable_self_employment_income.py, variables/gov/irs/income/taxable_income/adjusted_gross_income/above_the_line_deductions/self_employment_tax_ald.py and parameters/gov/irs/credits/ctc/refundable/social_security/add.yaml; pipeline/campaign_us/runs/cbo_budget_options__us-6.2.1.json diagnostics.earnings_tax_48a and diagnostics.se_side_effects_48a"
+  },
+  {
+   "id": "offset-48",
+   "alternatives": [
+    "48a",
+    "48b"
+   ],
+   "text": "Option 48's tax is paid entirely by employees and its table carries no offset note; the report applies CBO's income and payroll tax offset to options that raise indirect taxes or employers' payroll contributions (printed page 4).",
+   "basis": "sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed pages 4 and 62 (PDF pages 10 and 68)"
+  },
+  {
+   "id": "offset-48a-pe",
+   "alternatives": [
+    "48a"
+   ],
+   "statuses": [
+    "constructed",
+    "concept_mismatch"
+   ],
+   "text": "PolicyEngine's figure has no offset either: it is the gross new tax.",
+   "basis": "pipeline/campaign_us/cbo_budget_options.py assemble() (EARNINGS_TAX); pipeline/campaign_us/runs/cbo_budget_options__us-6.2.1.json diagnostics.earnings_tax_48a"
+  },
+  {
+   "id": "offset-49",
+   "alternatives": [
+    "49a",
+    "49b"
+   ],
+   "text": "CBO's table note: 'An offset to reflect reduced income and payroll taxes has been applied to the estimates in this table.' On wages the 12.4 percent tax is split, 6.2 percent each for employees and employers, while the self-employed generally pay the full 12.4 percent (printed page 63). Employer-paid payroll tax reduces the income subject to income and payroll taxes, and CBO's estimates include an offset for that reduction (printed page 4). CBO's row also combines the off-budget Social Security receipts with the on-budget fall in income tax (table note). PolicyEngine's static figure omits CBO's employer offset: it is the full change in payroll taxes plus the change in income tax, which is {income_tax_49a_2028} in 2028. In PolicyEngine's 2028 run employers pay {employer_share_49a_2028} percent of the added payroll tax, less than half because the self-employed pay both shares; that share describes PolicyEngine's run only.",
+   "basis": "sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed pages 4 and 63 (PDF pages 10 and 69); pipeline/campaign_us/runs/cbo_budget_options__us-6.2.1.json diagnostics.income_tax_49a and diagnostics.payroll_split_49a"
+  },
+  {
+   "id": "ss-cap-2027",
+   "alternatives": [
+    "49a",
+    "49b"
+   ],
+   "text": "CBO's text puts the taxable maximum at $192,300 in 2027 (printed pages 62-63). The bundle this comparison runs on, us-6.2.1, pins policyengine-us 2.2.1 (September 2026), which holds {pe_cap_2027} for 2027, labelled 'CBO forecast'. That is a difference in the pinned release, not in current PolicyEngine-US: policyengine-us#10225 (merged 2026-10-19) set the 2027 value to $192,300 from SSA's 2027 COLA fact sheet, which matches CBO. The comparison stays on the pinned value: PolicyEngine's current law in this run already taxes earnings between $192,300 and $192,600, so its increment from removing the maximum leaves out the tax on that $300 band in 2027.",
+   "basis": "policyengine-us 2.2.1 parameters/gov/irs/payroll/social_security/cap.yaml (2027-01-01: 192_600, 'CBO forecast'); https://github.com/PolicyEngine/policyengine-us/pull/10225 (merge commit a3342c0b63d2386114741c709404e4a2713bc2ee, 2026-10-19: 2027-01-01 192_300, 'Official SSA determinations', citing https://www.ssa.gov/news/en/cola/factsheets/2027.html); sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed pages 62-63 (PDF pages 68-69); pipeline/campaign_us/runs/cbo_budget_options__us-6.2.1.json diagnostics.ss_cap_2027"
+  },
+  {
+   "id": "benefits-49b",
+   "alternatives": [
+    "49b"
+   ],
+   "statuses": [
+    "concept_mismatch"
+   ],
+   "text": "Alternative 2 counts all taxed earnings toward benefits, and CBO's estimate includes the additional off-budget benefit outlays (note a). PolicyEngine does not project benefit accrual from future earnings, so the value shown is alternative 1's revenue change, since the tax side of the two alternatives is identical. It leaves out those outlays: CBO's two rows differ by $66.1 billion over 2027-2036.",
+   "basis": "sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed page 63 (PDF page 69), the option 49 table and note a; pipeline/campaign_us/cbo_budget_options.py ALTERNATIVES"
+  },
+  {
+   "id": "gap-39b",
+   "alternatives": [
+    "39b"
+   ],
+   "text": "Not computed: policyengine-us 2.2.1 has no parameter or contributed reform that limits head-of-household status to taxpayers with a qualifying child under 17; the contributed reform is requested in PolicyEngine/policyengine-us#12245.",
+   "basis": "https://github.com/PolicyEngine/policyengine-us/issues/12245 (open, 'Contributed reform: limit head of household status to unmarried filers with a qualifying child under 17 (CBO budget option 39, alternative 2)')"
+  },
+  {
+   "id": "gap-pte-salt",
+   "alternatives": [
+    "40b",
+    "40d"
+   ],
+   "text": "Not computed: policyengine-us 2.2.1 models no pass-through-entity tax. Pass-through income is an input and no federal variable carries state taxes paid at the entity level (the engine's only pass-through-entity variable is Illinois's il_pass_through_entity_tax_credit), so there is no workaround to close.",
+   "basis": "policyengine-us 2.2.1 source: variables/gov/states/il/tax/income/pass_through/il_pass_through_entity_tax_credit.py is the only pass-through-entity variable; sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed page 52 (PDF page 58)"
+  },
+  {
+   "id": "gap-22-percent-limit",
+   "alternatives": [
+    "40c",
+    "40d"
+   ],
+   "text": "Not computed: no lever caps the tax benefit of itemized deductions at 22 percent of their value. itemized_taxable_income_deductions_reduction.py implements the OBBB limitation, 2/37 of the lesser of itemized deductions and taxable income above the 37 percent bracket's threshold, which reaches only that bracket, and otherwise a Pease-style reduction tied to AGI; neither expresses a 22 percent cap, and the scorecard does not approximate one.",
+   "basis": "policyengine-us 2.2.1 variables/gov/irs/income/taxable_income/deductions/itemizing/itemized_taxable_income_deductions_reduction.py; sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed page 52 (PDF page 58)"
+  },
+  {
+   "id": "gap-48b",
+   "alternatives": [
+    "48b"
+   ],
+   "text": "Not computed: the compensation base adds employer contributions to pension and retirement plans and employer-provided group term life insurance to earnings, and neither has a variable in policyengine-us 2.2.1 (it has the employer's payroll taxes and an employer health-premium input, employer_sponsored_insurance_premiums), so the base cannot be built.",
+   "basis": "policyengine-us 2.2.1 variables (no employer retirement-contribution or group-term-life variable; variables/household/income/person/employer_sponsored_insurance_premiums.py); sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed page 62 (PDF page 68)"
+  },
+  {
+   "id": "meals-construction",
+   "alternatives": [
+    "16"
+   ],
+   "statuses": [
+    "constructed",
+    "concept_mismatch"
+   ],
+   "text": "CBO's row is 'Change in mandatory outlays', negative for lower spending. PolicyEngine's benefit variable school_meal_net_subsidy is what free or reduced-price meals are worth to a family net of the paid-meal rate, so it leaves out exactly the subsidy this option removes; the counterpart is instead the federal reimbursement, school_meal_daily_subsidy (lunch plus breakfast at the family's tier) x K-12 children x 180 school days, on the same sign convention. It assumes every K-12 child eats both meals every school day: {paid_children_2028} of the {k12_children_2028} K-12 children are in the paid tier in 2028, drawing {paid_reimbursement_2028} of paid-meal reimbursement at baseline.",
+   "basis": "policyengine-us 2.2.1 variables/gov/usda/school_meals/school_meal_net_subsidy.py, school_meal_daily_subsidy.py and parameters/gov/usda/school_meals/school_days.yaml; pipeline/campaign_us/runs/cbo_budget_options__us-6.2.1.json diagnostics.meals"
+  },
+  {
+   "id": "meals-scope",
+   "alternatives": [
+    "16"
+   ],
+   "statuses": [
+    "constructed",
+    "concept_mismatch"
+   ],
+   "text": "Outside PolicyEngine: the Child and Adult Care Food Program, which the option also covers (except day care homes), and the Community Eligibility Provision, under which meals in participating schools stay subsidized (printed page 27). In states with universal free school meals PolicyEngine puts every child in the free tier, so none of their reimbursement changes.",
+   "basis": "sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed page 27 (PDF page 33); policyengine-us 2.2.1 variables/gov/usda/school_meals/school_meal_tier.py"
+  },
+  {
+   "id": "meals-timing",
+   "alternatives": [
+    "16"
+   ],
+   "statuses": [
+    "constructed",
+    "concept_mismatch",
+    "pe_gap"
+   ],
+   "text": "The option takes effect in July 2027. Reimbursement rates are set each July and PolicyEngine reads annual parameters at 1 January, so PE year t carries the rates of school year (t-1)-t. That school year runs July to June: its first three months fall in FY t-1 and the rest in FY t. PolicyEngine's school-meal variables are annual, with no months or payment dates, so the scorecard puts each school year's whole change in FY t (FY t is PE year t). That leaves FY2027 without a PolicyEngine value; from FY2028, each fiscal year holds its own school year's July to September in place of the next school year's; and each window total leaves out the July-to-September part of its last school year (2031-32 for 2027-2031, 2036-37 for 2027-2036). The 0.25 / 0.75 split used for the tax options would give {meals_blend_total} for 2027-2036.",
+   "basis": "sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed page 27 (PDF page 33) and Notes About This Report (fiscal years run from October 1 to September 30); policyengine-us 2.2.1 parameters/gov/usda/school_meals/amount/nslp.yaml (rates dated 1 July) and variables/gov/usda/school_meals/ (annual variables); pipeline/campaign_us/runs/cbo_budget_options__us-6.2.1.json meals_outlay_change_pe_year and meals_outlay_change_blended_fy"
+  },
+  {
+   "id": "meals-fy2027",
+   "alternatives": [
+    "16"
+   ],
+   "statuses": [
+    "pe_gap"
+   ],
+   "periods": [
+    "2027"
+   ],
+   "text": "Not computed: CBO's FY2027 figure ({cbo}) is the part of school year 2027-28 that falls before 1 October 2027. PolicyEngine's school-meal variables are annual, so it cannot place part of a school year in FY2027; its change for the whole of school year 2027-28 is in its FY2028 figure.",
+   "basis": "sources/cbo-budget-options-2026/raw/62259-budget-options.pdf printed page 27 (PDF page 33: 'This option would take effect in July 2027') and Notes About This Report; policyengine-us 2.2.1 variables/gov/usda/school_meals/ (definition_period YEAR); pipeline/campaign_us/cbo_budget_options.py GAP_CELLS"
+  },
+  {
+   "id": "meals-net-subsidy-diagnostic",
+   "alternatives": [
+    "16"
+   ],
+   "statuses": [
+    "constructed",
+    "concept_mismatch"
+   ],
+   "text": "Diagnostic, not an outlay: PolicyEngine's school_meal_net_subsidy changes by {net_subsidy_change_2028} in 2028 under the option, because it subtracts the paid-meal rate from every child's subsidy.",
+   "basis": "policyengine-us 2.2.1 variables/gov/usda/school_meals/school_meal_net_subsidy.py; pipeline/campaign_us/runs/cbo_budget_options__us-6.2.1.json diagnostics.meals"
+  }
+ ]
+}
