@@ -860,8 +860,11 @@ def test_integration_committed_db(tmp_path):
     # analyses recorded under the comparables gate, with or without a result.
     # Their other 88 claims stay out of the feed: 86 have no scorecard measure
     # yet and 2 restate another producer's estimate.
+    # + 112 US rows from the state legislative tracker's 2026 state bills
+    # (tracker-state-bills): 54 stored estimates and 58 fiscal-note claims
+    # without a value, each with an ACS-local re-score.
     assert dist == {
-        "US": 540 + 1363 + 102 + 34 + 240 + 149 + 342 + 102,
+        "US": 540 + 1363 + 102 + 34 + 240 + 149 + 342 + 102 + 112,
         "UK": 5163 + 23_752 + 246 + 13 + 36 + 123 + 22 + 233,
         "BE": 9,
         "NZ": 12,
@@ -912,8 +915,9 @@ def test_integration_committed_db(tmp_path):
     # + 149 JCX-56-26 tax-expenditure claims (jct-reform-scores)
     # + 342 stated-household student debt payments, 22 UK childcare comparables,
     # and 335 claims from the eight September and October 2026 analyses.
+    # + 112 state legislative tracker claims (tracker-state-bills)
     assert len(payload["rows"]) == (
-        5737 + 36 + 123 + 1363 + 102 + 34 + 240 + 149 + 342 + 22 + 335
+        5737 + 36 + 123 + 1363 + 102 + 34 + 240 + 149 + 342 + 22 + 335 + 112
     )
     for archive in payload["event_archives"]:
         relative = archive["path"].removeprefix("data/")

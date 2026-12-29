@@ -14,6 +14,12 @@ time by policyengine's own ``materialize_dataset`` (sha256-checked) into
 /work/data, the ``./data`` policyengine reads relative to the working
 directory. The campaign modules are mounted at /root/campaign_us.
 
+A job may name a ``dataset`` file instead of the certified national bundle
+(``common._dataset_simulation``): the containers mount the
+``cpid-populace-slices`` Volume read-only at /slices, which holds each
+state's slice of the ACS local-area release
+(pipeline/produce_acs_local_state_reforms.py reads the same files).
+
 Every job's result is written to the ``scorecard-campaign-us`` Volume as it
 finishes (/<family>/<tag>/<key>.json), and the collected set to
 /<family>/<tag>/results.json, so a dropped client loses nothing:
@@ -63,6 +69,9 @@ image = (
 )
 app = modal.App("scorecard-campaign-us", image=image)
 volume = modal.Volume.from_name(VOLUME, create_if_missing=True)
+# Each state's slice of the ACS local-area release, as
+# pipeline/produce_acs_local_state_reforms.py mounts it.
+slices = modal.Volume.from_name("cpid-populace-slices")
 
 
 def _now() -> str:
@@ -73,7 +82,7 @@ def _now() -> str:
     memory=MEMORY_MIB,
     cpu=CPU,
     timeout=2 * 3600,
-    volumes={"/out": volume},
+    volumes={"/out": volume, "/slices": slices.read_only()},
     retries=modal.Retries(max_retries=1, initial_delay=10.0),
 )
 def simulate(family: str, tag: str, job: dict) -> dict:
