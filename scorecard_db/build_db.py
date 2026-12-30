@@ -111,6 +111,7 @@ from . import (
     ingest_us_admin_outturns,
     produce_campaign_uk,
     produce_obr_costings,
+    produce_uk_counterparts,
 )
 from .db import historical_pin_sql
 
@@ -268,7 +269,13 @@ def build(db_path: Path) -> dict:
         # US administrative outturns staged for Chronicle (boundary rule
         # 2026-08-02): HUD Picture of Subsidized Households. No claims.
         ("us_admin_outturns", lambda: ingest_us_admin_outturns.ingest(db_path)),
-        ("uk_externals", lambda: ingest_uk_externals.ingest(db_path)),
+        (
+            "uk_externals",
+            lambda: (
+                ingest_uk_externals.ingest(db_path)
+                | {"counterparts": produce_uk_counterparts.produce(db_path)}
+            ),
+        ),
         ("uk_deductions", lambda: ingest_uk_deductions.ingest(db_path)),
         # DWP workplace pension participation (#98): the first external
         # validation of any pensions quantity in the UK scorecard.

@@ -34,10 +34,11 @@
    "external_metric": "revenue_effect",
    "computability": "expressible",
    "pe_reform_delta": {
-    "gov.hmrc.income_tax.rates.uk[0].rate": 0.01
+    "gov.hmrc.income_tax.rates.uk[0].rate": 0.01,
+    "gov.hmrc.income_tax.rates.savings.basic": 0.01
    },
    "delta_kind": "absolute",
-   "paths_verified": false,
+   "paths_verified": true,
    "note": "Bracket structure verified via the OBR registry's uk[i].threshold paths; the .rate sibling is the policyengine-core bracket field.",
    "pe_head_variable": "income_tax"
   },
@@ -51,11 +52,12 @@
    "external_metric": "revenue_effect",
    "computability": "expressible",
    "pe_reform_delta": {
-    "gov.hmrc.income_tax.rates.uk[1].rate": 0.01
+    "gov.hmrc.income_tax.rates.uk[1].rate": 0.01,
+    "gov.hmrc.income_tax.rates.savings.higher": 0.01
    },
    "delta_kind": "absolute",
-   "paths_verified": false,
-   "note": "Main rates only; the reckoner row is the income-tax higher rate, dividend rates are separate HMRC rows not present here.",
+   "paths_verified": true,
+   "note": "Main and savings higher rates only; dividend rates are separate HMRC rows not present here.",
    "pe_head_variable": "income_tax"
   },
   {
@@ -68,10 +70,11 @@
    "external_metric": "revenue_effect",
    "computability": "expressible",
    "pe_reform_delta": {
-    "gov.hmrc.income_tax.rates.uk[2].rate": 0.01
+    "gov.hmrc.income_tax.rates.uk[2].rate": 0.01,
+    "gov.hmrc.income_tax.rates.savings.additional": 0.01
    },
    "delta_kind": "absolute",
-   "paths_verified": false,
+   "paths_verified": true,
    "note": "Direction carried in the label (yield); HMRC's published behavioural offset is large at the top \u2014 basis annotation mandatory.",
    "pe_head_variable": "income_tax"
   },
@@ -85,10 +88,11 @@
    "external_metric": "revenue_effect",
    "computability": "expressible",
    "pe_reform_delta": {
-    "gov.hmrc.income_tax.rates.uk[2].rate": -0.01
+    "gov.hmrc.income_tax.rates.uk[2].rate": -0.01,
+    "gov.hmrc.income_tax.rates.savings.additional": -0.01
    },
    "delta_kind": "absolute",
-   "paths_verified": false,
+   "paths_verified": true,
    "note": "Direction carried in the label (cost).",
    "pe_head_variable": "income_tax"
   },

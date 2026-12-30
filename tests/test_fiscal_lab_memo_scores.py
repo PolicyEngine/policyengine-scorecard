@@ -13,7 +13,6 @@ import os
 import re
 import sqlite3
 import subprocess
-import sys
 import threading
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -1752,6 +1751,18 @@ def test_a_changed_page_never_overwrites_dest_whatever_it_is_called(
     assert list(dest.parent.iterdir()) == [dest]
 
 
+def _probe_name(path):
+    """Return the actual filesystem error, removing a successful probe."""
+    try:
+        path.touch(exist_ok=False)
+    except OSError as exc:
+        if exc.errno not in (errno.ENAMETOOLONG, errno.EILSEQ, errno.EINVAL):
+            raise
+        return exc.errno
+    path.unlink()
+    return None
+
+
 @pytest.mark.parametrize(
     "name",
     [
@@ -1766,10 +1777,8 @@ def test_a_changed_page_is_kept_beside_wherever_the_filesystem_takes_the_name(
     tmp_path, monkeypatch, name
 ):
     """A changed page is kept beside dest whenever the filesystem takes the
-    13-byte-longer name, and refused otherwise. Fetch predicts nothing: ext4
-    allows 255 bytes and APFS 255 UTF-16 units, so the two-byte 243-byte
-    name, whose copy is 256 bytes, fits on APFS alone. Either way dest keeps
-    the pinned copy and the fetch leaves no staging file."""
+    13-byte-longer name, and refused otherwise. Either way dest keeps the
+    pinned copy and the fetch leaves no staging file."""
     adapter = _adapter()
     pinned, newer = b"<html>pinned build</html>", b"<html>newer build</html>"
     _serve(adapter, monkeypatch, newer, pinned)
@@ -1778,27 +1787,26 @@ def test_a_changed_page_is_kept_beside_wherever_the_filesystem_takes_the_name(
     dest.parent.mkdir()
     dest.write_bytes(pinned)
     kept = adapter.beside(dest, digest)
-    if len(os.fsencode(kept.name)) <= 255:
-        fits = True
-    else:
-        fits = sys.platform == "darwin" and not name.isascii()
-    if fits:
+    refusal = _probe_name(kept)
+    if refusal is None:
         assert adapter.fetch(dest) == (digest, kept)
         assert kept.read_bytes() == newer
         assert sorted(dest.parent.iterdir()) == sorted([dest, kept])
-    else:
+    elif refusal == errno.ENAMETOOLONG:
         with pytest.raises(ValueError, match="differs from the pinned build"):
             adapter.fetch(dest)
+        assert list(dest.parent.iterdir()) == [dest]
+    else:
+        with pytest.raises(OSError) as exc:
+            adapter.fetch(dest)
+        assert exc.value.errno == refusal
         assert list(dest.parent.iterdir()) == [dest]
     assert dest.read_bytes() == pinned
 
 
 @pytest.mark.parametrize("changed", [False, True], ids=["pinned", "changed"])
 def test_fetch_takes_a_name_whose_bytes_are_not_utf8(tmp_path, monkeypatch, changed):
-    """Linux filesystems take file names whose bytes are not UTF-8, which
-    Python decodes with surrogateescape, and fetch saves the page, or its
-    kept copy, under such a name. APFS refuses those names with EILSEQ,
-    which fetch raises as it is, leaving nothing behind."""
+    """Fetch follows the temporary filesystem's handling of non-UTF-8 bytes."""
     adapter = _adapter()
     pinned, newer = b"<html>pinned build</html>", b"<html>newer build</html>"
     body = newer if changed else pinned
@@ -1806,14 +1814,15 @@ def test_fetch_takes_a_name_whose_bytes_are_not_utf8(tmp_path, monkeypatch, chan
     dest = tmp_path / "raw" / os.fsdecode(b"dashboard-\xff.html")
     digest = hashlib.sha256(body).hexdigest()
     want = adapter.beside(dest, digest) if changed else dest
-    try:
-        got = adapter.fetch(dest)
-    except OSError as exc:
-        assert sys.platform == "darwin" and exc.errno == errno.EILSEQ
+    dest.parent.mkdir()
+    refusal = _probe_name(want)
+    if refusal is not None:
+        with pytest.raises(OSError) as exc:
+            adapter.fetch(dest)
+        assert exc.value.errno == refusal
         assert list(dest.parent.iterdir()) == []
     else:
-        assert sys.platform != "darwin"
-        assert got == (digest, want)
+        assert adapter.fetch(dest) == (digest, want)
         assert want.read_bytes() == body
         assert list(dest.parent.iterdir()) == [want]
 
@@ -2653,3 +2662,49 @@ def test_qc_lines_rejects_zero_range_endpoints_on_unranged_lines(endpoint):
     data["bills"][1]["t2"]["rows"][0][endpoint] = 0.0
     with pytest.raises(ValueError, match="line ranges"):
         _adapter().extract_lines(data, spec)
+
+
+def test_comparison_rename_keeps_other_writer(tmp_path, monkeypatch, payload, pe_lines):
+    monkeypatch.setattr(mod, "sync_lane_feed", lambda *a, **k: 1)
+    path = tmp_path / "scorecard.db"
+    mod.ingest(path)
+    original = mod.stage_lines()
+    assert original[0].claim_id() == "590f162e239a7fe966ec"
+    db = ScorecardDB(path)
+    try:
+        db.add_results([_result(original[0], run_id="other", when="2026-12-03")])
+    finally:
+        db.close()
+
+    extract, comparison = copy.deepcopy(payload), copy.deepcopy(pe_lines)
+    for doc in (extract, comparison):
+        doc["lines"][0]["line"] = "Renamed coverage"
+    monkeypatch.setattr(mod, "load_extract", lambda **kw: extract)
+    monkeypatch.setattr(mod, "load_pe_lines", lambda lines: comparison)
+    assert mod.ingest(path)["line_results"] == 15
+    with sqlite3.connect(path) as conn:
+        assert conn.execute(
+            "SELECT claim_id FROM pe_results WHERE run_id = 'other'"
+        ).fetchall() == [(original[0].claim_id(),)]
+    renamed = mod.stage_lines()
+    assert "Renamed coverage" in renamed[0].publication["pe_counterpart"]
+    assert [s.claim_id() for s in renamed] == [s.claim_id() for s in original]
+
+
+def test_changed_page_rename_explains_name_refusal(tmp_path, monkeypatch):
+    adapter = _adapter()
+    _serve(adapter, monkeypatch, b"changed", b"pinned")
+    dest = tmp_path / "dashboard.html"
+    dest.write_bytes(b"pinned")
+
+    def refuse(part, saved):
+        assert Path(part).read_bytes() == b"changed"
+        assert saved != dest
+        raise OSError(errno.ENAMETOOLONG, "injected rename failure")
+
+    monkeypatch.setattr(adapter.os, "replace", refuse)
+    with pytest.raises(ValueError, match="differs from the pinned build") as exc:
+        adapter.fetch(dest)
+    assert exc.value.__cause__.errno == errno.ENAMETOOLONG
+    assert dest.read_bytes() == b"pinned"
+    assert list(tmp_path.iterdir()) == [dest]

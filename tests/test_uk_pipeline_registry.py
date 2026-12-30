@@ -589,7 +589,7 @@ def test_outputs_land_in_the_tracked_pe_directory():
     assert uk.OUT.name == "pe" and uk.OUT.parent.name == "data"
     src = inspect.getsource(uk)
     assert "pe_uk_metrics.json" in src and "pe_uk_meta.json" in src
-    assert "They are therefore tracked" in src
+    assert "may be absent from a checkout" in src
 
 
 def test_every_gap_reason_is_cited():
@@ -810,3 +810,133 @@ def test_unexpressible_programs_are_never_in_the_movement_contract():
     — that would force the wrong-direction number back in."""
     for program in uk.FULLPART_UNEXPRESSIBLE:
         assert program not in uk.TAKEUP_VALIDATED_PROGRAMS
+
+
+def _synthetic_run(monkeypatch, tmp_path):
+    import json
+
+    def compute(run, fullpart):
+        meta["runs"][run] = {
+            "engine_version": "2.89.2",
+            "bundle": uk.certified_bundle(),
+            "year": uk.YEAR,
+        }
+        emit(run, "income_tax", "tax_liability", "total", "UK", 100)
+        emit(run, "hbai_low_income", "poverty_count_bhc", "children", "UK", 3)
+        emit(run, "hbai_low_income", "population_bhc", "children", "UK", 12)
+        for program in uk.TAKEUP_VALIDATED_PROGRAMS:
+            for metric in uk.TAKEUP_SENSITIVE_METRICS:
+                emit(run, program, metric, "total", "GB", 10 if fullpart else 8)
+        pe_gap(run, "income_tax", "taxpayer_count", "total", "UK", "tax_band")
+
+    monkeypatch.setattr(uk, "OUT", tmp_path)
+    monkeypatch.setattr(uk.sys, "argv", ["compute", "2023"])
+    monkeypatch.setattr(uk, "compute_run", compute)
+    monkeypatch.setattr(uk, "YEAR", uk.YEAR)
+    uk.main()
+    return json.loads((tmp_path / "pe_uk_metrics.json").read_text())
+
+
+def test_equal_uk_amounts_identify_their_runs(monkeypatch, tmp_path):
+    import json
+
+    first = _synthetic_run(monkeypatch, tmp_path)
+    assert first[0]["value"] == 100
+    assert first[0]["engine_version"] == "2.89.2"
+    second = _synthetic_run(monkeypatch, tmp_path)
+    assert len(first) == len(second)
+    assert first[0]["run_id"] != second[0]["run_id"]
+    runs = json.loads((tmp_path / "pe_uk_meta.json").read_text())["runs"]
+    for row in second:
+        assert row["data_bundle"] == uk.certified_bundle()["revision"]
+        for key in ("engine_version", "data_bundle", "computed_at", "run_id"):
+            assert row[key] and row[key] == runs[row["run"]][key]
+
+
+def test_uk_results_match_claim_identity_and_derive_rates(monkeypatch, tmp_path):
+    from dataclasses import replace
+
+    from scorecard_db.db import ScorecardDB
+    from scorecard_db.models import ExternalScore
+    from scorecard_db.produce_uk_counterparts import produce
+
+    path = tmp_path / "claims.db"
+    assert produce(path, tmp_path) == 0
+    raw = _synthetic_run(monkeypatch, tmp_path)
+    assert not any(row["metric"].endswith("_rate") for row in raw)
+    common = {"country": "UK", "geography": "UK", "fy": "2023-24"}
+    tax = ExternalScore(
+        "uk_hmrc",
+        "tax_liability",
+        "gbp",
+        2024,
+        "fiscal_year",
+        90,
+        conditions=dict(common, program="income_tax"),
+    )
+    takeup = replace(
+        tax,
+        source="dwp_takeup",
+        metric="participation_rate",
+        unit_concept="share",
+        conditions=dict(
+            common, program="pension_credit", geography="GB", basis="caseload"
+        ),
+    )
+    poverty = replace(
+        takeup,
+        source="dwp_hbai",
+        metric="poverty_rate",
+        conditions=dict(
+            common,
+            housing_costs="bhc",
+            equivalisation="modified_oecd",
+            poverty_line="relative_60_median",
+            subgroup="children",
+        ),
+    )
+    db = ScorecardDB(path)
+    db.upsert_scores(
+        [
+            tax,
+            takeup,
+            poverty,
+            replace(tax, conditions=dict(tax.conditions, country="US")),
+            replace(tax, source="ukmod"),
+            replace(tax, unit_concept="persons"),
+            replace(tax, metric="taxpayer_count", unit_concept="persons"),
+            replace(tax, conditions=dict(tax.conditions, income_group="upper")),
+        ]
+    )
+    assert produce(path, tmp_path) == 4
+    attached = {r["claim_id"]: r for r in db.comparisons() if r["pe_status"]}
+    assert attached[tax.claim_id()]["pe_value"] == 100
+    assert attached[takeup.claim_id()]["pe_value"] == pytest.approx(0.8)
+    assert attached[poverty.claim_id()]["pe_value"] == pytest.approx(0.25)
+    assert sum(r["pe_status"] == "pe_gap" for r in attached.values()) == 1
+    stored = db.conn.execute(
+        "SELECT run_id FROM pe_results WHERE claim_id = ?", (tax.claim_id(),)
+    ).fetchone()
+    assert stored[0] == raw[0]["run_id"]
+    db.close()
+
+
+@pytest.mark.parametrize(
+    "field", ["engine_version", "data_bundle", "computed_at", "run_id"]
+)
+def test_missing_uk_row_metadata_rejected(monkeypatch, tmp_path, field):
+    from scorecard_db.produce_uk_counterparts import _index
+
+    raw = _synthetic_run(monkeypatch, tmp_path)
+    del raw[0][field]
+    with pytest.raises(ValueError, match="provenance"):
+        _index(raw, meta)
+
+
+def test_uncertified_uk_run_rejected(monkeypatch, tmp_path):
+    _synthetic_run(monkeypatch, tmp_path)
+    run = meta["runs"]["baseline"]
+    with pytest.raises(ValueError, match="bundle"):
+        uk.run_provenance(dict(run, bundle={}))
+    with pytest.raises(ValueError, match="engine_version"):
+        uk.run_provenance(dict(run, engine_version=None))
