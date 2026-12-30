@@ -74,23 +74,10 @@ Likewise a population denominator whose weighted count is unavailable
 emits ``pe_gap``; an unweighted record count is never emitted as if it
 were weighted.
 
-Where the outputs live, decided deliberately (post-#74). The two
-artifacts land in data/pe/ — pe_uk_metrics.json and pe_uk_meta.json —
-alongside the US pe_metrics.json / pe_meta.json that are already tracked
-there. They are RUN OUTPUTS, not derived build artifacts: the operator
-commits them from the managed environment, and a later build reads them
-as an input, exactly the relationship sources/campaign-20260802/uk_runs/
-already has with the campaign ingest. They are therefore tracked, and
-their first creation is a normal commit rather than something the
-no-drift gate has to be taught about (the gate compares a build against
-HEAD; an untracked new file would have slipped past it silently).
-
-The ingest that reads pe_uk_metrics.json into the DB lands with the
-first real run (#76), because it needs that run's actual gap set to
-build its claim attachments. Until then nothing imports these rows, and
-that is why every gap here is CITED at emission (see GAP_REASONS): the
-exporter only surfaces claims that already have a DB result, so an
-uncited gap would vanish rather than stay on the page.
+The optional run outputs data/pe/pe_uk_metrics.json and
+data/pe/pe_uk_meta.json may be absent from a checkout. The database
+build reads them together and attaches results to matching UK claims.
+Every gap is cited at emission (see GAP_REASONS).
 
 Not executed in CI or on unmanaged machines: requires the
 policyengine.py-managed environment and the certified Microcosm UK 2023
@@ -112,9 +99,12 @@ import gc
 import hashlib
 import importlib.metadata
 import json
+import logging
 import os
 import sys
 import time
+import uuid
+from datetime import UTC, datetime
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "data" / "pe"
@@ -124,6 +114,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 YEAR = 2025
 
 t0 = time.time()
+logger = logging.getLogger(__name__)
 
 
 def log(msg):
@@ -436,36 +427,46 @@ def emit(
 # concept is not in this registry raises: a new gap is named deliberately.
 GAP_REASONS = {
     "engine_variable_missing": (
-        "No variable in the certified policyengine-uk bundle expresses this "
-        "concept; the counterpart cannot be computed at this pin.",
+        (
+            "No variable in the certified policyengine-uk bundle expresses this "
+            "concept; the counterpart cannot be computed at this pin."
+        ),
         "https://github.com/PolicyEngine/policyengine-scorecard/issues/40",
     ),
     "housing_benefit_receipt_gated": (
-        "Housing Benefit entitlement cannot be expressed in a full-take-up "
-        "world at this pin: housing_benefit_eligible requires BOTH "
-        "~would_claim_uc (the UC/legacy mutual exclusion, which has its own "
-        "engine regression test) and housing_benefit_reported > 0, so "
-        "eligibility is RECEIPT-gated. Forcing the take-up flags on drives "
-        "HB toward zero rather than toward all-entitled, and the engine "
-        "cannot produce entitled non-recipients for HB at all. This is a "
-        "capability gap, not a divergence.",
+        (
+            "Housing Benefit entitlement cannot be expressed in a full-take-up "
+            "world at this pin: housing_benefit_eligible requires BOTH "
+            "~would_claim_uc (the UC/legacy mutual exclusion, which has its own "
+            "engine regression test) and housing_benefit_reported > 0, so "
+            "eligibility is RECEIPT-gated. Forcing the take-up flags on drives "
+            "HB toward zero rather than toward all-entitled, and the engine "
+            "cannot produce entitled non-recipients for HB at all. This is a "
+            "capability gap, not a divergence."
+        ),
         "https://github.com/PolicyEngine/policyengine-uk/issues/1178",
     ),
     "country_anchor_unavailable": (
-        "The geography restriction could not be anchored to this entity, and "
-        "an unrestricted total must never be emitted under a GB/NI label.",
+        (
+            "The geography restriction could not be anchored to this entity, and "
+            "an unrestricted total must never be emitted under a GB/NI label."
+        ),
         "https://github.com/PolicyEngine/policyengine-scorecard/issues/40",
     ),
     "unweighted_population": (
-        "The population denominator did not come back as a weighted "
-        "MicroSeries; an unweighted record count is never emitted as if it "
-        "were weighted.",
+        (
+            "The population denominator did not come back as a weighted "
+            "MicroSeries; an unweighted record count is never emitted as if it "
+            "were weighted."
+        ),
         "https://github.com/PolicyEngine/policyengine-scorecard/issues/40",
     ),
     "tax_band_unresolvable": (
-        "The marginal-band cut could not be resolved from the engine's "
-        "tax_band enum or any boolean band variable, and an all-taxpayer "
-        "aggregate must never be emitted under a band label.",
+        (
+            "The marginal-band cut could not be resolved from the engine's "
+            "tax_band enum or any boolean band variable, and an all-taxpayer "
+            "aggregate must never be emitted under a band label."
+        ),
         "https://github.com/PolicyEngine/policyengine-scorecard/issues/40",
     ),
 }
@@ -785,11 +786,13 @@ def build_sim(fullpart):
                 sim.set_input(flag, p, arr)
             run_meta["flags_set_true"].append(f"{flag} ({label})")
         except Exception as e:
+            logger.debug("Override failed for %s at %s", flag, label, exc_info=True)
             log(f"  set_input({flag}, {label}) failed: {e}; trying eternity")
             try:
                 sim.set_input(flag, "eternity", arr)
                 run_meta["flags_set_true"].append(f"{flag} (eternity)")
             except Exception as e2:
+                logger.debug("Eternity override failed for %s", flag, exc_info=True)
                 log(f"  ERROR setting {flag}: {e2}")
                 run_meta["flags_failed"].append(flag)
 
@@ -819,6 +822,7 @@ def build_sim(fullpart):
                 sum(float(x) for x in values) / max(len(values), 1)
             )
         except Exception as e:
+            logger.debug("Override readback failed for %s", flag, exc_info=True)
             log(f"  WARNING: could not read back {flag}: {e}")
             run_meta["flag_means_after"][flag] = None
     log(f"  flag means after set: {run_meta['flag_means_after']}")
@@ -884,6 +888,7 @@ def geo_masks(sim, vs):
                 else first_person_anchor(sim, entity, person_country).astype(str)
             )
         except Exception as e:
+            logger.debug("Country anchor failed for %s", entity, exc_info=True)
             log(
                 f"  WARNING: no {entity}-level country anchor ({e}); "
                 f"GB/NI-restricted {entity} lines go pe_gap"
@@ -1166,6 +1171,7 @@ def compute_run(run_name, fullpart):
             try:
                 pension_age_bu = first_person_anchor(sim, entity, sp_age).astype(bool)
             except Exception as e:
+                logger.debug("SP-age anchor failed for %s", entity, exc_info=True)
                 log(
                     f"  WARNING: no {entity}-level SP-age anchor ({e}); {program} pe_gap"
                 )
@@ -1353,21 +1359,61 @@ def compute_run(run_name, fullpart):
         "tax_liability",
     )
 
-    del sim
+    sim = None  # Release the simulation held by the nested calculation helpers.
     gc.collect()
     log(f"{run_name} done: {len(rows)} rows so far")
+
+
+def run_provenance(record):
+    """Validate the recorded simulation identity before writing or ingesting."""
+    certified = certified_bundle()
+    bundle = record.get("bundle")
+    if isinstance(bundle, dict):
+        for key in ("repo_id", "artifact", "sha256"):
+            if key in bundle and bundle[key] != certified[key]:
+                raise ValueError(f"UK bundle {key} mismatch")
+        bundle = bundle.get("revision")
+    if bundle != certified["revision"]:
+        raise ValueError("Missing or uncertified UK bundle revision")
+    engine = record.get("engine_version")
+    if not engine or not any(
+        spec["name"] == "policyengine-uk" and spec["specifier"] == f"=={engine}"
+        for spec in certified["compatible_model_packages"]
+    ):
+        raise ValueError("Missing or incompatible UK engine_version")
+    return {
+        "engine_version": engine,
+        "data_bundle": bundle,
+        "year": record["year"],
+        "computed_at": record["computed_at"],
+        "run_id": record["run_id"],
+    }
 
 
 def main():
     global YEAR
     YEAR = parse_year(sys.argv)
-    meta["year"] = YEAR
+    rows.clear()
+    meta.clear()
+    meta.update(
+        year=YEAR, runs={}, resolved={}, unresolved=[], fullpart_overrides_applied=[]
+    )
+    batch = uuid.uuid4().hex
     log(f"policy year {YEAR}")
     per_run = {}
     for run_name, fullpart in (("baseline", False), ("fullpart", True)):
         start = len(rows)
         compute_run(run_name, fullpart)
         per_run[run_name] = rows[start:]
+        record = meta["runs"][run_name]
+        record.update(
+            run_id=f"uk-{batch}-{run_name}",
+            computed_at=datetime.now(UTC).isoformat(),
+        )
+        provenance = run_provenance(record)
+        record.update(provenance)
+        for row in per_run[run_name]:
+            row.update(provenance)
     assert_fullpart_moved(per_run["baseline"], per_run["fullpart"])
     (OUT / "pe_uk_metrics.json").write_text(json.dumps(rows))
     (OUT / "pe_uk_meta.json").write_text(json.dumps(meta, indent=1, default=str))
