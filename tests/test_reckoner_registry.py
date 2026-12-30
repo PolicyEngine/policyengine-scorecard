@@ -398,3 +398,47 @@ def test_the_bundle_independently_requires_the_pinned_engine():
         {"name": "policyengine-uk", "specifier": "==2.89.2"}
     ]
     assert REGISTRY["engine_pin"]["policyengine_uk"] == "2.89.2"
+
+
+@pytest.mark.parametrize(
+    "slug,index,band,delta",
+    [
+        ("change_basic_rate_by_1p", 0, "basic", 0.01),
+        ("change_higher_rate_by_1p", 1, "higher", 0.01),
+        ("increase_additional_rate_by_1p_yield", 2, "additional", 0.01),
+        ("decrease_additional_rate_by_1p_cost", 2, "additional", -0.01),
+    ],
+)
+def test_income_tax_rate_includes_savings(slug, index, band, delta, monkeypatch):
+    import sys
+    from types import SimpleNamespace as Node
+
+    key = f"reckoner_202506__income_tax__{slug}"
+    measure = next(m for m in REGISTRY["measures"] if m["measure_key"] == key)
+    main = f"gov.hmrc.income_tax.rates.uk[{index}].rate"
+    savings = f"gov.hmrc.income_tax.rates.savings.{band}"
+    rates = Node(
+        uk=Node(brackets=[Node(rate=lambda _: 0.30) for _ in range(3)]),
+        savings=Node(**{band: lambda _: 0.25}),
+    )
+    params = Node(gov=Node(hmrc=Node(income_tax=Node(rates=rates))))
+    resolved, missing = rk.resolve_paths_or_gap(measure, params)
+    assert not missing
+    values = rk.reform_values(measure, resolved, 2026)
+    assert (values.get(savings, 0.25) - 0.25) * 1000 == pytest.approx(delta * 1000)
+    assert measure["pe_reform_delta"] == {main: delta, savings: delta}
+    assert values[main] == pytest.approx(0.30 + delta)
+
+    # The dry run must reject the whole measure if either leg is unavailable.
+    system = Node(parameters=params)
+    engine = Node(CountryTaxBenefitSystem=lambda: system)
+    monkeypatch.setitem(sys.modules, "policyengine_uk", engine)
+    monkeypatch.setattr(importlib.metadata, "version", lambda _: "2.89.2")
+    registry = {"measures": [measure], "engine_pin": REGISTRY["engine_pin"]}
+    monkeypatch.setattr(rk, "load_registry", lambda _: registry)
+    monkeypatch.setattr(rk, "validate_registry", lambda _: 1)
+    for attr in ("uk", "savings"):
+        with monkeypatch.context() as patch:
+            patch.delattr(rates, attr)
+            with pytest.raises(SystemExit, match="1 measures have unresolvable"):
+                rk.main(["--dry-run"])

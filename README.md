@@ -105,6 +105,7 @@ and the certified Microcosm UK 2023 bundle):
 python sources/dwp-takeup/adapter.py          # + hbai-poverty, hmrc-personal-tax,
 python sources/obr-welfare/adapter.py         #   ukmod-stats
 simlock -- .venv-pe/bin/python pipeline/compute_uk_counterparts.py 2025
+python -m scorecard_db.build_db data/scorecard.db
 ```
 
 The single positional argument is the policy year (default 2025); both the
@@ -112,6 +113,20 @@ baseline and fullpart runs always execute, and the script aborts rather than
 writing output if any take-up-validated benefit fails to move under the
 fullpart overrides — the movement check is per benefit, so one benefit
 responding never blesses another's unchanged caseload.
+
+The compute command writes two optional inputs under `data/pe/`.
+`pe_uk_metrics.json` contains weighted counts, GBP totals and cited gaps.
+`pe_uk_meta.json` records both simulations. Each row carries its policy
+year, engine version, certified bundle revision, UTC computation time and
+run ID. Baseline and fullpart IDs share a unique batch prefix. The engine
+and bundle must match `data/uk/certified_bundle.json`.
+
+A checkout may contain neither file. The database build skips UK
+counterparts in that case and rejects incomplete or inconsistent pairs.
+It matches annual claims by policy year and fiscal claims by the year
+starting in that policy year (2025 maps to 2025–26). It derives DWP
+take-up from baseline and fullpart and relative HBAI rates from the
+matching baseline population. Multi-year averages remain unmatched.
 
 App:
 
