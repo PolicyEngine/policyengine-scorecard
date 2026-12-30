@@ -1,0 +1,170 @@
+[
+ {
+  "id": "ga-hb12-2027",
+  "state": "GA",
+  "type": "bill",
+  "status": "published",
+  "title": "Georgia HB12: Income tax rate reduction",
+  "url": "https://legislature.example/ga-hb12-2027.pdf",
+  "description": "Georgia HB12: Income tax rate reduction.",
+  "session_name": "2027_28",
+  "session_year": 2027,
+  "bill_text_url": "https://legislature.example/ga-hb12-2027.pdf",
+  "app_report_id": "00000000-0000-4000-8000-424558999733",
+  "app_report_url": "https://policyengine.org/us/report/00000000-0000-4000-8000-424558999733",
+  "review_pr_url": "https://github.example/tracker/pull/312",
+  "approved_at": "2027-01-20T16:02:11+00:00",
+  "author": "PolicyEngine",
+  "key_findings": [
+   "Fiscal note: -$680M"
+  ],
+  "updated_at": "2027-01-21T09:00:00+00:00"
+ },
+ {
+  "id": "ks-sb1-2027",
+  "state": "KS",
+  "type": "bill",
+  "status": "published",
+  "title": "Kansas SB1: Standard deduction increase",
+  "url": "https://legislature.example/ks-sb1-2027.pdf",
+  "description": "Kansas SB1: Standard deduction increase.",
+  "session_name": "2027_28",
+  "session_year": 2027,
+  "bill_text_url": "https://legislature.example/ks-sb1-2027.pdf",
+  "app_report_id": "00000000-0000-4000-8000-612359259024",
+  "app_report_url": "https://policyengine.org/us/report/00000000-0000-4000-8000-612359259024",
+  "review_pr_url": "https://github.example/tracker/pull/311",
+  "approved_at": "2027-01-20T16:02:11+00:00",
+  "author": "PolicyEngine",
+  "key_findings": [
+   "Fiscal note: -$680M"
+  ],
+  "updated_at": "2027-01-21T09:00:00+00:00"
+ },
+ {
+  "id": "ny-s100-2027",
+  "state": "NY",
+  "type": "bill",
+  "status": "published",
+  "title": "New York S100: Child tax credit expansion",
+  "url": "https://legislature.example/ny-s100-2027.pdf",
+  "description": "New York S100: Child tax credit expansion.",
+  "session_name": "2027_28",
+  "session_year": 2027,
+  "bill_text_url": "https://legislature.example/ny-s100-2027.pdf",
+  "app_report_id": "00000000-0000-4000-8000-558737736136",
+  "app_report_url": "https://policyengine.org/us/report/00000000-0000-4000-8000-558737736136",
+  "review_pr_url": "https://github.example/tracker/pull/312",
+  "approved_at": "2027-01-20T16:02:11+00:00",
+  "author": "PolicyEngine",
+  "key_findings": [
+   "Fiscal note: -$680M"
+  ],
+  "updated_at": "2027-01-21T09:00:00+00:00"
+ },
+ {
+  "id": "oh-hb5-2027",
+  "state": "OH",
+  "type": "bill",
+  "status": "in_review",
+  "title": "Ohio HB5: Earned income credit",
+  "url": "https://legislature.example/oh-hb5-2027.pdf",
+  "description": "Ohio HB5: Earned income credit.",
+  "session_name": "2027_28",
+  "session_year": 2027,
+  "bill_text_url": "https://legislature.example/oh-hb5-2027.pdf",
+  "app_report_id": null,
+  "app_report_url": null,
+  "review_pr_url": "https://github.example/tracker/pull/311",
+  "approved_at": null,
+  "author": "PolicyEngine",
+  "key_findings": [
+   "Fiscal note: -$680M"
+  ],
+  "updated_at": "2027-01-21T09:00:00+00:00"
+ },
+ {
+  "id": "mi-hb9-2027",
+  "state": "MI",
+  "type": "bill",
+  "status": "published",
+  "title": "Michigan HB9: Senior exemption",
+  "url": "https://legislature.example/mi-hb9-2027.pdf",
+  "description": "Michigan HB9: Senior exemption.",
+  "session_name": "2027_28",
+  "session_year": 2027,
+  "bill_text_url": "https://legislature.example/mi-hb9-2027.pdf",
+  "app_report_id": "00000000-0000-4000-8000-477391551176",
+  "app_report_url": "https://policyengine.org/us/report/00000000-0000-4000-8000-477391551176",
+  "review_pr_url": "https://github.example/tracker/pull/311",
+  "approved_at": "2027-01-20T16:02:11+00:00",
+  "author": "PolicyEngine",
+  "key_findings": [
+   "Fiscal note: -$680M"
+  ],
+  "updated_at": "2027-01-21T09:00:00+00:00"
+ },
+ {
+  "id": "tx-hb3-2027",
+  "state": "TX",
+  "type": "bill",
+  "status": "published",
+  "title": "Texas HB3: Franchise tax",
+  "url": "https://legislature.example/tx-hb3-2027.pdf",
+  "description": "Texas HB3: Franchise tax.",
+  "session_name": "2027_28",
+  "session_year": 2027,
+  "bill_text_url": "https://legislature.example/tx-hb3-2027.pdf",
+  "app_report_id": "00000000-0000-4000-8000-817934111011",
+  "app_report_url": "https://policyengine.org/us/report/00000000-0000-4000-8000-817934111011",
+  "review_pr_url": "https://github.example/tracker/pull/311",
+  "approved_at": null,
+  "author": "PolicyEngine",
+  "key_findings": [
+   "Fiscal note: -$680M"
+  ],
+  "updated_at": "2027-01-21T09:00:00+00:00"
+ },
+ {
+  "id": "al-hb527",
+  "state": "AL",
+  "type": "bill",
+  "status": "published",
+  "title": "Alabama HB527: Qualified Overtime Compensation Deduction",
+  "url": "https://legislature.example/al-hb527.pdf",
+  "description": "Alabama HB527: Qualified Overtime Compensation Deduction.",
+  "session_name": "2027_28",
+  "session_year": 2027,
+  "bill_text_url": "https://legislature.example/al-hb527.pdf",
+  "app_report_id": "00000000-0000-4000-8000-785566368596",
+  "app_report_url": "https://policyengine.org/us/report/00000000-0000-4000-8000-785566368596",
+  "review_pr_url": "https://github.example/tracker/pull/308",
+  "approved_at": "2027-01-20T16:02:11+00:00",
+  "author": "PolicyEngine",
+  "key_findings": [
+   "Fiscal note: -$680M"
+  ],
+  "updated_at": "2027-01-21T09:00:00+00:00"
+ },
+ {
+  "id": "fed-1",
+  "state": "US",
+  "type": "bill",
+  "status": "published",
+  "title": "Federal bill",
+  "url": "https://legislature.example/fed-1.pdf",
+  "description": "Federal bill.",
+  "session_name": "2027_28",
+  "session_year": 2027,
+  "bill_text_url": "https://legislature.example/fed-1.pdf",
+  "app_report_id": "00000000-0000-4000-8000-742293898421",
+  "app_report_url": "https://policyengine.org/us/report/00000000-0000-4000-8000-742293898421",
+  "review_pr_url": "https://github.example/tracker/pull/305",
+  "approved_at": "2027-01-20T16:02:11+00:00",
+  "author": "PolicyEngine",
+  "key_findings": [
+   "Fiscal note: -$680M"
+  ],
+  "updated_at": "2027-01-21T09:00:00+00:00"
+ }
+]

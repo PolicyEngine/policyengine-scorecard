@@ -1,0 +1,134 @@
+[
+ {
+  "id": "ga-hb12-2027",
+  "fiscal_note_estimate": "-680000000",
+  "comparisons": [
+   {
+    "source": "Georgia Department of Audits and Accounts",
+    "tier": "official",
+    "kind": "fiscal_note",
+    "estimate": -680000000.0,
+    "unit": "usd",
+    "window": "FY2028",
+    "multi_year": false,
+    "pe_estimate": -697798094.0,
+    "ratio": 1.0262,
+    "band": "under_10",
+    "url": "https://www.audits.ga.gov/fn/hb12.pdf",
+    "note": "Individual income tax line only; excludes corporate."
+   },
+   {
+    "source": "Georgia Budget and Policy Institute",
+    "tier": "think_tank",
+    "kind": "third_party",
+    "estimate": -720000000.0,
+    "unit": "usd",
+    "window": null,
+    "multi_year": false,
+    "pe_estimate": -697798094.0,
+    "ratio": 0.9692,
+    "band": "under_10",
+    "url": "https://gbpi.example/hb12",
+    "note": ""
+   },
+   {
+    "source": "ITEP",
+    "tier": "think_tank",
+    "kind": "third_party",
+    "estimate": -3600000000.0,
+    "unit": "usd",
+    "window": "FY2027-2031",
+    "multi_year": true,
+    "pe_estimate": -697798094.0,
+    "ratio": null,
+    "band": null,
+    "url": "https://itep.example/ga",
+    "note": ""
+   },
+   {
+    "source": "Georgia HB1001 (2026)",
+    "tier": "official",
+    "kind": "scorecard",
+    "estimate": -180000000.0,
+    "unit": "usd",
+    "window": null,
+    "multi_year": false,
+    "pe_estimate": -165000000.0,
+    "ratio": 0.9167,
+    "band": "under_10",
+    "url": null,
+    "note": "our nearest scored bill (GA, acs_local), not this bill"
+   }
+  ]
+ },
+ {
+  "id": "ny-s100-2027",
+  "comparisons": [
+   {
+    "source": "Bill sponsor (press release)",
+    "tier": "approximation",
+    "kind": "third_party",
+    "estimate": -400000000.0,
+    "unit": "usd",
+    "window": "2028",
+    "multi_year": false,
+    "pe_estimate": -512300000.0,
+    "ratio": 1.2808,
+    "band": "25_to_50",
+    "url": "https://nysenate.example/s100",
+    "note": ""
+   },
+   {
+    "source": "Office of the Governor of New York",
+    "tier": "official",
+    "kind": "revenue_estimate",
+    "estimate": -550000000.0,
+    "unit": "usd",
+    "window": "FY2027-28",
+    "multi_year": false,
+    "pe_estimate": -512300000.0,
+    "ratio": 0.9315,
+    "band": "under_10",
+    "url": "https://governor.ny.example/budget",
+    "note": ""
+   },
+   {
+    "source": "Fiscal Policy Institute",
+    "tier": "think_tank",
+    "kind": "third_party",
+    "estimate": -2500000000.0,
+    "unit": "usd",
+    "window": "5 years",
+    "multi_year": true,
+    "pe_estimate": -512300000.0,
+    "ratio": null,
+    "band": null,
+    "url": "https://fiscalpolicy.example/ctc",
+    "note": "sign taken from PolicyEngine's estimate"
+   }
+  ]
+ },
+ {
+  "id": "ks-sb1-2027",
+  "comparisons": []
+ },
+ {
+  "id": "oh-hb5-2027",
+  "comparisons": [
+   {
+    "source": "Ohio LSC",
+    "tier": "official",
+    "kind": "fiscal_note",
+    "estimate": -11000000.0,
+    "unit": "usd",
+    "window": null,
+    "multi_year": false,
+    "pe_estimate": -12000000.0,
+    "ratio": 1.0909,
+    "band": "under_10",
+    "url": null,
+    "note": ""
+   }
+  ]
+ }
+]

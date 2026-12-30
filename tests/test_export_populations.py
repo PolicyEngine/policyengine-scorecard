@@ -30,6 +30,13 @@ from scorecard_db.models import (
 )
 
 COMMITTED_DB = REPO / "data" / "scorecard.db"
+# Lane tracker-state-bills-2027 grows by a daily pull request; every claim it
+# stages has a result, so each is a feed row.
+TRACKER_2027 = len(
+    json.loads(
+        (REPO / "data" / "externals" / "tracker-state-bills-2027.json").read_text()
+    )
+)
 
 
 def _expand_archive(payload):
@@ -863,8 +870,11 @@ def test_integration_committed_db(tmp_path):
     # + 112 US rows from the state legislative tracker's 2026 state bills
     # (tracker-state-bills): 54 stored estimates and 58 fiscal-note claims
     # without a value, each with an ACS-local re-score.
+    # + every claim of tracker-state-bills-2027, each with the tracker's
+    # published estimate: a daily pull request adds them, so the count is
+    # the committed extract's.
     assert dist == {
-        "US": 540 + 1363 + 102 + 34 + 240 + 149 + 342 + 102 + 112,
+        "US": 540 + 1363 + 102 + 34 + 240 + 149 + 342 + 102 + 112 + TRACKER_2027,
         "UK": 5163 + 23_752 + 246 + 13 + 36 + 123 + 22 + 233,
         "BE": 9,
         "NZ": 12,
@@ -916,8 +926,21 @@ def test_integration_committed_db(tmp_path):
     # + 342 stated-household student debt payments, 22 UK childcare comparables,
     # and 335 claims from the eight September and October 2026 analyses.
     # + 112 state legislative tracker claims (tracker-state-bills)
+    # + the tracker-state-bills-2027 claims, as many as its extract holds
     assert len(payload["rows"]) == (
-        5737 + 36 + 123 + 1363 + 102 + 34 + 240 + 149 + 342 + 22 + 335 + 112
+        5737
+        + 36
+        + 123
+        + 1363
+        + 102
+        + 34
+        + 240
+        + 149
+        + 342
+        + 22
+        + 335
+        + 112
+        + TRACKER_2027
     )
     for archive in payload["event_archives"]:
         relative = archive["path"].removeprefix("data/")

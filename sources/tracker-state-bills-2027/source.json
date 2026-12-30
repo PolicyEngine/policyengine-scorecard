@@ -1,0 +1,19 @@
+{
+  "id": "tracker-state-bills-2027",
+  "name": "PolicyEngine state legislative tracker, approved state bills from the 2027 sessions: the estimates the tracker compares each bill with, against the estimate it published",
+  "organization": "State fiscal offices, governors' offices, legislators and think tanks (estimates); PolicyEngine state legislative tracker (collection and PolicyEngine's published estimate)",
+  "country": "US",
+  "url": "https://github.com/PolicyEngine/state-legislative-tracker",
+  "raw_sha256": {},
+  "fetched": null,
+  "access_note": "Read-only snapshots of the tracker's database, taken by .github/workflows/tracker-state-bills-pr.yml through Supabase's REST API with a read-only key held in repository secrets. Each snapshot holds only the bills new to this lane or whose stored figures changed since the previous one, and only the columns this lane uses. No credentials or database address are stored in this repository.",
+  "model": {
+    "name": "mixed: state fiscal-note models, executive and legislative estimates, think-tank models",
+    "open_source": false,
+    "method": "The tracker's comparison step (scripts/compare_estimates.py) reads each estimate's amount, sign and window from the text the tracker stores; it does not record whether an estimate is static or behavioural.",
+    "method_basis": "state-legislative-tracker docs/APP_V3_BILL_CONTRACT.md, section 3"
+  },
+  "period": "per claim: the comparison row's window, or the tracker's analysis year when the row states none",
+  "scope_note": "Every state bill the tracker has approved (research.status 'published' with approved_at set, written when the bill's review PR merges) and scored (reform_impacts computed, with stateRevenueImpact and model_notes.analysis_year), except the bills the 2026 snapshot holds, which stay in lane tracker-state-bills. Each validation_metadata.comparisons row becomes a claim, except rows of kind 'scorecard', which are this repository's own claims for other bills. A bill with no fiscal-note row gets a fiscal-note claim without a value (suppressed).",
+  "diagnosis_upstream": "A comparison row the tracker misread becomes a correction in the tracker's validation_metadata; the next daily pull stages it as an update."
+}

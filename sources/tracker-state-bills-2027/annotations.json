@@ -1,0 +1,48 @@
+{
+ "_schema": {
+  "applies_to": "every result of the claims it selects; optional selectors: period_basis (any of), no_estimate (the fiscal-note claim without a value), multi_year",
+  "severity": "period | definitional | construction | caution | gap",
+  "basis": "traceability: the snapshots in raw/, the adapter, or the tracker's contract"
+ },
+ "annotations": [
+  {
+   "id": "tsb27-published-estimate",
+   "severity": "construction",
+   "text": "PolicyEngine's value is the estimate the tracker published for the bill: reform_impacts.budgetary_impact.stateRevenueImpact for the tracker's analysis year, the figure the bill's App v3 report shows, with the engine and dataset the tracker recorded. It is static, with no behavioural response. The scorecard has not re-scored it.",
+   "basis": "raw/ reform_impacts; state-legislative-tracker docs/APP_V3_BILL_CONTRACT.md, section 4"
+  },
+  {
+   "id": "tsb27-fy-from-tax-year",
+   "period_basis": [
+    "state_fiscal_year"
+   ],
+   "severity": "period",
+   "text": "The estimate is for a State fiscal year. Its PolicyEngine counterpart is the tax year whose returns are filed in that fiscal year (fiscal 2027-28 from tax year 2027), as in lane tracker-state-bills; withholding and refund timing inside the year is not modelled.",
+   "basis": "sources/tracker-state-bills-2027/adapter.py (claim_period)"
+  },
+  {
+   "id": "tsb27-year-unstated",
+   "period_basis": [
+    "year_unstated",
+    "window_unread"
+   ],
+   "severity": "period",
+   "text": "The tracker's comparison row states no year it can read, so the claim takes the tracker's analysis year, the year of its published estimate.",
+   "basis": "raw/ validation_metadata.comparisons[].window; sources/tracker-state-bills-2027/adapter.py (claim_period)"
+  },
+  {
+   "id": "tsb27-multi-year",
+   "multi_year": true,
+   "severity": "period",
+   "text": "The estimate covers more than one year and the tracker's published estimate covers one, so the two are not compared, as the tracker's contract treats a multi-year row (ratio and band null).",
+   "basis": "state-legislative-tracker docs/APP_V3_BILL_CONTRACT.md, section 3 (multi_year)"
+  },
+  {
+   "id": "tsb27-no-fiscal-note",
+   "no_estimate": true,
+   "severity": "gap",
+   "text": "The tracker compares this bill with no fiscal note, so the claim has no value; PolicyEngine's value is the tracker's published estimate for its analysis year.",
+   "basis": "raw/ validation_metadata.comparisons (no fiscal-note row)"
+  }
+ ]
+}

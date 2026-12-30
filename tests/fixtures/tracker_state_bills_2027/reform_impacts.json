@@ -1,0 +1,163 @@
+[
+ {
+  "id": "ga-hb12-2027",
+  "computed": true,
+  "computed_at": "2027-01-18T14:00:00.123456+00:00",
+  "policyengine_us_version": "2.2.1",
+  "dataset_name": "microcosm-us-2024-local",
+  "dataset_version": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+  "budgetary_impact": {
+   "stateRevenueImpact": -697798094.0,
+   "netCost": -697798094.0,
+   "households": 4100000
+  },
+  "model_notes": "{\"analysis_year\": 2027, \"scored_via\": \"public_api\", \"policy_id\": 98765, \"report_id\": null, \"dataset_uri\": \"hf://policyengine/populace\", \"dataset_sha256\": null}",
+  "policy_id": 98765,
+  "poverty_impact": {
+   "change": -0.001
+  },
+  "reform_params": {
+   "gov.states.ga.tax.income.main.flat_rate": {
+    "2027-01-01.2100-12-31": 0.0499
+   }
+  }
+ },
+ {
+  "id": "ks-sb1-2027",
+  "computed": true,
+  "computed_at": "2027-01-18T14:00:00.123456+00:00",
+  "policyengine_us_version": "2.2.1",
+  "dataset_name": "microcosm-us-2024-local",
+  "dataset_version": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+  "budgetary_impact": {
+   "stateRevenueImpact": -41250000.0,
+   "netCost": -41250000.0,
+   "households": 4100000
+  },
+  "model_notes": "{\"analysis_year\": 2027, \"scored_via\": \"api_v2\", \"policy_id\": 98765, \"report_id\": null, \"dataset_uri\": \"hf://policyengine/populace\", \"dataset_sha256\": null}",
+  "policy_id": 98765,
+  "poverty_impact": {
+   "change": -0.001
+  },
+  "reform_params": {
+   "gov.states.ga.tax.income.main.flat_rate": {
+    "2027-01-01.2100-12-31": 0.0499
+   }
+  }
+ },
+ {
+  "id": "ny-s100-2027",
+  "computed": true,
+  "computed_at": "2027-01-18T14:00:00.123456+00:00",
+  "policyengine_us_version": "2.2.1",
+  "dataset_name": "policyengine-us-data",
+  "dataset_version": "1.48.0",
+  "budgetary_impact": {
+   "stateRevenueImpact": -512300000.0,
+   "netCost": -512300000.0,
+   "households": 4100000
+  },
+  "model_notes": "{\"analysis_year\": 2027, \"scored_via\": null, \"policy_id\": 98765, \"report_id\": null, \"dataset_uri\": \"hf://policyengine/populace\", \"dataset_sha256\": null}",
+  "policy_id": 98765,
+  "poverty_impact": {
+   "change": -0.001
+  },
+  "reform_params": {
+   "gov.states.ga.tax.income.main.flat_rate": {
+    "2027-01-01.2100-12-31": 0.0499
+   }
+  }
+ },
+ {
+  "id": "oh-hb5-2027",
+  "computed": true,
+  "computed_at": "2027-01-18T14:00:00.123456+00:00",
+  "policyengine_us_version": "2.2.1",
+  "dataset_name": "microcosm-us-2024-local",
+  "dataset_version": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+  "budgetary_impact": {
+   "stateRevenueImpact": -12000000.0,
+   "netCost": -12000000.0,
+   "households": 4100000
+  },
+  "model_notes": "{\"analysis_year\": 2027, \"scored_via\": \"public_api\", \"policy_id\": 98765, \"report_id\": null, \"dataset_uri\": \"hf://policyengine/populace\", \"dataset_sha256\": null}",
+  "policy_id": 98765,
+  "poverty_impact": {
+   "change": -0.001
+  },
+  "reform_params": {
+   "gov.states.ga.tax.income.main.flat_rate": {
+    "2027-01-01.2100-12-31": 0.0499
+   }
+  }
+ },
+ {
+  "id": "mi-hb9-2027",
+  "computed": false,
+  "computed_at": "2027-01-18T14:00:00.123456+00:00",
+  "policyengine_us_version": "2.2.1",
+  "dataset_name": "microcosm-us-2024-local",
+  "dataset_version": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+  "budgetary_impact": {
+   "stateRevenueImpact": null,
+   "netCost": null,
+   "households": 4100000
+  },
+  "model_notes": "{\"analysis_year\": 2027, \"scored_via\": \"public_api\", \"policy_id\": 98765, \"report_id\": null, \"dataset_uri\": \"hf://policyengine/populace\", \"dataset_sha256\": null}",
+  "policy_id": 98765,
+  "poverty_impact": {
+   "change": -0.001
+  },
+  "reform_params": {
+   "gov.states.ga.tax.income.main.flat_rate": {
+    "2027-01-01.2100-12-31": 0.0499
+   }
+  }
+ },
+ {
+  "id": "tx-hb3-2027",
+  "computed": true,
+  "computed_at": "2027-01-18T14:00:00.123456+00:00",
+  "policyengine_us_version": "2.2.1",
+  "dataset_name": "microcosm-us-2024-local",
+  "dataset_version": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+  "budgetary_impact": {
+   "stateRevenueImpact": -1000000.0,
+   "netCost": -1000000.0,
+   "households": 4100000
+  },
+  "model_notes": "{\"analysis_year\": 2027, \"scored_via\": \"public_api\", \"policy_id\": 98765, \"report_id\": null, \"dataset_uri\": \"hf://policyengine/populace\", \"dataset_sha256\": null}",
+  "policy_id": 98765,
+  "poverty_impact": {
+   "change": -0.001
+  },
+  "reform_params": {
+   "gov.states.ga.tax.income.main.flat_rate": {
+    "2027-01-01.2100-12-31": 0.0499
+   }
+  }
+ },
+ {
+  "id": "al-hb527",
+  "computed": true,
+  "computed_at": "2027-01-18T14:00:00.123456+00:00",
+  "policyengine_us_version": "2.2.1",
+  "dataset_name": "microcosm-us-2024-local",
+  "dataset_version": "populace-us-2024-buildo-acs-local-766b7c7-20261017T030317Z",
+  "budgetary_impact": {
+   "stateRevenueImpact": -13440683.9,
+   "netCost": -13440683.9,
+   "households": 4100000
+  },
+  "model_notes": "{\"analysis_year\": 2027, \"scored_via\": \"public_api\", \"policy_id\": 98765, \"report_id\": null, \"dataset_uri\": \"hf://policyengine/populace\", \"dataset_sha256\": null}",
+  "policy_id": 98765,
+  "poverty_impact": {
+   "change": -0.001
+  },
+  "reform_params": {
+   "gov.states.ga.tax.income.main.flat_rate": {
+    "2027-01-01.2100-12-31": 0.0499
+   }
+  }
+ }
+]

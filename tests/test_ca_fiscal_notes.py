@@ -103,9 +103,12 @@ def test_the_registry_claim_survives():
     conn = sqlite3.connect(db)
     rows = conn.execute(
         "SELECT COALESCE(source_model, ''), COUNT(*) FROM external_scores "
-        "WHERE source = 'ca_fiscal_note' GROUP BY 1"
+        "WHERE source = 'ca_fiscal_note' AND COALESCE(json_extract(publication, "
+        "'$.registry'), '') != 'state_legislative_tracker_2027' GROUP BY 1"
     ).fetchall()
     conn.close()
+    # (lane tracker-state-bills-2027 grows by a daily pull request, so its
+    # California fiscal notes are left out of this count)
     # + the state legislative tracker lane's AB 2591 (FY 2027-28 and the
     # partial FY 2026-27) and its AB 1690 fiscal-note row without a value
     assert dict(rows) == {

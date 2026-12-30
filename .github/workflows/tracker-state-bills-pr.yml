@@ -1,0 +1,197 @@
+name: Tracker state bills PR
+
+# Proposes, as a pull request, each state bill PolicyEngine's state
+# legislative tracker has approved and scored since the scorecard last read
+# it, in lane tracker-state-bills-2027 (docs/ARCHITECTURE.md). A bill is
+# approved when its review PR merges: the tracker's publish-bill.yml sets
+# research.status to 'published' and approved_at. A bill the 4 December 2026
+# snapshot holds stays in lane tracker-state-bills. It runs daily at 15:00
+# UTC, after the tracker's daily pipeline (bill-refresh.yml, 11:00 UTC) and
+# its auto-encode run (13:30 UTC), and by hand:
+#
+#   gh workflow run tracker-state-bills-pr.yml
+#
+# Three jobs on three runners (.github/scripts/tracker_state_bills_pr.sh):
+#
+#   fetch    reads the tracker's database through Supabase's REST API with a
+#            read-only key and uploads the approved, scored bills' records,
+#            with the standard library alone (python3 -I), so nothing else
+#            runs beside the key. The address and key come from the
+#            repository secrets TRACKER_SUPABASE_URL and
+#            TRACKER_SUPABASE_ANON_KEY, which an admin adds; until both are
+#            set the run ends here with a notice. Neither is printed or
+#            written to a file: no Supabase address or key belongs in any
+#            committed file.
+#   build    holds no secret and no write credential. It stages each new or
+#            changed bill in a dated raw snapshot, rebuilds what a lane PR
+#            rebuilds (the database, the populations and lanes feeds, the
+#            comparables index and the app's copies, as rebuild-feeds.yml
+#            does) and runs CI's checks on the commit; a failed check makes
+#            the pull request a draft that names it. With nothing new the run
+#            ends here, quietly.
+#   propose  runs on a fresh runner, so nothing the build job's packages did
+#            reaches it. With git and the standard library alone it stages
+#            the same records on the same main with main's own code and
+#            refuses unless the build job's commit adds exactly that snapshot
+#            and pin and otherwise changes only derived data (data/,
+#            app/public/data/), which CI's no-drift check rebuilds on the
+#            pull request. Only then does it mint a short-lived token for the
+#            organisation's policyengine GitHub App, scoped to this repository
+#            with contents and pull-requests, push the bot's
+#            tracker-state-bills-2027/sync branch and open the pull request
+#            (or update the open one). A pull request opened with GITHUB_TOKEN
+#            would start no pull_request run, so it would never carry checks;
+#            the App's does. The token has no workflows permission. The
+#            actions in fetch and propose are pinned to commits. Nothing here
+#            merges: merging stays on CI and a review.
+#
+# The pull is enough: a repository_dispatch from the tracker's
+# publish-bill.yml could start it as soon as a bill is approved.
+# https://docs.github.com/en/actions/concepts/security/github_token
+# https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks
+# https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/choosing-permissions-for-a-github-app
+
+on:
+  schedule:
+    - cron: "0 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tracker-state-bills-pr
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    name: read the approved, scored bills from the tracker
+    # Only the default branch's copy proposes anything.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      configured: ${{ steps.fetch.outputs.configured }}
+      sha256: ${{ steps.fetch.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scorecard_db/sync_tracker_state_bills.py
+          sparse-checkout-cone-mode: false
+      - name: Read the tracker read-only, with the standard library alone
+        id: fetch
+        env:
+          TRACKER_SUPABASE_URL: ${{ secrets.TRACKER_SUPABASE_URL }}
+          TRACKER_SUPABASE_ANON_KEY: ${{ secrets.TRACKER_SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TRACKER_SUPABASE_URL" ] && [ -z "$TRACKER_SUPABASE_ANON_KEY" ]; then
+            echo "::notice::TRACKER_SUPABASE_URL and TRACKER_SUPABASE_ANON_KEY are not set; nothing was read"
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 -I scorecard_db/sync_tracker_state_bills.py fetch --out "$RUNNER_TEMP/tracker/bills.json"
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$RUNNER_TEMP/tracker/bills.json" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - if: steps.fetch.outputs.configured == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tracker-bills
+          path: ${{ runner.temp }}/tracker/bills.json
+          if-no-files-found: error
+          retention-days: 7
+
+  build:
+    name: stage, rebuild and check, holding no secret
+    needs: fetch
+    if: needs.fetch.outputs.configured == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      action: ${{ steps.build.outputs.action }}
+      base: ${{ steps.build.outputs.base }}
+      tree: ${{ steps.build.outputs.tree }}
+      preflight: ${{ steps.build.outputs.preflight }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Python 3.12, as ci.yml's python job pins it: the build runs that
+      # job's format check and suite on the commit.
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: false
+          python-version: "3.12"
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: tracker-bills
+          path: ${{ runner.temp }}/tracker
+      - name: Stage, rebuild and check the commit, holding no secret
+        id: build
+        env:
+          FETCHED_SHA256: ${{ needs.fetch.outputs.sha256 }}
+          BASE_BRANCH: main
+        run: bash .github/scripts/tracker_state_bills_pr.sh build
+      - if: steps.build.outputs.action == 'build'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tracker-proposal
+          path: ${{ runner.temp }}/tracker-pr/proposal.patch
+          if-no-files-found: error
+          retention-days: 7
+
+  propose:
+    name: check the commit with the standard library, push and open the pull request
+    needs: [fetch, build]
+    if: needs.build.outputs.action == 'build'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: tracker-bills
+          path: ${{ runner.temp }}/tracker
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: tracker-proposal
+          path: ${{ runner.temp }}/proposal
+      - name: Stage the records with main's own code and check the build job's commit
+        id: rebuild
+        env:
+          FETCHED_SHA256: ${{ needs.fetch.outputs.sha256 }}
+          BASE_BRANCH: main
+          BUILT_BASE: ${{ needs.build.outputs.base }}
+          BUILT_TREE: ${{ needs.build.outputs.tree }}
+          BUILT_PREFLIGHT: ${{ needs.build.outputs.preflight }}
+        run: bash .github/scripts/tracker_state_bills_pr.sh rebuild
+      - name: Mint a repository-scoped token to push the branch and open the PR
+        id: token
+        if: steps.rebuild.outputs.action == 'build'
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Push the checked commit and open the pull request
+        if: steps.rebuild.outputs.action == 'build'
+        env:
+          BASE_BRANCH: main
+          BUILT_COMMIT: ${{ steps.rebuild.outputs.commit }}
+          BUILT_DRAFT: ${{ steps.rebuild.outputs.draft }}
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: bash .github/scripts/tracker_state_bills_pr.sh propose
