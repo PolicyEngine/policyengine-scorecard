@@ -196066,7 +196066,7 @@
      "Re-scored on policyengine-us 2.2.1 and the state's slice of the ACS local-area release (the data a state report runs on), with the tracker's stored reform_params against current law plus those of its stored baseline_params that differ from current law (prior law, for an enacted bill). The tracker's own estimate, from an older engine and the policyengine-us-data state files, is the earlier result in this claim's history.",
      "The tracker never published this analysis (status in_review); its stored estimate is a draft."
     ],
-    "baseline": "current_law",
+    "baseline": "pre_ga_hb463_2026",
     "status_effective": "concept_mismatch",
     "ratio": 0.5187735927150379,
     "delta": 374394144.8677006
@@ -196111,7 +196111,7 @@
       "Re-scored on policyengine-us 2.2.1 and the state's slice of the ACS local-area release (the data a state report runs on), with the tracker's stored reform_params against current law plus those of its stored baseline_params that differ from current law (prior law, for an enacted bill). The tracker's own estimate, from an older engine and the policyengine-us-data state files, is the earlier result in this claim's history.",
       "The tracker never published this analysis (status in_review); its stored estimate is a draft."
      ],
-     "baseline": "current_law",
+     "baseline": "pre_ga_hb463_2026",
      "status_effective": "concept_mismatch"
     }
    ],
@@ -196384,7 +196384,7 @@
      "The tracker stores no fiscal-note estimate for this bill, so the claim has no value; PolicyEngine's value is the re-score for the tracker's analysis year. Where the tracker says why, its words are the claim's value_verbatim.",
      "The tracker never published this analysis (status in_review); its stored estimate is a draft."
     ],
-    "baseline": "current_law",
+    "baseline": "pre_ga_hb463_2026",
     "status_effective": "constructed",
     "ratio": null,
     "delta": null
@@ -196429,7 +196429,7 @@
       "The tracker stores no fiscal-note estimate for this bill, so the claim has no value; PolicyEngine's value is the re-score for the tracker's analysis year. Where the tracker says why, its words are the claim's value_verbatim.",
       "The tracker never published this analysis (status in_review); its stored estimate is a draft."
      ],
-     "baseline": "current_law",
+     "baseline": "pre_ga_hb463_2026",
      "status_effective": "constructed"
     }
    ],
@@ -197307,7 +197307,7 @@
      "The source gives a range; each end is its own claim (conditions.statistic).",
      "The tracker never published this analysis (status in_review); its stored estimate is a draft."
     ],
-    "baseline": "current_law",
+    "baseline": "pre_ga_hb463_2026",
     "status_effective": "concept_mismatch",
     "ratio": 0.5064063427005011,
     "delta": 393394144.8677006
@@ -197354,7 +197354,7 @@
       "The source gives a range; each end is its own claim (conditions.statistic).",
       "The tracker never published this analysis (status in_review); its stored estimate is a draft."
      ],
-     "baseline": "current_law",
+     "baseline": "pre_ga_hb463_2026",
      "status_effective": "concept_mismatch"
     }
    ],
@@ -197417,7 +197417,7 @@
      "The source gives a range; each end is its own claim (conditions.statistic).",
      "The tracker never published this analysis (status in_review); its stored estimate is a draft."
     ],
-    "baseline": "current_law",
+    "baseline": "pre_ga_hb463_2026",
     "status_effective": "concept_mismatch",
     "ratio": 0.42574457292436646,
     "delta": 544394144.8677006
@@ -197464,7 +197464,7 @@
       "The source gives a range; each end is its own claim (conditions.statistic).",
       "The tracker never published this analysis (status in_review); its stored estimate is a draft."
      ],
-     "baseline": "current_law",
+     "baseline": "pre_ga_hb463_2026",
      "status_effective": "concept_mismatch"
     }
    ],
@@ -504028,7 +504028,7 @@
      "Re-scored on policyengine-us 2.2.1 and the state's slice of the ACS local-area release (the data a state report runs on), with the tracker's stored reform_params against current law plus those of its stored baseline_params that differ from current law (prior law, for an enacted bill). The tracker's own estimate, from an older engine and the policyengine-us-data state files, is the earlier result in this claim's history.",
      "The tracker stores no fiscal-note estimate for this bill, so the claim has no value; PolicyEngine's value is the re-score for the tracker's analysis year. Where the tracker says why, its words are the claim's value_verbatim."
     ],
-    "baseline": "current_law",
+    "baseline": "pre_or_sb1507",
     "status_effective": "constructed",
     "ratio": null,
     "delta": null
@@ -504070,7 +504070,7 @@
       "Re-scored on policyengine-us 2.2.1 and the state's slice of the ACS local-area release (the data a state report runs on), with the tracker's stored reform_params against current law plus those of its stored baseline_params that differ from current law (prior law, for an enacted bill). The tracker's own estimate, from an older engine and the policyengine-us-data state files, is the earlier result in this claim's history.",
       "The tracker stores no fiscal-note estimate for this bill, so the claim has no value; PolicyEngine's value is the re-score for the tracker's analysis year. Where the tracker says why, its words are the claim's value_verbatim."
      ],
-     "baseline": "current_law",
+     "baseline": "pre_or_sb1507",
      "status_effective": "constructed"
     }
    ],
@@ -696567,7 +696567,7 @@
      "Re-scored on policyengine-us 2.2.1 and the state's slice of the ACS local-area release (the data a state report runs on), with the tracker's stored reform_params against current law plus those of its stored baseline_params that differ from current law (prior law, for an enacted bill). The tracker's own estimate, from an older engine and the policyengine-us-data state files, is the earlier result in this claim's history.",
      "The tracker stores no fiscal-note estimate for this bill, so the claim has no value; PolicyEngine's value is the re-score for the tracker's analysis year. Where the tracker says why, its words are the claim's value_verbatim."
     ],
-    "baseline": "current_law",
+    "baseline": "pre_ut_hb290",
     "status_effective": "constructed",
     "ratio": null,
     "delta": null
@@ -696609,7 +696609,7 @@
       "Re-scored on policyengine-us 2.2.1 and the state's slice of the ACS local-area release (the data a state report runs on), with the tracker's stored reform_params against current law plus those of its stored baseline_params that differ from current law (prior law, for an enacted bill). The tracker's own estimate, from an older engine and the policyengine-us-data state files, is the earlier result in this claim's history.",
       "The tracker stores no fiscal-note estimate for this bill, so the claim has no value; PolicyEngine's value is the re-score for the tracker's analysis year. Where the tracker says why, its words are the claim's value_verbatim."
      ],
-     "baseline": "current_law",
+     "baseline": "pre_ut_hb290",
      "status_effective": "constructed"
     }
    ],
