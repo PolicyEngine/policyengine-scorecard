@@ -182,11 +182,13 @@ def results(scores: list[ExternalScore]) -> list[PEResult]:
         cell = staged["bills"][bill][tax_year]
         base = staged["baseline"][tax_year]
         notes = _annotations() + [
-            f"Measured: PolicyEngine tax year {tax_year} with the age limit at "
-            f"{cell['ineligible_age']:.0f}: {cell['yctc_units_change'] / 1e3:,.0f} "
-            f"thousand more tax units with a YCTC and "
-            f"${cell['yctc_change'] / 1e6:,.0f} million more credit, on a "
-            f"baseline YCTC of ${base['ca_yctc'] / 1e6:,.0f} million."
+            (
+                f"Measured: PolicyEngine tax year {tax_year} with the age limit at "
+                f"{cell['ineligible_age']:.0f}: {cell['yctc_units_change'] / 1e3:,.0f} "
+                f"thousand more tax units with a YCTC and "
+                f"${cell['yctc_change'] / 1e6:,.0f} million more credit, on a "
+                f"baseline YCTC of ${base['ca_yctc'] / 1e6:,.0f} million."
+            )
         ]
         out.append(
             PEResult(
@@ -237,8 +239,9 @@ def ingest(db_path: Path) -> dict:
         db.conn.executemany(SCORES_SQL, [ScorecardDB.score_row(s) for s in scores])
         db.conn.executemany(RESULTS_SQL, [ScorecardDB.result_row(r) for r in pe])
         register_baselines_txn(db)
+        valued = db.valued_claims(s.claim_id() for s in scores)
         detail = (
-            f"{len(pe)} of {len(scores)} claims computed — FTB revenue "
+            f"{len(valued)} of {len(scores)} claims computed — FTB revenue "
             "estimates for the young child tax credit bills AB 397 and AB 1690 "
             "(as introduced; via Assembly Revenue and Taxation analyses), "
             "against PE's reform-minus-baseline ca_income_tax for the tax "

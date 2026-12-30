@@ -1402,7 +1402,7 @@ def ingest(db_path: Path) -> dict:
             db.conn.executemany(DIAGNOSES_SQL, diag)
             register_baselines_txn(db)
             runs = {a["run_id"] for a, _ in artifacts}
-            computed = {r.claim_id for r in pe if r.run_id in runs}
+            computed = db.valued_claims((s.claim_id() for s in scores), runs)
             pairs = (
                 "the certified pair"
                 if len(artifacts) == 1

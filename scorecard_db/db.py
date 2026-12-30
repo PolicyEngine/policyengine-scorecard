@@ -355,11 +355,14 @@ class ScorecardDB:
         index_sql, create = ddl.split("DROP VIEW IF EXISTS comparisons;", 1)
         self.conn.executescript(index_sql)  # IF NOT EXISTS — no-op when present
         expected = create.strip().removesuffix(";")
-        stored = self.conn.execute(
-            "SELECT sql FROM sqlite_master WHERE type='view' AND name='comparisons'"
-        ).fetchone()
-        if stored is None or stored["sql"] != expected:
-            self.conn.executescript("DROP VIEW IF EXISTS comparisons;" + create)
+        with self.conn:
+            self.conn.execute("BEGIN IMMEDIATE")
+            stored = self.conn.execute(
+                "SELECT sql FROM sqlite_master WHERE type='view' AND name='comparisons'"
+            ).fetchone()
+            if stored is None or stored["sql"] != expected:
+                self.conn.execute("DROP VIEW IF EXISTS comparisons")
+                self.conn.execute(create)
 
     def _migrate(self):
         """Bring a pre-existing file up to the current schema.
@@ -540,6 +543,28 @@ class ScorecardDB:
         return self.conn.execute(
             "SELECT * FROM pe_exhibits WHERE exhibit = ?", (exhibit,)
         ).fetchall()
+
+    def valued_claims(
+        self, claim_ids: Iterable[str], runs: set[str] | None = None
+    ) -> dict[str, str]:
+        """Map claims to bundles when their newest result has a value.
+
+        Check run membership after ranking so history cannot mask a newer gap.
+        """
+        rows = self.conn.execute(
+            "SELECT r.claim_id, r.data_bundle, r.run_id FROM external_scores s"
+            " JOIN pe_results r ON r.id = ("
+            " SELECT id FROM pe_results WHERE claim_id = s.claim_id"
+            " ORDER BY computed_at DESC, id DESC LIMIT 1)"
+            " WHERE s.claim_id IN (SELECT value FROM json_each(?))"
+            " AND r.computed_value IS NOT NULL",
+            (json.dumps(list(claim_ids)),),
+        )
+        return {
+            row["claim_id"]: row["data_bundle"]
+            for row in rows
+            if runs is None or row["run_id"] in runs
+        }
 
     def set_lane(self, lane: str, stage: str, detail: str = "", at: str = ""):
         with self.conn:

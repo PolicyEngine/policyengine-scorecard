@@ -223,9 +223,8 @@ def test_no_claim_carries_two_computed_answers():
 
 
 def test_the_attached_rows_are_in_the_database_and_the_lanes_read_computed():
-    """Per lane: the claims answered by this run, counted from the database
-    through the lane's own families, equal the figure the lane's feed note
-    prints, and the lane reads computed."""
+    """Check this run's attachments, then recount the final lane across runs
+    using the latest result for each claim in the lane's families."""
     import re
 
     from scorecard_db.ingest_uk_ab2025 import FAMILIES, LANES
@@ -244,11 +243,15 @@ def test_the_attached_rows_are_in_the_database_and_the_lanes_read_computed():
         fams = [f for f, (l, _) in FAMILIES.items() if l == lane]
         marks = ",".join("?" * len(fams))
         answered = conn.execute(
-            "SELECT COUNT(DISTINCT s.claim_id) FROM external_scores s"
-            " JOIN pe_results r ON r.claim_id = s.claim_id AND r.run_id = ?"
+            "SELECT COUNT(*) FROM ("
+            " SELECT r.computed_value, ROW_NUMBER() OVER ("
+            " PARTITION BY s.claim_id ORDER BY r.computed_at DESC, r.id DESC"
+            " ) AS position FROM external_scores s"
+            " JOIN pe_results r ON r.claim_id = s.claim_id"
             " WHERE json_extract(s.publication, '$.registry') = 'uk_ab2025'"
-            f" AND json_extract(s.publication, '$.family') IN ({marks})",
-            (MANIFEST["run_id"], *fams),
+            f" AND json_extract(s.publication, '$.family') IN ({marks})"
+            ") WHERE position = 1 AND computed_value IS NOT NULL",
+            fams,
         ).fetchone()[0]
         note = feed[lane]["note"]
         m = re.search(r"(\d+) claims with a PolicyEngine counterpart", note)

@@ -353,9 +353,6 @@ def build(db_path: Path) -> dict:
         # the registry's action_link, so the gap is a finding with somewhere
         # to go rather than a blank (#136, gate #9).
         ("uk_ab2025_verdicts", lambda: ingest_uk_ab2025.ingest_verdicts(db_path)),
-        # After the counterpart runs attach, a lane whose claims now carry a
-        # computed PE result reads "computed" rather than "ingested" (#136).
-        ("uk_ab2025_lanes", lambda: ingest_uk_ab2025.advance_lanes(db_path)),
         # After the HMT (uk_ab2025) and RF (uk_thinktanks) uprating claims
         # exist: the read-backs attach to them by claim_id.
         (
@@ -373,6 +370,8 @@ def build(db_path: Path) -> dict:
             "uk_two_child_limit_poverty",
             lambda: ingest_uk_two_child_limit_poverty.ingest(db_path),
         ),
+        # Uprating and two-child poverty both attach results to AB2025 claims.
+        ("uk_ab2025_lanes", lambda: ingest_uk_ab2025.advance_lanes(db_path)),
         ("fiscal_lab", lambda: ingest_fiscal_lab.ingest(db_path)),
         ("nz_budget_scores", lambda: ingest_official_budget_scores.ingest(db_path)),
         # Pre-publish comparables (docs/COMPARABLES.md): held-out claims from

@@ -340,8 +340,9 @@ def ingest(db_path: Path) -> dict:
         db.conn.executemany(SCORES_SQL, [ScorecardDB.score_row(s) for s in scores])
         db.conn.executemany(RESULTS_SQL, [ScorecardDB.result_row(r) for r in pe])
         register_baselines_txn(db)
+        valued = db.valued_claims(s.claim_id() for s in scores)
         detail = (
-            f"{len(pe)} of {len(scores)} claims computed — FY 2020 and FY 2022 "
+            f"{len(valued)} of {len(scores)} claims computed — FY 2020 and FY 2022 "
             "State, DC and national rates and eligible counts (federal rules, "
             "average month; Mathematica shrinkage); FY 2022 compared with PE "
             "CY2024 on us-6.2.1 in a BBCE-off world; adapter QC recomputes "

@@ -252,8 +252,9 @@ def ingest(db_path: Path) -> dict:
         db.conn.executemany(SCORES_SQL, [ScorecardDB.score_row(s) for s in scores])
         db.conn.executemany(RESULTS_SQL, [ScorecardDB.result_row(r) for r in pe])
         register_baselines_txn(db)
+        valued = db.valued_claims(s.claim_id() for s in scores)
         detail = (
-            f"{len(pe)} of {len(scores)} claims computed — State individual "
+            f"{len(valued)} of {len(scores)} claims computed — State individual "
             "income tax collections (T40) for 41 States, DC, NH and WA, FY2023-"
             "FY2025; FY2023 (a us-6.2.1 calibration target) and FY2025 "
             "compared with PE's CY2024 State income tax on us-6.2.1; adapter QC "
