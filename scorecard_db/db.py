@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS external_scores (
     ),
     period_start INTEGER,
     period_end INTEGER,
-    baseline_key TEXT
+    baseline_key TEXT REFERENCES baselines(baseline_key) DEFERRABLE INITIALLY DEFERRED
 );
 CREATE INDEX IF NOT EXISTS idx_scores_source ON external_scores(source);
 CREATE INDEX IF NOT EXISTS idx_scores_geo ON external_scores(geography);
@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS pe_results (
     run_id TEXT NOT NULL DEFAULT '',
     computed_at TEXT NOT NULL DEFAULT '',
     annotations TEXT NOT NULL DEFAULT '[]',
-    baseline_key TEXT,
+    baseline_key TEXT REFERENCES baselines(baseline_key) DEFERRABLE INITIALLY DEFERRED,
     policyengine_variables TEXT NOT NULL DEFAULT '[]',
     dataset TEXT
 );
@@ -141,7 +141,7 @@ CREATE TABLE IF NOT EXISTS pe_exhibits (
     run_id TEXT NOT NULL DEFAULT '',
     computed_at TEXT NOT NULL DEFAULT '',
     note TEXT NOT NULL DEFAULT '',
-    baseline_key TEXT
+    baseline_key TEXT REFERENCES baselines(baseline_key) DEFERRABLE INITIALLY DEFERRED
 );
 CREATE INDEX IF NOT EXISTS idx_exhibits_kind ON pe_exhibits(exhibit);
 
@@ -383,16 +383,10 @@ class ScorecardDB:
             for col, typ in (
                 ("period_start", "INTEGER"),
                 ("period_end", "INTEGER"),
-                ("baseline_key", "TEXT"),
             ):
                 if col not in score_cols:
                     self.conn.execute(
                         f"ALTER TABLE external_scores ADD COLUMN {col} {typ}"
-                    )
-            for table in ("pe_results", "pe_exhibits"):
-                if "baseline_key" not in cols(table):
-                    self.conn.execute(
-                        f"ALTER TABLE {table} ADD COLUMN baseline_key TEXT"
                     )
             if "policyengine_variables" not in cols("pe_results"):
                 self.conn.execute(
@@ -424,6 +418,41 @@ class ScorecardDB:
                     INSERT INTO diagnoses SELECT * FROM diagnoses_old;
                     DROP TABLE diagnoses_old;
                     """
+                )
+            # Old diagnosis files can predate their claims. Preserve them
+            # before enabling enforcement for baseline migration and writes.
+            self.conn.execute("PRAGMA foreign_keys = ON")
+            # SQLite cannot add a constraint to an existing column. Copy
+            # just the keys, preserving row IDs and the rest of each table.
+            self.conn.execute("BEGIN IMMEDIATE")
+            seed = not self.conn.execute("SELECT 1 FROM baselines LIMIT 1").fetchone()
+            for table in ("external_scores", "pe_results", "pe_exhibits"):
+                refs = self.conn.execute(f"PRAGMA foreign_key_list({table})")
+                if any(r["from"] == "baseline_key" for r in refs):
+                    continue
+                seed = True
+                existing = "baseline_key" in cols(table)
+                if existing:
+                    self.conn.execute("DROP VIEW IF EXISTS comparisons")
+                    self.conn.execute("DROP INDEX IF EXISTS idx_scores_baseline")
+                    self.conn.execute(
+                        f"ALTER TABLE {table} RENAME COLUMN baseline_key TO old_key"
+                    )
+                self.conn.execute(
+                    f"ALTER TABLE {table} ADD COLUMN baseline_key TEXT"
+                    " REFERENCES baselines(baseline_key) DEFERRABLE INITIALLY DEFERRED"
+                )
+                if existing:
+                    self.conn.execute(f"UPDATE {table} SET baseline_key = old_key")
+                    self.conn.execute(f"ALTER TABLE {table} DROP COLUMN old_key")
+            if seed:
+                from .baselines import baseline_rows
+
+                # Leave an existing registry's provenance intact on open.
+                self.conn.executemany(
+                    "INSERT INTO baselines VALUES (?,?,?,?,?,?)"
+                    " ON CONFLICT(baseline_key) DO NOTHING",
+                    baseline_rows(),
                 )
             # Backfill legacy claims' baseline_key by exact projection
             # from the descriptor each row already carries in reform_json

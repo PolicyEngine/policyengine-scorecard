@@ -275,6 +275,30 @@ def test_claims_and_results(rows):
         later = next(r for r in rescore if r.claim_id == result.claim_id)
         assert result.computed_at < later.computed_at
 
+    from scorecard_db.models import BASELINE, baseline_key
+
+    bills = json.loads(STAGED.read_text())["bills"]
+    corrected = {}
+    for result, row in zip(rescore, rows):
+        bill = row["bill"]
+        params = bills[bill]["baseline_executed"]
+        if not params:
+            assert result.baseline_key == BASELINE.baseline_key()
+            continue
+        label = "pre_" + bill.replace("-", "_")
+        corrected[result.claim_id] = (label, result.computed_value)
+        assert result.baseline_key == baseline_key({"policy": label, "params": params})
+    ga = ("pre_ga_hb463_2026", -403605855.1322994)
+    assert corrected == {
+        "52734f317f651604ebe5": ga,
+        "2830cbb96c1c14751a03": ga,
+        "ea0b350b53c890c569ae": ga,
+        "5dce646c542205f55e79": ga,
+        "e15586754302cef5bab0": ("pre_or_sb1507", -27373981.018814087),
+        "8b5a420ae6d106014f73": ("pre_ut_hb290", -3291031.161635399),
+    }
+    assert all(r.baseline_key == BASELINE.baseline_key() for r in stored)
+
 
 def test_every_annotation_has_a_basis():
     spec = json.loads((SRC / "annotations.json").read_text())

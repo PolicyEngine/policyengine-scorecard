@@ -18,6 +18,8 @@ get their own entries.
 
 from __future__ import annotations
 
+import json
+
 from be.worlds import (
     AXIOM_BE_2026_DEMO_WORLD,
     AXIOM_BE_PIT_REFORM_2026_BASELINE,
@@ -28,6 +30,8 @@ from be.worlds import (
 )
 
 from .db import BASELINE_SQL, ScorecardDB
+from .ingest_tracker_state_bills import STAGED as TRACKER_STAGED
+from .ingest_tracker_state_bills import executed_baseline
 from .models import CURRENT_LAW_DESCRIPTOR, baseline_key
 
 # descriptor, label, description, framework, provenance
@@ -1099,6 +1103,27 @@ BASELINES: list[tuple[dict, str, str, str, str]] = [
 ]
 
 
+def _tracker_baselines():
+    bills = json.loads(TRACKER_STAGED.read_text())["bills"]
+    for bill in ("ga-hb463-2026", "or-sb1507", "ut-hb290"):
+        params = bills[bill]["baseline_executed"]
+        if not params:
+            raise ValueError(f"Missing prior-law overrides for {bill}")
+        descriptor = executed_baseline(bill, params)
+        yield (
+            descriptor,
+            descriptor["policy"],
+            f"Prior law for {bill} as executed in the state tracker re-score.",
+            "policyengine_us",
+            (
+                f"sources/tracker-state-bills/pe/{TRACKER_STAGED.name} "
+                f"bills.{bill}.baseline_executed (see tracker-state-bills/NOTES.md)."
+            ),
+        )
+
+
+BASELINES.extend(_tracker_baselines())
+
 # November 2025 PMD: register every event's announcement baseline. Reuse
 # existing policy-effects/costings worlds rather than replacing their
 # descriptions. The historical entries deliberately name HM Treasury:
@@ -1155,6 +1180,20 @@ for _event in PMD_MARCH_EVENTS:
     )
 
 
+def baseline_rows():
+    for descriptor, label, description, framework, provenance in BASELINES:
+        yield (
+            baseline_key(descriptor),
+            label,
+            description,
+            framework,
+            json.dumps(descriptor["params"], sort_keys=True)
+            if "params" in descriptor
+            else None,
+            provenance,
+        )
+
+
 def register_baselines_txn(db: ScorecardDB) -> int:
     """Registration gate with the CALLER owning the transaction: bare
     executes and loud raises, never a commit. Ingests run this INSIDE
@@ -1163,18 +1202,7 @@ def register_baselines_txn(db: ScorecardDB) -> int:
     persistence itself, not just the state after a commit. (SQLite's
     connection context manager commits the open transaction on exit,
     which is why nothing here may open a nested `with db.conn:`.)"""
-    for descriptor, label, description, framework, provenance in BASELINES:
-        db.conn.execute(
-            BASELINE_SQL,
-            (
-                baseline_key(descriptor),
-                label,
-                description,
-                framework,
-                None,
-                provenance,
-            ),
-        )
+    db.conn.executemany(BASELINE_SQL, baseline_rows())
     # Convergence: a row this module no longer defines is pruned — but
     # never while data still references it (that would silently orphan
     # provenance; the disavowal must first re-key the data).

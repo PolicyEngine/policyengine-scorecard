@@ -59,6 +59,7 @@ from .models import (
     PEResult,
     TimeBasis,
     UnitConcept,
+    baseline_key,
 )
 from .relationships import us_source_relationship
 
@@ -252,6 +253,12 @@ def _iso(timestamp: str | None) -> str:
     return text
 
 
+def executed_baseline(bill: str, params: dict) -> dict:
+    if not params:
+        return BASELINE.baseline_descriptor()
+    return {"policy": "pre_" + bill.replace("-", "_"), "params": params}
+
+
 def results(scores: list[ExternalScore], rows: list[dict]) -> list[PEResult]:
     staged = json.loads(STAGED.read_text())
     prov = staged["provenance"]
@@ -337,7 +344,9 @@ def results(scores: list[ExternalScore], rows: list[dict]) -> list[PEResult]:
                 run_id=staged["run_id"],
                 computed_at=staged["computed_at"],
                 annotations=notes + _annotations("rescore", row),
-                baseline_key=BASELINE.baseline_key(),
+                baseline_key=baseline_key(
+                    executed_baseline(bill, pe["baseline_executed"])
+                ),
                 policyengine_variables=[row["pe_measure"]],
                 dataset=LOCAL_AREA_DATASET,
             )
@@ -367,6 +376,8 @@ def results(scores: list[ExternalScore], rows: list[dict]) -> list[PEResult]:
                     run_id=f"{STORED_RUN_PREFIX}{bill}",
                     computed_at=_iso(pe["stored_computed_at"]),
                     annotations=list(row["notes"]) + _annotations("stored", row),
+                    # The later re-score's overrides are not evidence about
+                    # this earlier engine's run (tracker-state-bills/NOTES.md).
                     baseline_key=BASELINE.baseline_key(),
                     policyengine_variables=["state_income_tax"],
                 )

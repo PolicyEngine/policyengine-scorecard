@@ -483,3 +483,27 @@ test("Fiscal Lab line and bill totals show each case even for equal values", asy
     for (const scenario of scenarios) expect(html.includes(`${scenario} case`)).toBe(true);
   }
 });
+
+test("comparison and release history show each run's baseline", async () => {
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { ReformValidationView } = await import("./ReformValidationView");
+  const r = row({ claim_id: "pair", claim_baseline: "pre_obbba_current_law" });
+  r.latest = { ...r.latest, baseline: "current_law", release: "new", annotations: [] };
+  r.results = [r.latest, { ...r.latest, release: "old", baseline: r.claim_baseline }];
+  const html = renderToStaticMarkup(
+    createElement(ReformValidationView, {
+      country: "UK",
+      feed: { rows: [r], built: "", note: "", summary: {
+        claims: 1, multi_release_claims: 1, by_source: {}, by_latest_status: {},
+      } },
+      claim: r.claim_id,
+      onClaimChange: () => {},
+    }),
+  );
+  const [summary, history] = html.split("Per-release history");
+  expect(summary).toContain("Claim baseline: pre_obbba_current_law");
+  expect(summary).toContain("Executed baseline: current_law");
+  expect(history).toContain("Executed baseline: current_law");
+  expect(history).toContain("Executed baseline: pre_obbba_current_law");
+});

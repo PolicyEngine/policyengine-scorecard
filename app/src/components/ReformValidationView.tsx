@@ -510,6 +510,10 @@ export function ReformValidationView({
                         r.name || r.source_column
                       )}
                     </span>
+                    <div className="mt-1 break-all text-xs text-muted-foreground">
+                      <div>Claim baseline: {r.claim_baseline ?? "unrecorded"}</div>
+                      <div>Executed baseline: {r.latest.baseline ?? "unrecorded"}</div>
+                    </div>
                     {r.source === "fiscal_lab" &&
                       r.conditions.window_kind === "total" &&
                       rangedBills.has(r.reform_key) && (
@@ -591,6 +595,7 @@ function RowDetail({
         <div className="grid gap-4 text-xs md:grid-cols-2">
           <div className="min-w-0">
             <p className="mb-1 font-semibold">Per-release history</p>
+            <p>Claim baseline: {row.claim_baseline ?? "unrecorded"}</p>
             <div className="overflow-x-auto">
               <table className="w-full border-collapse">
                 <thead>
@@ -615,6 +620,9 @@ function RowDetail({
                         <td className="fig py-1 pr-3">
                           {res.release}
                           <DatasetTag res={res} className="ml-1.5" />
+                          <div className="break-all">
+                            Executed baseline: {res.baseline ?? "unrecorded"}
+                          </div>
                         </td>
                         <td className="fig break-all py-1 pr-3">
                           {res.engine_version}

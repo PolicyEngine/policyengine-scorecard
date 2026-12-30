@@ -662,9 +662,12 @@ class TestBaselineRegistry:
                 baseline={"policy": "never_registered_world"},
             ),
         )
-        db.upsert_scores([alien])
-        with pytest.raises(ValueError, match="never_registered"):
-            register_baselines(db)
+        from scorecard_db.baselines import register_baselines_txn
+        from scorecard_db.db import SCORES_SQL
+
+        with pytest.raises(ValueError, match="never_registered"), db.conn:
+            db.conn.execute(SCORES_SQL, db.score_row(alien))
+            register_baselines_txn(db)
         db.close()
 
     def test_view_guard_downgrades_cross_baseline_agreement(self, tmp_path):
@@ -1028,3 +1031,50 @@ class TestPolicyEngineVariables:
         cols = {r["name"] for r in db.conn.execute("PRAGMA table_info(pe_results)")}
         assert "policyengine_variables" in cols
         db.close()
+
+
+def test_baseline_references_are_deferred_and_enforced(tmp_path):
+    from scorecard_db.baselines import register_baselines
+
+    db = ScorecardDB(tmp_path / "keys.db")
+    register_baselines(db)
+    db.upsert_scores([score()])
+    with pytest.raises(sqlite3.IntegrityError, match="FOREIGN KEY"), db.conn:
+        db.conn.execute(
+            "INSERT INTO pe_results (claim_id, status, engine_version,"
+            " data_bundle, baseline_key) VALUES (?, 'comparable', '', '', 'missing')",
+            (score().claim_id(),),
+        )
+        assert db.unregistered_baselines() == ["missing"]
+    assert db.unregistered_baselines() == []
+    for table in ("external_scores", "pe_results", "pe_exhibits"):
+        assert any(
+            fk["from"] == "baseline_key" and fk["table"] == "baselines"
+            for fk in db.conn.execute(f"PRAGMA foreign_key_list({table})")
+        )
+    db.close()
+
+
+def test_existing_baseline_columns_gain_constraints_without_losing_history(tmp_path):
+    from scorecard_db.db import DDL, SCORES_SQL
+
+    path = tmp_path / "existing.db"
+    with sqlite3.connect(path) as conn:
+        conn.executescript(
+            DDL.replace(
+                " REFERENCES baselines(baseline_key) DEFERRABLE INITIALLY DEFERRED", ""
+            )
+        )
+        conn.execute(SCORES_SQL, ScorecardDB.score_row(score()))
+        conn.execute(
+            "INSERT INTO pe_results (claim_id, status, engine_version, data_bundle)"
+            " VALUES (?, 'comparable', 'old', 'old')",
+            (score().claim_id(),),
+        )
+    db = ScorecardDB(path)
+    row = db.comparisons()[0]
+    assert row["claim_baseline_label"] == "current_law"
+    assert row["pe_baseline_key"] is None
+    with pytest.raises(sqlite3.IntegrityError), db.conn:
+        db.conn.execute("UPDATE pe_results SET baseline_key = 'unknown'")
+    db.close()
