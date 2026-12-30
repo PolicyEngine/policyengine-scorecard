@@ -1,0 +1,63 @@
+{
+ "obr_gdp_growth_2027_30": {
+  "value": "baseline_gdp_growth_mean_2027_30",
+  "status": "constructed",
+  "note": "The model's productivity growth is set to the OBR's 1.0% a year, so this tests population and labour input, not productivity.",
+  "basis": "uk_growth_with_ai/obr.py"
+ },
+ "obr_potential_growth_2030": {
+  "value": "balanced_growth_rate_2030",
+  "status": "concept_mismatch",
+  "note": "The model figure is its balanced-growth rate: productivity plus growth of the population aged 21 to 100. The OBR's labour supply grows more slowly because of ageing.",
+  "basis": "uk_growth_with_ai/obr.py"
+ },
+ "obr_displacement_gdp": {
+  "value": "stress_test_uk_central_gdp_2030",
+  "status": "concept_mismatch",
+  "imposed": true,
+  "note": "Agreement is imposed: this arm sets output at given inputs so that 2030 GDP equals the path. It is not validation. The model has no unemployment, which the OBR scenario raises to 5.5%.",
+  "basis": "uk-growth-with-ai docs/literature_comparison.md, row A1"
+ },
+ "korinek_substantial_gdp": {
+  "value": "korinek_main_gdp_2030",
+  "status": "concept_mismatch",
+  "note": "US claim, UK model, same two inputs. Capital supply is much less elastic in the model than in the source, and the UK path already contains some AI.",
+  "basis": "uk-growth-with-ai docs/literature_comparison.md, row B1"
+ },
+ "imf_ai_output_y5": {
+  "value": "imf_input_gdp_2031",
+  "status": "concept_mismatch",
+  "basis": "SIP/2026/072 Table 1; uk-growth-with-ai docs/ai_policy_scoring_plan.md",
+  "note": "Same TFP input as the IMF (0.53%), reached in 2031. Capital supply is much less elastic in this model. The IMF measures against no AI, the study against a path that already contains some."
+ },
+ "imf_ai_output_y10": {
+  "value": "imf_input_gdp_2036",
+  "status": "concept_mismatch",
+  "basis": "SIP/2026/072 Table 1; uk-growth-with-ai docs/ai_policy_scoring_plan.md",
+  "note": "The study holds the year-5 input after 2031, while the IMF's TFP gain reaches 1.40%, so the two diverge by design."
+ },
+ "imf_regulatory_reform_y5": {
+  "value": "regulatory_reform_gdp_2031",
+  "status": "concept_mismatch",
+  "basis": "SIP/2026/072 Table 1; uk-growth-with-ai docs/ai_policy_scoring_plan.md",
+  "note": "Same TFP gain as the IMF (0.22pp), reached in 2031, and a labour-share fall derived with the IMF's 27% cost saving. The policy enters only through these inputs: the model has no regulation in it. Neither side includes the policy's cost."
+ },
+ "imf_regulatory_reform_y10": {
+  "value": null,
+  "status": "not_computed",
+  "basis": "SIP/2026/072 Table 1; uk-growth-with-ai docs/ai_policy_scoring_plan.md",
+  "note": "Solved only for the year-5 input. Year 10 needs an input path that keeps growing after 2031."
+ },
+ "imf_skills_investment_y5": {
+  "value": "skills_investment_gdp_2031",
+  "status": "concept_mismatch",
+  "basis": "SIP/2026/072 Table 1; uk-growth-with-ai docs/ai_policy_scoring_plan.md",
+  "note": "Same TFP gain as the IMF (0.15pp), reached in 2031, and a labour-share fall derived with the IMF's 27% cost saving. The policy enters only through these inputs: the model has no AI skills in it. Neither side includes the policy's cost."
+ },
+ "imf_skills_investment_y10": {
+  "value": null,
+  "status": "not_computed",
+  "basis": "SIP/2026/072 Table 1; uk-growth-with-ai docs/ai_policy_scoring_plan.md",
+  "note": "Solved only for the year-5 input. Year 10 needs an input path that keeps growing after 2031."
+ }
+}
