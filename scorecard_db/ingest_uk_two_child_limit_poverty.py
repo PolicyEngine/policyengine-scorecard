@@ -639,9 +639,11 @@ def dwp_results(art, path, scores, rows, spec, history) -> list[PEResult]:
             other = g["hbai_income_over_1_a_week"][art_group]
             facets["spread"] = _spread("dwp", metric, value, other)
             notes = [
-                f"Measured: {value / 1e6:.2f}m dependent children in households whose HBAI income rises at all; "
-                f"{other / 1e6:.2f}m by more than £1 a week; households gaining {g['hbai_income_over_0']['households'] / 1e6:.2f}m; "
-                f"benefit units whose Universal Credit rises {g['benunits_uc_rises'] / 1e6:.2f}m.",
+                (
+                    f"Measured: {value / 1e6:.2f}m dependent children in households whose HBAI income rises at all; "
+                    f"{other / 1e6:.2f}m by more than £1 a week; households gaining {g['hbai_income_over_0']['households'] / 1e6:.2f}m; "
+                    f"benefit units whose Universal Credit rises {g['benunits_uc_rises'] / 1e6:.2f}m."
+                ),
             ]
             falls = g["hbai_income_falls"]
             if falls["households"]:
@@ -730,9 +732,11 @@ def dwp_results(art, path, scores, rows, spec, history) -> list[PEResult]:
         unit = "pp" if metric == "poverty_rate_change" else ""
         fmt = (lambda x: f"{x:+.2f}pp") if unit else (lambda x: f"{x / 1e3:+,.0f}k")
         notes = [
-            f"Measured ({row['fy']}, engine period {year}): {fmt(value)} on each world's own "
-            f"{'median' if row['poverty_line'] == 'relative' else 'FYE 2011 line'}; "
-            f"{fmt(alt)} with the relative line held at the with-limit world's median.",
+            (
+                f"Measured ({row['fy']}, engine period {year}): {fmt(value)} on each world's own "
+                f"{'median' if row['poverty_line'] == 'relative' else 'FYE 2011 line'}; "
+                f"{fmt(alt)} with the relative line held at the with-limit world's median."
+            ),
         ]
         if row["poverty_line"] == "absolute":
             served = (
@@ -828,8 +832,10 @@ def rf_results(art, path, targets, spec, history) -> list[PEResult]:
             value = -_exchequer(art, y29)
             facets["spread"] = "na"
             notes = [
-                f"Measured (2029-30, engine period 2029): Exchequer cost {_bn(value)} "
-                f"(change in gov_spending less change in gov_tax); Universal Credit rises {_bn(_uc_change(art, y29))}.",
+                (
+                    f"Measured (2029-30, engine period 2029): Exchequer cost {_bn(value)} "
+                    f"(change in gov_spending less change in gov_tax); Universal Credit rises {_bn(_uc_change(art, y29))}."
+                ),
                 "PE oriented to it: positive = cost to the Exchequer.",
             ]
             construction = "current law minus the with-limit world, gov_spending less gov_tax, engine period 2029"
@@ -923,8 +929,10 @@ def hmt_results(art, path, targets, spec) -> list[PEResult]:
             "spread": "na",
         }
         notes = [
-            f"Measured (engine period {year}): Exchequer effect {_bn(value)} (change in gov_tax less change in gov_spending); "
-            f"Universal Credit changes by {_bn(_uc_change(art, year))}.",
+            (
+                f"Measured (engine period {year}): Exchequer effect {_bn(value)} (change in gov_tax less change in gov_spending); "
+                f"Universal Credit changes by {_bn(_uc_change(art, year))}."
+            ),
             "claim sign: positive = yield to the Exchequer, PE's own orientation",
         ]
         out.append(
@@ -981,9 +989,11 @@ def history_results() -> list[PEResult]:
                 computed_at=row["computed_at"],
                 annotations=[
                     *row["annotations"],
-                    f"History: the {HISTORY_RUN} answer (Microcosm UK 2023, policyengine-uk "
-                    f"{row['engine_version']}) this claim carried when lane {LANE_ID} took it over "
-                    "on 2026-10-23; the certified Microcosm pair's answer is the later entry.",
+                    (
+                        f"History: the {HISTORY_RUN} answer (Microcosm UK 2023, policyengine-uk "
+                        f"{row['engine_version']}) this claim carried when lane {LANE_ID} took it over "
+                        "on 2026-10-23; the certified Microcosm pair's answer is the later entry."
+                    ),
                 ],
                 baseline_key=row["baseline_key"],
                 policyengine_variables=row.get("policyengine_variables", []),
@@ -1075,10 +1085,18 @@ def ingest(db_path: Path) -> dict:
             RESULTS_SQL, [ScorecardDB.result_row(r) for v in pe.values() for r in v]
         )
         register_baselines_txn(db)
+        current = {
+            r.claim_id
+            for group in pe.values()
+            for r in group
+            if r.run_id == art["run_id"]
+        }
+        valued = db.valued_claims(current, {art["run_id"]})
         detail = (
             f"{len(scores)} DWP claims (Tables 1-4, FYE 2026, gainers) plus "
             f"{len(pe['resolution_foundation'])} Resolution Foundation and "
-            f"{len(pe['hm_treasury'])} HM Treasury AB2025 claims computed on the certified "
+            f"{len(pe['hm_treasury'])} HM Treasury AB2025 claims. "
+            f"{len(valued)} of {len(current)} current claims have a value on the certified "
             f"Microcosm pair ({art['dataset']['revision']}, policyengine-uk "
             f"{art['installed']['policyengine-uk']}); statuses {counts['statuses']}"
         )

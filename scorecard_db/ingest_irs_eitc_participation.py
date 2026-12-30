@@ -310,8 +310,9 @@ def ingest(db_path: Path) -> dict:
         db.conn.executemany(SCORES_SQL, [ScorecardDB.score_row(s) for s in scores])
         db.conn.executemany(RESULTS_SQL, [ScorecardDB.result_row(r) for r in pe])
         register_baselines_txn(db)
+        valued = db.valued_claims(s.claim_id() for s in scores)
         detail = (
-            f"{len(pe)} of {len(scores)} claims computed — IRS/Census EITC "
+            f"{len(valued)} of {len(scores)} claims computed — IRS/Census EITC "
             "participation: ACS State table TY2014-2022 and the CPS national "
             "series (TY2022 headline; CES-WP-24-75 TY2019-2021 eligibility, "
             "non-claimants, unclaimed dollars); TY2022 rates compared with PE "

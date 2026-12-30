@@ -278,8 +278,9 @@ def ingest(db_path: Path) -> dict:
         db.conn.executemany(SCORES_SQL, [ScorecardDB.score_row(s) for s in scores])
         db.conn.executemany(RESULTS_SQL, [ScorecardDB.result_row(r) for r in pe])
         register_baselines_txn(db)
+        valued = db.valued_claims(s.claim_id() for s in scores)
         detail = (
-            f"{len(pe)} of {len(scores)} claims computed — ASPE Indicator 4: "
+            f"{len(valued)} of {len(scores)} claims computed — ASPE Indicator 4: "
             "TANF families 1981-2023 and SSI adult units 1993-2023 (TRIM3), "
             "SNAP households 1976-FY2022 (FNS series); latest periods compared "
             "with PE CY2024 on us-6.2.1; rates recomputed from counts and the "

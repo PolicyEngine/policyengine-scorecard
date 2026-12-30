@@ -18,12 +18,11 @@ Also exports data/exhibits.json for the app.
 
 from __future__ import annotations
 
-import csv
 import json
 from pathlib import Path
 
-from .db import ScorecardDB
-from .ingest_urban import solo_reform
+from .db import EXHIBITS_SQL, LANE_SQL, ScorecardDB
+from .ingest_urban import comparison_rows, solo_reform
 from .models import BASELINE
 
 # Vendored from the populace-sotsn-takeup comparison run (2026-08-01/02)
@@ -34,6 +33,7 @@ COMPARISON_DIR = (
 )
 REPO = Path(__file__).resolve().parent.parent
 PROGRAMS = ("snap", "ssi", "tanf", "wic", "housing")
+RUN_ID = "solo-takeup-2024"
 EXHIBIT = "solo_takeup_poverty"
 
 # FINDINGS.md §attribution headline deltas (US, percentage points).
@@ -58,7 +58,7 @@ def _baseline_rates(path: Path) -> dict:
     """{(geo, metric): rate} from the interchange baseline (verified
     bit-exact against the platform grid in RECONCILIATION.md)."""
     rates = {}
-    for r in csv.DictReader(open(path)):
+    for r in comparison_rows(path):
         if r["program"] != "base" or not r["pe_value"]:
             continue
         metric = "child_pov_rate" if r["metric"].endswith("_child") else "pov_rate"
@@ -77,7 +77,7 @@ def ingest(db_path: Path, comparison_dir: Path = COMPARISON_DIR) -> dict:
         f = comparison_dir / f"pe_solo_{program}_2024.csv"
         seen = set()
         reform = solo_reform(program)
-        for r in csv.DictReader(open(f)):
+        for r in comparison_rows(f):
             geo = r["geography"]
             seen.add(geo)
             for metric_col, sub in (
@@ -112,7 +112,7 @@ def ingest(db_path: Path, comparison_dir: Path = COMPARISON_DIR) -> dict:
                         "delta": delta,
                         "engine_version": bundle["model_version"],
                         "data_bundle": bundle["certified_data_build_id"],
-                        "run_id": "solo-takeup-2024",
+                        "run_id": RUN_ID,
                         "computed_at": "2026-08-01T20:20:00",
                         "note": NOTE,
                         "baseline_key": BASELINE.baseline_key(),
@@ -134,15 +134,23 @@ def ingest(db_path: Path, comparison_dir: Path = COMPARISON_DIR) -> dict:
         raise SystemExit(f"solo sum {solo_sum:.2f}pp outside documented band")
 
     db = ScorecardDB(db_path)
+    n = len(rows)
     with db.conn:
-        db.conn.execute("DELETE FROM pe_exhibits WHERE exhibit = ?", (EXHIBIT,))
-    n = db.add_exhibits(rows)
-    db.set_lane(
-        "urban-sotsn-solo-attribution",
-        "computed",
-        f"{n} exhibit rows; housing is the lever (−0.65pp US, −1.38pp child)",
-        "2026-08-01T20:20:00",
-    )
+        db.conn.execute("BEGIN IMMEDIATE")
+        db.conn.execute(
+            "DELETE FROM pe_exhibits WHERE exhibit = ? AND run_id = ?",
+            (EXHIBIT, RUN_ID),
+        )
+        db.conn.executemany(EXHIBITS_SQL, map(db.exhibit_row, rows))
+        db.conn.execute(
+            LANE_SQL,
+            (
+                "urban-sotsn-solo-attribution",
+                "computed",
+                f"{n} exhibit rows; housing is the lever (−0.65pp US, −1.38pp child)",
+                "2026-08-01T20:20:00",
+            ),
+        )
 
     export = {
         "exhibit": EXHIBIT,

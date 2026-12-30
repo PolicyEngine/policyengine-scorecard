@@ -14,7 +14,7 @@ import csv
 import json
 from pathlib import Path
 
-from .db import ScorecardDB
+from .db import LANE_SQL, RESULTS_SQL, SCORES_SQL, ScorecardDB
 from .models import (
     BASELINE,
     ComparisonStatus,
@@ -113,9 +113,14 @@ def _metric_for(metric: str, unit: str, program: str):
     raise ValueError(f"unmapped urban metric: {metric}/{unit}")  # fail loud
 
 
+def comparison_rows(path: Path):
+    with path.open(newline="") as source:
+        yield from csv.DictReader(source)
+
+
 def urban_scores(tidy_csv: Path) -> list[ExternalScore]:
     scores = []
-    for r in csv.DictReader(open(tidy_csv)):
+    for r in comparison_rows(tidy_csv):
         program = r["program"]
         metric, uc = _metric_for(r["metric"], r["unit"], program)
         reform = FULLPART_REFORM if program == "fullpart" else BASELINE
@@ -155,7 +160,7 @@ def pe_results_from_comparison(
     comparison_csv: Path, scores_by_key: dict, meta: dict
 ) -> list[PEResult]:
     results = []
-    for r in csv.DictReader(open(comparison_csv)):
+    for r in comparison_rows(comparison_csv):
         if r.get("pe_value") in ("", None):
             continue
         program = r["program"]
@@ -203,7 +208,7 @@ def pe_results_from_comparison(
 def ingest(db_path: Path, comparison_dir: Path = COMPARISON_DIR) -> dict:
     db = ScorecardDB(db_path)
     scores = urban_scores(comparison_dir / "urban_tidy.csv")
-    n_scores = db.upsert_scores(scores)
+    n_scores = len(scores)
     scores_by_key = {s.claim_id(): s for s in scores}
 
     meta_file = comparison_dir / "pe_baseline_meta.json"
@@ -217,13 +222,21 @@ def ingest(db_path: Path, comparison_dir: Path = COMPARISON_DIR) -> dict:
     results = pe_results_from_comparison(
         comparison_dir / "comparison.csv", scores_by_key, meta
     )
-    n_results = db.add_results(results)
-    db.set_lane(
-        "urban_sotsn/safety-net",
-        "computed",
-        f"{n_results} PE results over {n_scores} claims",
-        meta["computed_at"],
-    )
+    n_results = len(results)
+    with db.conn:
+        db.conn.execute("BEGIN IMMEDIATE")
+        db.conn.executemany(SCORES_SQL, map(db.score_row, scores))
+        db.conn.execute("DELETE FROM pe_results WHERE run_id = ?", (meta["run_id"],))
+        db.conn.executemany(RESULTS_SQL, map(db.result_row, results))
+        db.conn.execute(
+            LANE_SQL,
+            (
+                "urban_sotsn/safety-net",
+                "computed",
+                f"{n_results} PE results over {n_scores} claims",
+                meta["computed_at"],
+            ),
+        )
     cov = db.coverage()
     db.close()
     return {"scores": n_scores, "results": n_results, **cov}

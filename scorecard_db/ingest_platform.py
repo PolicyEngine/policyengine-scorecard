@@ -24,7 +24,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .db import ScorecardDB
+from .db import LANE_SQL, RESULTS_SQL, ScorecardDB
 from .ingest_urban import FULLPART_REFORM, POP_UNIT, UNITS_UNIT
 from .models import (
     BASELINE,
@@ -128,14 +128,10 @@ def _probe(row) -> ExternalScore | None:
     )
 
 
-def ingest(
-    db_path: Path, comparison_json: Path | None = None, lanes_json: Path | None = None
-) -> dict:
-    comparison_json = comparison_json or REPO / "data" / "comparison.json"
-    lanes_json = lanes_json or REPO / "data" / "lanes.json"
-    comp = json.loads(comparison_json.read_text())
-    db = ScorecardDB(db_path)
+RUN_ID = "platform-grid-2024"
 
+
+def _prepare(db, comp):
     known = {r[0] for r in db.conn.execute("SELECT claim_id FROM external_scores")}
     bundle = comp.get("pe_bundle", {})
     results, unmatched, col_fixes = [], [], []
@@ -168,7 +164,7 @@ def ingest(
                 engine_version=bundle.get("model_version", "unknown"),
                 data_bundle=bundle.get("certified_data_build_id", "unknown"),
                 pe_construction=row.get("pe_construction") or "",
-                run_id="platform-grid-2024",
+                run_id=RUN_ID,
                 computed_at=f"{comp.get('built', '')}T12:00:00",
                 annotations=row.get("annotations", []),
                 baseline_key=_CURRENT_LAW_KEY,
@@ -181,31 +177,44 @@ def ingest(
             f"{len(unmatched)} computed platform rows failed to resolve to "
             f"claims — conditions vocabulary drift. Sample: {sample}"
         )
-    n = db.add_results(results)
+    return results, col_fixes
+
+
+def ingest(
+    db_path: Path, comparison_json: Path | None = None, lanes_json: Path | None = None
+) -> dict:
+    comparison_json = comparison_json or REPO / "data" / "comparison.json"
+    lanes_json = lanes_json or REPO / "data" / "lanes.json"
+    comp = json.loads(comparison_json.read_text())
+    feed = json.loads(lanes_json.read_text()) if lanes_json.exists() else {}
+    lanes = feed.get("lanes", [])
+    db = ScorecardDB(db_path)
     with db.conn:
+        db.conn.execute("BEGIN IMMEDIATE")
+        results, col_fixes = _prepare(db, comp)
+        db.conn.execute("DELETE FROM pe_results WHERE run_id = ?", (RUN_ID,))
+        db.conn.executemany(RESULTS_SQL, map(db.result_row, results))
         db.conn.executemany(
             "UPDATE external_scores SET source_column = ?"
             " WHERE claim_id = ? AND source_column IS NULL",
             col_fixes,
         )
-
-    n_lanes = 0
-    if lanes_json.exists():
-        feed = json.loads(lanes_json.read_text())
-        for lane in feed.get("lanes", []):
-            db.set_lane(
-                lane["id"],
-                lane["stage"],
-                lane.get("note", ""),
-                lane.get("updated", ""),
+        for lane in lanes:
+            db.conn.execute(
+                LANE_SQL,
+                (
+                    lane["id"],
+                    lane["stage"],
+                    lane.get("note", ""),
+                    lane.get("updated", ""),
+                ),
             )
-            n_lanes += 1
     cov = db.coverage()
     db.close()
     return {
-        "results_added": n,
+        "results_added": len(results),
         "source_columns_repaired": len(col_fixes),
-        "lanes_seeded": n_lanes,
+        "lanes_seeded": len(lanes),
         **cov,
     }
 
