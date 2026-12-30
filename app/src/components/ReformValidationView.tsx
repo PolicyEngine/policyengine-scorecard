@@ -225,6 +225,14 @@ export function ReformValidationView({
     ],
     [feed, country, archiveRows, fiscalEvent, selectedArchive],
   );
+  // Keep central cases labelled even when a filter hides their endpoints.
+  const rangedBills = useMemo(
+    () => new Set(inCountry.filter((r) =>
+      r.source === "fiscal_lab" &&
+      (r.conditions.scenario === "low" || r.conditions.scenario === "high")
+    ).map((r) => r.reform_key)),
+    [inCountry],
+  );
   const bySource = useMemo(() => {
     const out: Record<string, number> = {};
     for (const r of feed.rows.filter((row) => countryOf(row) === country))
@@ -502,6 +510,11 @@ export function ReformValidationView({
                         r.name || r.source_column
                       )}
                     </span>
+                    {r.source === "fiscal_lab" &&
+                      r.conditions.window_kind === "total" &&
+                      rangedBills.has(r.reform_key) && (
+                        <Tag className="mt-1">{r.conditions.scenario} case</Tag>
+                      )}
                     {r.conditions.fiscal_measure === "exchequer_impact" && (
                       <Tag className="mt-1">Exchequer impact</Tag>
                     )}
