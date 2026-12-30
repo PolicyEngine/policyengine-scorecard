@@ -113,3 +113,24 @@ check rested on search results. The parliamentary search service timed out in De
 individual written answers were available. Google Scholar, SSRN and one Institute for Fiscal Studies
 page blocked direct access. The search used other publication sites and search
 results where needed.
+
+## 30 December 2026 re-harvest
+
+The search covered all 20 entries on the UK list. The Scottish Fiscal Commission
+covers Scotland alone. No new costing of either reform appeared in the material
+found since 22 December. Ten older figures bring the record to 33.
+
+- IPPR priced 15 hours for one- and two-year-olds in [2011](https://ippr-org.files.svdcdn.com/production/Downloads/making-the-case-for-universal-childcare_Dec2011_8382.pdf#page=15).
+  Its £3bn is extra funding. Its £1.9bn upper estimate is the whole budget for
+  two-year-olds within that calculation. In [2014](https://www.nuffieldfoundation.org/sites/default/files/files/No-more-baby-steps_Jun2014.pdf#page=19)
+  it priced extending the offer to the remaining 60% of two-year-olds.
+- The [IFS Green Budget](https://ifs.org.uk/sites/default/files/output_url_files/gb2014_ch8.pdf#page=15)
+  priced each age separately, with two hourly rates for one-year-olds. The
+  [September](https://ifs.org.uk/sites/default/files/output_url_files/R162-Education-spending-in-England-2019.pdf#page=40)
+  and [November](https://ifs.org.uk/sites/default/files/output_url_files/BN258-Early-education-and-childcare-spending.pdf#page=23)
+  2019 tables each give costs for two years. They freeze hourly funding at
+  different levels, which explains why both have a figure for 2020–21.
+
+All ten predate the working-parent expansion. Nine sit beside the first static
+free-hours estimate. The gross upper estimate has no corresponding result.
+No percentage gap applies. The published results file still matches the record.

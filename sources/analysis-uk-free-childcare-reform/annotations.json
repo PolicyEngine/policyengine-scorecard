@@ -56,5 +56,66 @@
         "ref": "https://github.com/PolicyEngine/free-childcare-reform/blob/1a832f1703b56c8cd044c8d3f87d469f70e3d3e8/dashboard/public/data/free_childcare_reform_results.json"
       }
     ]
+  },
+  {
+    "id": "ifs-earlier-entitlement-costs",
+    "claims": [
+      "ifs_gb2014_universal_15_age_2_fy2015",
+      "ifs_gb2014_universal_15_age_1_low_fy2015",
+      "ifs_gb2014_universal_15_age_1_high_fy2015",
+      "ifs_r162_universal_15_age_2_fy2020",
+      "ifs_r162_universal_15_age_2_fy2022",
+      "ifs_bn258_universal_15_age_2_fy2020",
+      "ifs_bn258_universal_15_age_2_fy2024"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "IFS models 15 hours for a single age in England before the working-parent expansion. The Green Budget costs each age separately in 2013–14 prices, with two provider rates for one-year-olds. The 2019 tables price two-year-olds in 2019–20 prices and freeze hourly spending at different levels. PolicyEngine's first static result covers newly eligible children from age one across both cohorts in 2027–28, when eligible working families already have 30 hours.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://ifs.org.uk/sites/default/files/output_url_files/gb2014_ch8.pdf"
+      },
+      {
+        "kind": "document",
+        "ref": "https://ifs.org.uk/sites/default/files/2022-08/gb2014_ch8_appendix.pdf"
+      },
+      {
+        "kind": "document",
+        "ref": "https://ifs.org.uk/sites/default/files/output_url_files/R162-Education-spending-in-England-2019.pdf"
+      },
+      {
+        "kind": "document",
+        "ref": "https://ifs.org.uk/sites/default/files/output_url_files/BN258-Early-education-and-childcare-spending.pdf"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/free-childcare-reform/blob/1a832f1703b56c8cd044c8d3f87d469f70e3d3e8/dashboard/public/data/free_childcare_reform_results.json"
+      }
+    ]
+  },
+  {
+    "id": "ippr-earlier-entitlement-costs",
+    "claims": [
+      "ippr_first_step_15_ages_1_2_2011",
+      "ippr_universal_15_age_2_fy2015"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "IPPR's 2011 proposal covers both ages against the funding then allocated. Its 2014 report estimates only the extra places for two-year-olds in 2015–16, starting with 40% eligibility. PolicyEngine costs both ages together in 2027–28 after the expansion for working families. The results file has no separate estimate for age two or for either earlier baseline.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://ippr-org.files.svdcdn.com/production/Downloads/making-the-case-for-universal-childcare_Dec2011_8382.pdf"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.nuffieldfoundation.org/sites/default/files/files/No-more-baby-steps_Jun2014.pdf"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/free-childcare-reform/blob/1a832f1703b56c8cd044c8d3f87d469f70e3d3e8/dashboard/public/data/free_childcare_reform_results.json"
+      }
+    ]
   }
 ]

@@ -792,6 +792,487 @@
       "results_pins": [
         "PolicyEngine/free-childcare-reform@1a832f1703b56c8cd044c8d3f87d469f70e3d3e8:c559e6f07417bcaf7ac89d68d6c1fa61d182a34bcfb85d666f75cce818816285"
       ]
+    },
+    {
+      "date": "2026-12-30",
+      "kind": "reharvest",
+      "by": "subfleet:sj-comparables-reharvest-2026-W53-analysis-uk-free-childcare-reform-a2",
+      "producers": [
+        {
+          "producer": "obr",
+          "result": "none_found",
+          "queries": [
+            "site:obr.uk universal free childcare hours cost 15 hours all children 9 months Tax-Free Childcare subsidy December 2026",
+            "site:obr.uk childcare policy measures costings October 2026 \"childcare\" subsidy after:2026-12-22",
+            "site:obr.uk \"childcare\" labour supply 30 hours policy costings working paper 2026"
+          ],
+          "checked": [
+            "https://obr.uk/forecasts-in-depth/policy/",
+            "https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/",
+            "https://obr.uk/docs/dlm_uploads/Working-paper-20-A-review-of-welfare-policy-costings-1.pdf",
+            "https://obr.uk/forecasts-in-depth/economic-impact-of-policy-measures/",
+            "https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/",
+            "https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-policy/?tmstv=1797932265",
+            "https://obr.uk/download/policy-measures-database/?tmstv=1797506866",
+            "https://obr.uk/frs/fiscal-risks-and-sustainability-july-2026/"
+          ],
+          "claims": [],
+          "note": "October outlook paragraph 3.36 updates take-up under the existing expansion. The policy tables and measures database cover working-parent hours, Universal Credit changes and early years books. No new costing found for either proposal."
+        },
+        {
+          "producer": "hm_treasury",
+          "result": "none_found",
+          "queries": [
+            "site:gov.uk \"HM Treasury\" universal free childcare hours cost 75% subsidy replace Tax-Free Childcare Budget 2026",
+            "site:gov.uk \"HM Treasury\" childcare entitlements spending review after:2026-12-22",
+            "site:gov.uk \"HM Treasury\" policy costings 15 hours free childcare non-working parents tax-free childcare subsidy"
+          ],
+          "checked": [
+            "https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html",
+            "https://www.gov.uk/government/publications/further-information-on-budget-2026-policy-costings",
+            "https://assets.publishing.service.gov.uk/media/6ae1850f16428df53760627d/Impact_on_households.pdf",
+            "https://www.gov.uk/government/publications/supporting-documents-for-budget-2026",
+            "https://www.gov.uk/government/publications/spending-review-2025-document/spending-review-2025-html",
+            "https://assets.publishing.service.gov.uk/media/6ae1883fe4367e5c8b0467df/AB26_Policy_Costing.pdf",
+            "https://www.gov.uk/government/publications/spring-budget-2023/spring-budget-2023-html",
+            "https://www.gov.uk/government/news/everyday-fixes-to-make-life-easier-for-millions-of-britons"
+          ],
+          "claims": [],
+          "note": "Spring Budget 2023 Table 4.1 and Spending Review 2025 fund the existing expansion. Budget 2026 item 9 funds books. Its costings and household analysis give no price for either proposal."
+        },
+        {
+          "producer": "uk_hmrc",
+          "result": "none_found",
+          "queries": [
+            "site:gov.uk \"tax information and impact note\" replace Tax-Free Childcare 75% childcare subsidy cost",
+            "site:gov.uk HMRC Tax-Free Childcare reform statistics direct effects cost after:2026-12-22",
+            "site:gov.uk HMRC \"Tax-Free Childcare\" removing work test cost analysis 2026 subsidy"
+          ],
+          "checked": [
+            "https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-b-impact-assessments-in-tax-information-and-impact-notes",
+            "https://www.gov.uk/government/statistics/direct-effects-of-illustrative-tax-changes",
+            "https://www.gov.uk/government/statistics/tax-free-childcare-statistics-september-2026/tax-free-childcare-statistics-commentary-september-2026",
+            "https://www.gov.uk/government/statistics/direct-effects-of-illustrative-tax-changes/direct-effects-of-illustrative-tax-changes-bulletin-january-2025",
+            "https://assets.publishing.service.gov.uk/media/68552862b46781eacfd71d71/June_2025_TRR_ODS__1_.ods",
+            "https://www.gov.uk/government/publications/analysis-of-tax-free-childcare-using-rti-and-self-assessment-data/analysis-of-tax-free-childcare-using-rti-and-self-assessment-data"
+          ],
+          "claims": [],
+          "note": "Tax information notes and the ready reckoner contain no replacement subsidy. September statistics and the linked administrative analysis cover existing Tax-Free Childcare."
+        },
+        {
+          "producer": "dwp",
+          "result": "none_found",
+          "queries": [
+            "site:gov.uk \"impact assessment\" DWP childcare subsidy reform replace Tax-Free Childcare Universal Credit 85%",
+            "site:gov.uk DWP childcare costs universal credit equality analysis \"childcare\" impact families reform cap",
+            "site:gov.uk DWP childcare element benefit expenditure 2026 after:2026-12-22"
+          ],
+          "checked": [
+            "https://www.gov.uk/government/publications/benefit-expenditure-and-caseload-tables-2026",
+            "https://www.gov.uk/government/publications/welfare-cap-report-december-2026/welfare-cap-report-2026",
+            "https://www.gov.uk/government/statistics/universal-credit-statistics-29-april-2013-to-13-august-2026/universal-credit-childcare-element-statistics-to-august-2026",
+            "https://www.legislation.gov.uk/uksi/2023/593/pdfs/uksiem_20230593_en_002.pdf",
+            "https://www.gov.uk/government/publications/equality-analysis-for-connect-to-work/connect-to-work-equality-analysis",
+            "https://assets.publishing.service.gov.uk/media/6b00617707e86cba56db9779/Benefit-Expenditure-and-Caseloads-Tables-Autumn-2026..xlsx",
+            "https://www.gov.uk/government/publications/universal-credit-childcare-costs-support-research/universal-credit-childcare-costs-support-research",
+            "https://www.gov.uk/help-with-childcare-costs/universal-credit"
+          ],
+          "claims": [],
+          "note": "Expenditure tables, the welfare cap report, the 2023 regulations and the equality analysis concern existing programmes. Universal Credit still covers up to 85% of eligible costs. No assessment of a universal 75% replacement found."
+        },
+        {
+          "producer": "dfe",
+          "result": "none_found",
+          "queries": [
+            "site:gov.uk \"Department for Education\" universal 15 free hours all children from 9 months cost impact assessment FOI England",
+            "site:explore-education-statistics.service.gov.uk funded early education take up 9 months universal 15 hours childcare cost 2026",
+            "site:questions-statements.parliament.uk cost extend free childcare to non-working parents 15 hours 9 months universal December 2026",
+            "site:gov.uk \"Department for Education\" childcare subsidy cost free hours after:2026-12-22",
+            "site:questions-statements.parliament.uk \"childcare\" subsidy extend hours cost after:2026-12-22",
+            "site:whatdotheyknow.com DfE cost extending 15 hours childcare non working parents FOI 2026",
+            "site:gov.uk \"childcare\" \"FOI\" DfE free entitlement funding costing universal 15 hours working families",
+            "site:gov.uk \"childcare\" \"impact assessment\" expansion free working parents entitlement 9 months Department for Education england"
+          ],
+          "checked": [
+            "https://explore-education-statistics.service.gov.uk/find-statistics/funded-early-education-and-childcare/2026",
+            "https://assets.publishing.service.gov.uk/media/66221ba8252f0d71cf757d2b/Spring_budget_2023_childcare_expansion_costing_note_information.pdf",
+            "https://www.gov.uk/government/publications/expanded-childcare-entitlement-process-evaluation",
+            "https://www.gov.uk/government/publications/dedicated-schools-grant-dsg-2027-to-2028/dsg-technical-note-2027-to-2028",
+            "https://assets.publishing.service.gov.uk/media/6b101cc92554ec7bae0445a0/Early_years_benchmarking_tool_2026_to_2027_technical_note_and_user_guide.pdf",
+            "https://www.gov.uk/government/news/new-action-against-hidden-childcare-costs-to-help-families",
+            "https://www.gov.uk/search/transparency-and-freedom-of-information-releases?organisations%5B%5D=department-for-education&keywords=childcare",
+            "https://www.legislation.gov.uk/uksi/2023/1330/pdfs/uksiem_20231330_en_001.pdf",
+            "https://www.gov.uk/government/publications/childcare-bill-impact-assessment",
+            "https://questions-statements-api.parliament.uk/api/writtenquestions/questions?searchTerm=childcare&answeredWhenFrom=2026-12-23&answeredWhenTo=2026-12-30&take=50",
+            "https://questions-statements-api.parliament.uk/api/writtenquestions/questions?searchTerm=childcare&answeredWhenFrom=2026-12-01&answeredWhenTo=2026-12-30&take=50",
+            "https://questions-statements.parliament.uk/written-questions/detail/2026-10-21/36958",
+            "https://questions-statements.parliament.uk/written-questions/detail/2026-12-01/48338/",
+            "https://questions-statements.parliament.uk/written-questions/detail/2026-11-30/47591/",
+            "https://questions-statements.parliament.uk/written-questions/detail/2026-10-21/36957",
+            "https://questions-statements.parliament.uk/written-questions/detail/2026-07-09/17308/",
+            "https://questions-statements.parliament.uk/written-questions/detail/2026-10-12/33607/",
+            "https://questions-statements.parliament.uk/written-questions/detail/2026-10-28/38907/",
+            "https://questions-statements-api.parliament.uk/api/writtenquestions/questions?searchTerm=childcare&answeredWhenFrom=2026-12-23&answeredWhenTo=2026-12-30&take=20",
+            "https://questions-statements-api.parliament.uk/api/writtenquestions/questions?searchTerm=early%20years&answeredWhenFrom=2026-12-23&answeredWhenTo=2026-12-30&take=20"
+          ],
+          "claims": [],
+          "note": "Parliament's written-questions API returned four matches for childcare answered on 23–30 December, all from DWP on verification or poverty. Direct parliamentary pages refused access. Indexed answers 17308 and 36958 discuss eligibility and a review without a costing. DfE impact, FOI and statistics pages cover existing provision. The 2027–28 technical note awaits January rates."
+        },
+        {
+          "producer": "scottish_fiscal_commission",
+          "result": "not_applicable",
+          "queries": [
+            "site:fiscalcommission.scot Scotland economic fiscal forecasts childcare costs 15 hours universal subsidy December 2026"
+          ],
+          "checked": [
+            "https://fiscalcommission.scot/publications/scotlands-economic-and-fiscal-forecasts-december-2026/",
+            "https://fiscalcommission.scot/wp-content/uploads/2026/12/Scotlands-Economic-and-Fiscal-Forecasts-December-2026.pdf"
+          ],
+          "claims": [],
+          "note": "The December forecast covers devolved Scottish policy. The producer list limits this entry to Scotland and the analysis is UK-wide."
+        },
+        {
+          "producer": "ifs",
+          "result": "found",
+          "queries": [
+            "site:ifs.org.uk \"childcare\" 15 hours universal non-working parents cost 9 months",
+            "site:ifs.org.uk 75% subsidy replace tax-free childcare reforms 2026 working paper",
+            "site:ifs.org.uk \"childcare\" Green Budget education spending after:2026-12-22",
+            "site:ifs.org.uk working paper \"free childcare\" labour supply parents work UK England",
+            "site:ifs.org.uk \"two-year-olds\" \"free entitlement\" £ million universal two 15 hours \"2014\" cost extending all two-year-olds appendix 8.1",
+            "site:ifs.org.uk \"15 hours\" cost to extend to all two-year-olds England cost 15 hours a week universal under 3s estimate government two year olds",
+            "site:ifs.org.uk \"Early education and childcare spending\" November 2019 \"BN258\" Christine date",
+            "site:ifs.org.uk \"make the 2-year-old entitlement\" \"2022–23\" universal childcare cost IFS Farquharson 15 hours cost table",
+            "site:ifs.org.uk \"cost\" 2015-16 \"all 2-year-olds\" free entitlement universal 2014 Green Budget £ childcare table 8.",
+            "\"early education and childcare spending\" \"November 2019\" Farquharson Institute for fiscal studies date election BN258",
+            "site:ifs.org.uk \"2019 annual report on education spending in England\" September 2019 Farquharson 2019 publication date",
+            "site:ifs.org.uk \"offer 15 hours\" \"all 2-year-olds\" cost 2022–23 IFS estimates free childcare 2019 £m"
+          ],
+          "checked": [
+            "https://ifs.org.uk/articles/popularity-new-childcare-entitlements-could-leave-spending-much-higher-initially-forecast",
+            "https://ifs.org.uk/publications/early-years-spending-update-budget-reforms-and-beyond",
+            "https://ifs.org.uk/publications/annual-report-education-spending-england-2025-26",
+            "https://ifs.org.uk/articles/autumn-budget-2026-initial-response",
+            "https://ifs.org.uk/publications/green-budget-2026-full-report",
+            "https://ifs.org.uk/education-spending/early-years",
+            "https://ifs.org.uk/books/state-support-early-childhood-education-and-care-england",
+            "https://ifs.org.uk/sites/default/files/output_url_files/WP202009-Does-more-free-childcare-help-parents-work-more.pdf",
+            "https://ifs.org.uk/sites/default/files/output_url_files/BN258-Early-education-and-childcare-spending.pdf",
+            "https://ifs.org.uk/sites/default/files/2022-08/gb2014_ch8_appendix.pdf",
+            "https://www.ifs.org.uk/sites/default/files/output_url_files/BN258-Early-education-and-childcare-spending.pdf",
+            "https://ifs.org.uk/sites/default/files/output_url_files/R162-Education-spending-in-England-2019.pdf",
+            "https://ifs.org.uk/sites/default/files/output_url_files/gb2014_ch8.pdf",
+            "https://ifs.org.uk/publications/early-education-and-childcare-spending",
+            "https://ifs.org.uk/publications/2019-annual-report-education-spending-england"
+          ],
+          "claims": [
+            "ifs_gb2014_universal_15_age_2_fy2015",
+            "ifs_gb2014_universal_15_age_1_low_fy2015",
+            "ifs_gb2014_universal_15_age_1_high_fy2015",
+            "ifs_r162_universal_15_age_2_fy2020",
+            "ifs_r162_universal_15_age_2_fy2022",
+            "ifs_bn258_universal_15_age_2_fy2020",
+            "ifs_bn258_universal_15_age_2_fy2024"
+          ],
+          "note": "Found seven earlier costings. Green Budget 2014 Table 8.1 gives the cost of 15 hours for all parents by age and hourly rate. The 2019 annual report Table 2.3 and BN258 Table 3 universalise the two-year-old entitlement at different funding rates. These predate the working-parent expansion. The 2026 Budget and Green Budget yielded no new estimate. Direct HTML requests were blocked. Read indexed pages, the working paper and the costing PDFs."
+        },
+        {
+          "producer": "resolution_foundation",
+          "result": "none_found",
+          "queries": [
+            "site:resolutionfoundation.org universal 15 free childcare hours non-working parents 9 months cost subsidy replace Tax-Free Childcare",
+            "site:resolutionfoundation.org childcare subsidies UK cost Budget 2026 after:2026-12-22",
+            "site:resolutionfoundation.org childcare subsidy reform 75% costs work test universal 2026"
+          ],
+          "checked": [
+            "https://www.resolutionfoundation.org/publications/spread-thin/",
+            "https://www.resolutionfoundation.org/publications/listen-and-learn/",
+            "https://www.resolutionfoundation.org/publications/hard-lessons/",
+            "https://www.resolutionfoundation.org/publications/"
+          ],
+          "claims": [],
+          "note": "Spread thin reviews the Budget, Listen and learn discusses upfront Universal Credit costs and Hard lessons concerns parents in education. No new estimate of either change."
+        },
+        {
+          "producer": "centax",
+          "result": "none_found",
+          "queries": [
+            "site:centax.org.uk childcare subsidy reform UK cost first 15 hours all children work test free hours",
+            "site:centax.org.uk \"childcare\" new report tax-free childcare after:2026-12-22"
+          ],
+          "checked": [
+            "https://centax.org.uk/policy/",
+            "https://centax.org.uk/removing-the-childcare-cliff-edge-impacts-and-cost-of-reform/",
+            "https://centax.org.uk/news/",
+            "https://centax.org.uk/wp-content/uploads/2026/09/AdvaniFlewPepin-HallSummers2026_Removing-the-childcare-cliff-edge.pdf"
+          ],
+          "claims": [],
+          "note": "The September income-limit study matches the recorded file. Its first 15 hours for under-threes still require working parents. All 12 relevant results are already recorded."
+        },
+        {
+          "producer": "centre_for_british_progress",
+          "result": "none_found",
+          "queries": [
+            "\"Centre for British Progress\" childcare subsidy cost 15 hours universal working parents Tax-Free Childcare",
+            "\"Centre for British Progress\" \"childcare\" report after:2026-12-22"
+          ],
+          "checked": [
+            "https://britishprogress.org/reports/rates-and-wrongs-fixing-uk-tax-cliff-edges-and-tap",
+            "https://britishprogress.org/api/media/file/rates_and_wrongs_technical_appendix.pdf",
+            "https://britishprogress.org/reports"
+          ],
+          "claims": [],
+          "note": "Rates and wrongs and its technical appendix alter the income limit for existing schemes. They retain work requirements and do not price either change."
+        },
+        {
+          "producer": "ippr",
+          "result": "found",
+          "queries": [
+            "site:ippr.org 75% childcare subsidy cost universal 15 hours all children under 3 free childcare",
+            "site:ippr.org \"childcare\" reform hours cost after:2026-12-22",
+            "site:ippr.org \"childcare\" non-working parents 2026 free hours cost child poverty",
+            "site:ippr.org \"Making the case for universal childcare\" December 2011 15 hours all one- and two-year-olds £3 billion",
+            "site:ippr.org \"15 hours\" \"one- and two-year-olds\" cost universal childcare 15 hours 2011 2012 2014 2015",
+            "site:ippr.org \"two-year-olds\" 15 hours \"all\" £ million universal childcare new costs extension all two year olds 2014",
+            "site:ippr.org \"No more baby steps\" 2014 childcare £911 million report date June",
+            "site:ippr.org \"911 million\" 15 hours universal childcare two year olds 2014 IPPR"
+          ],
+          "checked": [
+            "https://www.ippr.org/articles/towards-a-childcare-guarantee",
+            "https://www.ippr.org/articles/delivering-a-childcare-guarantee",
+            "https://files.ippr.org/production/Downloads/Child-Poverty-Strategy_Final.pdf?dm=1778241488",
+            "https://www.ippr.org/research",
+            "https://files.ippr.org/production/Downloads/towards-a-childcare-guarantee-sept-22.pdf",
+            "https://ippr-org.files.svdcdn.com/production/Downloads/making-the-case-for-universal-childcare_Dec2011_8382.pdf",
+            "https://www.ippr.org/articles/making-the-case-for-universal-childcare",
+            "https://files.ippr.org/production/Downloads/delivering-a-childcare-guarantee-dec-22.pdf",
+            "https://www.nuffieldfoundation.org/sites/default/files/files/No-more-baby-steps_Jun2014.pdf",
+            "https://www.ippr.org/articles/no-more-baby-steps-a-strategy-for-revolutionising-childcare",
+            "https://www.ippr.org/articles/the-forward-march-of-the-toddlers"
+          ],
+          "claims": [
+            "ippr_first_step_15_ages_1_2_2011",
+            "ippr_first_step_15_age_2_total_upper_2011",
+            "ippr_universal_15_age_2_fy2015"
+          ],
+          "note": "Found three figures in older publications. The 2011 briefing costs the first 15 hours for all one- and two-year-olds and bounds total spending for age two. No more baby steps gives the additional cost for two-year-olds in 2015–16. The two 2022 reports match the existing files. The later poverty proposals cover different eligibility changes."
+        },
+        {
+          "producer": "fabian_society",
+          "result": "none_found",
+          "queries": [
+            "site:fabians.org.uk \"childcare\" 15 hours all children subsidy cost replace Tax-Free Childcare free hours",
+            "site:fabians.org.uk reform childcare free hours after:2026-12-22",
+            "site:fabians.org.uk childcare 75 per cent discount cost 2026 policy"
+          ],
+          "checked": [
+            "https://fabians.org.uk/wp-content/uploads/2023/07/FABJ10444-Commission-Report-230704-WEB.pdf",
+            "https://fabians.org.uk/publications/",
+            "https://fabians.org.uk/publication/a-good-life-in-all-regions/",
+            "https://fabians.org.uk/tall-order/"
+          ],
+          "claims": [],
+          "note": "The 2023 commission report matches the existing version. The 29 December article Tall order discusses food insecurity. No new childcare costing found."
+        },
+        {
+          "producer": "niesr",
+          "result": "none_found",
+          "queries": [
+            "site:niesr.ac.uk free childcare universal 15 hours tax-free subsidy cost UK households 75%",
+            "site:niesr.ac.uk childcare living standards impact after:2026-12-22"
+          ],
+          "checked": [
+            "https://niesr.ac.uk/reports/economic-outlook-autumn-2026",
+            "https://niesr.ac.uk/blog/what-actually-happening-uk-living-standards",
+            "https://niesr.ac.uk/publications",
+            "https://niesr.ac.uk/blog/early-years-education-where-are-we-and-what-needs-be-done",
+            "https://niesr.ac.uk/publications/uk-living-standards-review-2025"
+          ],
+          "claims": [],
+          "note": "The autumn outlook and living standards work discuss household finances. The early education commentary covers provision and quality. No estimate found. Two pages unavailable through the web index opened directly."
+        },
+        {
+          "producer": "ukmod",
+          "result": "none_found",
+          "queries": [
+            "site:microsimulation.ac.uk childcare subsidy reform UK cost universal free hours replace Tax-Free Childcare",
+            "UKMOD CeMPA working paper 75% childcare subsidy UK reform 15 hours cost",
+            "UKMOD CeMPA working paper budget childcare cost analysis after:2026-12-22"
+          ],
+          "checked": [
+            "https://www.microsimulation.ac.uk/",
+            "https://www.microsimulation.ac.uk/research/publications/",
+            "https://www.microsimulation.ac.uk/publications/publication-589289/",
+            "https://www.iser.essex.ac.uk/wp-content/uploads/files/working-papers/cempa/cempa13-26.pdf",
+            "https://www.iser.essex.ac.uk/research/publications/publication-547705"
+          ],
+          "claims": [],
+          "note": "CeMPA WP 13/26 models six other Budget measures. The UKMOD country report describes the tax and benefit system. No estimate of these childcare reforms."
+        },
+        {
+          "producer": "lse_case",
+          "result": "none_found",
+          "queries": [
+            "site:sticerd.lse.ac.uk/case UK childcare subsidy reform cost 15 free hours working families",
+            "LSE CASE paper childcare subsidies 75% reform cost replace tax-free childcare universal hours 2026",
+            "LSE CASE childcare Early Education Childcare Coalition cost subsidy after:2026-12-22"
+          ],
+          "checked": [
+            "https://sticerd.lse.ac.uk/case/_new/news/abstract/?index=1560",
+            "https://www.lse.ac.uk/research-shows-how-childcare-support-could-be-improved-without-substantial-government-cost",
+            "https://www.earlyeducationchildcare.org/reforming-childcare-subsidies",
+            "https://www.earlyeducationchildcare.org/s/Reform-of-Childcare-Subsidies-for-Working-Parents-in-England.pdf",
+            "https://sticerd.lse.ac.uk/case/_new/publications/"
+          ],
+          "claims": [],
+          "note": "The October CASE and EECC study matches the recorded report. Its four current take-up budgets combine existing subsidies for working parents. No further costing found."
+        },
+        {
+          "producer": "jrf",
+          "result": "none_found",
+          "queries": [
+            "site:jrf.org.uk universal free childcare 15 hours 9 months subsidy replace tax-free Childcare cost households",
+            "site:jrf.org.uk \"childcare\" reform cost UK after:2026-12-22",
+            "site:jrf.org.uk childcare 75% subsidy cost 2026 Budget response parents"
+          ],
+          "checked": [
+            "https://www.jrf.org.uk/cost-of-living/budget-relief-not-enough-to-prevent-falling-living-standards",
+            "https://www.jrf.org.uk/child-poverty/poverty-proofing-the-future-of-early-years-childcare",
+            "https://www.jrf.org.uk/child-poverty/will-party-manifestos-meet-scotlands-child-poverty-targets",
+            "https://www.jrf.org.uk/child-poverty",
+            "https://www.jrf.org.uk/care/a-new-social-contract-in-the-childcare-system",
+            "https://www.jrf.org.uk/income-savings-and-debt/a-minimum-income-standard-for-the-united-kingdom-in-2026"
+          ],
+          "claims": [],
+          "note": "The Minimum Income Standard covers existing support. Other reports discuss conditions on providers and the Scottish offer. The joint proposal with NEF is already recorded."
+        },
+        {
+          "producer": "landman_economics",
+          "result": "none_found",
+          "queries": [
+            "\"Landman Economics\" UK childcare costs universal free 15 hours subsidy 75% modelling JRF IPPR unions",
+            "site:landmaneconomics.co.uk childcare reform 15 hours 75% subsidy costs",
+            "\"Landman Economics\" childcare costs UK after:2026-12-22",
+            "site:landman-economics.co.uk childcare costs microsimulation working parents"
+          ],
+          "checked": [
+            "http://www.landman-economics.co.uk/",
+            "https://www.wbg.org.uk/wp-content/uploads/2024/09/Where-do-we-go_WBG.pdf",
+            "http://www.landman-economics.co.uk/research/",
+            "https://www.tuc.org.uk/news/childcare-fees-have-risen-three-times-faster-wages-2008-tuc-analysis-reveals",
+            "https://www.tuc.org.uk/research-analysis/reports/ambitious-plan-young-people"
+          ],
+          "claims": [],
+          "note": "The listed domain did not resolve. The hyphenated research site opened over HTTP. The TUC pages refused direct requests but indexed copies were available. TUC fee shortfalls and the Women's Budget Group living standards study give no estimate of either change."
+        },
+        {
+          "producer": "tax_policy_associates",
+          "result": "none_found",
+          "queries": [
+            "site:taxpolicy.org.uk childcare reform cost universal 15 hours abolish work test replace tax-free childcare 75%",
+            "site:taxpolicy.org.uk \"childcare\" costs after:2026-12-22"
+          ],
+          "checked": [
+            "https://taxpolicy.org.uk/2026/10/28/budget-2026-what-it-means/",
+            "https://taxpolicy.org.uk/2024/10/17/reform-income-tax-end-the-scandal-of-high-marginal-rates/",
+            "https://taxpolicy.org.uk/uk-tax-calculator/",
+            "https://taxpolicy.org.uk/"
+          ],
+          "claims": [],
+          "note": "The calculator models individual families. The article on marginal rates combines childcare with child benefit and personal allowance changes. No separate cost in the Budget commentary or later articles."
+        },
+        {
+          "producer": "academic",
+          "result": "none_found",
+          "queries": [
+            "Google Scholar UK childcare subsidy reform 15 hours all children 9 months cost microsimulation after:2021-12-29",
+            "site:papers.ssrn.com SSRN UK childcare subsidies free hours 15 cost reform working parents after:2021-12-29",
+            "site:iza.org IZA discussion papers UK universal free childcare 15 hours cost subsidy after:2021-12-29",
+            "site:cepr.org CEPR VoxEU childcare subsidy costs England 15 hours working parents after:2021-12-29",
+            "site:iser.essex.ac.uk Institute for Social and Economic Research working papers cost free childcare hours 15 England UK after:2021-12-29",
+            "UK journal childcare subsidies simulations \"Tax-Free Childcare\" reform cost UK 75% subsidy 15 hours after:2021-12-29",
+            "\"childcare\" microsimulation England cost reform universal childcare working paper after:2026-12-22"
+          ],
+          "checked": [
+            "https://www.iza.org/index.php/publications/dp/10415/free-childcare-and-parents-labour-supply-is-more-better",
+            "https://www.iser.essex.ac.uk/research/publications/publication-547261",
+            "https://link.springer.com/article/10.1186/s40723-022-00096-y",
+            "https://cepr.org/publications/dp20189",
+            "https://cepr.org/voxeu/columns/universal-childcare-potential-level-playing-field-between-rich-and-poor",
+            "https://research.manchester.ac.uk/en/publications/childcare-support-under-social-security-in-the-uk-is-it-working/",
+            "https://cepr.org/voxeu/columns/childcare-subsidies-and-child-wellbeing"
+          ],
+          "claims": [],
+          "note": "Checked papers published since late 2021 and earlier working versions. De Henau changes staffing and provides full-time care. Brewer and colleagues study parental employment. Direct searches of Scholar and SSRN were blocked. Used web results, IZA, ISER, the publisher and indexed Manchester and CEPR pages."
+        },
+        {
+          "producer": "open_search",
+          "result": "none_found",
+          "queries": [
+            "England \"15 hours\" universal free childcare all children nine months annual cost estimate after:2026-12-22",
+            "UK cost \"75%\" subsidy replace \"Tax-Free Childcare\" policy reform impact households after:2026-12-22",
+            "\"childcare\" non-working parents extension cost 15 hours estimate England UK poverty after:2026-12-22",
+            "England \"15 hours\" universal childcare \"9 months\" cost billion extend work test charities UK -site:policyengine.org",
+            "\"75% childcare subsidy\" England cost replace tax free childcare UK estimate -site:policyengine.org",
+            "\"75 per cent\" replace tax-free childcare reform UK subsidy cost parents UK impact poverty",
+            "\"extend\" \"non-working parents\" free childcare cost England £15 billion estimate universal free hours remove work test",
+            "\"15 hours\" \"all children\" \"nine months\" childcare cost estimate charities unions consultation England 2026 free entitlement cost",
+            "site:parliament.uk universal childcare cost eligibility 15 hours for all parents subsidy working parents 2026 select committee Commons library",
+            "early education universal childcare pledge \"15 hours\" UK cost 9 months 2026 Coram Sutton Trust NEF trade unions consultancy modelling income cap",
+            "England extension 15 hours to all children childcare work test poverty impacts estimate cost households after:2026-12-01",
+            "UK costings \"childcare\" reform universal 15 free hours eligibility subsidy modelling report December 2026 UK families after:2026-12-22",
+            "\"childcare\" \"£15 billion\" \"parents\" free childcare benefits universal 30 hours 2026 UK cost estimate Times Telegraph",
+            "\"15 hours\" \"universal\" \"childcare\" children UK removing work test England \"would cost\" non working parents think tank £",
+            "\"universal\" childcare free 15 hours all families nine months cost government England December 2026 \"childcare review\" proposals cost IPPR NEF survey",
+            "\"childcare\" \"work test\" cost 15 hours universal England extend 2026 families subsidy evidence think tank remove work requirement",
+            "\"childcare\" \"75%\" \"Tax-Free Childcare\" abolish rate UK reform subsidy microsimulation -policyengine -site:gov.uk",
+            "\"childcare\" early years entitlement universal 15 hours cost UK \"December 2026\" after:2026-12-22 charities site:org.uk",
+            "\"childcare\" universal hours costs UK \"December 2026\" after:2026-12-22 press nursery childcare 15 hours England",
+            "Nesta Kindred Squared \"£480m\" \"15 hours\" childcare estimate universal cost original modelling",
+            "site:nesta.org.uk cost \"15 hours\" universal childcare hours £480 million replacing entitlements cost estimates",
+            "site:kindredsquared.org.uk 15 hours universal childcare offer \"cost\" 480 million Nesta reform hours provider",
+            "\"universal offer\" \"15 hours\" \"£480m\" childcare think tank universal costing childcare",
+            "\"Solutions for an Improved Early Years System\" Kindred Squared \"November\" date publication Frontier Economics revised cost 15 hours £0.13bn",
+            "\"universal\" childcare 15 hours \"one-year-olds\" England \"15 hours\" childcare costs \"working parents\" cost one-year-olds 15 hours keep 30 working 2026",
+            "England \"15 hours\" \"nine months\" independent costing universal free funded childcare NEF IPPR another proposal evidence UK cost \"non-working\" £m",
+            "\"extending\" \"15 hours\" \"two-year-olds\" cost universal all families cost £m England UK childcare before:2023-03-15 -site:ippr.org"
+          ],
+          "checked": [
+            "https://www.coramfamilyandchildcare.org.uk/news/new-report-disadvantaged-children-missing-out-early-education/",
+            "https://neweconomics.org/2025/07/the-universal-family-childcare-promise",
+            "https://www.wbg.org.uk/article/bridget-phillipson-is-right-we-need-to-build-towards-a-future-of-universal-early-years-education/",
+            "https://www.tuc.org.uk/sites/default/files/2023-02/ChildcareEarlyYears_TUC.pdf",
+            "https://www.frontier-economics.com/uk/en/news-and-insights/articles/article-i6808-free-childcare-what-is-needed-to-deliver-the-election-promises/",
+            "https://policyexchange.org.uk/publication/a-matter-of-choice/",
+            "https://new-economicsf.files.svdcdn.com/production/files/The-Universal-Family-Childcare-Promise-final.pdf?dm=1753872465",
+            "https://kindredsquared.org.uk/wp-content/uploads/2022/11/Solutions-for-an-Improved-Early-Years-System.pdf",
+            "https://www.nesta.org.uk/report/45-million-lost-hours-understanding-usage-of-the-2-year-old-free-childcare-offer/",
+            "https://conservativehome.com/2026/07/16/nikita-malik-expanding-free-childcare-to-parents-on-benefits-would-be-a-costly-mistake/",
+            "https://skim.plus/articles/minister-wants-free-childcare-extended-to-parents-on-benefits-acc34c41",
+            "https://www.childcare.co.uk/news/birth-rate-national-imperative",
+            "https://www.medicaldaily.co.uk/england-childcare-application-deadline-december-2026-1762165",
+            "https://www.childcare.co.uk/news/early-years-funding-rates-2027-delayed",
+            "https://www.businessldn.co.uk/sites/default/files/documents/2024-02/BLDN_Report_Childcare_Digital_Final.pdf",
+            "https://www.localgov.co.uk/Universal-early-years-offer-should-be-long-term-ambition-say-MPs/65303",
+            "https://publications.parliament.uk/pa/cm5902/cmselect/cmeduc/211/report.html",
+            "https://researchbriefings.files.parliament.uk/documents/CBP-8052/CBP-8052.pdf",
+            "https://www.suttontrust.com/wp-content/uploads/2024/05/Opportunity-for-all-TechnicalAppendix.pdf",
+            "https://committees.parliament.uk/writtenevidence/149526/pdf/",
+            "https://committees.parliament.uk/writtenevidence/149812/html/",
+            "https://commonslibrary.parliament.uk/research-briefings/cbp-10758/",
+            "https://post.parliament.uk/research-briefings/post-pn-0772/",
+            "https://committees.parliament.uk/writtenevidence/116021/pdf/",
+            "https://committees.parliament.uk/writtenevidence/116021/html/",
+            "https://warwick.ac.uk/fac/soc/economics/news/2026/9/new_centax_report_explores_impact_of_100k_childcare_cliff_edge/",
+            "https://neweconomics.org/uploads/files/the-value-of-childcare.pdf"
+          ],
+          "claims": [],
+          "note": "The Education Committee reviews CASE options. NEF's earnings cap is already recorded. Kindred Squared's 2022 model replaces additional working-parent hours for older children and then changes provider funding before adding age one. Its steps do not preserve the existing offer. The July press figure concerns 30 hours and still lacks an identifiable primary. Late December coverage concerns current eligibility and deadlines. Followed older IPPR and IFS leads under their own entries. Committee, Commons Library and Sutton Trust pages were read through the web index after direct refusals."
+        }
+      ],
+      "results_pins": [
+        "PolicyEngine/free-childcare-reform@1a832f1703b56c8cd044c8d3f87d469f70e3d3e8:c559e6f07417bcaf7ac89d68d6c1fa61d182a34bcfb85d666f75cce818816285"
+      ]
     }
   ]
 }
