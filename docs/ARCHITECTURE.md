@@ -223,6 +223,32 @@ Operating rules for the agent stage:
   2.2.1 (Georgia's bracket-rate encodings, South Carolina's enacted H.4216,
   an inert Rhode Island switch, two bills whose stored worlds contradict
   their provisions) are `not_computed`, each with its reason.
+- **State legislative tracker, approved bills from 2027**
+  (`sources/tracker-state-bills-2027/`, lane `tracker-state-bills-2027`):
+  each state bill the tracker approves (its review PR merged, so
+  `research.status = 'published'` and `approved_at` set) and scores, except
+  the bills the 2026 snapshot holds, which stay in `tracker-state-bills`.
+  `.github/workflows/tracker-state-bills-pr.yml` pulls them daily after the
+  tracker's pipeline: a fetch job reads the tracker read-only through
+  Supabase's REST API (repository secrets `TRACKER_SUPABASE_URL` and
+  `TRACKER_SUPABASE_ANON_KEY`, standard library only,
+  `scorecard_db/sync_tracker_state_bills.py`); a build job with no secret
+  stages each new or changed bill in a dated raw snapshot, rebuilds the
+  feeds and runs CI's checks; a propose job re-stages the records with
+  main's code, checks the build's commit changes only that snapshot, its
+  pin and derived data, and opens the pull request with the organisation
+  App's token, as `uk-replay-results.yml` does. Each
+  `validation_metadata.comparisons` row (the tracker's contract, section 3)
+  becomes a claim with its tier, kind and source; rows of kind `scorecard`
+  are this repository's own claims for other bills and are not staged. A
+  bill with no fiscal-note row gets a fiscal-note claim without a value.
+  PolicyEngine's value is the tracker's published estimate, the figure the
+  bill's App v3 report shows, recorded with the engine and dataset the
+  tracker stored, as the 2026 lane keeps the tracker's stored estimate; a
+  re-scored bill keeps its earlier estimate in the claim's history. A
+  multi-year row is staged but not compared (`not_computed`), and a row for
+  another year than the estimate's is `concept_mismatch`. Re-scoring these
+  bills on the scorecard's pinned Modal environment is not done yet.
 - **Tax Foundation CTC expansion options** (`sources/tax-foundation-ctc-expansion/`,
   lane `tax-foundation-scores`): the 4 December 2026 piece scoring six
   child tax credit options from 2027 (ARPA amounts, not indexed and

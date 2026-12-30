@@ -4,7 +4,7 @@
   "country": "US | UK | BE | NZ \u2014 the model instance the lane feeds (issue #42)",
   "note": "Repo-committed status feed (issue #7); graduate to Supabase when lane count makes commits noisy. Every lane writes its transition here."
  },
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "lanes": [
   {
    "id": "urban-sotsn",
@@ -687,6 +687,17 @@
    "running": false,
    "updated": "2026-12-22",
    "note": "3 analyses searched, 102 claims, 94 PolicyEngine results beside them"
+  },
+  {
+   "id": "tracker-state-bills-2027",
+   "source": "PolicyEngine state legislative tracker",
+   "area": "Approved state bills from 2027: fiscal notes + outside analyses",
+   "mode": 2,
+   "country": "US",
+   "stage": "registered",
+   "running": false,
+   "updated": "2026-12-30",
+   "note": "No bill yet: a daily pull request adds each state bill the tracker approves and scores (approved_at set when its review PR merges), with the tracker's published estimate"
   }
  ]
 }

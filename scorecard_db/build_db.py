@@ -30,6 +30,9 @@ Chain order is dependency order and is part of the contract:
     ca_fiscal_notes  CA FTB fiscal notes (YCTC bills) + PE counterparts
     tracker_state_bills  the state legislative tracker's 73 2026 state bills:
                 stored fiscal notes and outside analyses + ACS-local re-scores
+    tracker_state_bills_2027  each state bill the tracker approved and scored
+                since (a daily pull request): its comparison rows + the
+                tracker's published estimate
     student_debt_payments  printed household bills and PE counterparts
     diagnoses_batch3  diagnosis batch 3 on the FNS, EITC and ASPE lanes
     us_admin_outturns  US admin outturns -> data/ledger (Chronicle; no claims)
@@ -100,6 +103,7 @@ from . import (
     ingest_solo,
     ingest_student_debt_payments,
     ingest_tracker_state_bills,
+    ingest_tracker_state_bills_2027,
     ingest_uk_ab2025,
     ingest_uk_benefit_uprating,
     ingest_uk_childcare_100k,
@@ -262,6 +266,12 @@ def build(db_path: Path) -> dict:
         (
             "tracker_state_bills",
             lambda: ingest_tracker_state_bills.ingest(db_path),
+        ),
+        # The bills the tracker approves from the 2027 sessions on, staged
+        # by the daily pull request (.github/workflows/tracker-state-bills-pr.yml).
+        (
+            "tracker_state_bills_2027",
+            lambda: ingest_tracker_state_bills_2027.ingest(db_path),
         ),
         ("student_debt_payments", lambda: ingest_student_debt_payments.ingest(db_path)),
         # Diagnosis batch 3 (FNS, EITC, ASPE lanes): after their claims exist.

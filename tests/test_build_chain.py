@@ -39,6 +39,7 @@ STEPS = (
     "census_stc",
     "ca_fiscal_notes",
     "tracker_state_bills",
+    "tracker_state_bills_2027",
     "student_debt_payments",
     "diagnoses_batch3",
     "us_admin_outturns",
