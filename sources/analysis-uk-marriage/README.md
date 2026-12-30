@@ -53,3 +53,15 @@ listed on policyengine.org on 11 September 2026, before the gate existed.
 `manifest.jsonl` lists each publication a figure was taken from and the main papers read for
 context, with its address, SHA-256 hash and the date it was retrieved. `search_log.json` lists the
 other pages opened. The source files are not kept in the repository.
+
+## 30 December 2026 re-harvest
+
+The search covered all 19 applicable producers. It added 171 figures, bringing the total
+to 291. IFS tables 4 and 27 supplied 72 results by work status and presence of children.
+Hirsch’s JRF appendix supplied 88 weekly or percentage-point differences across three
+measures of family needs. Both PDFs matched the hashes already in the manifest.
+
+The other 11 figures cover Universal Credit in 2026–27, Child Tax Credit in 2013–14
+and four examples in Patricia Morgan’s 2007 book. The claims flag arithmetic
+discrepancies on pages 76 and 77 and preserve the printed losses. The calculator still
+publishes no fixed estimate, so no gap can be calculated.

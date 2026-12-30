@@ -744,6 +744,623 @@
      "note": "The ninth search covered parliament.uk sites only and the tenth cps.org.uk only. Marriage Foundation, October 2021: one figure for Universal Credit, staged as a maximum. Its 2023 briefing gives no exact amount, and two 2013 articles repeat figures already staged; one also says the author's own family would be £6,000 a year better off if the couple divorced, a personal example with no method, which is not staged. Draper, Couple Penalty 2008/09 (CARE, August 2009): compares 98 example families together and apart. The full report could not be opened, but an archived copy of the author's summary page could. Its two average weekly amounts are staged. Its amounts by income band (£26 on Income Support, £40, £82 and £142 for single-earner couples) are not. A news report also gives CARE's average cost to the Treasury of a couple living apart, £8,007 without maintenance and £7,411 with it. These are not staged. An earlier edition, known only from a news report, found an average of £64 a week in 2006–07. The Institute for Fiscal Studies (2010, page 24) gives the 2007–08 result as 75 of 98 families better off apart, by £69 a week on average. Centre for Policy Studies, 2005: four example results for two families that separate, all staged. Its figures for the cost to the Exchequer are not staged. Civitas, 2009, page 43: gives examples of £5,473 and £4,522 a year, but credits them to the Institute for Fiscal Studies, so they are staged under that producer. Policy Exchange (June 2009, page 78) repeats the first. Page 79 gives more figures from other authors: a mother on the minimum wage 5% to 12% better off on her own than married to a husband on the minimum wage, and 20% to 35% better off where both are unemployed (O'Neill, Fiscal Policy and the Family, 2005, page 14), and working couples better off apart up to a joint income of £50,000 (Morgan, The War Between the State and the Family, 2007, page 73). Those two works were not read, so nothing is staged from them. Civitas, May 2002: nine example results for a couple with one child under 2001 rules, with losses from marrying of £13.90 to £75.03 a week after housing costs, or 6% to 28% of income. They are not staged because the paper gives no exact publication day, which each entry here must have. A later Civitas note, undated, gives the incomes of one example family together and apart but not the difference between them, so nothing is staged from it."
     }
    ]
+  },
+  {
+   "date": "2026-12-30",
+   "kind": "reharvest",
+   "by": "subfleet:sj-comparables-reharvest-2026-W53-analysis-uk-marriage-a1",
+   "results_pins": [],
+   "producers": [
+    {
+     "producer": "obr",
+     "result": "none_found",
+     "queries": [
+      "site:obr.uk \"couple penalty\" benefits living together marriage universal credit after:2026-12-22",
+      "site:obr.uk couples living together benefits marriage allowance costings policy measures database"
+     ],
+     "checked": [
+      "https://obr.uk/forecasts-in-depth/policy/",
+      "https://obr.uk/data/",
+      "https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/",
+      "https://obr.uk/docs/dlm_uploads/Working-paper-20-A-review-of-welfare-policy-costings-1.pdf",
+      "https://obr.uk/docs/dlm_uploads/27814-BriefingPaperNo_6.pdf",
+      "https://obr.uk/download/policy-measures-database/",
+      "https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-policy/",
+      "https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-expenditure/"
+     ],
+     "claims": [],
+     "note": "October EFO, detailed forecast tables, policy costing papers and the measures workbook cover policy changes. Its marriage entries concern allowances and do not estimate household formation."
+    },
+    {
+     "producer": "hm_treasury",
+     "result": "none_found",
+     "queries": [
+      "site:gov.uk \"HM Treasury\" couples benefits marriage allowance households after:2026-12-22 before:2026-12-31",
+      "site:gov.uk \"HM Treasury\" \"couple penalty\" living together tax benefits universal credit",
+      "site:gov.uk \"HM Treasury\" Budget 2026 costings impact on households scorecard marriage allowance",
+      "site:gov.uk \"HM Treasury\" Spending Review impact on households benefits families costings"
+     ],
+     "checked": [
+      "https://www.gov.uk/government/publications/supporting-documents-for-budget-2026",
+      "https://assets.publishing.service.gov.uk/media/6ae1850f16428df53760627d/Impact_on_households.pdf",
+      "https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html",
+      "https://www.gov.uk/government/publications/spending-review-2025-document/spending-review-2025-html",
+      "https://assets.publishing.service.gov.uk/media/6ae1883fe4367e5c8b0467df/AB26_Policy_Costing.pdf",
+      "https://assets.publishing.service.gov.uk/media/6ae187a2779378370fd80a9a/Table_6.1_and_6.2_Budget_2026_Policy_Decisions.xlsx"
+     ],
+     "claims": [],
+     "note": "Budget 2026 costings, scorecard, household distribution analysis and Spending Review measure the effects of policy decisions. No comparison of the same adults together and apart."
+    },
+    {
+     "producer": "uk_hmrc",
+     "result": "none_found",
+     "queries": [
+      "site:gov.uk \"tax information and impact note\" couples marriage allowance claims after:2026-12-22 before:2026-12-31",
+      "site:gov.uk \"tax information and impact note\" marriage allowance living together couples tax transferable allowances",
+      "site:gov.uk HMRC \"couple penalty\" tax credits living apart undeclared partners estimate",
+      "site:gov.uk direct effects of illustrative tax changes 2026 marriage allowance tax relief statistics"
+     ],
+     "checked": [
+      "https://assets.publishing.service.gov.uk/media/5a7cb1c9e5274a2f304ef863/TIIN_2518_transferable_tax_allowance_for_married_couples_and_civil_partners.pdf",
+      "https://www.gov.uk/hmrc-internal-manuals/tax-credits-technical-manual/tctm09350",
+      "https://www.gov.uk/government/statistics/direct-effects-of-illustrative-tax-changes/direct-effects-of-illustrative-tax-changes-bulletin-january-2025",
+      "https://www.gov.uk/government/statistics/tax-reliefs/tax-relief-statistics-january-2026"
+     ],
+     "claims": [],
+     "note": "The transferability impact note, ready reckoner and relief statistics measure a tax change or take-up. The tax credits manual describes separate claims at one address without estimating the difference."
+    },
+    {
+     "producer": "dwp",
+     "result": "none_found",
+     "queries": [
+      "site:gov.uk \"impact assessment\" DWP \"couple penalty\" benefits universal credit",
+      "site:gov.uk DWP couples Universal Credit living together apart benefits joint claim after:2026-12-22 before:2026-12-31",
+      "site:gov.uk DWP living together as married couple benefit penalty living apart research impact of household formation fraud",
+      "site:gov.uk DWP universal credit impact assessment equality analysis couples singles 2026 caseload tables",
+      "site:gov.uk universal credit \"equality analysis\" couples lone parents DWP 2026 benefits"
+     ],
+     "checked": [
+      "https://www.gov.uk/government/publications/universal-credit-and-couples-an-introduction/universal-credit-further-information-for-couples",
+      "https://www.gov.uk/government/publications/are-household-formation-decisions-and-living-together-fraud-and-error-affected-by-the-living-together-as-a-married-couple-policy/are-household-formation-decisions-and-living-together-fraud-and-error-affected-by-the-living-together-as-a-married-couple-policy-an-evidence-review",
+      "https://assets.publishing.service.gov.uk/media/686bb5d410d550c668de3bb0/universal_credit_bill_uc_reblancing_impact_assessment.pdf",
+      "https://www.gov.uk/government/publications/benefit-expenditure-and-caseload-tables-2026",
+      "https://www.gov.uk/government/publications/changes-relating-to-in-work-progression-equality-analysis/equality-analysis-removing-the-couple-administrative-earnings-threshold-spring-budget-2023-announcement",
+      "https://assets.publishing.service.gov.uk/media/6b00617707e86cba56db9779/Benefit-Expenditure-and-Caseloads-Tables-Autumn-2026..xlsx"
+     ],
+     "claims": [],
+     "note": "The household formation review attributes its comparisons to earlier IFS and Hirsch studies. Joint claims guidance, caseloads, UC rebalancing and earnings threshold equality analysis add no estimate. The rebalancing assessment copy is marked withdrawn."
+    },
+    {
+     "producer": "dfe",
+     "result": "none_found",
+     "queries": [
+      "site:gov.uk \"Department for Education\" couples living together lone parents childcare support after:2026-12-22 before:2026-12-31",
+      "site:gov.uk \"Department for Education\" \"couple penalty\" childcare cost impact assessment lone parents eligibility",
+      "site:explore-education-statistics.service.gov.uk childcare take-up funded early education couple lone parents 2026",
+      "site:questions-statements.parliament.uk \"Department for Education\" childcare \"couples\" partner eligibility single parents",
+      "site:gov.uk \"Department for Education\" childcare eligibility working parents impact assessment FOI releases childcare free entitlements"
+     ],
+     "checked": [
+      "https://explore-education-statistics.service.gov.uk/find-statistics/funded-early-education-and-childcare/2026",
+      "https://questions-statements.parliament.uk/written-questions/detail/2020-02-05/13023",
+      "https://www.gov.uk/government/publications/childcare-bill-impact-assessment",
+      "https://www.gov.uk/government/organisations/department-for-education/about/publication-scheme",
+      "https://assets.publishing.service.gov.uk/media/5a75017c40f0b6399b2afe9b/Childcare_Bill_-_Impact_Assessment.pdf",
+      "https://www.gov.uk/government/publications?keywords=childcare&publication_filter_option=foi-releases&departments%5B%5D=department-for-education",
+      "https://questions-statements.parliament.uk/written-questions/detail/2020-02-05/13023/",
+      "https://questions-statements.parliament.uk/api/writtenquestions/questions?uin=13023&tableddatefrom=2020-02-05&tableddateto=2020-02-05"
+     ],
+     "claims": [],
+     "note": "Childcare impact assessment, 2026 take-up tables and FOI releases yielded no household formation estimate. The parliamentary answer on childcare eligibility was available in indexed text only (403 on direct requests)."
+    },
+    {
+     "producer": "scottish_fiscal_commission",
+     "result": "not_applicable",
+     "queries": [
+      "site:fiscalcommission.scot \"couple penalty\" marriage benefits households policy costings Scotland Economic and Fiscal Forecasts",
+      "site:fiscalcommission.scot forecasts policy costings social security couples allowances 2026"
+     ],
+     "checked": [
+      "https://fiscalcommission.scot/publications/scotlands-economic-and-fiscal-forecasts-december-2026/"
+     ],
+     "claims": [],
+     "note": "December forecasts cover Scotland. The producer list excludes this UK-wide analysis."
+    },
+    {
+     "producer": "ifs",
+     "result": "found",
+     "queries": [
+      "site:ifs.org.uk \"couple penalty\" benefits cohabitation after:2026-12-22 before:2026-12-31",
+      "site:ifs.org.uk \"couple penalties\" benefits together apart universal credit 2026",
+      "site:ifs.org.uk working paper couples marriage penalty tax benefits single parents living together partnership",
+      "site:ifs.org.uk Green Budget Budget 2026 benefit couples marriage allowance"
+     ],
+     "checked": [
+      "https://ifs.org.uk/publications/couple-penalties-and-premiums-uk-tax-and-benefit-system",
+      "https://ifs.org.uk/sites/default/files/output_url_files/bn102.pdf",
+      "https://ifs.org.uk/articles/marriage-childrens-outcomes-and-tax-policy",
+      "https://ifs.org.uk/ifs-green-budget",
+      "https://ifs.org.uk/research-and-analysis/working-papers",
+      "https://ifs.org.uk/articles/parties-policies-families-and-children-rhetoric-vs-reality",
+      "https://ifs.org.uk/sites/default/files/output_url_files/bn103.pdf",
+      "https://ifs.org.uk/publications/green-budget-2026-full-report"
+     ],
+     "claims": [
+      "ifs_2010_11_scenario_a_working_age_no_children_0_workers_penalty_share",
+      "ifs_2010_11_scenario_a_working_age_no_children_0_workers_premium_share",
+      "ifs_2010_11_scenario_a_working_age_no_children_0_workers_neutral_share",
+      "ifs_2010_11_scenario_a_working_age_no_children_0_workers_net_penalty_mean",
+      "ifs_2010_11_scenario_a_working_age_no_children_0_workers_mean_penalty",
+      "ifs_2010_11_scenario_a_working_age_no_children_0_workers_mean_premium",
+      "ifs_2010_11_scenario_a_working_age_no_children_1_worker_penalty_share",
+      "ifs_2010_11_scenario_a_working_age_no_children_1_worker_premium_share",
+      "ifs_2010_11_scenario_a_working_age_no_children_1_worker_neutral_share",
+      "ifs_2010_11_scenario_a_working_age_no_children_1_worker_net_penalty_mean",
+      "ifs_2010_11_scenario_a_working_age_no_children_1_worker_mean_penalty",
+      "ifs_2010_11_scenario_a_working_age_no_children_1_worker_mean_premium",
+      "ifs_2010_11_scenario_a_working_age_no_children_2_workers_penalty_share",
+      "ifs_2010_11_scenario_a_working_age_no_children_2_workers_premium_share",
+      "ifs_2010_11_scenario_a_working_age_no_children_2_workers_neutral_share",
+      "ifs_2010_11_scenario_a_working_age_no_children_2_workers_net_penalty_mean",
+      "ifs_2010_11_scenario_a_working_age_no_children_2_workers_mean_penalty",
+      "ifs_2010_11_scenario_a_working_age_no_children_2_workers_mean_premium",
+      "ifs_2010_11_scenario_a_working_age_children_0_workers_penalty_share",
+      "ifs_2010_11_scenario_a_working_age_children_0_workers_premium_share",
+      "ifs_2010_11_scenario_a_working_age_children_0_workers_neutral_share",
+      "ifs_2010_11_scenario_a_working_age_children_0_workers_net_penalty_mean",
+      "ifs_2010_11_scenario_a_working_age_children_0_workers_mean_penalty",
+      "ifs_2010_11_scenario_a_working_age_children_0_workers_mean_premium",
+      "ifs_2010_11_scenario_a_working_age_children_1_worker_penalty_share",
+      "ifs_2010_11_scenario_a_working_age_children_1_worker_premium_share",
+      "ifs_2010_11_scenario_a_working_age_children_1_worker_neutral_share",
+      "ifs_2010_11_scenario_a_working_age_children_1_worker_net_penalty_mean",
+      "ifs_2010_11_scenario_a_working_age_children_1_worker_mean_penalty",
+      "ifs_2010_11_scenario_a_working_age_children_1_worker_mean_premium",
+      "ifs_2010_11_scenario_a_working_age_children_2_workers_penalty_share",
+      "ifs_2010_11_scenario_a_working_age_children_2_workers_premium_share",
+      "ifs_2010_11_scenario_a_working_age_children_2_workers_neutral_share",
+      "ifs_2010_11_scenario_a_working_age_children_2_workers_net_penalty_mean",
+      "ifs_2010_11_scenario_a_working_age_children_2_workers_mean_penalty",
+      "ifs_2010_11_scenario_a_working_age_children_2_workers_mean_premium",
+      "ifs_2010_11_scenario_b_working_age_no_children_0_workers_penalty_share",
+      "ifs_2010_11_scenario_b_working_age_no_children_0_workers_premium_share",
+      "ifs_2010_11_scenario_b_working_age_no_children_0_workers_neutral_share",
+      "ifs_2010_11_scenario_b_working_age_no_children_0_workers_net_penalty_mean",
+      "ifs_2010_11_scenario_b_working_age_no_children_0_workers_mean_penalty",
+      "ifs_2010_11_scenario_b_working_age_no_children_0_workers_mean_premium",
+      "ifs_2010_11_scenario_b_working_age_no_children_1_worker_penalty_share",
+      "ifs_2010_11_scenario_b_working_age_no_children_1_worker_premium_share",
+      "ifs_2010_11_scenario_b_working_age_no_children_1_worker_neutral_share",
+      "ifs_2010_11_scenario_b_working_age_no_children_1_worker_net_penalty_mean",
+      "ifs_2010_11_scenario_b_working_age_no_children_1_worker_mean_penalty",
+      "ifs_2010_11_scenario_b_working_age_no_children_1_worker_mean_premium",
+      "ifs_2010_11_scenario_b_working_age_no_children_2_workers_penalty_share",
+      "ifs_2010_11_scenario_b_working_age_no_children_2_workers_premium_share",
+      "ifs_2010_11_scenario_b_working_age_no_children_2_workers_neutral_share",
+      "ifs_2010_11_scenario_b_working_age_no_children_2_workers_net_penalty_mean",
+      "ifs_2010_11_scenario_b_working_age_no_children_2_workers_mean_penalty",
+      "ifs_2010_11_scenario_b_working_age_no_children_2_workers_mean_premium",
+      "ifs_2010_11_scenario_b_working_age_children_0_workers_penalty_share",
+      "ifs_2010_11_scenario_b_working_age_children_0_workers_premium_share",
+      "ifs_2010_11_scenario_b_working_age_children_0_workers_neutral_share",
+      "ifs_2010_11_scenario_b_working_age_children_0_workers_net_penalty_mean",
+      "ifs_2010_11_scenario_b_working_age_children_0_workers_mean_penalty",
+      "ifs_2010_11_scenario_b_working_age_children_0_workers_mean_premium",
+      "ifs_2010_11_scenario_b_working_age_children_1_worker_penalty_share",
+      "ifs_2010_11_scenario_b_working_age_children_1_worker_premium_share",
+      "ifs_2010_11_scenario_b_working_age_children_1_worker_neutral_share",
+      "ifs_2010_11_scenario_b_working_age_children_1_worker_net_penalty_mean",
+      "ifs_2010_11_scenario_b_working_age_children_1_worker_mean_penalty",
+      "ifs_2010_11_scenario_b_working_age_children_1_worker_mean_premium",
+      "ifs_2010_11_scenario_b_working_age_children_2_workers_penalty_share",
+      "ifs_2010_11_scenario_b_working_age_children_2_workers_premium_share",
+      "ifs_2010_11_scenario_b_working_age_children_2_workers_neutral_share",
+      "ifs_2010_11_scenario_b_working_age_children_2_workers_net_penalty_mean",
+      "ifs_2010_11_scenario_b_working_age_children_2_workers_mean_penalty",
+      "ifs_2010_11_scenario_b_working_age_children_2_workers_mean_premium"
+     ],
+     "note": "Added six results per row for working-age couples split by children and number of workers in BN102 Tables 4 and 27. Earlier records had the combined family types, and the last search explicitly noted the conditional means by family type alone. The downloaded PDF matches the existing manifest. BN103 measures party proposals. Several IFS HTML pages returned 403, including the Green Budget and working papers listings."
+    },
+    {
+     "producer": "resolution_foundation",
+     "result": "none_found",
+     "queries": [
+      "site:resolutionfoundation.org couples benefits living together penalty after:2026-12-22 before:2026-12-31",
+      "site:resolutionfoundation.org \"couple penalty\" universal credit benefits living apart",
+      "site:resolutionfoundation.org couples living together single adults universal credit spotlight reports budget response 2026"
+     ],
+     "checked": [
+      "https://www.resolutionfoundation.org/publications/all-by-myself/",
+      "https://www.resolutionfoundation.org/publications/spread-thin/",
+      "https://www.resolutionfoundation.org/publications/new-year-outlook-2027/",
+      "https://www.resolutionfoundation.org/app/uploads/2026/08/Billing-me-softly.pdf",
+      "https://www.resolutionfoundation.org/publications/"
+     ],
+     "claims": [],
+     "note": "Budget response, publications list and spotlights cover changes in living standards, energy support and time spent alone. No estimate of the tax and benefit effect of joining households."
+    },
+    {
+     "producer": "centax",
+     "result": "none_found",
+     "queries": [
+      "site:centax.org.uk marriage couples tax benefits after:2026-12-22 before:2026-12-31",
+      "site:centax.org.uk \"couple penalty\" living together marriage allowance households benefits",
+      "site:centax.org.uk married couples individual taxation policy briefings reports"
+     ],
+     "checked": [
+      "https://centax.org.uk/policy/",
+      "https://centax.org.uk/research/",
+      "https://centax.org.uk/policy-brief-the-impact-of-changes-to-inheritance-tax-on-farm-estates/"
+     ],
+     "claims": [],
+     "note": "Research and policy catalogues and farm estates briefing cover individual taxes and inheritance relief. No estimate for a couple forming a household."
+    },
+    {
+     "producer": "centre_for_british_progress",
+     "result": "none_found",
+     "queries": [
+      "\"Centre for British Progress\" couples benefits family tax after:2026-12-22 before:2026-12-31",
+      "\"Centre for British Progress\" \"couple penalty\" living together universal credit marriage tax",
+      "\"Centre for British Progress\" couples households benefit reform income technical appendix site:britishprogress.org"
+     ],
+     "checked": [
+      "https://britishprogress.org/reports",
+      "https://britishprogress.org/reports/rates-and-wrongs-fixing-uk-tax-cliff-edges-and-tap",
+      "https://britishprogress.org/api/media/file/rates_and_wrongs_technical_appendix.pdf"
+     ],
+     "claims": [],
+     "note": "The reports list and Rates and wrongs appendix examine tax thresholds and childcare tapers. The examples vary income or policy, without a separate-household calculation."
+    },
+    {
+     "producer": "ippr",
+     "result": "none_found",
+     "queries": [
+      "site:ippr.org \"couple penalty\" universal credit tax credits living together",
+      "site:ippr.org couples living together benefits families after:2026-12-22 before:2026-12-31",
+      "site:ippr.org research briefing universal credit benefits couples single parents jointly assessed incomes"
+     ],
+     "checked": [
+      "https://www.ippr.org/research-and-ideas",
+      "https://files.ippr.org/production/Downloads/social-insecurity-november19.pdf?dm=1778241531",
+      "https://files.ippr.org/production/Downloads/Child-Poverty-Strategy_Final.pdf?dm=1778241488"
+     ],
+     "claims": [],
+     "note": "The 29 December report concerns social infrastructure. Social (in)security and the child poverty strategy briefing concern safety net changes and work incentives. No quantified household formation contrast found."
+    },
+    {
+     "producer": "fabian_society",
+     "result": "none_found",
+     "queries": [
+      "site:fabians.org.uk \"couple penalty\" living together benefits marriage",
+      "site:fabians.org.uk universal credit couples benefits after:2026-12-22 before:2026-12-31",
+      "site:fabians.org.uk benefit singles partners universal credit couples joint claims report policy"
+     ],
+     "checked": [
+      "https://fabians.org.uk/publications/",
+      "https://fabians.org.uk/publication/in-the-shadows/",
+      "https://fabians.org.uk/wp-content/uploads/2019/11/Fabians-Where-Next-Report-WEB.pdf"
+     ],
+     "claims": [],
+     "note": "Publications, In the shadows and Where next? discuss tax allowances and social security design. No calculation of the difference when the same adults move in together."
+    },
+    {
+     "producer": "niesr",
+     "result": "none_found",
+     "queries": [
+      "site:niesr.ac.uk \"couple penalty\" tax benefits living together",
+      "site:niesr.ac.uk couples families universal credit benefits after:2026-12-22 before:2026-12-31",
+      "site:niesr.ac.uk couples single people living standards household analysis universal credit benefits UK 2026"
+     ],
+     "checked": [
+      "https://niesr.ac.uk/publications",
+      "https://niesr.ac.uk/publications/uk-living-standards-review-2025?type=report",
+      "https://niesr.ac.uk/blog/what-actually-happening-uk-living-standards",
+      "https://niesr.ac.uk/blog/how-minimum-wage-rises-impact-household-income"
+     ],
+     "claims": [],
+     "note": "Publications, the Living Standards Review and household income analysis compare living costs and wage changes. No own couple penalty estimate found."
+    },
+    {
+     "producer": "ukmod",
+     "result": "none_found",
+     "queries": [
+      "site:microsimulation.ac.uk \"couple penalty\" living apart benefits",
+      "UKMOD CeMPA working paper couples marriage penalty universal credit living together benefits after:2026-12-22 before:2026-12-31",
+      "UKMOD CeMPA working paper partnership penalties UK cohabitation couples tax benefit living apart incentives",
+      "site:iser.essex.ac.uk UKMOD country report Budget brief 2026 couples benefits CeMPA papers"
+     ],
+     "checked": [
+      "https://www.microsimulation.ac.uk/publications/",
+      "https://www.iser.essex.ac.uk/research/news/2026/11/02/autumn-budget-2026-new-updates-to-ukmod-now-available-after-cuts-increases-and-changes-to-tax-and-benefits",
+      "https://www.iser.essex.ac.uk/research/publications/working-papers/cempa/cempa13-26",
+      "https://www.iser.essex.ac.uk/research/publications/publication-547705",
+      "https://www.iser.essex.ac.uk/research/publications/working-papers/cempa/cempa1-26",
+      "https://www.iser.essex.ac.uk/wp-content/uploads/files/working-papers/cempa/cempa13-26.pdf",
+      "https://www.iser.essex.ac.uk/wp-content/uploads/files/working-papers/cempa/cempa8-26.pdf"
+     ],
+     "claims": [],
+     "note": "CeMPA country reports describe benefit units and Marriage Allowance. The 2026 Budget brief and distributional papers simulate policy changes. No independent calculation for the two living arrangements found."
+    },
+    {
+     "producer": "lse_case",
+     "result": "none_found",
+     "queries": [
+      "site:sticerd.lse.ac.uk/case \"couple penalty\" benefits",
+      "LSE CASE paper UK couple penalty benefits living together marriage after:2026-12-22 before:2026-12-31",
+      "LSE CASE paper financial incentives for partnership couples living together lone parents tax credits benefit system",
+      "site:sticerd.lse.ac.uk/case Universal Credit couples families reports papers"
+     ],
+     "checked": [
+      "https://sticerd.lse.ac.uk/case/_new/publications/",
+      "https://sticerd.lse.ac.uk/dps/case/spcc/WP11.pdf",
+      "https://sticerd.lse.ac.uk/dps/case/cr/casereport136.pdf"
+     ],
+     "claims": [],
+     "note": "CASE publications and reports discuss benefit recipients and coalition policy. Working Paper 11 mentions a manifesto commitment on the couple penalty without an estimate."
+    },
+    {
+     "producer": "jrf",
+     "result": "found",
+     "queries": [
+      "site:jrf.org.uk \"couple penalty\" living together apart benefits marriage",
+      "site:jrf.org.uk couples social security universal credit after:2026-12-22 before:2026-12-31",
+      "site:jrf.org.uk budget 2026 response analysis single parents couples living together criticism benefits"
+     ],
+     "checked": [
+      "https://www.jrf.org.uk/understanding-poverty/we-can-solve-poverty-in-the-uk",
+      "https://www.jrf.org.uk/social-security/guarantee-our-essentials-reforming-universal-credit-to-ensure-we-can-all-afford-the",
+      "https://www.jrf.org.uk/news/budget-day-analysis-shows-incomes-set-to-fall-by-450-over-course-of-parliament",
+      "https://www.jrf.org.uk/cost-of-living/jrfs-cost-of-living-tracker-winter-2026",
+      "https://www.donaldhirsch.com/couple.pdf",
+      "https://www.jrf.org.uk/cost-of-living/budget-relief-not-enough-to-prevent-falling-living-standards",
+      "https://www.jrf.org.uk/income-savings-and-debt/a-minimum-income-standard-for-the-united-kingdom-in-2026"
+     ],
+     "claims": [
+      "jrf_2011_t2_a_oecd_couple_penalty_weekly",
+      "jrf_2011_t2_a_mcclements_couple_penalty_weekly",
+      "jrf_2011_t2_a_mis_couple_penalty_weekly",
+      "jrf_2011_t2_b_oecd_couple_penalty_weekly",
+      "jrf_2011_t2_b_mcclements_couple_penalty_weekly",
+      "jrf_2011_t2_b_mis_couple_penalty_weekly",
+      "jrf_2011_t2_c_oecd_couple_penalty_weekly",
+      "jrf_2011_t2_c_mcclements_couple_penalty_weekly",
+      "jrf_2011_t2_c_mis_couple_penalty_weekly",
+      "jrf_2011_t2_a_oecd_couple_penalty_points",
+      "jrf_2011_t2_a_mcclements_couple_penalty_points",
+      "jrf_2011_t2_a_mis_couple_penalty_points",
+      "jrf_2011_t2_b_oecd_couple_penalty_points",
+      "jrf_2011_t2_b_mcclements_couple_penalty_points",
+      "jrf_2011_t2_b_mis_couple_penalty_points",
+      "jrf_2011_t2_c_oecd_couple_penalty_points",
+      "jrf_2011_t2_c_mcclements_couple_penalty_points",
+      "jrf_2011_t2_c_mis_couple_penalty_points",
+      "jrf_2011_t3_a_oecd_couple_penalty_weekly",
+      "jrf_2011_t3_a_mcclements_couple_penalty_weekly",
+      "jrf_2011_t3_a_mis_couple_penalty_weekly",
+      "jrf_2011_t3_b_oecd_couple_penalty_weekly",
+      "jrf_2011_t3_b_mcclements_couple_penalty_weekly",
+      "jrf_2011_t3_c_oecd_couple_penalty_weekly",
+      "jrf_2011_t3_c_mcclements_couple_penalty_weekly",
+      "jrf_2011_t3_c_mis_couple_penalty_weekly",
+      "jrf_2011_t3_a_oecd_couple_penalty_points",
+      "jrf_2011_t3_a_mcclements_couple_penalty_points",
+      "jrf_2011_t3_a_mis_couple_penalty_points",
+      "jrf_2011_t3_b_oecd_couple_penalty_points",
+      "jrf_2011_t3_b_mcclements_couple_penalty_points",
+      "jrf_2011_t3_b_mis_couple_penalty_points",
+      "jrf_2011_t3_c_oecd_couple_penalty_points",
+      "jrf_2011_t3_c_mcclements_couple_penalty_points",
+      "jrf_2011_t3_c_mis_couple_penalty_points",
+      "jrf_2011_t4_a_oecd_couple_penalty_weekly",
+      "jrf_2011_t4_a_mcclements_couple_penalty_weekly",
+      "jrf_2011_t4_a_mis_couple_penalty_weekly",
+      "jrf_2011_t4_b_oecd_couple_penalty_weekly",
+      "jrf_2011_t4_b_mcclements_couple_penalty_weekly",
+      "jrf_2011_t4_b_mis_couple_penalty_weekly",
+      "jrf_2011_t4_c_oecd_couple_penalty_weekly",
+      "jrf_2011_t4_c_mcclements_couple_penalty_weekly",
+      "jrf_2011_t4_c_mis_couple_penalty_weekly",
+      "jrf_2011_t4_a_oecd_couple_penalty_points",
+      "jrf_2011_t4_a_mcclements_couple_penalty_points",
+      "jrf_2011_t4_a_mis_couple_penalty_points",
+      "jrf_2011_t4_b_oecd_couple_penalty_points",
+      "jrf_2011_t4_b_mcclements_couple_penalty_points",
+      "jrf_2011_t4_b_mis_couple_penalty_points",
+      "jrf_2011_t4_c_oecd_couple_penalty_points",
+      "jrf_2011_t4_c_mcclements_couple_penalty_points",
+      "jrf_2011_t4_c_mis_couple_penalty_points",
+      "jrf_2011_t5_b_oecd_couple_penalty_weekly",
+      "jrf_2011_t5_b_mcclements_couple_penalty_weekly",
+      "jrf_2011_t5_b_mis_couple_penalty_weekly",
+      "jrf_2011_t5_c_oecd_couple_penalty_weekly",
+      "jrf_2011_t5_c_mcclements_couple_penalty_weekly",
+      "jrf_2011_t5_c_mis_couple_penalty_weekly",
+      "jrf_2011_t5_b_oecd_couple_penalty_points",
+      "jrf_2011_t5_b_mcclements_couple_penalty_points",
+      "jrf_2011_t5_b_mis_couple_penalty_points",
+      "jrf_2011_t5_c_oecd_couple_penalty_points",
+      "jrf_2011_t5_c_mcclements_couple_penalty_points",
+      "jrf_2011_t5_c_mis_couple_penalty_points",
+      "jrf_2011_t6_b_oecd_couple_penalty_weekly",
+      "jrf_2011_t6_b_mcclements_couple_penalty_weekly",
+      "jrf_2011_t6_c_oecd_couple_penalty_weekly",
+      "jrf_2011_t6_c_mcclements_couple_penalty_weekly",
+      "jrf_2011_t6_c_mis_couple_penalty_weekly",
+      "jrf_2011_t6_b_oecd_couple_penalty_points",
+      "jrf_2011_t6_b_mcclements_couple_penalty_points",
+      "jrf_2011_t6_b_mis_couple_penalty_points",
+      "jrf_2011_t6_c_oecd_couple_penalty_points",
+      "jrf_2011_t6_c_mcclements_couple_penalty_points",
+      "jrf_2011_t6_c_mis_couple_penalty_points",
+      "jrf_2011_t7_only_oecd_couple_penalty_weekly",
+      "jrf_2011_t7_only_mcclements_couple_penalty_weekly",
+      "jrf_2011_t7_only_mis_couple_penalty_weekly",
+      "jrf_2011_t7_only_oecd_couple_penalty_points",
+      "jrf_2011_t7_only_mcclements_couple_penalty_points",
+      "jrf_2011_t7_only_mis_couple_penalty_points",
+      "jrf_2011_t8_only_oecd_couple_penalty_weekly",
+      "jrf_2011_t8_only_mcclements_couple_penalty_weekly",
+      "jrf_2011_t8_only_mis_couple_penalty_weekly",
+      "jrf_2011_t8_only_oecd_couple_penalty_points",
+      "jrf_2011_t8_only_mcclements_couple_penalty_points",
+      "jrf_2011_t8_only_mis_couple_penalty_points"
+     ],
+     "note": "Hirsch Appendix 1 Tables 2–8 give weekly differences and percentage-point differences in how far income meets needs. Recorded the three benchmarks using the MIS world for MIS and the general living-together world for the other two, with the equivalence scales stated separately. Skipped the repeated nonworking two-child case in Tables 5 and 6 and the two MIS weekly amounts already recorded from Table 10 in the opposite direction. The PDF matches the existing manifest. The 2026 MIS report and Budget response give no new comparison. An older Budget news page returned 403."
+    },
+    {
+     "producer": "landman_economics",
+     "result": "none_found",
+     "queries": [
+      "\"Landman Economics\" couple penalty benefits living together UK after:2026-12-22 before:2026-12-31",
+      "site:landmaneconomics.co.uk \"couple penalty\" benefits living apart Universal Credit",
+      "\"Landman Economics\" couples living together social security family single parents tax benefit modelling commissioned report IPPR JRF NEF union"
+     ],
+     "checked": [
+      "https://www.landmaneconomics.co.uk/",
+      "https://www.tuc.org.uk/news/welfare-reforms-spectacularly-fail-prime-ministers-new-family-test-says-tuc",
+      "https://assets.publishing.service.gov.uk/media/698092103915f712365800e1/260105_The_NLW_and_HH_Incomes_Landman_Economics.pdf"
+     ],
+     "claims": [],
+     "note": "Landman’s commissioned minimum wage report varies wages. No calculation holding earnings fixed across household arrangements found. The firm’s site did not resolve and the TUC release returned 403."
+    },
+    {
+     "producer": "tax_policy_associates",
+     "result": "none_found",
+     "queries": [
+      "site:taxpolicy.org.uk couples marriage penalty benefits tax after:2026-12-22 before:2026-12-31",
+      "site:taxpolicy.org.uk \"couple penalty\" marriage living together tax benefits UK",
+      "site:taxpolicy.org.uk married couples living together child benefit tax single income cohabiting article"
+     ],
+     "checked": [
+      "https://taxpolicy.org.uk/",
+      "https://taxpolicy.org.uk/uk-tax-calculator/",
+      "https://taxpolicy.org.uk/2024/04/12/living_with_spouse/",
+      "https://taxpolicy.org.uk/2025/06/27/uk-workers-tax-wedge-infographics/"
+     ],
+     "claims": [],
+     "note": "The 25 December item covers tax avoidance. Other tax articles and the calculator address CGT residence, earnings and the tax wedge. No fixed calculation of the change in combined support when partners move in together."
+    },
+    {
+     "producer": "academic",
+     "result": "none_found",
+     "queries": [
+      "UK marriage penalty cohabiting couple partnership penalty tax benefits new research working paper after:2026-12-22 before:2026-12-31",
+      "Google Scholar United Kingdom \"couple penalty\" Universal Credit benefits financially better off living apart after:2021-12-29",
+      "site:ssrn.com UK partnership penalties single cohabiting couples welfare benefits marriage penalty after:2021-12-29",
+      "site:iza.org IZA discussion papers UK welfare partnership penalties Universal Credit couples benefit tax single after:2021-12-29",
+      "site:cepr.org CEPR VoxEU marriage penalties UK benefits living together tax credits after:2021-12-29",
+      "site:iser.essex.ac.uk Institute for Social and Economic Research working papers \"partnership\" couples tax credit cohabiting UK marriage penalty benefits after:2021-12-29",
+      "\"UK\" Universal Credit \"couple penalty\" benefit estimates living apart journal social policy family formation 2022 2023 2024 2025 2026 working paper"
+     ],
+     "checked": [
+      "https://scholar.google.com/scholar?as_ylo=2022&q=UK+%22couple+penalty%22+Universal+Credit",
+      "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4009807",
+      "https://www.iza.org/en/publications/dp/18253/effects-of-welfare-sanctions-in-couple-households",
+      "https://cepr.org/voxeu/columns/making-work-pay-married-mothers-two-simple-fixes-us-tax-credits",
+      "https://www.iser.essex.ac.uk/wp-content/uploads/files/working-papers/cempa/cempa2-24.pdf",
+      "https://www.cambridge.org/core/journals/journal-of-social-policy/article/no-love-on-the-dole-the-influence-of-the-uk-meanstested-welfare-system-on-partnering-and-family-structure/2F239C7174C8CC56F3CDC10A9FA6004C",
+      "https://purehost.bath.ac.uk/ws/portalfiles/portal/198604089/For_better_or_for_worse_final_version_190820.pdf",
+      "https://journals.sagepub.com/doi/10.1177/09500170231180818",
+      "https://researchportal.bath.ac.uk/en/publications/for-better-or-for-worse-does-the-uk-means-tested-social-security-/"
+     ],
+     "claims": [],
+     "note": "Checked recent working papers and journal results, including IZA couple sanctions and CeMPA partnership modelling. Griffiths’s papers explore decisions and cite earlier estimates. No new UK monetary or population result found. Google Scholar, SSRN, VoxEU, SAGE and the Bath landing page returned 403. The Bath manuscript was readable."
+    },
+    {
+     "producer": "open_search",
+     "result": "found",
+     "queries": [
+      "UK \"couple penalty\" Universal Credit living together benefits new estimates households poverty after:2026-12-22 before:2026-12-31",
+      "UK marriage penalty benefits living apart Universal Credit household cost estimate \"December 2026\" tax cohabiting",
+      "\"couples penalty\" UK \"living together\" universal credit 2026 impact estimate charity couples better off apart lone parent partner",
+      "site:parliament.uk \"couple penalty\" benefits living apart cost single parents universal credit estimate households Commons Library select committee",
+      "\"couple penalty\" benefits UK estimate 2026 couples better off living apart marriage allowance claims centre social justice family foundation welfare report",
+      "UK unions consultancy tax benefits couple penalty single two households living together poverty example entitlement estimate pre and post Universal Credit",
+      "UK couple penalty cost number of households \"better off apart\" benefit estimate charity 2025 2026 new research December",
+      "site:care.org.uk OR site:taxandthefamily.org \"couple penalty\" 98 families living apart Don Draper report 2008 2009 UK benefits",
+      "\"couple penalty\" December 23 24 25 26 27 28 29 30 2026 UK benefits penalty households married universal credit \"worse off\"",
+      "UK \"two single\" \"less\" monthly \"couple\" Universal Credit living together difference £ 2026-27 calculator welfare penalties example charity",
+      "\"couple penalty\" \"£1,300\" tax credits research UK source conservative 2010 benefits",
+      "\"Fiscal Policy and the Family\" O'Neill £ worse off UK couple penalty partners living apart report pdf \"war between the state and the family\"",
+      "\"The Lone-Parent Trap\" Civitas \"May\" 2002 date of publication marriage lone-parent welfare UK",
+      "\"couple penalty\" \"working\" income support \"2008/09\" Don Draper family report pdf \"living apart\"",
+      "site:iea.org.uk \"The War Between the State and the Family\" Morgan £3,584 pdf Press Release Patricia",
+      "site:iea.org.uk living apart £9,018 £3,584 tax credits Patricia Morgan \"couples\" benefit table",
+      "site:c4m.org.uk \"moving in together\" \"£182.83\" December tax state updated date",
+      "site:ukbenefitscalculator.co.uk \"Aisha\" \"£1,077.93\" getting married updated 2026 December publication date",
+      "site:gov.uk rates Universal Credit standard allowance 2026 2027 single joint",
+      "site:centreforsocialjustice.org.uk \"Fractured Families\" Breakdown Britain December publication date 2006 family benefit couples",
+      "site:policyexchange.org.uk \"Parenting Alone\" Matthew Tinsley childcare tax credits publication January 2014",
+      "\"Patricia Morgan\" \"£3,584\" tax benefits family IEA two-earner report 2007 table families marriage penalty filetype:pdf",
+      "\"The War Between the State and the Family\" Patricia Morgan pdf full text table 2007 site:iea.org.uk OR site:iea.org.uk/wp-content",
+      "site:makebank.org.uk OR site:themakebank.org.uk Universal Credit couples vs single 2026 calculation difference £182.83",
+      "\"couple penalty\" \"£182.83\" Universal Credit two single living together 2026 UK benefits example",
+      "\"CARE Research Used in Tax Credits Debate\" 2006 couples research Draper £260 benefits \"couple\" £9,018",
+      "\"Restructuring Tax Credits\" CARE 2006 Draper \"lone parent\" benefits couple penalty examples tax credits £6,017 22%",
+      "site:ifs.org.uk \"£5,468.59\" \"percentage\" claims cohabiting lone parents premium 2006 benefits",
+      "\"couple penalty\" \"two single\" \"Universal Credit\" 2026 benefits change joint claim Britain charity after:2026-12-22"
+     ],
+     "checked": [
+      "https://www.c4m.org.uk/marriage-support/marriage-tax-and-the-state",
+      "https://ukbenefitscalculator.co.uk/guides/getting-married-and-benefits",
+      "https://ukbenefitscalculator.co.uk/guides/universal-credit-for-couples-2026-27",
+      "https://www.centreforsocialjustice.org.uk/wp-content/uploads/2018/03/Breakdown-Britain-Fractured-Families.pdf",
+      "https://researchbriefings.files.parliament.uk/documents/SN04392/SN04392.pdf",
+      "https://hansard.parliament.uk/Lords/2010-03-09/debates/10030971000250/details",
+      "https://www.centreforsocialjustice.org.uk/newsroom/10000-couple-penalty-shatters-wedding-prospects-for-low-income-british-couples",
+      "https://www.familyeducationtrust.org.uk/media/latest-news-statements/open-letter-to-the-dwp/",
+      "https://www.litrg.org.uk/sites/default/files/cat_report.pdf",
+      "https://committees.parliament.uk/writtenevidence/11261/html",
+      "https://www.standard.co.uk/hp/front/couples-on-less-than-ps50-000-are-better-off-apart-7168416.html",
+      "https://care.org.uk/cause/marriage-and-family/cares-work-on-marriage-and-family",
+      "https://policyengine.org/uk/marriage",
+      "https://marriage-zeta-beryl.vercel.app/us/marriage?country=uk",
+      "https://api.github.com/repos/PolicyEngine/marriage/commits/main",
+      "https://themakebank.org.uk/universal-credit-couples-vs-single-2026/",
+      "https://ukbenefitdates.com/universal-credit-couples-joint-claim-explained/",
+      "https://sambo.life/en/articles/universal-credit-for-couples",
+      "https://askbritain.org/guides/universal-credit-couples",
+      "https://publications.parliament.uk/pa/ld200910/ldhansrd/text/100309-0006.htm",
+      "https://www.civitas.org.uk/pdf/loneParentTrap.pdf",
+      "https://policyexchange.org.uk/wp-content/uploads/2014/01/parenting-alone.pdf",
+      "https://publications.parliament.uk/pa/cm201011/cmselect/cmworpen/743/743.pdf",
+      "https://committees.parliament.uk/writtenevidence/11261/pdf/",
+      "https://api.github.com/repos/PolicyEngine/marriage/commits/45e232d7979b58edc1614d75d1f797b6acc0663f/status",
+      "https://api.github.com/repos/PolicyEngine/marriage/git/trees/45e232d7979b58edc1614d75d1f797b6acc0663f?recursive=1",
+      "https://raw.githubusercontent.com/PolicyEngine/marriage/45e232d7979b58edc1614d75d1f797b6acc0663f/app/MarriageApp.jsx",
+      "https://raw.githubusercontent.com/PolicyEngine/marriage/45e232d7979b58edc1614d75d1f797b6acc0663f/lib/api.js",
+      "https://iea.org.uk/publications/research/the-war-between-the-state-and-the-family",
+      "https://iea.org.uk/wp-content/uploads/2016/07/upldrelease121pdf.pdf",
+      "https://iea.org.uk/wp-content/uploads/2016/07/upldbook406pdf.pdf",
+      "https://iea.org.uk/in-the-media/press-release/government-policy-has-undermined-family-life-with-devastating-economic-an",
+      "https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027",
+      "https://www.iea.org.uk/wp-content/uploads/2016/07/upldbook406pdf.pdf",
+      "https://www.iea.org.uk/wp-content/uploads/2016/07/upldrelease121pdf.pdf",
+      "https://researchbriefings.files.parliament.uk/documents/SN04392/SN04392.pdf?download=1",
+      "https://policyexchange.org.uk/publication/parenting-alone/",
+      "https://policyexchange.org.uk/publication/parenting-alone-work-and-welfare-in-single-parent-households/",
+      "https://iea.org.uk/publications/research/the-war-between-the-state-and-the-family/",
+      "https://www.scribd.com/document/729071573/The-War-between-the-State-and-the-Family-Patricia-Morgan",
+      "https://commonslibrary.parliament.uk/research-briefings/sn04392/",
+      "https://www.familieslink.co.uk/download/jan07/The%20war%20against%20families.pdf",
+      "https://www.apfn.com.pt/Actividades/2008/seminario/bibliografia/Europa/The%20War%20between%20the%20State%20and%20the%20Family%20-%20How%20Government%20Divides%20and%20Impoverishes.pdf"
+     ],
+     "claims": [
+      "coalition_for_marriage_2026_27_uc_standard_allowance_monthly",
+      "coalition_for_marriage_2026_27_uc_standard_allowance_annual",
+      "make_bank_2026_27_uc_standard_allowance_monthly",
+      "make_bank_2026_27_uc_standard_allowance_annual",
+      "uk_benefits_calculator_2026_27_uc_wedding_move",
+      "policy_exchange_2013_14_two_lone_parents_child_tax_credit_pct",
+      "policy_exchange_2013_14_two_lone_parents_child_tax_credit_annual",
+      "institute_of_economic_affairs_2006_07_both_unemployed",
+      "institute_of_economic_affairs_2006_07_low_income",
+      "institute_of_economic_affairs_2006_07_medium_income",
+      "institute_of_economic_affairs_2006_07_two_earners"
+     ],
+     "note": "Added UC examples from Coalition for Marriage (published 18 December, modified 24 December), Make Bank and UK Benefits Calculator. A 26 December guide from UK Benefit Dates prints the allowance levels only. Also added Policy Exchange’s maximum Child Tax Credit loss and four 2006–07 examples in Morgan’s IEA book. IEA returned 403 but the complete book was available from FamiliesLink and APFN. The low-income example on page 76 and two-earner example on page 77 have inconsistent totals. Page 73 cites CARE, whose original figures could not be verified. CSJ and CARE repeat existing results. The Civitas paper still lacks a full publication date. Parliament blocked direct requests for the Commons briefing, Hansard and committee evidence. Both calculator URLs led to the 26 December deployment corresponding to PolicyEngine/marriage commit 45e232d7979b58edc1614d75d1f797b6acc0663f. It still computes results for household inputs without a fixed results file."
+    }
+   ]
   }
  ]
 }
