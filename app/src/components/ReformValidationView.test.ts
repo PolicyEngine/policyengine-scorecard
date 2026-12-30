@@ -453,3 +453,33 @@ describe("figures and releases", () => {
     expect(releaseCount(r)).toBe(2);
   });
 });
+
+test("Fiscal Lab line and bill totals show each case even for equal values", async () => {
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { ReformValidationView } = await import("./ReformValidationView");
+  const scenarios = ["low", "central", "high"];
+  for (const provision of ["Basic Health Program", "Premium tax credits", undefined]) {
+    const rows = scenarios.map((scenario) =>
+      row({
+        claim_id: scenario,
+        source: "fiscal_lab",
+        country: "US",
+        name: provision ?? "Bill total",
+        conditions: { window_kind: "total", scenario, ...(provision && { provision }) },
+      }),
+    );
+    const html = renderToStaticMarkup(
+      createElement(ReformValidationView, {
+        country: "US",
+        feed: { rows, built: "", note: "", summary: {
+          claims: 3, multi_release_claims: 0, by_source: {}, by_latest_status: {},
+        } },
+        claim: null,
+        onClaimChange: () => {},
+      }),
+    );
+    expect(html).toContain(provision ?? "Bill total");
+    for (const scenario of scenarios) expect(html.includes(`${scenario} case`)).toBe(true);
+  }
+});

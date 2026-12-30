@@ -2653,3 +2653,30 @@ def test_qc_lines_rejects_zero_range_endpoints_on_unranged_lines(endpoint):
     data["bills"][1]["t2"]["rows"][0][endpoint] = 0.0
     with pytest.raises(ValueError, match="line ranges"):
         _adapter().extract_lines(data, spec)
+
+
+def test_comparison_rename_keeps_other_writer(tmp_path, monkeypatch, payload, pe_lines):
+    monkeypatch.setattr(mod, "sync_lane_feed", lambda *a, **k: 1)
+    path = tmp_path / "scorecard.db"
+    mod.ingest(path)
+    original = mod.stage_lines()
+    assert original[0].claim_id() == "590f162e239a7fe966ec"
+    db = ScorecardDB(path)
+    try:
+        db.add_results([_result(original[0], run_id="other", when="2026-12-03")])
+    finally:
+        db.close()
+
+    extract, comparison = copy.deepcopy(payload), copy.deepcopy(pe_lines)
+    for doc in (extract, comparison):
+        doc["lines"][0]["line"] = "Renamed coverage"
+    monkeypatch.setattr(mod, "load_extract", lambda **kw: extract)
+    monkeypatch.setattr(mod, "load_pe_lines", lambda lines: comparison)
+    assert mod.ingest(path)["line_results"] == 15
+    with sqlite3.connect(path) as conn:
+        assert conn.execute(
+            "SELECT claim_id FROM pe_results WHERE run_id = 'other'"
+        ).fetchall() == [(original[0].claim_id(),)]
+    renamed = mod.stage_lines()
+    assert "Renamed coverage" in renamed[0].publication["pe_counterpart"]
+    assert [s.claim_id() for s in renamed] == [s.claim_id() for s in original]

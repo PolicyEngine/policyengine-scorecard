@@ -117,6 +117,27 @@ COMPARISON_REPO = "https://github.com/PolicyEngine/fiscal-lab-comparison"
 COMPARISON_BILLS = {"H_R_4849", "H_R_1428"}
 LINE_RANGES = {"H_R_4849": True, "H_R_1428": False}
 N_LINES = {"H_R_4849": 3, "H_R_1428": 6}
+# The original provision strings are part of the published claim IDs.
+# Key them by the Fiscal Lab rows being compared, independent of the
+# comparison's display name. A new grouping needs an explicit decision.
+_PROVISIONS = {
+    ("Federal Medicaid and CHIP spending",): "Federal Medicaid and CHIP spending",
+    ("Premium tax credits for marketplace coverage",): "Premium tax credits",
+    ("Basic Health Program",): "Basic Health Program",
+    (
+        "Medicaid: Part B premiums for new Qualified Medicare Beneficiary and other Medicare Savings Program enrollees, federal share",
+        "Medicaid: cost sharing for new Qualified Medicare Beneficiaries, federal share",
+        "Less: premiums and cost sharing of people 65+ already in Fiscal Lab’s coverage model’s Medicaid run of the bill",
+    ): "Medicare Savings Programs (federal Medicaid share)",
+    (
+        "SNAP: current participants, standard deduction at 8.31 percent of the household’s own line (no ramp)",
+        "SNAP: newly eligible households, with take-up ramp",
+    ): "SNAP",
+    (
+        "School meals, children outside community eligibility schools: category and meal-taking under the household’s line",
+        "School meals, CEP schools: free claim rises with the identified-student percentage",
+    ): "School meals",
+}
 # The comparison simulation each bill's lines come from.
 _SIMULATION = {"H_R_4849": "hr4849_coverage", "H_R_1428": "hr1428_poverty_line"}
 N_LINE_CLAIMS = sum(n * (3 if LINE_RANGES[s] else 1) for s, n in N_LINES.items())
@@ -942,9 +963,8 @@ def stage_lines(
     source: dict | None = None,
 ) -> list[ExternalScore]:
     """One claim per comparison line and case, beside the bill's totals: the
-    bill's reform and conditions with the comparison's line name as
-    ``provision``. Fiscal Lab's labels ride in source_column, which the app
-    prints and the claim id does not hash."""
+    bill's reform and conditions with a stable provision key. The current
+    comparison name stays in the publication's pe_counterpart."""
     source = source or load_source()
     payload = payload if payload is not None else load_extract(source=source)
     validate_extract(payload, source)
@@ -955,6 +975,9 @@ def stage_lines(
     for line in payload["lines"]:
         row = bills[line["slug"]]
         labels = line["fiscal_lab_lines"]
+        provision = _PROVISIONS.get(tuple(labels))
+        if provision is None:
+            raise ValueError(f"Unmapped Fiscal Lab provision: {labels!r}")
         quoted = "; ".join(f'"{label}"' for label in labels)
         named = (
             f"the sum of Fiscal Lab's lines {quoted}"
@@ -986,7 +1009,7 @@ def stage_lines(
                         **_conditions(),
                         "window_kind": "total",
                         "scenario": scenario,
-                        "provision": line["line"],
+                        "provision": provision,
                     },
                     reform=_reform(row),
                     calibration_relationship=CalibrationRelationship.HELD_OUT,
@@ -1018,13 +1041,13 @@ def line_rows(
             (REGISTRY_MARK,),
         )
     }
-    by_line = {(p["slug"], p["line"]): p for p in pe_lines["lines"]}
+    by_line = {(p["slug"], tuple(p["fiscal_lab_lines"])): p for p in pe_lines["lines"]}
     runs = pe_lines["runs"]
     commit = pe_lines["commit"]
     rows = []
     for score in scores:
         slug = score.publication["url"].rsplit("#", 1)[1]
-        pe = by_line[(slug, score.conditions["provision"])]
+        pe = by_line[(slug, tuple(score.publication["fiscal_lab_lines"]))]
         variables = pe["policyengine_variables"]
         annotations = [
             pe["annotation"],
