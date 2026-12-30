@@ -262,13 +262,15 @@ propose() {
       head=$remote
     else
       # Exactly one commit, the bot's, with this workflow's trailer: an
-      # amended or added commit is a person's work.
+      # amended or added commit is a person's work. A branch main already
+      # holds (its pull request merged with a merge commit, and the branch
+      # kept) is replaced.
       local commits
       commits=$(git rev-list "$BASE_REF..$remote")
-      if [ "$(printf '%s\n' "$commits" | grep -c .)" != 1 ] \
+      if [ -n "$commits" ] && { [ "$(printf '%s\n' "$commits" | grep -c .)" != 1 ] \
         || [ "$(git log -1 --format=%ae "$remote")" != "$BOT_EMAIL" ] \
         || [ "$(git log -1 --format=%ce "$remote")" != "$BOT_EMAIL" ] \
-        || ! grep -qxF "$TRAILER" <<< "$(git log -1 --format=%B "$remote")"; then
+        || ! grep -qxF "$TRAILER" <<< "$(git log -1 --format=%B "$remote")"; }; then
         fail "$BRANCH holds work this workflow did not write; merge or close its pull request, delete the branch and run the workflow again"
       fi
       # A rebuild whose checks failed turns its open pull request back into a
