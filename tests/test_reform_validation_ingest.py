@@ -1108,6 +1108,20 @@ def test_a_later_national_rescore_on_a_new_engine_or_registry_is_caught():
     assert "state.ga.hb1001: engine 2.2.1 here, 2.9.0 nationally" in problems
 
 
+def test_an_automated_national_release_is_compared_at_its_stamped_engine():
+    """A release from the automated backfill isn't in the hand-kept pin map;
+    its engine block gives its pin, and the guard compares that one."""
+    local, national = _artifacts()
+    later = {**national, "release_id": LATER, "engine": {"policyengine_us": "2.2.1"}}
+    engines = COUNTRIES["US"]["engine_versions"]
+    assert LATER not in engines
+    assert _stale_local_area_rows(local, later, engines) == []
+    later["engine"] = {"policyengine_us": "2.9.0"}
+    assert "state.ga.hb1001: engine 2.2.1 here, 2.9.0 nationally" in (
+        _stale_local_area_rows(local, later, engines)
+    )
+
+
 def _raw(base, national_id, national):
     raw = base / "raw"
     raw.mkdir(parents=True)
