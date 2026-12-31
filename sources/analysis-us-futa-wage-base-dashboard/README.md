@@ -114,3 +114,16 @@ came from Wayback Machine captures, recorded as the `wayback_snapshot` on each l
 Lab PDF has no text layer, so its rows were read from a 300 dpi render. The Department of Labor
 and Office of Management and Budget files print no date, so each carries the date its file was
 last modified.
+
+## Re-harvest on 2026-12-31
+
+The search found no new independent score of the $43,000 reform since December 22.
+It added 62 older forecasts for FY2024–FY2029 from successive budget releases.
+Labor's 39 projections exclude reduced credits. OMB's 23 estimates deduct refunds.
+The dashboard's fiscal-year validation includes credit-reduction surcharges before
+refunds and ends in FY2025. Later figures measure calendar-year liability. All 62
+forecasts therefore appear alongside dashboard estimates without a calculated gap.
+
+The [Bipartisan Policy Center](https://bipartisanpolicy.org/wp-content/uploads/2025/03/BPC_Strengthen_Unemployment_FINAL.pdf#page=19)
+estimated about $380 million more a year from a $7,500 base. The search logs this
+undated annual estimate separately because the record has no $7,500 policy definition.

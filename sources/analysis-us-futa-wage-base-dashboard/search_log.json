@@ -487,6 +487,444 @@
         "PolicyEngine/futa-wage-base-dashboard@72e31379e3cd4be6465fd449293369df425e7e55:e5c17882bbd7eae1854b222797e0ea2fa83a9b36392a17bb776e9e726e17ba7b",
         "PolicyEngine/futa-wage-base-dashboard@72e31379e3cd4be6465fd449293369df425e7e55:ebd2d43e12865e9f73265dd928ea23a22ef1e504066d327b669fd4d723423245"
       ]
+    },
+    {
+      "date": "2026-12-31",
+      "kind": "reharvest",
+      "by": "subfleet:sj-comparables-reharvest-2026-W53-analysis-us-futa-wage-base-dashboard-a1",
+      "producers": [
+        {
+          "producer": "cbo",
+          "result": "none_found",
+          "queries": [
+            "site:cbo.gov FUTA wage base increase revenue estimate after:2026-12-22",
+            "site:cbo.gov \"FUTA\" wage base cost estimate raise federal unemployment taxes bill 2026",
+            "site:cbo.gov 2026 budget options \"unemployment insurance\" FUTA taxable wage base revenues projections 2036",
+            "site:cbo.gov cost estimates budget options distributional analysis household income reports December 2026",
+            "site:cbo.gov \"cost estimates\" December 2026 bills cost estimates search",
+            "site:cbo.gov \"FUTA revenues\" \"2036\" unemployment trust fund baseline 2026 projections"
+          ],
+          "checked": [
+            "https://www.cbo.gov/cost-estimates",
+            "https://www.cbo.gov/budget-options",
+            "https://www.cbo.gov/about/distributional-analysis",
+            "https://www.cbo.gov/publication/61179",
+            "https://www.cbo.gov/budget-options/2018/54809",
+            "https://www.cbo.gov/system/files/2026-12/62259-budget-options.pdf"
+          ],
+          "claims": [],
+          "note": "December cost estimates and distributional material yielded no new score. The 2027–2036 options volume has no FUTA entry. The UI report still uses the January 2025 baseline and the 2018 option is already recorded. Direct requests were refused, but the search tool opened the pages."
+        },
+        {
+          "producer": "jct",
+          "result": "none_found",
+          "queries": [
+            "site:jct.gov FUTA wage base increase revenue estimate JCX December 2026 after:2026-12-22",
+            "site:jct.gov \"FUTA\" expand wage base unemployment tax revenue estimates JCX",
+            "site:jct.gov 2026 publications distributional effects revenue estimates tax expenditures 2026",
+            "site:jct.gov/publications \"Distributional Effects\" 2025 table JCX",
+            "site:jct.gov/publications \"Estimates of Federal Tax Expenditures\" 2026 2029"
+          ],
+          "checked": [
+            "https://www.jct.gov/publications/2026/jcx-59r-26/",
+            "https://www.jct.gov/publications/2026/jcx-56-26/",
+            "https://www.jct.gov/operations/revenue-estimating/",
+            "https://www.jct.gov/publications/2025/jcx-23-25/",
+            "https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf",
+            "https://www.jct.gov/getattachment/137b3083-6f2b-422c-85ff-76cc4e9c16ea/x-59R-26.pdf",
+            "https://www.jct.gov/getattachment/8047933a-d046-4845-98c2-6be26229920f/x-23-25.pdf"
+          ],
+          "claims": [],
+          "note": "Read the corrected H.R. 11373 score (JCX-59R-26), distribution table JCX-23-25 and FY2026–30 tax expenditure tables. None estimates a higher FUTA base. Direct index requests were blocked, but the PDFs opened."
+        },
+        {
+          "producer": "tpc",
+          "result": "none_found",
+          "queries": [
+            "site:taxpolicycenter.org FUTA taxable wage base increase revenue estimate after:2026-12-22",
+            "site:taxpolicycenter.org \"federal unemployment\" tax wage base raise revenue proposal TaxVox",
+            "site:taxpolicycenter.org model estimates tables unemployment insurance payroll taxes",
+            "site:taxpolicycenter.org/model-estimates \"unemployment\" compensation taxes tables T21 FUTA"
+          ],
+          "checked": [
+            "https://taxpolicycenter.org/model-estimates",
+            "https://taxpolicycenter.org/taxvox",
+            "https://taxpolicycenter.org/briefing-book/what-unemployment-insurance-trust-fund-and-how-it-financed",
+            "https://taxpolicycenter.org/topic/individual-taxes/unemployment-taxes-and-compensation",
+            "https://www.taxpolicycenter.org/sites/default/files/publication/157922/rethinking_unemployment_insurance_taxes_and_benefits_brief.pdf"
+          ],
+          "claims": [],
+          "note": "The model index lists two unemployment tables. The topic page identifies both as 2008 income tax changes on benefits. TaxVox, the UI trust fund briefing and the Nunn–Ratner brief yielded no FUTA revenue forecast. Used indexed copies for blocked pages. The filtered index, publications index and general payroll overview remained unavailable."
+        },
+        {
+          "producer": "pwbm",
+          "result": "none_found",
+          "queries": [
+            "site:budgetmodel.wharton.upenn.edu FUTA wage base revenue estimate unemployment tax after:2026-12-22",
+            "site:budgetmodel.wharton.upenn.edu \"unemployment insurance\" payroll tax revenue forecast 2026 reform budget outlook",
+            "site:budgetmodel.wharton.upenn.edu FUTA federal unemployment tax taxable wage base issue briefs"
+          ],
+          "checked": [
+            "https://budgetmodel.wharton.upenn.edu/p/2026-10-26-fiscal-consolidation-2026-an-illustrative-package-of-tax-and-spending-reforms/",
+            "https://budgetmodel.wharton.upenn.edu/",
+            "https://budgetmodel.wharton.upenn.edu/estimates/",
+            "https://budgetmodel.wharton.upenn.edu/p/2026-12-22-social-security-secured-and-improved-act-effects-on-solvency-households-and-the-economy/",
+            "https://budgetmodel.wharton.upenn.edu/p/2026-12-01-the-budget-demographic-and-economic-outlook-2026-2056-november-2026/"
+          ],
+          "claims": [],
+          "note": "The estimates archive, December 22 Social Security brief and consolidation plan show no FUTA option. The November outlook aggregates payroll taxes. Two old issue paths returned 404."
+        },
+        {
+          "producer": "budget_lab",
+          "result": "none_found",
+          "queries": [
+            "site:budgetlab.yale.edu FUTA wage base increase revenue after:2026-12-22",
+            "site:budgetlab.yale.edu FUTA reform wage base index revenue estimate Niskanen 2026",
+            "site:budgetlab.yale.edu unemployment insurance tax revenues 2026 budget tracker"
+          ],
+          "checked": [
+            "https://budgetlab.yale.edu/research",
+            "https://budgetlab.yale.edu/research/budgetary-effects-federal-unemployment-tax-act-reform",
+            "https://budgetlab.yale.edu/sites/default/files/2025-11/TBL-FUTA-20251120.pdf",
+            "https://budgetlab.yale.edu/",
+            "https://budgetlab.yale.edu/our-work",
+            "https://budgetlab.yale.edu/interactives",
+            "https://budgetlab.yale.edu/research/budget-lab-small-macro-model-november-2026-baseline"
+          ],
+          "claims": [],
+          "note": "The November 2025 score has the recorded hash. The research and interactive indexes and November macro baseline showed no revision or new FUTA estimate."
+        },
+        {
+          "producer": "tax_foundation",
+          "result": "none_found",
+          "queries": [
+            "site:taxfoundation.org FUTA wage base revenue after:2026-12-22",
+            "site:taxfoundation.org \"FUTA\" raise wage base federal unemployment tax revenue estimate 2026",
+            "site:taxfoundation.org 2026 taxable wage base state unemployment insurance tax index"
+          ],
+          "checked": [
+            "https://taxfoundation.org/research/",
+            "https://taxfoundation.org/tax-reform-guide/payroll-taxes/",
+            "https://taxfoundation.org/research/all/state/",
+            "https://taxfoundation.org/research/all/state/2027-state-tax-competitiveness-index/",
+            "https://taxfoundation.org/research/all/federal/payroll-taxes-social-security-medicare/"
+          ],
+          "claims": [],
+          "note": "The payroll overview and options guide describe the existing tax. The 2027 competitiveness index covers state UI taxes. No new federal revenue estimate surfaced."
+        },
+        {
+          "producer": "urban",
+          "result": "none_found",
+          "queries": [
+            "site:urban.org \"FUTA\" wage base revenue estimates after:2026-12-22",
+            "site:urban.org federal unemployment tax taxable wage base revenue increase financing 2026",
+            "site:urban.org TRIM3 ATTIS unemployment insurance tax simulation federal payroll taxes",
+            "site:urban.org ATTIS Analysis of Transfers Taxes and Income Security unemployment insurance benefits modeling",
+            "site:urban.org \"FedUIWageBase\" simulation revenues federal unemployment insurance tax TRIM3",
+            "\"TRIM3\" \"federal unemployment tax\" revenue wage base projection 2026 Urban Institute"
+          ],
+          "checked": [
+            "https://www.urban.org/research",
+            "https://www.urban.org/features",
+            "https://trim3.urban.org/",
+            "https://www.urban.org/research/data-methods/data-analysis/quantitative-data-analysis/microsimulation/transfer-income-model-trim",
+            "https://boreas.urban.org/documentation/PayrollTax/main.php",
+            "https://www.urban.org/sites/default/files/publication/101273/rethinking_unemployment_insurance_taxes_and_benefits_research-report.pdf",
+            "https://www.urban.org/sites/default/files/publication/25701/412629-The-Challenge-Facing-the-Unemployment-Insurance-Financial-System.PDF",
+            "https://www.urban.org/sites/default/files/2026-03/ATTIS%20Model%20Overview.pdf",
+            "https://www.urban.org/research/publication/analysis-transfers-taxes-and-income-security-attis-model"
+          ],
+          "claims": [],
+          "note": "TRIM3's PayrollTax documentation specifies FedUIWageBase and FedUITaxRate. No published simulation of the base change surfaced in TRIM3, ATTIS, research reports or features. The old ATTIS link failed, but the current model overview opened."
+        },
+        {
+          "producer": "cbpp",
+          "result": "none_found",
+          "queries": [
+            "site:cbpp.org FUTA taxable wage base revenue estimate after:2026-12-22",
+            "site:cbpp.org raise federal unemployment tax taxable wage base financing revenue billion UI reform 2026",
+            "site:cbpp.org \"FUTA\" tax base index unemployment insurance solvency"
+          ],
+          "checked": [
+            "https://www.cbpp.org/research",
+            "https://www.cbpp.org/research/federal-tax",
+            "https://www.cbpp.org/research/economy",
+            "https://www.cbpp.org/research/introduction-to-unemployment-insurance",
+            "https://www.cbpp.org/research/rebuilding-the-unemployment-insurance-system-a-deficit-neutral-plan-that-limits-tax"
+          ],
+          "claims": [],
+          "note": "Direct requests were blocked. Indexed copies of the reports, UI introduction and 2011 financing plan yielded no new score of a higher federal base."
+        },
+        {
+          "producer": "itep",
+          "result": "none_found",
+          "queries": [
+            "site:itep.org FUTA tax wage base revenue after:2026-12-22",
+            "site:itep.org \"unemployment insurance taxes\" FUTA payroll taxes wage base microsimulation revenue 2026",
+            "site:itep.org \"federal unemployment\" tax increase wage base estimates"
+          ],
+          "checked": [
+            "https://itep.org/category/federal-policy/",
+            "https://itep.org/category/state-policy/",
+            "https://itep.org/itep-tax-model/",
+            "https://itep.org/",
+            "https://itep.org/who-pays-taxes-in-america-in-2024/",
+            "https://itep.org/undocumented-immigrants-taxes-2024/"
+          ],
+          "claims": [],
+          "note": "Federal and state archives and model documentation showed no FUTA change. UI appears in tax distributions and an estimate for undocumented immigrants in 2022."
+        },
+        {
+          "producer": "cpsp",
+          "result": "none_found",
+          "queries": [
+            "site:povertycenter.columbia.edu FUTA wage base revenue estimate after:2026-12-22",
+            "site:povertycenter.columbia.edu \"unemployment insurance\" tax wage base revenue financing poverty benefits",
+            "site:povertycenter.columbia.edu poverty and social policy briefs unemployment monthly poverty data 2026"
+          ],
+          "checked": [
+            "https://povertycenter.columbia.edu/publications",
+            "https://povertycenter.columbia.edu/monthly-poverty-data",
+            "https://povertycenter.columbia.edu/monthly-poverty",
+            "https://povertycenter.columbia.edu/sites/povertycenter.columbia.edu/files/content/Publications/Stacking-Matters-CPSP-2025.pdf"
+          ],
+          "claims": [],
+          "note": "The poverty briefs and monthly series cover the effects of unemployment benefits. No tax financing estimate surfaced. Read the web copies and the policy explainer PDF after direct index refusals."
+        },
+        {
+          "producer": "crfb",
+          "result": "none_found",
+          "queries": [
+            "site:crfb.org FUTA wage base raise revenues after:2026-12-22",
+            "site:crfb.org \"FUTA\" federal taxable wage base increase unemployment tax revenue estimate",
+            "site:crfb.org unemployment tax reform bill cost tally revenue tracker 2026"
+          ],
+          "checked": [
+            "https://www.crfb.org/",
+            "https://www.crfb.org/papers",
+            "https://www.crfb.org/blogs/whats-house-december-continuing-resolution",
+            "https://www.crfb.org/budget-offsets-bank",
+            "https://www.crfb.org/blogs/first-100-days-agenda-could-cost-more-4-trillion",
+            "https://www.crfb.org/blogs/offsetting-long-term-ui-extension",
+            "https://www.crfb.org/blog"
+          ],
+          "claims": [],
+          "note": "Reviewed the papers and blog indexes, December continuing resolution, offsets bank and first 100 days tally. The 2014 UI post repeats the earlier CBO option. No new CRFB score surfaced."
+        },
+        {
+          "producer": "state_fiscal_note",
+          "result": "not_applicable",
+          "queries": [],
+          "checked": [],
+          "claims": [],
+          "note": "The dashboard covers federal tax revenue. This producer covers state and local analyses."
+        },
+        {
+          "producer": "academic",
+          "result": "none_found",
+          "queries": [
+            "Google Scholar \"FUTA\" taxable wage base increase revenue unemployment insurance after:2026-12-22",
+            "site:nber.org working papers unemployment insurance taxable wage base increase FUTA federal revenue 2022..2026",
+            "site:ssrn.com unemployment insurance \"wage base\" FUTA federal tax revenue reform after:2021-12-30",
+            "\"federal taxable wage base\" unemployment insurance reform revenue simulation paper journal after:2021-12-30",
+            "site:upjohn.org federal unemployment tax increasing FUTA wage base estimates revenue 2022 2023 2024 2025 2026",
+            "\"unemployment insurance\" \"wage base\" reform federal tax revenue 2025 2026 journal working paper Johnston Guo",
+            "\"federal unemployment tax\" \"wage base\" unemployment reform estimate journal 2024 OR 2025 OR 2026 \"billion\"",
+            "site:scholar.google.com \"unemployment insurance\" \"taxable wage base\" reform revenue",
+            "site:papers.ssrn.com 2025 2026 \"unemployment insurance\" financing tax base wage cap reform federal",
+            "\"Unemployment Insurance: Fix It and Fund It\" \"FUTA\" billion tax revenue O’Leary pdf",
+            "\"The Revenue and Distributional Impacts\" Guo California reform payroll tax Johnston filetype:pdf -site:nber.org"
+          ],
+          "checked": [
+            "https://www.russellsage.org/research/outputs/unemployment-insurance-problems-and-prospects",
+            "https://www.upjohn.org/research-highlights/how-fix-broken-unemployment-insurance-system",
+            "https://research.upjohn.org/up_policypapers/30/",
+            "https://www.mgduggan.com/system/files/duggan-et-al-2022-would-broadening-the-ui-tax-base-help-low-income-workers.pdf",
+            "https://papers.saraspaziani.com/Spaziani_JMP_UI_financing.pdf",
+            "https://www.scu.edu/business/economics/research/papers/the-revenue-and-distributional-impacts-of-unemployment-insurance-reform-evidence-from-california.html"
+          ],
+          "claims": [],
+          "note": "Duggan, Guo and Johnston (2022) study state wage bases. Spaziani (2026) models two states. Santa Clara's summary confirms NBER 33995 covers California. Google Scholar, NBER and SSRN requests were refused. The Upjohn policy paper abstract opened but the full paper did not. No federal revenue estimate surfaced in the last five years."
+        },
+        {
+          "producer": "open_search",
+          "result": "found",
+          "queries": [
+            "\"FUTA\" \"wage base\" increase revenue estimate federal unemployment tax after:2026-12-22",
+            "\"FUTA\" revenue projections federal tax collections FY 2027 after:2026-12-22",
+            "raise FUTA taxable wage base $43,000 index inflation cost impact households poverty federal unemployment insurance proposal revenue estimate 2026 -policyengine",
+            "\"federal unemployment tax\" raising wage base \"billion\" index revenue estimate over ten years 2026 2035 reform",
+            "\"FUTA\" \"wage base\" reform would raise billion revenue 2026 2027 legislation proposal -policyengine -site:cbo.gov",
+            "site:oui.doleta.gov 2026 \"FUTA Collections\" mid session review FY 2027 unemployment insurance program outlook projections",
+            "\"Federal unemployment receipts\" 2027 2028 budget projections tax collections \"FUTA\" forecast revenue baseline 2031",
+            "\"FUTA revenues\" FY 2027 projected federal unemployment trust fund collections forecast 2026 2030 -site:cbo.gov",
+            "site:whitehouse.gov FY 2027 updated estimates \"FUTA\" mid-session review unemployment trust fund 2026 December",
+            "\"FUTA\" \"wage base\" \"billion\" revenues unemployment insurance bill 119th Congress revenue increase 2026 Wyden Bennet",
+            "site:bipartisanpolicy.org \"Strengthening Unemployment Insurance\" \"March\" administration $380 million taxable wage base",
+            "site:oui.doleta.gov \"FY 2026 Midsession Review\" FUTA Collections $7.36",
+            "site:tcf.org taxable wage base FUTA increase amount would raise revenue federal 2026",
+            "\"FUTA\" \"additional annual revenue\" increase taxable wage base revenue 2025 2026 $7500 OR $14,000",
+            "\"FUTA\" increase \"raise\" revenue billion indexed wage base NELP EPI federal site:org after:2026-09-17",
+            "\"increase\" \"FUTA wage base\" estimated revenue 2026 California budget office site:ca.gov OR site:ny.gov OR site:mass.gov OR site:wa.gov",
+            "\"FUTA\" \"wage base\" $43,000 unemployment insurance proposal revenue December 2026 news press tax base $250 billion",
+            "\"FUTA collections\" 2027 2028 2029 2030 2031 federal unemployment receipts projections site:gov",
+            "\"federal unemployment taxes\" revenue projected 2026 2027 2028 forecast \"FUTA\" Treasury IRS fiscal year -site:cbo.gov -site:irs.gov",
+            "\"FUTA\" \"unemployment\" 2026 revenue \"wage base\" increase after:2026-12-22 before:2027-01-01 -\"state unemployment\"",
+            "site:whitehouse.gov FY2026 budget receipts \"General Taxes, FUTA\" 2026 2025 Unemployment trust fund estimates 2027 outlook",
+            "site:govinfo.gov \"General Taxes, FUTA\" Unemployment trust fund FY 2025 2026 estimated future collections government receipts net refunds OMB",
+            "site:oui.doleta.gov \"FY 2026 President’s Budget\" outlook 2026 2030 FUTA unemployment insurance program outlook estimates",
+            "site:dol.gov \"FY 2026\" \"FUTA Collections\" \"Midsession\" tax projections unemployment fiscal year",
+            "site:whitehouse.gov budget public budget database receipts.xlsx FY 2026 OMB May receipts_fy2026",
+            "site:govinfo.gov \"Budget\" \"Public Budget Database\" Receipts FY2025 FY2024 supplemental materials receipts.xlsx",
+            "site:fiscal.treasury.gov budget receipts definition net refunds unemployment tax receipts budget FY2026 OMB",
+            "site:whitehouse.gov OMB budget concepts governmental receipts net of refunds taxes refunds deducted receipts fiscal year",
+            "site:govinfo.gov \"Budget FY 2026 - Receipts\" XLSX Budget Database January FY 2026 excel download",
+            "site:govinfo.gov \"Budget FY 2025 - Receipts\" XLSX \"BUDGET-2025-DB-3\" excel",
+            "site:govinfo.gov/content/pkg/BUDGET-2020-APP \"General Taxes, FUTA\" unemployment trust fund current law",
+            "site:govinfo.gov/content/pkg/BUDGET-2021-APP \"General Taxes, FUTA\" unemployment trust fund current law",
+            "site:govinfo.gov/content/pkg/BUDGET-2022-APP \"General Taxes, FUTA\" unemployment trust fund current law",
+            "site:govinfo.gov/content/pkg/BUDGET-2023-APP \"General Taxes, FUTA\" unemployment trust fund current law",
+            "site:govinfo.gov/content/pkg/BUDGET-2024-APP \"General Taxes, FUTA\" unemployment trust fund current law",
+            "site:govinfo.gov/content/pkg/BUDGET-2025-APP \"General Taxes, FUTA\" unemployment trust fund current law"
+          ],
+          "checked": [
+            "https://www.searchlightinstitute.org/research/dignity-in-looking-for-work-enhancing-unemployment-insurance-benefits-the-jfk-way/",
+            "https://www.niskanencenter.org/back-to-the-base-ics-how-taxable-wage-base-reforms-can-strengthen-unemployment-program-solvency/",
+            "https://www.niskanencenter.org/broaden-the-base-lower-the-improper-payment-rates/",
+            "https://www.niskanencenter.org/getting-the-job-done-on-unemployment-insurance-how-congress-can-reinforce-program-administration-and-integrity-with-finance-reform/",
+            "https://www.nasi.org/wp-content/uploads/2024/07/Unemployment-Insurance-Task-Force-Final-Report.pdf",
+            "https://www.nelp.org/app/uploads/2024/09/Revitalizing-Unemployment-Insurance-in-California-1.pdf",
+            "https://www.epi.org/publication/section-2-financing-reform-financing-of-ui-to-eliminate-incentives-for-states-and-employers-to-exclude-workers-and-reduce-benefits/",
+            "https://oui.doleta.gov/unemploy/budget.asp",
+            "https://oui.doleta.gov/unemploy/content/prez_budget.asp",
+            "https://oui.doleta.gov/unemploy/pdf/prez_budget_27.pdf",
+            "https://www.whitehouse.gov/wp-content/uploads/2026/04/receipts_fy2027.xlsx",
+            "https://www.everycrsreport.com/reports/R49488.html",
+            "https://www.brookings.edu/articles/a-detailed-affordable-plan-for-transition-insurance-in-the-ai-era/",
+            "https://www.whitehouse.gov/wp-content/uploads/2026/11/17.-DOL-Complete-Final-DRAFT-9.25.26.pdf",
+            "https://bipartisanpolicy.org/wp-content/uploads/2025/03/BPC_Strengthen_Unemployment_FINAL.pdf",
+            "https://bipartisanpolicy.org/report/strengthening-unemployment-insurance/",
+            "https://tcf.org/content/commentary/increasing-taxable-wage-base-unlocks-door-lasting-unemployment-insurance-reform/",
+            "https://tcf.org/content/commentary/biden-budget-would-significantly-improve-delivery-of-unemployment-benefits/",
+            "https://oui.doleta.gov/unemploy/futa_receipts.asp",
+            "https://www.whitehouse.gov/wp-content/uploads/2026/04/lab_fy2027.pdf",
+            "https://www.tax.ny.gov/forms/publications/wt/nys50.htm",
+            "https://oui.doleta.gov/unemploy/uitaxtopic.asp",
+            "https://esd.wa.gov/employer-requirements/unemployment-taxes/how-we-determine-tax-rates",
+            "https://www.dol.gov/sites/dolgov/files/OPA/reports/2026annualreport.pdf",
+            "https://live.laborstats.alaska.gov/sites/default/files/2026-12/UI%20Actuarial%20Study%202025.pdf",
+            "https://www.govinfo.gov/content/pkg/BUDGET-2026-APP/pdf/BUDGET-2026-APP-2-15.pdf",
+            "https://www.whitehouse.gov/omb/information-resources/budget/supplemental-materials/",
+            "https://www.whitehouse.gov/wp-content/uploads/2026/04/db_guide_fy2027.pdf",
+            "https://www.govinfo.gov/app/details/BUDGET-2025-DB/BUDGET-2025-DB-3/context",
+            "https://www.govinfo.gov/content/pkg/BUDGET-2025-DB/xls/BUDGET-2025-DB-3.xlsx",
+            "https://www.whitehouse.gov/wp-content/uploads/2026/04/ap_6_concepts_fy2027.pdf",
+            "https://www.whitehouse.gov/wp-content/uploads/2025/08/s20.pdf",
+            "https://www.govinfo.gov/content/pkg/BUDGET-2025-DB/pdf/BUDGET-2025-DB-4.pdf",
+            "https://www.govinfo.gov/app/details/BUDGET-2020-DB/BUDGET-2020-DB-3",
+            "https://www.govinfo.gov/app/details/BUDGET-2021-DB/BUDGET-2021-DB-3",
+            "https://www.govinfo.gov/app/details/BUDGET-2022-DB/BUDGET-2022-DB-3",
+            "https://www.govinfo.gov/app/details/BUDGET-2023-DB/BUDGET-2023-DB-3",
+            "https://www.govinfo.gov/app/details/BUDGET-2024-DB/BUDGET-2024-DB-3",
+            "https://www.govinfo.gov/app/details/BUDGET-2025-DB/BUDGET-2025-DB-3",
+            "https://www.govinfo.gov/app/details/BUDGET-2026-APP/BUDGET-2026-APP-2-15",
+            "https://www.govinfo.gov/app/details/BUDGET-2027-PER",
+            "https://www.govinfo.gov/app/details/BUDGET-2025-DB/BUDGET-2025-DB-4",
+            "https://www.whitehouse.gov/omb/information-resources/budget/analytical-perspectives/",
+            "https://www.govinfo.gov/content/pkg/BUDGET-2021-APP/pdf/BUDGET-2021-APP-1-16.pdf",
+            "https://www.govinfo.gov/content/pkg/BUDGET-2023-APP/pdf/BUDGET-2023-APP-1-15.pdf",
+            "https://www.govinfo.gov/content/pkg/BUDGET-2024-APP/pdf/BUDGET-2024-APP-1-15.pdf",
+            "https://www.govinfo.gov/content/pkg/BUDGET-2025-APP/pdf/BUDGET-2025-APP-1-15.pdf",
+            "https://www.whitehouse.gov/wp-content/uploads/2026/09/MSR_2027.pdf",
+            "https://oui.doleta.gov/unemploy/pdf/prez_budget_23.pdf",
+            "https://oui.doleta.gov/unemploy/pdf/midsession_review_20.pdf",
+            "https://oui.doleta.gov/unemploy/pdf/midsession_review_25.pdf",
+            "https://oui.doleta.gov/unemploy/pdf/midsession_review_24.pdf",
+            "https://oui.doleta.gov/unemploy/pdf/midsession_review_23.pdf",
+            "https://oui.doleta.gov/unemploy/pdf/prez_budget_24.pdf",
+            "https://oui.doleta.gov/unemploy/pdf/prez_budget_25.pdf",
+            "https://oui.doleta.gov/unemploy/pdf/prez_budget_22.pdf",
+            "https://oui.doleta.gov/unemploy/pdf/prez_budget_21.pdf",
+            "https://oui.doleta.gov/unemploy/pdf/prez_budget_20.pdf",
+            "https://oui.doleta.gov/unemploy/pdf/midsession_review_21.pdf",
+            "https://www.govinfo.gov/content/pkg/BUDGET-2020-DB/xls/BUDGET-2020-DB-3.xlsx",
+            "https://www.govinfo.gov/content/pkg/BUDGET-2021-DB/xls/BUDGET-2021-DB-3.xlsx",
+            "https://www.govinfo.gov/content/pkg/BUDGET-2022-DB/xls/BUDGET-2022-DB-3.xlsx",
+            "https://www.govinfo.gov/content/pkg/BUDGET-2023-DB/xls/BUDGET-2023-DB-3.xlsx",
+            "https://www.govinfo.gov/content/pkg/BUDGET-2024-DB/xls/BUDGET-2024-DB-3.xlsx"
+          ],
+          "claims": [
+            "us_dol_presidents_budget_2020_futa_fy2024",
+            "us_dol_midsession_2020_futa_fy2024",
+            "us_dol_presidents_budget_2021_futa_fy2024",
+            "us_dol_presidents_budget_2021_futa_fy2025",
+            "us_dol_presidents_budget_2022_futa_fy2024",
+            "us_dol_presidents_budget_2022_futa_fy2025",
+            "us_dol_presidents_budget_2022_futa_fy2026",
+            "us_dol_presidents_budget_2023_futa_fy2024",
+            "us_dol_presidents_budget_2023_futa_fy2025",
+            "us_dol_presidents_budget_2023_futa_fy2026",
+            "us_dol_presidents_budget_2023_futa_fy2027",
+            "us_dol_midsession_2023_futa_fy2024",
+            "us_dol_midsession_2023_futa_fy2025",
+            "us_dol_midsession_2023_futa_fy2026",
+            "us_dol_midsession_2023_futa_fy2027",
+            "us_dol_presidents_budget_2024_futa_fy2024",
+            "us_dol_presidents_budget_2024_futa_fy2025",
+            "us_dol_presidents_budget_2024_futa_fy2026",
+            "us_dol_presidents_budget_2024_futa_fy2027",
+            "us_dol_presidents_budget_2024_futa_fy2028",
+            "us_dol_midsession_2024_futa_fy2024",
+            "us_dol_midsession_2024_futa_fy2025",
+            "us_dol_midsession_2024_futa_fy2026",
+            "us_dol_midsession_2024_futa_fy2027",
+            "us_dol_midsession_2024_futa_fy2028",
+            "us_dol_presidents_budget_2025_futa_fy2024",
+            "us_dol_presidents_budget_2025_futa_fy2025",
+            "us_dol_presidents_budget_2025_futa_fy2026",
+            "us_dol_presidents_budget_2025_futa_fy2027",
+            "us_dol_presidents_budget_2025_futa_fy2028",
+            "us_dol_presidents_budget_2025_futa_fy2029",
+            "us_dol_midsession_2025_futa_fy2024",
+            "us_dol_midsession_2025_futa_fy2025",
+            "us_dol_midsession_2025_futa_fy2026",
+            "us_dol_midsession_2025_futa_fy2027",
+            "us_dol_midsession_2025_futa_fy2028",
+            "us_dol_midsession_2025_futa_fy2029",
+            "us_dol_midsession_2026_futa_fy2026",
+            "us_dol_midsession_2026_futa_fy2027",
+            "omb_presidents_budget_2020_futa_fy2024",
+            "omb_presidents_budget_2021_futa_fy2024",
+            "omb_presidents_budget_2021_futa_fy2025",
+            "omb_presidents_budget_2022_futa_fy2024",
+            "omb_presidents_budget_2022_futa_fy2025",
+            "omb_presidents_budget_2022_futa_fy2026",
+            "omb_presidents_budget_2023_futa_fy2024",
+            "omb_presidents_budget_2023_futa_fy2025",
+            "omb_presidents_budget_2023_futa_fy2026",
+            "omb_presidents_budget_2023_futa_fy2027",
+            "omb_presidents_budget_2024_futa_fy2024",
+            "omb_presidents_budget_2024_futa_fy2025",
+            "omb_presidents_budget_2024_futa_fy2026",
+            "omb_presidents_budget_2024_futa_fy2027",
+            "omb_presidents_budget_2024_futa_fy2028",
+            "omb_presidents_budget_2025_futa_fy2024",
+            "omb_presidents_budget_2025_futa_fy2025",
+            "omb_presidents_budget_2025_futa_fy2026",
+            "omb_presidents_budget_2025_futa_fy2027",
+            "omb_presidents_budget_2025_futa_fy2028",
+            "omb_presidents_budget_2025_futa_fy2029",
+            "omb_presidents_budget_2026_futa_fy2025",
+            "omb_presidents_budget_2026_futa_fy2026"
+          ],
+          "note": "Found earlier forecasts for the dashboard years, all predating December 22. Labor's UI outlooks yield 39 estimates excluding reduced credits, including two FY2026 midsession estimates reprinted on page 8 of the FY2027 outlook. OMB's FY2020–25 receipts workbooks and FY2026 Labor appendix yield 23 estimates after refunds. These are successive forecasts, not independent models. No later FY2027 revision surfaced. The FY2026 receipts workbook and standalone Labor FY2026 outlooks were unavailable. The FY2021 midsession link duplicates the budget and the FY2022 midsession link failed. Searchlight footnote 60 credits PolicyEngine. Niskanen links to Yale. The Bipartisan Policy Center estimates approximately $380 million more annually for a $7,500 base (Strengthening Unemployment Insurance, March 10, 2025, printed page 17, footnote ii). The paper excludes state adjustments and names no forecast year. The primary is hashed. No claim is staged because the record defines no $7,500 policy and the dashboard scores a $43,000 base."
+        }
+      ],
+      "results_pins": [
+        "PolicyEngine/futa-wage-base-dashboard@72e31379e3cd4be6465fd449293369df425e7e55:6b796506bfbb43fb6a86ce06b20b30287c5b2ea62bf7b1151e70053b36a8d20c",
+        "PolicyEngine/futa-wage-base-dashboard@72e31379e3cd4be6465fd449293369df425e7e55:e5c17882bbd7eae1854b222797e0ea2fa83a9b36392a17bb776e9e726e17ba7b",
+        "PolicyEngine/futa-wage-base-dashboard@72e31379e3cd4be6465fd449293369df425e7e55:ebd2d43e12865e9f73265dd928ea23a22ef1e504066d327b669fd4d723423245"
+      ]
     }
   ]
 }

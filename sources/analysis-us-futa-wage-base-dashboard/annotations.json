@@ -252,5 +252,183 @@
         "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/app/(shell)/page.tsx#L535-L538"
       }
     ]
+  },
+  {
+    "id": "dol-prior-forecasts-excluding-reduced-credits",
+    "claims": [
+      "us_dol_presidents_budget_2020_futa_fy2024",
+      "us_dol_midsession_2020_futa_fy2024",
+      "us_dol_presidents_budget_2021_futa_fy2024",
+      "us_dol_presidents_budget_2021_futa_fy2025",
+      "us_dol_presidents_budget_2022_futa_fy2024",
+      "us_dol_presidents_budget_2022_futa_fy2025",
+      "us_dol_presidents_budget_2022_futa_fy2026",
+      "us_dol_presidents_budget_2023_futa_fy2024",
+      "us_dol_presidents_budget_2023_futa_fy2025",
+      "us_dol_presidents_budget_2023_futa_fy2026",
+      "us_dol_presidents_budget_2023_futa_fy2027",
+      "us_dol_midsession_2023_futa_fy2024",
+      "us_dol_midsession_2023_futa_fy2025",
+      "us_dol_midsession_2023_futa_fy2026",
+      "us_dol_midsession_2023_futa_fy2027",
+      "us_dol_presidents_budget_2024_futa_fy2024",
+      "us_dol_presidents_budget_2024_futa_fy2025",
+      "us_dol_presidents_budget_2024_futa_fy2026",
+      "us_dol_presidents_budget_2024_futa_fy2027",
+      "us_dol_presidents_budget_2024_futa_fy2028",
+      "us_dol_midsession_2024_futa_fy2024",
+      "us_dol_midsession_2024_futa_fy2025",
+      "us_dol_midsession_2024_futa_fy2026",
+      "us_dol_midsession_2024_futa_fy2027",
+      "us_dol_midsession_2024_futa_fy2028",
+      "us_dol_presidents_budget_2025_futa_fy2024",
+      "us_dol_presidents_budget_2025_futa_fy2025",
+      "us_dol_presidents_budget_2025_futa_fy2026",
+      "us_dol_presidents_budget_2025_futa_fy2027",
+      "us_dol_presidents_budget_2025_futa_fy2028",
+      "us_dol_presidents_budget_2025_futa_fy2029",
+      "us_dol_midsession_2025_futa_fy2024",
+      "us_dol_midsession_2025_futa_fy2025",
+      "us_dol_midsession_2025_futa_fy2026",
+      "us_dol_midsession_2025_futa_fy2027",
+      "us_dol_midsession_2025_futa_fy2028",
+      "us_dol_midsession_2025_futa_fy2029",
+      "us_dol_midsession_2026_futa_fy2026",
+      "us_dol_midsession_2026_futa_fy2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "Labor projects fiscal-year FUTA collections excluding reduced credits. The dashboard's FY2024 and FY2025 figures include the previous year's credit-reduction surcharge. Each of those projections sits beside the adjusted figure for its own fiscal year. For FY2026 onward, FY2025 is the latest fiscal-year estimate available. The dashboard's later annual series measures calendar-year liability. These differences prevent a like-for-like gap calculation.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://oui.doleta.gov/unemploy/pdf/prez_budget_20.pdf#page=7"
+      },
+      {
+        "kind": "document",
+        "ref": "https://oui.doleta.gov/unemploy/pdf/midsession_review_20.pdf#page=7"
+      },
+      {
+        "kind": "document",
+        "ref": "https://oui.doleta.gov/unemploy/pdf/prez_budget_21.pdf#page=7"
+      },
+      {
+        "kind": "document",
+        "ref": "https://oui.doleta.gov/unemploy/pdf/prez_budget_22.pdf#page=7"
+      },
+      {
+        "kind": "document",
+        "ref": "https://oui.doleta.gov/unemploy/pdf/prez_budget_23.pdf#page=7"
+      },
+      {
+        "kind": "document",
+        "ref": "https://oui.doleta.gov/unemploy/pdf/midsession_review_23.pdf#page=7"
+      },
+      {
+        "kind": "document",
+        "ref": "https://oui.doleta.gov/unemploy/pdf/prez_budget_24.pdf#page=7"
+      },
+      {
+        "kind": "document",
+        "ref": "https://oui.doleta.gov/unemploy/pdf/midsession_review_24.pdf#page=7"
+      },
+      {
+        "kind": "document",
+        "ref": "https://oui.doleta.gov/unemploy/pdf/prez_budget_25.pdf#page=7"
+      },
+      {
+        "kind": "document",
+        "ref": "https://oui.doleta.gov/unemploy/pdf/midsession_review_25.pdf#page=7"
+      },
+      {
+        "kind": "document",
+        "ref": "https://oui.doleta.gov/unemploy/pdf/prez_budget_27.pdf#page=8"
+      },
+      {
+        "kind": "document",
+        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/app/(shell)/page.tsx#L526-L546"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/analysis/futa_wage_base_estimates.csv"
+      }
+    ]
+  },
+  {
+    "id": "omb-prior-forecasts-net-of-refunds",
+    "claims": [
+      "omb_presidents_budget_2020_futa_fy2024",
+      "omb_presidents_budget_2021_futa_fy2024",
+      "omb_presidents_budget_2021_futa_fy2025",
+      "omb_presidents_budget_2022_futa_fy2024",
+      "omb_presidents_budget_2022_futa_fy2025",
+      "omb_presidents_budget_2022_futa_fy2026",
+      "omb_presidents_budget_2023_futa_fy2024",
+      "omb_presidents_budget_2023_futa_fy2025",
+      "omb_presidents_budget_2023_futa_fy2026",
+      "omb_presidents_budget_2023_futa_fy2027",
+      "omb_presidents_budget_2024_futa_fy2024",
+      "omb_presidents_budget_2024_futa_fy2025",
+      "omb_presidents_budget_2024_futa_fy2026",
+      "omb_presidents_budget_2024_futa_fy2027",
+      "omb_presidents_budget_2024_futa_fy2028",
+      "omb_presidents_budget_2025_futa_fy2024",
+      "omb_presidents_budget_2025_futa_fy2025",
+      "omb_presidents_budget_2025_futa_fy2026",
+      "omb_presidents_budget_2025_futa_fy2027",
+      "omb_presidents_budget_2025_futa_fy2028",
+      "omb_presidents_budget_2025_futa_fy2029",
+      "omb_presidents_budget_2026_futa_fy2025",
+      "omb_presidents_budget_2026_futa_fy2026"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "OMB counts refunds for overpayments as reductions in receipts. The dashboard's FY2024 and FY2025 figures model gross IRS collections before refunds. Each of those projections sits beside the adjusted figure for its own fiscal year. For FY2026 onward, FY2025 is the latest fiscal-year estimate available. The dashboard's later annual series measures calendar-year liability. These differences prevent a like-for-like gap calculation.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.whitehouse.gov/wp-content/uploads/2026/04/ap_6_concepts_fy2027.pdf#page=11"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.govinfo.gov/content/pkg/BUDGET-2025-DB/pdf/BUDGET-2025-DB-4.pdf#page=11"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.govinfo.gov/content/pkg/BUDGET-2020-DB/xls/BUDGET-2020-DB-3.xlsx"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.govinfo.gov/content/pkg/BUDGET-2021-DB/xls/BUDGET-2021-DB-3.xlsx"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.govinfo.gov/content/pkg/BUDGET-2022-DB/xls/BUDGET-2022-DB-3.xlsx"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.govinfo.gov/content/pkg/BUDGET-2023-DB/xls/BUDGET-2023-DB-3.xlsx"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.govinfo.gov/content/pkg/BUDGET-2024-DB/xls/BUDGET-2024-DB-3.xlsx"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.govinfo.gov/content/pkg/BUDGET-2025-DB/xls/BUDGET-2025-DB-3.xlsx"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.govinfo.gov/content/pkg/BUDGET-2026-APP/pdf/BUDGET-2026-APP-2-15.pdf#page=8"
+      },
+      {
+        "kind": "document",
+        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/frontend/app/(shell)/page.tsx#L526-L546"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/futa-wage-base-dashboard/blob/72e31379e3cd4be6465fd449293369df425e7e55/analysis/futa_wage_base_estimates.csv"
+      }
+    ]
   }
 ]
