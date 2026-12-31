@@ -135,5 +135,33 @@
         "ref": "https://github.com/PolicyEngine/child-poverty-impact-dashboard/pull/147"
       }
     ]
+  },
+  {
+    "id": "ppic-fall-2021-credit-scope",
+    "claims": [
+      "ppic_ctc_2021_child_poverty_pp_ca_2021",
+      "ppic_ctc_2021_all_poverty_pp_ca_2021"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "PPIC and Stanford remove the federal Child Tax Credit from annualized fall 2021 resources under the California Poverty Measure. Those resources exclude advances paid before the fourth quarter. The dashboard measures a 2026 expansion from current law under the Supplemental Poverty Measure. Its pinned option also excluded 17-year-olds.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.ppic.org/wp-content/uploads/1023cdf-appendix.pdf#page=3"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.ppic.org/wp-content/uploads/1023cdf-appendix.pdf#page=14"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.ppic.org/wp-content/uploads/1023cdf-appendix.pdf#page=23"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "sources/analysis-us-child-poverty-impact-dashboard/analysis.json"
+      }
+    ]
   }
 ]

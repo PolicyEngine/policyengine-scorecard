@@ -1168,6 +1168,462 @@
         "PolicyEngine/child-poverty-impact-dashboard@d918ca2b84b65525743aaf30f4ce4e0af23922ab:b3066c11ca45a7e366cb7ef88ca8463f9ae6f97031f56eaa6883a92da32a576b",
         "PolicyEngine/child-poverty-impact-dashboard@d918ca2b84b65525743aaf30f4ce4e0af23922ab:bd4b4bf4403e4301fb0c1209764d93fe5932b2f8323c22a88a6800d5e6caab35"
       ]
+    },
+    {
+      "date": "2026-12-31",
+      "kind": "reharvest",
+      "by": "subfleet:sj-comparables-reharvest-2026-W53-analysis-us-child-poverty-impact-dashboard-a1",
+      "producers": [
+        {
+          "producer": "cbo",
+          "result": "none_found",
+          "queries": [
+            "site:cbo.gov after:2026-10-21 child tax credit child poverty California Working Parents Tax Relief Act cost estimate",
+            "site:cbo.gov cost estimates budget options restore expanded 2021 child tax credit California child poverty distributional analysis",
+            "site:cbo.gov \"Working Parents Tax Relief Act\" OR \"$3,000 child allowance\" OR \"CalEITC\" OR \"Empire State Child Credit\""
+          ],
+          "checked": [
+            "https://www.cbo.gov/cost-estimates",
+            "https://www.cbo.gov/budget-options",
+            "https://www.cbo.gov/publication/60706",
+            "https://www.cbo.gov/publication/57673",
+            "https://www.cbo.gov/publication/62105/"
+          ],
+          "claims": [],
+          "note": "The cost estimate and budget option listings, distribution report for 2021 and current outlook yielded national estimates and baseline changes. No California or New York reform score surfaced. Direct access returned 403 but the web reader opened the pages."
+        },
+        {
+          "producer": "jct",
+          "result": "none_found",
+          "queries": [
+            "site:jct.gov after:2026-10-21 JCX revenue estimates expanded child tax credit child poverty California",
+            "site:jct.gov distributional effects tax expenditures estimates expanded child tax credit American Rescue Plan",
+            "site:jct.gov \"Working Parents Tax Relief Act\" OR \"child allowance\" OR \"California earned income tax credit\""
+          ],
+          "checked": [
+            "https://www.jct.gov/publications/",
+            "https://www.jct.gov/publications/2021/jcx-14-21/",
+            "https://www.jct.gov/publications/2021/jcx-45-21/",
+            "https://www.jct.gov/operations/revenue-estimating/",
+            "https://www.jct.gov/getattachment/655c151f-fa6a-4660-a961-05d028c2d000/Child-Tax-Credit-Expansion.pdf#page=3",
+            "https://www.jct.gov/publications/?category_name=Revenue+Estimates",
+            "https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf#page=44",
+            "https://www.jct.gov/CMSPages/GetFile.aspx?guid=52961732-5521-49ea-8443-59a539b71b62",
+            "https://www.jct.gov/publications/2026/jcx-56-26/"
+          ],
+          "claims": [],
+          "note": "JCX-56-26 (FY2026–30) reports federal tax expenditures and distributions by income class. The permanent ARPA expansion analysis and the JCX legislative estimates give national effects. The filtered index refused access, but individual reports were available."
+        },
+        {
+          "producer": "tpc",
+          "result": "none_found",
+          "queries": [
+            "site:taxpolicycenter.org after:2026-10-21 child poverty child tax credit expansion California New York EITC estimate",
+            "site:taxpolicycenter.org \"Working Parents Tax Relief Act\" California OR \"child allowance\" OR \"state\"",
+            "site:taxpolicycenter.org restore 2021 expanded child tax credit California state child poverty cost estimates",
+            "site:taxpolicycenter.org \"Young Child Tax Credit\" OR \"CalEITC\" OR \"Empire State Child Credit\" OR \"dependent exemption\" New York cost",
+            "site:taxpolicycenter.org model estimates child tax credit American Family Act 2026 state tables"
+          ],
+          "checked": [
+            "https://taxpolicycenter.org/taxvox/working-parents-tax-relief-act-would-deliver-larger-eitc-families-young-children",
+            "https://taxpolicycenter.org/model-estimates/t26-0022",
+            "https://taxpolicycenter.org/taxvox/expanded-child-tax-credit-would-reduce-poverty-below-10-percent-nearly-all-states",
+            "https://taxpolicycenter.org/model-estimates",
+            "https://taxpolicycenter.org/briefing-book/how-does-earned-income-tax-credit-affect-poor-families",
+            "https://taxpolicycenter.org/briefing-book/how-do-state-child-tax-credits-work"
+          ],
+          "claims": [],
+          "note": "The model index lists WPTRA federal revenue and distribution estimates, with no California breakout. The individual T26-0022 page was blocked. TaxVox attributes state poverty effects to the Urban study already recorded. The state credit brief describes existing law."
+        },
+        {
+          "producer": "pwbm",
+          "result": "none_found",
+          "queries": [
+            "site:budgetmodel.wharton.upenn.edu after:2026-10-21 child poverty child tax credit expansion California New York EITC estimate",
+            "site:budgetmodel.wharton.upenn.edu \"Working Parents Tax Relief Act\" California OR \"child allowance\" OR \"state\"",
+            "site:budgetmodel.wharton.upenn.edu restore 2021 expanded child tax credit California state child poverty cost estimates",
+            "site:budgetmodel.wharton.upenn.edu \"Young Child Tax Credit\" OR \"CalEITC\" OR \"Empire State Child Credit\" OR \"dependent exemption\" New York cost"
+          ],
+          "checked": [
+            "https://budgetmodel.wharton.upenn.edu/estimates/2024-08-20-harris-campaign-revenue-effects-of-ctc-eitc-and-aca/",
+            "https://budgetmodel.wharton.upenn.edu/p/2021-10-25-expanding-the-child-tax-credit/",
+            "https://budgetmodel.wharton.upenn.edu/p/2019-05-15-state-eitc-adoption/",
+            "https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/",
+            "https://budgetmodel.wharton.upenn.edu/estimates/2020-09-24-presidential-candidate-joe-bidens-proposed-child-tax/charts.html"
+          ],
+          "claims": [],
+          "note": "The Harris proposal and Ways and Means expansion estimates are federal. The state EITC map covers adoption, and the Keep Your Pay Act changes several federal provisions. No score for the dashboard’s California or New York reforms."
+        },
+        {
+          "producer": "budget_lab",
+          "result": "none_found",
+          "queries": [
+            "site:budgetlab.yale.edu after:2026-10-21 child poverty child tax credit expansion California New York EITC estimate",
+            "site:budgetlab.yale.edu \"Working Parents Tax Relief Act\" California OR \"child allowance\" OR \"state\"",
+            "site:budgetlab.yale.edu restore 2021 expanded child tax credit California state child poverty cost estimates",
+            "site:budgetlab.yale.edu \"Young Child Tax Credit\" OR \"CalEITC\" OR \"Empire State Child Credit\" OR \"dependent exemption\" New York cost",
+            "site:budgetlab.yale.edu tracker tax legislation 2026 tax credits revenue estimates",
+            "site:budgetlab.yale.edu \"tracker\" tax budget fiscal tracking data",
+            "site:budgetlab.yale.edu \"Working Parents Tax Relief Act\" OR \"$3,000 child allowance\" poverty"
+          ],
+          "checked": [
+            "https://budgetlab.yale.edu/research/options-expanding-child-tax-credit",
+            "https://budgetlab.yale.edu/research/child-tax-credit-conventional-budget-scores",
+            "https://budgetlab.yale.edu/research",
+            "https://budgetlab.yale.edu/research/ctc-expansion-can-take-many-forms-full-refundability-best-low-income-families",
+            "https://budgetlab.yale.edu/research/revenue-potential-taxes-top",
+            "https://budgetlab.yale.edu/research/introducing-tariff-rate-tracker-open-source-tool-daily-effective-tariff-rates",
+            "https://budgetlab.yale.edu/research/congress-now-does-far-less-about-rising-debt-it-once-did"
+          ],
+          "claims": [],
+          "note": "The conventional CTC scores and reform options concern federal revenue and national distribution. No California or New York effect for these reforms surfaced."
+        },
+        {
+          "producer": "tax_foundation",
+          "result": "none_found",
+          "queries": [
+            "site:taxfoundation.org after:2026-10-21 child poverty child tax credit expansion California New York EITC estimate",
+            "site:taxfoundation.org \"Working Parents Tax Relief Act\" California OR \"child allowance\" OR \"state\"",
+            "site:taxfoundation.org restore 2021 expanded child tax credit California state child poverty cost estimates",
+            "site:taxfoundation.org \"Young Child Tax Credit\" OR \"CalEITC\" OR \"Empire State Child Credit\" OR \"dependent exemption\" New York cost"
+          ],
+          "checked": [
+            "https://taxfoundation.org/blog/expanded-child-tax-credit-permanent/",
+            "https://taxfoundation.org/research/all/state/",
+            "https://taxfoundation.org/blog/child-tax-credit-expansion-cost/",
+            "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/",
+            "https://taxfoundation.org/wp-content/uploads/2018/01/New-York.pdf#page=23"
+          ],
+          "claims": [],
+          "note": "The December 4 analysis of restoring the 2021 CTC reports US revenue for 2027–36 and distribution by income. The 2026 state tables describe existing tax rules. Neither gives the effect on California households or a New York reform estimate."
+        },
+        {
+          "producer": "urban",
+          "result": "none_found",
+          "queries": [
+            "site:urban.org after:2026-10-21 child poverty child tax credit expansion California New York EITC estimate",
+            "site:urban.org \"Working Parents Tax Relief Act\" California OR \"child allowance\" OR \"state\"",
+            "site:urban.org restore 2021 expanded child tax credit California state child poverty cost estimates",
+            "site:urban.org \"Young Child Tax Credit\" OR \"CalEITC\" OR \"Empire State Child Credit\" OR \"dependent exemption\" New York cost",
+            "site:urban.org ATTIS TRIM3 California child allowance $3000 child poverty reform state estimates",
+            "site:urban.org New York Empire State Child Credit $2,000 under 4 poverty estimate ATTIS",
+            "site:urban.org site:urban.org filetype:pdf \"Working Parents Tax Relief Act\" state California cost"
+          ],
+          "checked": [
+            "https://www.urban.org/research/publication/how-permanent-expansion-child-tax-credit-could-affect-poverty",
+            "https://www.urban.org/sites/default/files/2022-06/expanding-the-child-tax-credit-could-lift-millions-of-children-out-of-poverty.pdf",
+            "https://www.urban.org/research/publication/constructing-state-child-tax-credit-that-fits-every-state",
+            "https://www.urban.org/research/publication/lessons-2021-child-tax-credit-expansion-informing-state-policy-debates",
+            "https://www.urban.org/research/publication/making-life-more-affordable",
+            "https://www.urban.org/research/data-methods/data-analysis/quantitative-data-analysis/microsimulation/transfer-income-model-trim",
+            "https://apps.urban.org/features/state-of-the-safety-net-data-tool/program-data/",
+            "https://www.urban.org/sites/default/files/publication/104626/how-a-permanent-expansion-of-the-child-tax-credit-could-affect-poverty_1.pdf#page=3",
+            "https://www.urban.org/sites/default/files/2026-04/Kids-share-data-appendix-2025.pdf#page=37",
+            "https://www.urban.org/sites/default/files/2026-12/Review-of-Child-Tax-Credit-And-Earned-Income-Tax-Credit-Legislation-in-the-119th-Congress-and-a-Look-Ahead.pdf"
+          ],
+          "claims": [],
+          "note": "The December 17 legislative review uses TPC tables T26-0022 and T26-0024 for national WPTRA cost and family benefits. The older California poverty tables repeat Acs and Werner’s estimates. TRIM and ATTIS searches yielded no new state reform score. Two timed-out searches succeeded on retry."
+        },
+        {
+          "producer": "cbpp",
+          "result": "none_found",
+          "queries": [
+            "site:cbpp.org after:2026-10-21 child poverty child tax credit expansion California New York EITC estimate",
+            "site:cbpp.org \"Working Parents Tax Relief Act\" California OR \"child allowance\" OR \"state\"",
+            "site:cbpp.org restore 2021 expanded child tax credit California state child poverty cost estimates",
+            "site:cbpp.org \"Young Child Tax Credit\" OR \"CalEITC\" OR \"Empire State Child Credit\" OR \"dependent exemption\" New York cost",
+            "site:cbpp.org 2026 \"Working Parents Tax Relief Act\" poverty children EITC McDonald Rivet",
+            "site:cbpp.org \"California\" children lifted above poverty line 2025 2026 child tax credit expansion American Rescue Plan"
+          ],
+          "checked": [
+            "https://www.cbpp.org/blog/expanding-the-child-tax-credit-should-be-a-top-priority-in-2025-tax-debate",
+            "https://www.cbpp.org/sites/default/files/5-24-21tax.pdf",
+            "https://www.cbpp.org/3000-per-child-allowance-would-slash-child-poverty-even-accounting-for-slight-work-reductions",
+            "https://www.cbpp.org/research/federal-tax/to-strengthen-economic-security-policymakers-should-expand-the-child-tax",
+            "https://www.cbpp.org/sites/default/files/11-11-21tax.pdf#page=10"
+          ],
+          "claims": [],
+          "note": "The California count in the 2024 table and the 2021 appendix are already recorded. The July 2026 report counts children missing the full credit. No state WPTRA analysis surfaced. The standalone allowance graphic was inaccessible."
+        },
+        {
+          "producer": "itep",
+          "result": "none_found",
+          "queries": [
+            "site:itep.org after:2026-10-21 child poverty child tax credit expansion California New York EITC estimate",
+            "site:itep.org \"Working Parents Tax Relief Act\" California OR \"child allowance\" OR \"state\"",
+            "site:itep.org restore 2021 expanded child tax credit California state child poverty cost estimates",
+            "site:itep.org \"Young Child Tax Credit\" OR \"CalEITC\" OR \"Empire State Child Credit\" OR \"dependent exemption\" New York cost",
+            "site:itep.org 2026 state-by-state data Working Parents Tax Relief Act California EITC children under 4",
+            "site:itep.org California YCTC EITC New York dependent exemption credit $2000 estimate"
+          ],
+          "checked": [
+            "https://itep.org/eitc-expansion-working-parents-tax-relief-act/",
+            "https://itep.org/child-tax-credit-2026-obbba-trump-taxes/",
+            "https://itep.org/child-tax-credit-enhancements-under-the-american-rescue-plan/",
+            "https://itep.org/state-child-tax-credits-and-child-poverty-50-state-analysis/",
+            "https://itep.org/state-child-tax-credits-2027/",
+            "https://itep.org/child-tax-credit-eitc-improvement-2024/",
+            "https://itep.org/state-action-on-child-tax-credits-and-earned-income-tax-credits-since-2021/",
+            "https://itep.org/wp-content/uploads/WPTRA-EITC-data.xlsx"
+          ],
+          "claims": [],
+          "note": "The WPTRA workbook matches the recorded hash. The 2027 review describes state credits under enacted law, and the 50-state scenarios include different young-child supplements. No additional California or New York score found."
+        },
+        {
+          "producer": "cpsp",
+          "result": "none_found",
+          "queries": [
+            "site:povertycenter.columbia.edu after:2026-10-21 child poverty child tax credit expansion California New York EITC estimate",
+            "site:povertycenter.columbia.edu \"Working Parents Tax Relief Act\" California OR \"child allowance\" OR \"state\"",
+            "site:povertycenter.columbia.edu restore 2021 expanded child tax credit California state child poverty cost estimates",
+            "site:povertycenter.columbia.edu \"Young Child Tax Credit\" OR \"CalEITC\" OR \"Empire State Child Credit\" OR \"dependent exemption\" New York cost",
+            "site:povertycenter.columbia.edu monthly poverty data child tax credit state-level 2026",
+            "site:povertycenter.columbia.edu New York $2,000 under 4 child poverty reduction California $3,000 child allowance estimate",
+            "site:povertycenter.columbia.edu \"California\" 2026 \"American Family Act\" \"state\" SPM 2025 restored child tax credit state table"
+          ],
+          "checked": [
+            "https://povertycenter.columbia.edu/publications",
+            "https://povertycenter.columbia.edu/sites/povertycenter.columbia.edu/files/content/Publications/2021-Child-Tax-Credit-State-Poverty-Factsheet-CPSP.pdf",
+            "https://povertycenter.columbia.edu/sites/povertycenter.columbia.edu/files/content/Publications/Role-Tax-Credits-and-Transfers-on-Reducing-State-Level-Poverty-50-State-Analysis_CPSP-2026.pdf",
+            "https://povertycenter.columbia.edu/sites/povertycenter.columbia.edu/files/content/Publications/Memo/Antipoverty-impacts-American-Family-Act-Child-Tax-Credit_New-estimates-for-2026_CPSP-Columbia-University.pdf#page=1",
+            "https://povertycenter.columbia.edu/monthly-poverty-data",
+            "https://povertycenter.columbia.edu/publication/potential-local-child-tax-credits-reduce-child-poverty",
+            "https://povertycenter.columbia.edu/sites/povertycenter.columbia.edu/files/content/Publications/california-child-tax-credit-2018.pdf#page=4",
+            "https://povertycenter.columbia.edu/sites/povertycenter.columbia.edu/files/content/Publications/Long-Term-Benefits-of-Child-Poverty-Reduction-Policies-NY-CPSP-2025.pdf#page=3",
+            "https://povertycenter.columbia.edu/publication/child-tax-credit-and-poverty-reduction-in-states"
+          ],
+          "claims": [],
+          "note": "The December 2026 American Family Act simulation concerns H.R. 2763 with different monthly amounts. The 50-state report measures existing 2023–25 programs. The California top-up and New York policy packages differ from the dashboard options. Monthly updates ended in December 2025."
+        },
+        {
+          "producer": "crfb",
+          "result": "not_applicable",
+          "queries": [
+            "site:crfb.org after:2026-10-21 California child poverty cost expanded 2021 Child Tax Credit budget estimate",
+            "site:crfb.org \"Working Parents Tax Relief Act\" OR \"child allowance\" tax credits state estimates",
+            "site:crfb.org bill cost estimates 2021 child tax credit expansion tracker"
+          ],
+          "checked": [
+            "https://www.crfb.org/blogs/update-build-back-better-offsets",
+            "https://www.crfb.org/blogs/build-your-own-child-tax-credit",
+            "https://www.crfb.org/blogs/permanent-build-back-better-act-could-cost-48-trillion"
+          ],
+          "claims": [],
+          "note": "The producer list limits CRFB to federal scope. Its federal bill tallies and CTC tool do not score the dashboard’s state households."
+        },
+        {
+          "producer": "state_fiscal_note",
+          "result": "none_found",
+          "queries": [
+            "California legislature fiscal note AB 1690 Young Child Tax Credit increase to $2,000 cost 2026",
+            "California legislative fiscal office CalEITC adjustment factor 100 percent cost site:lao.ca.gov",
+            "California department of revenue estimate Young Child Tax Credit $2000 CalEITC adjustment factor site:ftb.ca.gov",
+            "after:2026-10-21 California CalEITC Young Child Tax Credit state budget increase 2027 site:ca.gov",
+            "site:leginfo.legislature.ca.gov \"young child tax credit\" \"$2,000\" OR \"adjustment factor\" earned income tax credit",
+            "New York legislature fiscal note S9077 S277 Empire State Child Credit under 4 $2,000 estimate",
+            "New York legislative fiscal office Empire State Child Credit $2000 under four child poverty costs budget 2026",
+            "New York department of revenue estimate dependent exemption tax expenditure 2026 site:tax.ny.gov",
+            "after:2026-10-21 New York State dependent exemption repeal 2027 tax expenditure 2028 child credit site:ny.gov",
+            "site:nysenate.gov \"empire state child credit\" \"two thousand dollars\" age four fiscal implications",
+            "site:budget.ny.gov dependent exemption tax expenditure 2027 Empire State Child Credit fiscal year 2028",
+            "site:ca.gov \"young child tax credit\" \"to $2,000\" increase cost California budget",
+            "site:ca.gov \"adjustment factor\" \"100 percent\" CalEITC budget 85 percent earned income 2026",
+            "site:dof.ca.gov 2026-27 tax expenditure report Young Child Tax Credit 2026",
+            "site:ny.gov \"dependent exemption\" repeal budget estimate cost 2026 New York",
+            "site:ny.gov \"Empire State Child Credit\" \"$2,000\" \"under\" CPRAC fiscal implications estimate 2026"
+          ],
+          "checked": [
+            "https://www.ftb.ca.gov/tax-pros/law/legislation/assembly-bill-analyses.html",
+            "https://www.ftb.ca.gov/tax-pros/law/legislation/senate-bill-analyses.html",
+            "https://www.ftb.ca.gov/tax-pros/law/legislation/2025-2026/AB1690-041326.pdf",
+            "https://www.ftb.ca.gov/tax-pros/law/legislation/2025-2026/AB398-020425.pdf",
+            "https://arev.assembly.ca.gov/system/files/2026-04/ab-1690.pdf",
+            "https://dof.ca.gov/forecasting/revenue-and-taxation/tax-expenditure-reports/",
+            "https://lao.ca.gov/Publications/Detail/3417",
+            "https://lao.ca.gov/handouts/state_admin/2022/2022-Update-on-the-CalEITC-100322.pdf",
+            "https://leginfo.legislature.ca.gov/faces/billAnalysisClient.xhtml?bill_id=202520260AB1690",
+            "https://www.ftb.ca.gov/tax-pros/law/legislation/2025-2026/AB1690-041326.pdf#page=7",
+            "https://lao.ca.gov/Publications/Report/4647",
+            "https://www.ftb.ca.gov/file/personal/credits/caleitc/eligibility-and-credit-information.html",
+            "https://www.ftb.ca.gov/about-ftb/data-reports-plans/summary-of-federal-income-tax-changes/",
+            "https://www.budget.ny.gov/pubs/ter/index.html",
+            "https://www.tax.ny.gov/data/stats/ter/fiscal-year27/",
+            "https://www.budget.ny.gov/pubs/archive/fy27/en/index.html",
+            "https://www.nysenate.gov/issues/blue-book",
+            "https://www.nysenate.gov/legislation/bills/2025/S9077",
+            "https://www.nysenate.gov/legislation/bills/2023/S277",
+            "https://www.budget.ny.gov/pubs/archive/fy27/ex/book/revenueactions.pdf",
+            "https://www.tax.ny.gov/pit/credits/empire_state_child_credit.htm",
+            "https://www.tax.ny.gov/data/stats/ter/fiscal-year26/personal-income-tax.htm",
+            "https://www.tax.ny.gov/pit/credits/empire_state_child_credit.htm?os=vb.",
+            "https://www.nysenate.gov/legislation/laws/TAX/606",
+            "https://www.tax.ny.gov/pdf/research/stats/expenditure-reports/fy27ter.pdf",
+            "https://www.tax.ny.gov/data/stats/ter/fiscal-year27/personal-income-tax.htm",
+            "https://www.ftb.ca.gov/file/personal/credits/young-child-tax-credit.html",
+            "https://calmatters.digitaldemocracy.org/bills/ca_202520260ab1690",
+            "https://otda.ny.gov/cprac/reports/CPRAC-2024-Recommendations-and-Progress-Report.pdf",
+            "https://www.ftb.ca.gov/about-ftb/meetings/board-meetings/2024/december-2024/Budget_Center_Presentation.pdf#page=13",
+            "https://ebudget.ca.gov/2022-23/pdf/Enacted/BudgetSummary/FullBudgetSummary.pdf#page=24",
+            "https://dof.ca.gov/media/docs/forecasting/revenue-and-taxation/tax-expenditure-reports/2026-27-Tax-Expenditure-Report.pdf#page=50",
+            "https://www.tax.ny.gov/forms/html-instructions/2026/it/it201i-2026.htm",
+            "https://digital.ny.gov/state-of-the-state-book-2026/",
+            "https://budget.ny.gov/pubs/archive/fy27/en/index.html",
+            "https://www.budget.ny.gov/",
+            "https://otda.ny.gov/cprac/",
+            "https://www.budget.ny.gov/pubs/archive/fy26/ex/fp/fy26fp-ex.pdf#page=27",
+            "https://www.leginfo.ca.gov/pub/15-16/bill/asm/ab_0001-0050/ab_43_cfa_20150706_150427_sen_comm.html",
+            "https://lao.ca.gov/reports/2014/finance/state-eitc/options-state-eitc-121814.pdf#page=5",
+            "https://www.nysenate.gov/legislation/bills/2025/A10126"
+          ],
+          "claims": [],
+          "note": "California’s 2026–27 expenditure report covers the existing credits. AB 1690 expands eligible ages and AB 398 adds a minimum. No score for a $2,000 maximum or 100% adjustment surfaced. New York’s FY2027 report matches the recorded hash. S9077 would cover ages 0–17 at $1,500 and S277C restructures multiple credits. The California bill portal and several New York budget and OTDA links failed. The Assembly analysis, FTB, LAO, Senate and tax department materials were readable."
+        },
+        {
+          "producer": "academic",
+          "result": "none_found",
+          "queries": [
+            "Google Scholar California expanded child tax credit poverty effect SPM state microsimulation after:2021-12-30",
+            "site:nber.org working papers child allowance $3,000 expanded Child Tax Credit California child poverty effects after:2021-12-30",
+            "site:ssrn.com expanded child tax credit child poverty California EITC state microsimulation after:2021-12-30",
+            "after:2026-10-21 California expanded Child Tax Credit child poverty estimates working paper state 2026 Working Parents Tax Relief Act",
+            "California CalEITC \"adjustment factor\" young child tax credit expansion cost $2,000 working paper child poverty",
+            "\"Empire State Child Credit\" \"poverty\" microsimulation New York 2000 under four research journal paper dependent exemption",
+            "Parolin targeted state child tax credit estimates appendix California supplementary state tables child poverty",
+            "California \"child allowance\" \"$3,000\" poverty simulations California Poverty Measure academic study 2022 2023 2024 2025 2026",
+            "\"2021 child tax credit\" \"California\" state-specific child poverty percentage point American Rescue Plan CPS SPM working paper",
+            "\"Working Parents Tax Relief Act\" \"poverty\" California study after:2026-04-01"
+          ],
+          "checked": [
+            "https://scholar.google.com/scholar?as_ylo=2022&q=California+child+poverty+expanded+child+tax+credit",
+            "https://onlinelibrary.wiley.com/doi/full/10.1002/pam.70026",
+            "https://www.aeaweb.org/articles?id=10.1257/pandp.20261088",
+            "https://www.nber.org/papers/w29854",
+            "https://bradleyhardy.com/wp-content/uploads/2024/04/9r_THP-Child-Tax-Credit-by-Place-Hardy-Collier-Wimer-2023.pdf#page=7",
+            "https://www.nber.org/papers/w29366",
+            "https://papers.ssrn.com/sol3/Delivery.cfm/SSRN_ID3938983_code1213723.pdf?abstractid=3938983&mirid=1",
+            "https://povertycenter.columbia.edu/sites/povertycenter.columbia.edu/files/content/Publications/Memo/Antipoverty-impacts-American-Family-Act-Child-Tax-Credit_New-estimates-for-2026_CPSP-Columbia-University.pdf#page=1",
+            "https://dof.ca.gov/media/docs/forecasting/revenue-and-taxation/tax-expenditure-reports/2026-27-Tax-Expenditure-Report.pdf#page=41",
+            "https://povertycenter.columbia.edu/sites/povertycenter.columbia.edu/files/content/Publications/Long-Term-Benefits-of-Child-Poverty-Reduction-Policies-NY-CPSP-2025.pdf#page=19",
+            "https://onlinelibrary.wiley.com/doi/10.1002/pam.70026",
+            "https://gspp.berkeley.edu/assets/uploads/research/pdf/FINAL_Embargoed_Copy_Complete_Reducing_Child_Poverty.pdf#page=28",
+            "https://povertycenter.columbia.edu/sites/povertycenter.columbia.edu/files/content/Publications/2021-Child-Tax-Credit-State-Poverty-Factsheet-CPSP.pdf#page=3",
+            "https://tax.thomsonreuters.com/news/bill-seeks-earned-income-tax-credit-boost-per-child-for-working-parents/",
+            "https://journals.sagepub.com/doi/10.1177/00027162241260581",
+            "https://ideas.repec.org/a/wly/jpamgt/v44y2025i4p1472-1482.html",
+            "https://www.equitablegrowth.org/our-work/resources/how-would-an-expanded-child-tax-credit-affect-future-u-s-employment-and-child-poverty-what-five-decades-of-evidence-show/",
+            "https://www.census.gov/library/working-papers/2022/demo/SEHSD-wp2022-24.html",
+            "https://povertycenter.columbia.edu/sites/povertycenter.columbia.edu/files/content/Publications/Refundable-State-Child-Tax-Credit-Designs-Child-Poverty-CPSP-2025.pdf#page=11",
+            "https://wagner.nyu.edu/files/faculty/publications/Unrath-Tollett-Goldin-Homonoff-Lal-and-Michelmore-2026.pdf",
+            "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/665380DF301F990D8FDB06A7BB3D5BD9/S219458882200015Xa.pdf/div-class-title-the-benefits-and-costs-of-a-child-allowance-div.pdf",
+            "https://www.nber.org/system/files/working_papers/w29366/w29366.pdf",
+            "https://www.nber.org/system/files/working_papers/w29854/w29854.pdf",
+            "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3990385",
+            "https://escholarship.org/uc/item/8gb501kt",
+            "https://www2.census.gov/library/working-papers/2022/demo/SEHSD-wp2022-24.pdf"
+          ],
+          "claims": [],
+          "note": "Parolin’s full text describes a targeted top-up tied to the federal refundable credit. The 2026 AEA paper examines states lacking allowances, the Hamilton Project groups states, and Bitler studies national poverty. Garfinkel et al. is already recorded. Google Scholar, direct NBER and SSRN requests and the NYU copy of the AEA paper were blocked. Indexed results, the AEA abstract and journal versions were available."
+        },
+        {
+          "producer": "open_search",
+          "result": "found",
+          "queries": [
+            "after:2026-10-21 California restore 2021 expanded child tax credit state child poverty estimate cost households lifted out of poverty",
+            "California \"expanded child tax credit\" \"lifted\" child poverty impact cost California Poverty Measure state 2021 -site:cbpp.org -site:urban.org",
+            "\"Working Parents Tax Relief Act\" California estimates 2026 child poverty impact EITC households CBPP \"California\"",
+            "\"Working Parents Tax Relief Act\" CBPP child poverty state analysis 400,000 children November December 2026",
+            "\"$3,000 child allowance\" \"California\" state household cost estimate poverty children under 18 additional universal cash",
+            "site:ppic.org CTC expanded poverty children California 2021 comparison estimates simulation child tax credit effects",
+            "after:2026-10-21 \"Young Child Tax Credit\" \"California\" state estimate child poverty increase cost $2,000 CalEITC",
+            "California \"Young Child Tax Credit\" \"to $2,000\" maximum expansion per return cost households child poverty proposal",
+            "California CalEITC \"adjustment factor\" \"100 percent\" increase poverty cost model state EITC",
+            "\"100%\" \"CalEITC\" \"85%\" California raising adjustment factor estimate child poverty cost households",
+            "California 2026 proposals expanding CalEITC YCTC child poverty state cost advocacy Golden State Opportunity budget center",
+            "California \"child allowance\" \"poverty\" \"$250\" a month per child state benefits microsimulation impact California budget state poverty",
+            "after:2026-10-21 New York \"Empire State Child Credit\" \"$2,000\" under 4 child poverty analysis 2027 budget proposal",
+            "New York doubling \"$1,000\" to \"$2,000\" young children under four Empire State Child Credit benefit child poverty households fiscal cost estimate",
+            "New York \"dependent exemption\" eliminate repeal \"million\" tax state personal income tax expenditures reform 2026 estimate",
+            "site:robinhood.org New York \"child credit\" under four $2000 analysis 2026 child poverty CPRAC",
+            "site:scaany.org OR site:fiscalpolicy.org OR site:cccnewyork.org \"Empire State Child Credit\" $2,000 poverty NY estimate 2026 impact",
+            "site:calbudgetcenter.org OR site:endchildpovertyca.org child poverty tax credit $2,000 California YCTC cost 2026",
+            "\"California\" \"children out of poverty\" \"2021\" \"expanded\" 380,000 PPIC advance credit 2021 2022 poverty measure simulation estimates",
+            "\"California\" \"children out of poverty\" \"child tax credit\" if restored state poverty estimate additional effects 2026 \"California\" state table -site:urban.org -site:cbpp.org",
+            "\"California\" \"child poverty\" \"2021\" \"child tax credit\" restores California calculated 2026 state by state number lifted American Rescue Plan 2026 November December",
+            "\"Working Parents Tax Relief Act\" \"H.R. 8305\" EITC California estimates by state poverty 2026 site:house.gov OR site:congress.gov OR site:cbpp.org",
+            "New York \"dependent exemption\" personal exemption elimination estimate tax benefits cost children $1,000 state income tax legislature dependents all repeal revenue estimate New York State",
+            "\"California\" \"$3000\" \"child allowance\" state by state antipoverty effects all California families in addition to existing credits \"cost\"",
+            "site:ppic.org \"Federal CTC\" \"Fall 2021\" \"percentage point\" poverty reduction technical appendix 2021 4.5",
+            "site:ppic.org \"Federal CTC\" \"fall 2021\" 2022 2023 updated estimates poverty full 2021 credit poverty child 4.5 California percentage points",
+            "site:ppic.org \"Federal CTC\" \"2021\" \"Child\" \"poverty\" CPM role safety net California Poverty Measure 2024 pdf poverty without programs",
+            "site:ppic.org \"Federal CTC\" \"380,000\" fall 2021 California child poverty poverty rate 2022 update",
+            "site:ppic.org \"1023cdf-appendix\" Poverty in California October 2023 technical appendix \"Fall 2021\" publication",
+            "site:ppic.org \"Poverty in California\" \"October\" 2023 Sara Kimberlin Bohn fall 2021 technical appendix 2023 press release",
+            "site:ppic.org \"Percentage point difference in CPM poverty without resources and expenses\" \"Federal CTC\" 2021 2023 fall 2021 4.5",
+            "\"Poverty in California\" \"October\" \"2023\" PPIC Sara Kimberlin early 2023 poverty 13.2 October 24 2023 Stanford",
+            "site:ppic.org \"Poverty in California\" \"2023\" \"October\" 2023 13.2% early press release fall poverty report"
+          ],
+          "checked": [
+            "https://www.ppic.org/blog/how-the-expanded-child-tax-credit-reduces-child-poverty/",
+            "https://mcdonaldrivet.house.gov/media/press-releases/icymi-congresswoman-mcdonald-rivet-introduces-game-changing-tax-cut-working",
+            "https://mcdonaldrivet.house.gov/issues/working-parents-tax-relief-act",
+            "https://www.census.gov/library/working-papers/2022/demo/SEHSD-wp2022-24.html",
+            "https://journals.sagepub.com/doi/10.1177/00027162241260581",
+            "https://deepsyte.app/reps/M001237",
+            "https://www.urban.org/research/publication/making-life-more-affordable",
+            "https://www.russellsage.org/news/roadmap-reducing-child-poverty",
+            "https://www.ppic.org/blog/tax-hurdles-may-limit-impact-of-the-expanded-child-tax-credit/",
+            "https://www.ppic.org/publication/californias-cash-based-safety-net/",
+            "https://billtexts.s3.amazonaws.com/ca/ca-analysishttps-leginfo-legislature-ca-gov-faces-billAnalysisClient-xhtml-bill-id-202120220AB2589-ca-analysis-352539.pdf#page=2",
+            "https://www.ftb.ca.gov/about-ftb/data-reports-plans/summary-of-federal-income-tax-changes/",
+            "https://c05.glout.dpdns.org/https%3A%2F%2Fleginfo.legislature.ca.gov%2Ffaces%2Fcodes_displayText.xhtml%3FlawCode%3DRTC%26amp%3Bdivision%3D2.%26amp%3Btitle%3D%26amp%3Bpart%3D10.%26amp%3Bchapter%3D2.%26amp%3Barticle%3D",
+            "https://ternercenter.berkeley.edu/wp-content/uploads/2024/09/Terner_Options-for-Addressing-Rent-Burdens-Through-the-Tax-Code.pdf#page=9",
+            "https://www.goldenstateopportunity.org/caleitc-coalition/",
+            "https://calbudgetcenter.org/resources/first-look-understanding-the-governors-proposed-2026-27-california-budget/?trk=public_post_comment-text",
+            "https://firstfocus.org/wp-content/uploads/2020/09/ChildrensBudget2020.pdf#page=100",
+            "https://calbudgetcenter.org/resources/expanding-the-young-child-tax-credit-would-help-more-families-afford-basic-needs/",
+            "https://www.nysenate.gov/legislation/laws/TAX/606",
+            "https://newyorkcan.org/new-york-can-cut-child-poverty-in-the-2027-28-state-budget/",
+            "https://www.kiplinger.com/taxes/big-federal-tax-changes-to-know-for-2027",
+            "https://time.com/article/2026/12/31/medicaid-work-requirements-big-beautiful-bill/",
+            "https://thechildrensagenda.org/wp-content/uploads/2024/02/Working-Families-Tax-Credit-Report.pdf#page=16",
+            "https://robinhood.org/reports/poverty-tracker-annual-report-vol-8/",
+            "https://scaany.org/wp-content/uploads/2026/01/FINAL-2026-SONYC-DATA-BOOK.pdf#page=7",
+            "https://scaany.org/wp-content/uploads/2026/10/2027-Top-Policy-Priorities-for-Child-and-Family-Wellbeing-SCAA.pdf#page=1",
+            "https://calbudgetcenter.org/resources/strengthening-the-child-tax-credit-to-support-families-and-reduce-poverty/",
+            "https://calbudgetcenter.org/app/uploads/Policy-Insights-2018-Wimer-slides.pdf#page=1",
+            "https://www.ppic.org/wp-content/uploads/1022cdf-appendix.pdf#page=14",
+            "https://www.ppic.org/blog/fewer-california-adults-and-far-fewer-children-are-in-poverty-in-2021/",
+            "https://calmatters.org/california-divide/2022/11/child-tax-credit/",
+            "https://mcdonaldrivet.house.gov/media/press-releases/congresswoman-mcdonald-rivet-introduces-bill-cut-taxes-working-families",
+            "https://www.ubicenter.org/california-ab65-calubi",
+            "https://robinhood.org/wp-content/uploads/2025/02/PT25_Spotlight_CPRAC.pdf#page=17",
+            "https://www.census.gov/content/dam/Census/library/working-papers/2022/demo/sehsd-wp2022-24.pdf?form=MG0AV3#page=14",
+            "https://calmatters.org/commentary/2026/12/child-poverty-agenda-california/",
+            "https://live.house.gov/?date=2026-04-21",
+            "https://www.tax.state.ny.us/forms/html-instructions/2026/it/it201i-2026.htm",
+            "https://onlinelibrary.wiley.com/doi/10.1111/roiw.70068?af=R",
+            "https://www.ppic.org/wp-content/uploads/1023cdf-appendix.pdf#page=20",
+            "https://www.ppic.org/wp-content/uploads/1022cdf-appendix.pdf#page=23",
+            "https://www.ppic.org/wp-content/uploads/1023cdf-appendix.pdf#page=23",
+            "https://www.ppic.org/blog/steep-declines-in-child-poverty-have-been-driven-by-safety-net-programs/",
+            "https://www.ppic.org/wp-content/uploads/1023cdf-appendix.pdf",
+            "https://www.ppic.org/wp-content/uploads/1023cdf-appendix.pdf#page=6",
+            "https://cappa.memberclicks.net/assets/Californa%20Poverty%20Data.pdf#page=1",
+            "https://www.ppic.org/blog/how-has-poverty-in-california-changed-over-time/",
+            "https://escholarship.org/uc/item/8gb501kt",
+            "https://www.ppic.org/wp-content/uploads/1022cdf-appendix.pdf"
+          ],
+          "claims": [
+            "ppic_ctc_2021_child_poverty_pp_ca_2021",
+            "ppic_ctc_2021_all_poverty_pp_ca_2021"
+          ],
+          "note": "PPIC and Stanford’s 2023 Appendix A, Table A6, gives fall 2021 percentage point changes for all Californians and children. These repeat Table 6 in the 2022 appendix. The earlier search logged a count from a blog, not these rates. The annualized measure excludes pre-Q4 advances. Wimer’s California slide gives levels without identifying which of three taxable allowance designs applies. The Children’s Agenda allocates only the child share of dependent exemptions. Schuyler and NY Can End Child Poverty propose $2,000 for ages 0–18. The WPTRA sponsor cites a national CBPP estimate."
+        }
+      ],
+      "results_pins": [
+        "PolicyEngine/child-poverty-impact-dashboard@d918ca2b84b65525743aaf30f4ce4e0af23922ab:b3066c11ca45a7e366cb7ef88ca8463f9ae6f97031f56eaa6883a92da32a576b",
+        "PolicyEngine/child-poverty-impact-dashboard@d918ca2b84b65525743aaf30f4ce4e0af23922ab:bd4b4bf4403e4301fb0c1209764d93fe5932b2f8323c22a88a6800d5e6caab35"
+      ]
     }
   ]
 }

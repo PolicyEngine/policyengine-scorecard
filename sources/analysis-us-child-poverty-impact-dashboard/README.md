@@ -88,3 +88,14 @@ producer.
   cbpp.org and ppic.org refuse scripted requests; the manifest names each Internet Archive capture it
   holds. CBPP's analysis of the Working Parents Tax Relief Act, cited in the sponsor's press release, was
   not found.
+
+## Re-harvest on 31 December 2026
+
+Searched all 14 US producers, including a check of CRFB’s federal work. The
+[PPIC and Stanford appendix](https://www.ppic.org/wp-content/uploads/1023cdf-appendix.pdf#page=23)
+reports that removing the federal Child Tax Credit from fall 2021 resources
+would raise California poverty by 4.5 percentage points for children and 2.0
+points overall (Table A6). The earlier search had noted a child count.
+These rates use the California Poverty Measure and exclude advances paid
+before October. Both sit beside the dashboard’s 2026 expansion from current
+law without a calculated gap. No other new estimates surfaced.
