@@ -39,3 +39,15 @@ A backfill under the pre-publish comparables gate (docs/COMPARABLES.md): the pos
 - **Not on the producer list**: the Census Bureau was the one producer with a comparable, found by
   open search. A US poverty analysis will usually meet its anchored-threshold papers, so it is a
   candidate for `data/comparables/producers.json` with a `why`.
+
+## Re-harvest on 1 January 2027 (UTC)
+
+The search covered all 13 applicable producers since the 21 October backfill. It found
+ten national SPM rates for 2024 and 2025 in Connecticut Voices for Children’s October
+report and Brian Dew’s tables behind the December US Chartbook. All ten relative gaps
+are below 1%. Connecticut Voices used corrected 2024 thresholds. The post’s 2024
+replication uses the earlier file. No new estimate of the effect of threshold growth
+surfaced. The Census working paper still matches the recorded hash.
+
+The published post and its linked results have changed since the backfill. This search
+uses the existing pins in `analysis.json` for all comparisons.

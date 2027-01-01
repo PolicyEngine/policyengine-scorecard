@@ -222,6 +222,340 @@
         "PolicyEngine/spm-threshold-paper@4b8df6615e2beca582835713d0b2ca3c1ab3bf9c:b2868dcf5718d49c4ce6cb2ff65cea62f532ab54d1c606f7ffbf0b2c904e883e",
         "PolicyEngine/spm-threshold-paper@4b8df6615e2beca582835713d0b2ca3c1ab3bf9c:f448d5f5d6910536e61d99190222c4e8f66f29c9f34fcbb2c561d9274b897a4b"
       ]
+    },
+    {
+      "date": "2027-01-01",
+      "kind": "reharvest",
+      "by": "subfleet:sj-comparables-reharvest-2026-W53-analysis-us-2025-supplemental-poverty-measure-a1",
+      "producers": [
+        {
+          "producer": "cbo",
+          "result": "none_found",
+          "queries": [
+            "site:cbo.gov \"supplemental poverty measure\" 2025 threshold inflation after:2026-10-21",
+            "site:cbo.gov poverty thresholds 2025 anchored supplemental poverty measure cost estimates budget options distribution household income"
+          ],
+          "checked": [
+            "https://www.cbo.gov/cost-estimates",
+            "https://www.cbo.gov/budget-options",
+            "https://www.cbo.gov/topics/income-distribution",
+            "https://www.cbo.gov/publication/61157",
+            "https://www.cbo.gov/topics/poverty-and-income-security",
+            "https://www.cbo.gov/publication/62792"
+          ],
+          "claims": [],
+          "note": "The indexed distribution report covers 2023. The poverty reconciliation report covers 1979–2021 and varies the official measure and income definition. No 2025 SPM threshold simulation surfaced. Direct requests to CBO, including cost estimates and budget options, returned 403."
+        },
+        {
+          "producer": "jct",
+          "result": "none_found",
+          "queries": [
+            "site:jct.gov \"supplemental poverty measure\" 2025 thresholds inflation after:2026-10-21",
+            "site:jct.gov poverty thresholds distributional effects 2025 JCX revenue estimates tax expenditures"
+          ],
+          "checked": [
+            "https://www.jct.gov/publications/",
+            "https://www.jct.gov/publications/2026/",
+            "https://www.jct.gov/publications/2025/",
+            "https://www.jct.gov/publications/2026/jcx-56-26/",
+            "https://www.jct.gov/publications/2025/jcx-36-25/",
+            "https://www.jct.gov/publications/2025/jcx-34-25/",
+            "https://www.jct.gov/operations/revenue-estimating/"
+          ],
+          "claims": [],
+          "note": "Search results included the distribution of tax changes under Public Law 119-21 (JCX-36-25) and federal tax expenditures (JCX-56-26). No SPM calculation surfaced. Cloudflare refused the publication listings and direct JCX requests."
+        },
+        {
+          "producer": "tpc",
+          "result": "none_found",
+          "queries": [
+            "site:taxpolicycenter.org 2025 \"supplemental poverty measure\" thresholds Census after:2026-10-21",
+            "site:taxpolicycenter.org anchored SPM poverty thresholds inflation 2025 TaxVox estimates"
+          ],
+          "checked": [
+            "https://taxpolicycenter.org/model-estimates",
+            "https://taxpolicycenter.org/taxvox",
+            "https://taxpolicycenter.org/research-commentary",
+            "https://taxpolicycenter.org/taxvox/news-flash-antipoverty-programs-can-reduce-poverty",
+            "https://taxpolicycenter.org/taxvox/extending-senior-deduction-costly-support-higher-income-older-adults",
+            "https://taxpolicycenter.org/model-estimates/type-distribution-tables"
+          ],
+          "claims": [],
+          "note": "Indexed TaxVox and briefing book results discuss credits, transfers and tax changes. I found no estimate of the effect of updating 2024 SPM thresholds on 2025 poverty. Direct requests for model estimates, research and TaxVox returned 403."
+        },
+        {
+          "producer": "pwbm",
+          "result": "none_found",
+          "queries": [
+            "site:budgetmodel.wharton.upenn.edu \"supplemental poverty measure\" 2025 inflation after:2026-10-21",
+            "site:budgetmodel.wharton.upenn.edu poverty thresholds 2025 household income analysis inflation"
+          ],
+          "checked": [
+            "https://budgetmodel.wharton.upenn.edu/issues",
+            "https://budgetmodel.wharton.upenn.edu/briefs",
+            "https://budgetmodel.wharton.upenn.edu/",
+            "https://budgetmodel.wharton.upenn.edu/blog/",
+            "https://budgetmodel.wharton.upenn.edu/p/2026-10-26-fiscal-consolidation-2026-an-illustrative-package-of-tax-and-spending-reforms/",
+            "https://budgetmodel.wharton.upenn.edu/p/2019-05-15-state-eitc-adoption/"
+          ],
+          "claims": [],
+          "note": "The November fiscal consolidation analysis sets a Social Security minimum above the federal poverty line. The state EITC piece dates to 2019. Neither computes the 2025 SPM at inflation-adjusted 2024 thresholds. The issues and briefs URLs returned 404, so I checked the current site, blog and analyses."
+        },
+        {
+          "producer": "budget_lab",
+          "result": "none_found",
+          "queries": [
+            "site:budgetlab.yale.edu \"supplemental poverty measure\" 2025 after:2026-10-21",
+            "site:budgetlab.yale.edu 2025 poverty threshold growth inflation impact research trackers"
+          ],
+          "checked": [
+            "https://budgetlab.yale.edu/research",
+            "https://budgetlab.yale.edu/",
+            "https://budgetlab.yale.edu/trackers",
+            "https://budgetlab.yale.edu/sites/default/files/page_to_pdf/1138/publication_1138.pdf",
+            "https://budgetlab.yale.edu/research/introducing-tariff-rate-tracker-open-source-tool-daily-effective-tariff-rates"
+          ],
+          "claims": [],
+          "note": "The Effect of Tariffs on Poverty (Table 1) simulates 2026 with and without tariffs, changing incomes and prices. The tracker covers daily tariff rates. No 2025 anchored SPM estimate surfaced."
+        },
+        {
+          "producer": "tax_foundation",
+          "result": "none_found",
+          "queries": [
+            "site:taxfoundation.org \"supplemental poverty measure\" 2025 after:2026-10-21",
+            "site:taxfoundation.org 2025 Census poverty rate thresholds inflation state analysis"
+          ],
+          "checked": [
+            "https://taxfoundation.org/research/",
+            "https://taxfoundation.org/research/all/state/",
+            "https://taxfoundation.org/research/all/federal/",
+            "https://taxfoundation.org/research/state-tax/",
+            "https://taxfoundation.org/research/federal-tax/",
+            "https://taxfoundation.org/data/all/state/state-income-tax-rates/"
+          ],
+          "claims": [],
+          "note": "The state and federal research pages and the 2025 state income tax tables cover tax brackets, including inflation adjustments to phaseouts. I found no SPM threshold calculation."
+        },
+        {
+          "producer": "urban",
+          "result": "none_found",
+          "queries": [
+            "site:urban.org \"supplemental poverty measure\" 2025 poverty rates after:2026-10-21",
+            "site:urban.org anchored SPM poverty thresholds 2025 inflation CPS ASEC ATTIS TRIM3"
+          ],
+          "checked": [
+            "https://www.urban.org/research",
+            "https://www.urban.org/features",
+            "https://www.urban.org/research/data-methods/data-analysis/attis",
+            "https://trim3.urban.org/",
+            "https://www.urban.org/policy-centers/income-and-benefits-policy-center/projects/analysis-transfers-taxes-and-income-security-attis-model",
+            "https://www.urban.org/research/data-methods/data-analysis/quantitative-data-analysis/microsimulation/transfer-income-model-trim",
+            "https://www.urban.org/research/publication/analysis-transfers-taxes-and-income-security-attis-model",
+            "https://www.urban.org/research/publication/who-gains-and-who-loses-key-provisions-obbba",
+            "https://www.urban.org/sites/default/files/2026-10/Who%20Gains%20and%20Who%20Loses%20from%20OBBBA.pdf",
+            "https://boreas.urban.org/documentation/Poverty/main.php"
+          ],
+          "claims": [],
+          "note": "TRIM3 documents how to compute poverty and ATTIS uses SPM thresholds in the October 2026 OBBBA report. Its simulations change family resources under legislation. I found no estimate isolating the effect of 2025 SPM threshold growth in the models, research or features."
+        },
+        {
+          "producer": "cbpp",
+          "result": "none_found",
+          "queries": [
+            "site:cbpp.org \"supplemental poverty measure\" thresholds 2025 after:2026-10-21",
+            "site:cbpp.org 2025 \"anchored\" poverty SPM Census inflation thresholds child renters"
+          ],
+          "checked": [
+            "https://www.cbpp.org/research/poverty-and-inequality",
+            "https://www.cbpp.org/research",
+            "https://www.cbpp.org/blog/official-poverty-measure-and-anchored-supplemental-poverty-measure-show-poverty-rate-declined",
+            "https://www.cbpp.org/blog/analyzing-the-census-bureaus-2025-poverty-income-and-health-insurance-data",
+            "https://www.cbpp.org/sites/default/files/9-10-26pov.pdf",
+            "https://www.cbpp.org/sites/default/files/9-15-26pov-stmt.pdf"
+          ],
+          "claims": [],
+          "note": "The indexed September 16 blog still attributes the anchored SPM to Census. The backfill already identified it and staged the Census paper. The September preview and statement PDFs give no additional anchored estimate. Direct access to the research pages and blogs returned 403."
+        },
+        {
+          "producer": "itep",
+          "result": "none_found",
+          "queries": [
+            "site:itep.org \"supplemental poverty measure\" 2025 after:2026-10-21",
+            "site:itep.org 2025 SPM poverty thresholds inflation state federal analysis child poverty"
+          ],
+          "checked": [
+            "https://itep.org/category/federal-tax/",
+            "https://itep.org/category/state-tax/",
+            "https://itep.org/",
+            "https://itep.org/itep-tax-model/",
+            "https://itep.org/federal-policy/",
+            "https://itep.org/state-policy/",
+            "https://itep.org/tax-credit-restrictions-immigrant-filers-daca-2026/",
+            "https://itep.org/child-poverty-remains-unacceptably-child-tax-credit-changes/",
+            "https://itep.org/potential-of-local-child-tax-credits-to-reduce-child-poverty/",
+            "https://itep.org/the-case-for-extending-state-level-child-tax-credits-to-those-left-out-a-50-state-analysis/"
+          ],
+          "claims": [],
+          "note": "Federal and state coverage concerns tax credits and eligibility. The DACA analysis uses 2023 ACS SPM data for expenses, and the local child credit study simulates credits in cities. No new 2025 threshold comparison surfaced."
+        },
+        {
+          "producer": "cpsp",
+          "result": "none_found",
+          "queries": [
+            "site:povertycenter.columbia.edu \"2025\" \"anchored\" poverty SPM after:2026-10-21",
+            "site:povertycenter.columbia.edu \"2025\" poverty rates historical perspective threshold growth inflation anchored SPM 2024",
+            "site:povertycenter.columbia.edu 2025 monthly poverty measure child annual SPM estimates 2026"
+          ],
+          "checked": [
+            "https://povertycenter.columbia.edu/publications",
+            "https://povertycenter.columbia.edu/monthly-poverty",
+            "https://povertycenter.columbia.edu/sites/default/files/content/Publications/2025-Poverty-Rates-in-Historical-Perspective-Databook_CPSP-2026.pdf",
+            "https://povertycenter.columbia.edu/databook/2025-poverty-rates-historical-perspective",
+            "https://povertycenter.columbia.edu/historical-spm-data-portal",
+            "https://povertycenter.columbia.edu/monthly-poverty-data",
+            "https://povertycenter.columbia.edu/sites/povertycenter.columbia.edu/files/content/Publications/Monthly-Poverty-with-CTC-July-CPSP-2021.pdf"
+          ],
+          "claims": [],
+          "note": "The 2025 databook PDF still carries the October 12 correction. It carries 2025 thresholds backward and gives no 2025 rate at 2024 real thresholds. The monthly series and brief cover a different period and frequency. The publications, historical and monthly pages returned 403."
+        },
+        {
+          "producer": "crfb",
+          "result": "none_found",
+          "queries": [
+            "site:crfb.org \"supplemental poverty measure\" 2025 after:2026-10-21",
+            "site:crfb.org poverty thresholds inflation 2025 cost estimates bill impact"
+          ],
+          "checked": [
+            "https://www.crfb.org/papers",
+            "https://www.crfb.org/blog",
+            "https://www.crfb.org/",
+            "https://www.crfb.org/2025-reconciliation-tracker",
+            "https://www.crfb.org/blogs/whats-one-big-beautiful-bill-act",
+            "https://www.crfb.org/blogs/adding-house-reconciliation-bill"
+          ],
+          "claims": [],
+          "note": "The papers and blog cover fiscal effects. CRFB's House reconciliation tally and final OBBBA analysis estimate budget costs. Neither isolates SPM threshold growth. The tracker path returned 404."
+        },
+        {
+          "producer": "state_fiscal_note",
+          "result": "not_applicable",
+          "queries": [],
+          "checked": [],
+          "claims": [],
+          "note": "This is a federal analysis. The producer covers state and local legislation."
+        },
+        {
+          "producer": "academic",
+          "result": "none_found",
+          "queries": [
+            "Google Scholar \"supplemental poverty measure\" 2025 thresholds anchored CPI-U after:2026-10-21",
+            "site:nber.org working papers 2025 supplemental poverty measure thresholds price index anchoring 2026",
+            "site:ssrn.com \"supplemental poverty measure\" anchored 2025 poverty threshold inflation",
+            "\"supplemental poverty measure\" \"2025\" anchored threshold 2024 CPI-U journal article working paper after:2022-01-01 poverty Wimer Corinth Meyer",
+            "\"2026 CPS ASEC\" poverty \"thresholds\" SPM public use 2025 child poverty after:2026-10-21"
+          ],
+          "checked": [
+            "https://scholar.google.com/scholar?q=%222025%22+%22supplemental+poverty+measure%22+anchored+thresholds&as_ylo=2022",
+            "https://www.nber.org/papers/w34759",
+            "https://www.nber.org/papers",
+            "https://papers.ssrn.com/sol3/results.cfm?txtKey_Words=anchored%20supplemental%20poverty%20measure",
+            "https://journals.sagepub.com/doi/10.1177/00027162241288362",
+            "https://www.nber.org/papers/w33656",
+            "https://www.nber.org/system/files/working_papers/w34759/w34759.pdf",
+            "https://papers.ssrn.com/sol3/Delivery.cfm/fedgfe2024-30.pdf?abstractid=4864523&mirid=1",
+            "https://papers.ssrn.com/sol3/Delivery.cfm/3b262fad-ad1d-4e11-b902-3e81027f9ff9-MECA.pdf?abstractid=7467099&mirid=1",
+            "https://www.degruyterbrill.com/document/doi/10.1515/bejeap-2023-0203/html",
+            "https://www.brookings.edu/articles/progress-and-stagnation-us-poverty-deep-poverty-and-the-safety-net-1967-2023/"
+          ],
+          "claims": [],
+          "note": "I searched for recent papers and journal articles, including Google Scholar, NBER and SSRN. Brookings' September 2026 paper ends in 2023. The indexed fertility paper runs to 2024 and NBER w33656 uses an expenditure measure. No 2025 SPM threshold estimate surfaced. Scholar, NBER, SSRN and Sage refused direct requests. De Gruyter returned an empty response."
+        },
+        {
+          "producer": "open_search",
+          "result": "found",
+          "queries": [
+            "\"supplemental poverty measure\" \"2025\" inflation poverty thresholds after:2026-10-21 -site:policyengine.org",
+            "\"anchored\" \"SPM\" \"2025\" poverty Census thresholds after:2026-10-21 -site:policyengine.org",
+            "\"2025\" \"SPM\" poverty \"CPI-U\" 2024 thresholds \"12.4\" OR \"12.3\" -site:policyengine.org",
+            "2025 SPM threshold growth effect poverty rate if thresholds adjusted only for inflation renters households estimates impact -site:policyengine.org",
+            "site:census.gov \"How Updating Annual Poverty Thresholds Affects Poverty Rates\" 2024-2025 anchored SPM after:2026-10-21",
+            "\"supplemental poverty measure\" \"2025\" CPI-U costs child poverty relative thresholds anchored AEI Winship Cato Brookings",
+            "\"SPM thresholds\" \"2025\" poverty \"would have\" faster than inflation rates analysis -site:policyengine.org",
+            "\"2025\" SPM poverty \"thresholds\" anchored \"2024\" updated chained CPI growth state poverty effect renters state budget center",
+            "\"SPM\" \"thresholds\" \"2025\" poverty rate state inflation after:2026-10-21 site:gov OR site:org -site:census.gov -site:policyengine.org -site:cbpp.org",
+            "2025 SPM inflation thresholds poverty rate \"Census\" \"2024\" after:2026-10-21 site:aei.org OR site:cato.org OR site:epi.org OR site:brookings.edu OR site:manhattan.institute OR site:heritage.org",
+            "\"2025\" \"supplemental poverty measure\" \"under 6\" CPS ASEC child poverty 2026 age \"2025\" rate -site:policyengine.org",
+            "\"2025\" \"SPM\" \"2024 thresholds\" inflation child poverty 2026 CPS ASEC estimates -site:policyengine.org",
+            "\"2025\" \"supplemental poverty measure\" poverty rate 2025 renters 2026 by age homeowners 75 older \"CPS\" -site:policyengine.org",
+            "site:aarp.org 2025 \"supplemental poverty\" older 65 75 2026 AARP foundation 15.4 analysis Census",
+            "site:aarpfoundation.org 2025 poverty SPM older 65 75 Census bureau report 2026",
+            "\"2025\" \"CPS ASEC\" \"SPM\" child poverty 2026 13.4% own calculations after:2026-10-21 -site:census.gov -site:policyengine.org",
+            "site:gov \"2025\" \"supplemental poverty measure\" effect of threshold growth 2024 SPM after:2026-10-21 poverty state budget office analysis -site:census.gov",
+            "site:ctvoices.org \"Poverty and Public Benefits\" 2025 October 2026 SPM analysis US data 2019",
+            "\"BD Economics\" chartbook poverty rate 2025 13.1 SPM Brian Dew code GitHub ASEC poverty",
+            "site:github.com bd-econ US chartbook poverty CPS ASEC \"SPM\" poverty threshold"
+          ],
+          "checked": [
+            "https://www.census.gov/library/working-papers/2026/demo/sehsd-wp2026-22.html",
+            "https://www.census.gov/library/publications/2026/demo/p60-290.html",
+            "https://www.bls.gov/pir/spm/spm_thresholds_2025.htm",
+            "https://www.census.gov/topics/income-poverty/supplemental-poverty-measure/library/working-papers.html",
+            "https://www.census.gov/topics/income-poverty/supplemental-poverty-measure/library/working-papers/topics/thresholds.html",
+            "https://www2.census.gov/library/working-papers/2026/demo/sehsd-wp2026-22.pdf",
+            "https://www.axios.com/local/boston/2026/10/22/massachusetts-supplemental-poverty-rate",
+            "https://apnews.com/article/425da7f7a8e13c02bf9dfe44ceb2780d",
+            "https://www.everycrsreport.com/reports/R48854.html",
+            "https://ers.usda.gov/topics/rural-economy-population/rural-poverty-well-being",
+            "https://www.census.gov/library/working-papers/2026/demo/sehsd-wp2026-17.html",
+            "https://www.congress.gov/crs_external_products/R/PDF/R48854/R48854.1.pdf",
+            "https://www.cato.org/blog/census-bureaus-measure-paints-inaccurate-picture-poverty-america",
+            "https://www.americanprogress.org/article/poverty-rates-diverged-in-2025-but-will-likely-rise-following-the-one-big-beautiful-bill-acts-implementation/",
+            "https://time.com/article/2026/12/27/trump-says-americans-are-more-prosperous-than-ever-what-do-the-numbers-show-/",
+            "https://www.everycrsreport.com/reports/R49519.html",
+            "https://www.poverty.ucdavis.edu/faq/what-current-poverty-rate-united-states",
+            "https://publicpolicy.pepperdine.edu/institutes-initiatives/content/the-false-narrative-of-rising-california-poverty-final.pdf",
+            "https://www.georgetownpoverty.org/issues/we-need-economic-measurements-that-reflect-families-realities/",
+            "https://www.congress.gov/crs_external_products/R/PDF/R48854/R48854.2.pdf",
+            "https://www.congress.gov/crs_external_products/R/PDF/R49519/R49519.1.pdf",
+            "https://ctvoices.org/wp-content/uploads/2026/10/Poverty-and-Public-Benefits-Report-Formatted.pdf",
+            "https://www.aecf.org/blog/new-child-poverty-data-reinforce-the-powerful-impact-of-economic-policies-on-reducing-child-poverty",
+            "https://cosm.aei.org/wp-content/uploads/2023/08/Corinth-The-Effects-of-Elevating-the-Supplemental-Poverty-Measure-WP.pdf",
+            "https://www.alameda.kidsdata.org/topic/700/spm-poverty/table",
+            "https://www.aarp.org/press/releases/2026-09-15-aarp-foundation-responds-to-new-census-data-on-rising-poverty-among-older-adults/",
+            "https://www.nmlegis.gov/handouts/RSTP%20121426%20Item%203%202026%20Federal%20Funding%20Stabilization%20and%20Affordability%20Subcommittee%20Findings%20and%20Summary%20Report.pdf",
+            "https://www.kidsdata.org/topic/700/spm-poverty/table",
+            "https://bd-econ.com/",
+            "https://bd-econ.com/chartbook.pdf",
+            "https://ctvoices.org/publication/poverty-and-public-benefits-in-the-u-s-and-connecticut-2019-2025/",
+            "https://raw.githubusercontent.com/bdecon/econ_data/c2a6a10005f214fb085e0a35de653ce783ce4d09/micro/asec_poverty_totals.csv",
+            "https://raw.githubusercontent.com/bdecon/econ_data/c2a6a10005f214fb085e0a35de653ce783ce4d09/micro/asec_poverty_rates.csv",
+            "https://raw.githubusercontent.com/bdecon/econ_data/c2a6a10005f214fb085e0a35de653ce783ce4d09/micro/CPS_ASEC_summary.ipynb",
+            "https://raw.githubusercontent.com/bdecon/US-chartbook/0ba07760b8e30f2eaa420201519f4d26fb53c4ee/notebooks/CPS_ASEC.ipynb",
+            "https://bd-econ.com/chartbook"
+          ],
+          "claims": [
+            "ctvoices_spm_2024_all",
+            "ctvoices_spm_2025_all",
+            "ctvoices_spm_2024_under_18",
+            "ctvoices_spm_2025_under_18",
+            "bdecon_spm_2024_all",
+            "bdecon_spm_2025_all",
+            "bdecon_spm_2024_under_18",
+            "bdecon_spm_2024_age_65_plus",
+            "bdecon_spm_2025_under_18",
+            "bdecon_spm_2025_age_65_plus"
+          ],
+          "note": "Ten national SPM outturns for 2024 and 2025. Connecticut Voices for Children reports all people and children in Tables 2 and 3. Its 2024 thresholds include the July correction. Brian Dew publishes rates for all people, children and those 65 and older. I used the aggregate tables behind the December US Chartbook once, at full precision. The state rows and multiyear averages are outside the post's national outturn series. No new estimate isolated threshold growth. Census SEHSD-WP2026-22 matches the October hash. November CRS R49519 and AARP cite Census. Pepperdine discusses real threshold growth over a longer period. Direct access failed for BLS, Axios, AP, TIME, CAP, the Annie E. Casey Foundation and KidsData. Cato served no article text."
+        }
+      ],
+      "results_pins": [
+        "PolicyEngine/spm-threshold-paper@22d8b7a1b9f97d94f796042bc067813b649a2f20:a858c852645352183ba945afad658396b82f10be23dc66c47b3c4358056b9a42",
+        "PolicyEngine/spm-threshold-paper@4b8df6615e2beca582835713d0b2ca3c1ab3bf9c:2b5a8700d7d93dee01e59028baaa5eb3ea484d07465c44fd9e39462c5c9a2e83",
+        "PolicyEngine/spm-threshold-paper@4b8df6615e2beca582835713d0b2ca3c1ab3bf9c:3834da7303242fda849230ac5d93b2c9e8f96a6ff999b196015c98dd857531ce",
+        "PolicyEngine/spm-threshold-paper@4b8df6615e2beca582835713d0b2ca3c1ab3bf9c:a03efe127158a5cb2d595678896dbb9e98ac70bd4aac23881e5d3a0f826c0d4f",
+        "PolicyEngine/spm-threshold-paper@4b8df6615e2beca582835713d0b2ca3c1ab3bf9c:b2868dcf5718d49c4ce6cb2ff65cea62f532ab54d1c606f7ffbf0b2c904e883e",
+        "PolicyEngine/spm-threshold-paper@4b8df6615e2beca582835713d0b2ca3c1ab3bf9c:f448d5f5d6910536e61d99190222c4e8f66f29c9f34fcbb2c561d9274b897a4b"
+      ]
     }
   ]
 }
