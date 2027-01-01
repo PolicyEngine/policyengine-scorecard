@@ -529,5 +529,24 @@
         "ref": "https://github.com/PolicyEngine/uk-triple-lock/blob/ae18498d31d9ca4538a0a5b7eb6c9fbf967d651d/dashboard/public/data/results.json"
       }
     ]
+  },
+  {
+    "id": "pro-business-blog-april-2027-minimum",
+    "claims": [
+      "pro_business_blog_april_2027_triple_lock"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "Pro Business Blog gives a minimum of 3.9% before the release of September inflation. Higher inflation could have raised that floor. The dashboard gives one 3.9% increase for April 2027.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.probusinessblog.co.uk/state-pension-triple-lock/"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "sources/analysis-uk-triple-lock/analysis.json"
+      }
+    ]
   }
 ]

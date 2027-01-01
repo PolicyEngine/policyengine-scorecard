@@ -197,3 +197,15 @@ gives the £6.5bn annual net saving. The OBR's March projections give 13 annual 
 from April 2027 to April 2039. The [Centre for British Progress calculator](https://triple-lock.britishprogress.org/solutions.html)
 gives eight zero savings before and after income tax for 2027-28 to 2030-31 and two
 income tax losses. Only the April 2028 rise differed by more than 25%.
+
+## 1 January 2027 re-harvest
+
+We checked all 20 UK entries and found no new estimate published since 22 December.
+Six earlier forecasts bring the record to 93 claims. Before the
+[28 October confirmation](https://questions-statements.parliament.uk/written-statements/detail/2026-10-28/HCWS427),
+NIESR, PensionBee, thinkmoney, LCP and True Potential each expected the original triple
+lock to raise the State Pension by 3.9% in April 2027. All five match the central path.
+[Pro Business Blog](https://www.probusinessblog.co.uk/state-pension-triple-lock/) gave
+3.9% as a minimum while September inflation was unknown, so we show it without a gap.
+We could not save the IFS or AJ Bell forecasts for hashing. The live dashboard matches
+the October results file. No new gap exceeded 25%.
