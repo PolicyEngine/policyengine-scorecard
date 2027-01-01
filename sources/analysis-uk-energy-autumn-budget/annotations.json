@@ -686,5 +686,167 @@
         "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/data/options.json"
       }
     ]
+  },
+  {
+    "id": "nef-whd-winter-cost",
+    "claims": [
+      "nef_whd_100_winter"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The dashboard costs £180m more than NEF, a 30% difference before any adjustment. At £100 each, £600m implies about six million payments. NEF does not document how it selects recipients or treats behaviour. The dashboard pays 7.85m Great Britain households on qualifying benefits. It omits the account name and supplier matching tests that reduce the DESNZ forecast from 8.3m qualifying households to 5.9m rebates. That difference in coverage can account for the size of the discrepancy. NEF does not say it used the DESNZ forecast.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://neweconomics.org/2026/10/why-we-need-a-national-energy-guarantee-at-the-budget"
+      },
+      {
+        "kind": "document",
+        "ref": "https://neweconomics.org/2026/10/targeting-energy-bill-support-at-poorest-households-will-not-protect-enough-people-from-coming-energy-price-spike"
+      },
+      {
+        "kind": "document",
+        "ref": "https://assets.publishing.service.gov.uk/media/6978a8b51c24881f40a4d675/continuing-the-warm-home-discount-scheme-impact-assessment.pdf#page=11"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L306-L316"
+      },
+      {
+        "kind": "issue",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/issues/7"
+      }
+    ]
+  },
+  {
+    "id": "nef-six-month-levies",
+    "claims": [
+      "nef_remaining_levies_h1_2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "NEF gives £44 for the first six months of 2027 at price-cap consumption for all remaining electricity levies. It does not itemise them. The dashboard gives £130 for April 2027 to March 2028 across UK households. It assumes £120 for typical use for two levies and applies a proportional cut in Great Britain. The periods overlap only from April to June.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://neweconomics.org/2026/10/why-we-need-a-national-energy-guarantee-at-the-budget"
+      },
+      {
+        "kind": "document",
+        "ref": "https://neweconomics.org/2026/10/targeting-energy-bill-support-at-poorest-households-will-not-protect-enough-people-from-coming-energy-price-spike"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L56-L61"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L228-L241"
+      }
+    ]
+  },
+  {
+    "id": "nef-vat-extension-duration",
+    "claims": [
+      "nef_budget_vat_q2_2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "NEF converts the announced £50 annual price cap effect to £12 for April to June. The £49 dashboard gain covers a full year of electricity use averaged across UK households, including zero gains in Northern Ireland. The £37 difference reflects different periods and consumption measures.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://neweconomics.org/2026/10/budget-energy-bills-discount-could-have-included-all-low-income-households-for-just-700m-extra"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L236-L241"
+      }
+    ]
+  },
+  {
+    "id": "nef-typical-price-rise",
+    "claims": [
+      "nef_typical_price_rise_h1_2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "NEF reports a possible £420 increase in the first half of 2027 for a typical household. It does not specify the comparison tariffs. The £246 dashboard mean covers April 2026 to March 2027 relative to keeping April to June 2026 rates at fixed consumption. Only January to March overlaps.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://neweconomics.org/2026/10/budget-energy-bills-discount-could-have-included-all-low-income-households-for-just-700m-extra"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L214-L218"
+      }
+    ]
+  },
+  {
+    "id": "all-levies-share-of-bill",
+    "claims": [
+      "ukerc_all_policy_costs_bill_cut",
+      "mcs_all_levies_bill_cut"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "UKERC gives an upper limit of 10% of a typical electricity bill at the spring cap. MCS reports 9% using the summer cap. Both remove a broader set of charges than the two in the dashboard. Its £130 is an annual cash mean for 2027-28. Its 97.4% measures households reached, not the reduction in a bill.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://ukerc.ac.uk/publications/the-cost-of-electricity-in-the-uk-drivers-challenges-and-opportunities-for-reform/download#page=7"
+      },
+      {
+        "kind": "document",
+        "ref": "https://ukerc.ac.uk/publications/the-cost-of-electricity-in-the-uk-drivers-challenges-and-opportunities-for-reform/download#page=39"
+      },
+      {
+        "kind": "document",
+        "ref": "https://mcsfoundation.org.uk/news/low-income-households-spend-more-on-energy-levies-than-fresh-vegetables/"
+      },
+      {
+        "kind": "document",
+        "ref": "https://mcsfoundation.org.uk/wp-content/uploads/2026/06/MCSF-The-case-for-further-levy-reform-Report-2026-1.pdf#page=11"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L56-L61"
+      }
+    ]
+  },
+  {
+    "id": "mcs-levies-household-types",
+    "claims": [
+      "mcs_levies_ofgem_low",
+      "mcs_levies_ofgem_high",
+      "mcs_levies_low_income_low",
+      "mcs_levies_low_income_high",
+      "mcs_levies_heat_pump_low",
+      "mcs_levies_heat_pump_high",
+      "mcs_levies_b4",
+      "mcs_levies_b5"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "MCS removes all electricity policy costs at July to September 2026 rates and holds annual consumption fixed for each Ofgem household type. Figure 3 spans £75–£220, including £82–£193 for low incomes. The two direct electric heating examples save £142 and £193. Figure 7 models a separate heat pump scenario and spans £176–£286. These are differences between households. The dashboard gives a £130 mean across the UK using a £120 typical saving for the remaining RO and FiT in 2027-28. It has no equivalent estimates for these archetypes.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://mcsfoundation.org.uk/wp-content/uploads/2026/06/MCSF-The-case-for-further-levy-reform-Report-2026-1.pdf#page=11"
+      },
+      {
+        "kind": "document",
+        "ref": "https://mcsfoundation.org.uk/wp-content/uploads/2026/06/MCSF-The-case-for-further-levy-reform-Report-2026-1.pdf#page=15"
+      },
+      {
+        "kind": "document",
+        "ref": "https://mcsfoundation.org.uk/wp-content/uploads/2026/06/MCSF-The-case-for-further-levy-reform-Report-2026-1.pdf#page=20"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/energy_budget/budget_options.py#L228-L241"
+      }
+    ]
   }
 ]

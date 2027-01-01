@@ -194,3 +194,18 @@ In December:
   Warm Home Discount top-up.
 - The IFS's July response to the VAT cut, two JRF pages, Uswitch and MoneySavingExpert did not open.
 - The Treasury's reported £600m and the £3.2bn levy plan still have no public costing.
+
+## 1 January 2027 re-harvest
+
+The search covered the UK producer list again, with particular attention to releases after
+22 December. The 29 December Resolution Foundation outlook and Cornwall Insight update concern
+the price cap. The December select committee report recommends extra support without costing it.
+
+This search adds earlier estimates missed in the first two reviews. The New Economics Foundation
+puts a £100 Warm Home Discount increase at £600m in its own package. The dashboard costs it at
+£780m, £180m more. NEF does not specify take-up or behaviour, so the scorecard shows the figures
+side by side. The Treasury proposal still lacks a published costing.
+
+NEF also estimates a six-month rise in typical bills, six months of levy savings and one quarter
+of VAT relief. UKERC and the MCS Foundation price a wider set of levies. The MCS ranges describe
+different types of homes. None of the additions supports a like-for-like gap calculation.
