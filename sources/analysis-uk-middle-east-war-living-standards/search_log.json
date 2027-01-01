@@ -334,6 +334,450 @@
       "results_pins": [
         "PolicyEngine/impact-iran-war-living-standards@45592bb72bdb0e6f4bca0facd1cceb7996eea515:382d64b98cd35a1d8bfd3064f2e4eec2895155abb1ba7de9613fdee0b94afead"
       ]
+    },
+    {
+      "date": "2027-01-01",
+      "kind": "reharvest",
+      "by": "subfleet:sj-comparables-reharvest-2026-W53-analysis-uk-middle-east-war-living-standards-a1",
+      "producers": [
+        {
+          "producer": "obr",
+          "result": "found",
+          "queries": [
+            "site:obr.uk \"October 2026\" economic fiscal outlook Middle East energy prices electricity VAT cut fuel duty 2027-28",
+            "site:obr.uk policy measures database supplementary tables fuel duty freeze household energy bills 2026 working papers"
+          ],
+          "checked": [
+            "https://obr.uk/box/the-impact-of-energy-price-shocks-on-economic-activity/",
+            "https://obr.uk/working-papers/",
+            "https://obr.uk/forecasts-in-depth/policy-measures-database/",
+            "https://obr.uk/publications/",
+            "https://obr.uk/data/",
+            "https://obr.uk/briefing-papers/",
+            "https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/",
+            "https://obr.uk/forecasts-in-depth/policy/",
+            "https://obr.uk/download/policy-measures-database/?tmstv=1797932283",
+            "https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-policy/?tmstv=1798423082",
+            "https://obr.uk/forecasts-in-depth/analytical-and-discussion-papers/",
+            "https://obr.uk/download/policy-measures-database/",
+            "https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-policy/"
+          ],
+          "claims": [
+            "obr_fuel_freeze_borrowing_fy2030"
+          ],
+          "note": "The October outlook gives a new borrowing sensitivity for the 2029-30 freeze considered by IFS. Paragraph 4.30 also averages a longer freeze through 2031-32 at £4bn a year. That five-year path is outside the recorded policy worlds. The policy database and supplementary tables record Budget measures, staged from the Treasury. Endnote 17 identifies the fuel cost as the Government’s uncertified submission."
+        },
+        {
+          "producer": "hm_treasury",
+          "result": "found",
+          "queries": [
+            "site:gov.uk \"HM Treasury\" Budget 2026 policy costings electricity VAT fuel duty freeze 2027-28 Middle East",
+            "site:gov.uk \"HM Treasury\" impact on households energy bills cost Middle East war Autumn Budget 2026"
+          ],
+          "checked": [
+            "https://www.gov.uk/government/news/budget-2026-breathing-space-for-today-hope-for-the-future",
+            "https://www.gov.uk/government/publications/budget-2026-document",
+            "https://www.gov.uk/government/publications/analysis-of-the-impact-of-government-energy-support-on-household-incomes-in-england",
+            "https://www.gov.uk/government/publications/supporting-documents-for-budget-2026",
+            "https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html",
+            "https://assets.publishing.service.gov.uk/media/6ae1850f16428df53760627d/Impact_on_households.pdf",
+            "https://www.gov.uk/government/publications/spending-review-2025-document/spending-review-2025-html",
+            "https://assets.publishing.service.gov.uk/media/6ae1883fe4367e5c8b0467df/AB26_Policy_Costing.pdf",
+            "https://assets.publishing.service.gov.uk/media/6ae187a2779378370fd80a9a/Table_6.1_and_6.2_Budget_2026_Policy_Decisions.xlsx"
+          ],
+          "claims": [
+            "hmt_budget26_council_tax_rebate_fy2027",
+            "hmt_budget26_domestic_electricity_vat_fy2027",
+            "hmt_budget26_domestic_electricity_vat_fy2028",
+            "hmt_budget26_fuel_duty_fy2027",
+            "hmt_budget26_fuel_duty_fy2028",
+            "hmt_budget26_vat_april_cap"
+          ],
+          "note": "Table 6.1 supplies the first published Budget costs of the new household payment and both temporary tax measures. Policy Costings pp. 12–13 include behavioural responses. The October outlook includes the Budget measures. For the band payment and fuel freeze, the claims describe those current-policy decisions in the baseline and specify their terms separately from the dashboard’s hypothetical reforms. The £50 is annualised. The earlier £850m announcement remains as published."
+        },
+        {
+          "producer": "uk_hmrc",
+          "result": "none_found",
+          "queries": [
+            "site:gov.uk \"tax information and impact note\" 2026 fuel duty zero rate domestic electricity July 2027",
+            "site:gov.uk HMRC direct effects illustrative tax changes fuel duty 2026 statistics"
+          ],
+          "checked": [
+            "https://www.gov.uk/government/publications/amended-fuel-duty-rates-for-2026-to-2027/amended-fuel-duty-rates-2026-to-2027",
+            "https://www.gov.uk/government/statistics/direct-effects-of-illustrative-tax-changes",
+            "https://www.gov.uk/government/publications/fuel-duty-extension-to-the-cut-in-rates-to-july-2027/extension-to-the-cut-in-fuel-duty-rates-to-july-2027",
+            "https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk/hmrc-tax-receipts-and-national-insurance-contributions-for-the-uk-new-annual-bulletin",
+            "https://www.gov.uk/government/publications/temporary-zero-rate-of-vat-for-domestic-electricity-in-great-britain/temporary-zero-rate-of-vat-in-great-britain-for-domestic-electricity",
+            "https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/budget-2026-overview-of-tax-legislation-and-rates-ootlar"
+          ],
+          "claims": [],
+          "note": "The 10 December fuel duty impact note combines Budget rows 3 and 18 (red diesel). Its £635m and £810m costs are sums of Treasury figures. It also gives a saving per vehicle, for which the analysis has no measure. The earlier notes defer costing. Illustrative changes and receipts are not estimates of the specific shock or the 5p household policy."
+        },
+        {
+          "producer": "dwp",
+          "result": "none_found",
+          "queries": [
+            "site:gov.uk \"impact assessment\" DWP energy price shock universal credit uplift poverty cost of living payment 2026 2027",
+            "site:gov.uk DWP benefit expenditure tables Autumn Budget 2026 uprating cost energy bills Middle East"
+          ],
+          "checked": [
+            "https://www.gov.uk/government/collections/welfare-reform-act-2012-impact-assessments",
+            "https://www.gov.uk/government/publications/benefit-expenditure-and-caseload-tables-2026",
+            "https://www.gov.uk/government/publications/welfare-cap-report-december-2026/welfare-cap-report-2026",
+            "https://assets.publishing.service.gov.uk/media/686bb5d410d550c668de3bb0/universal_credit_bill_uc_reblancing_impact_assessment.pdf",
+            "https://www.gov.uk/government/collections/welfare-reform-act-2012-equality-impact-assessments"
+          ],
+          "claims": [],
+          "note": "The benefit forecasts, welfare cap report and impact assessments do not isolate a war-related £20 UC uplift, £650 payment or acceleration of CPI uprating."
+        },
+        {
+          "producer": "dfe",
+          "result": "none_found",
+          "queries": [
+            "site:gov.uk \"Department for Education\" energy prices Middle East household costs 2026 impact assessment childcare FOI",
+            "site:explore-education-statistics.service.gov.uk childcare energy bills 2026 households funded early education",
+            "site:questions-statements.parliament.uk \"Department for Education\" energy costs 2026 households Middle East"
+          ],
+          "checked": [
+            "https://questions-statements.parliament.uk/written-questions/detail/2026-04-20/128544",
+            "https://www.gov.uk/government/publications/childcare-bill-impact-assessment",
+            "https://www.gov.uk/government/news/working-families-saving-thousands-on-childcare-costs",
+            "https://www.gov.uk/government/organisations/department-for-education/about/publication-scheme",
+            "https://explore-education-statistics.service.gov.uk/find-statistics/funded-early-education-and-childcare/2026"
+          ],
+          "claims": [],
+          "note": "Checked childcare impacts, take-up, the disclosure scheme and school costs. No estimate of household energy costs or the relevant tax and benefit measures."
+        },
+        {
+          "producer": "scottish_fiscal_commission",
+          "result": "not_applicable",
+          "queries": [],
+          "checked": [],
+          "claims": [],
+          "note": "The scope is UK-wide. The commission applies only to Scotland."
+        },
+        {
+          "producer": "ifs",
+          "result": "found_not_staged",
+          "queries": [
+            "site:ifs.org.uk 2026 Middle East energy shock living standards households electricity VAT fuel duty cost after:2026-10-21",
+            "site:ifs.org.uk household energy bills VAT cut distribution 2026 Iran war working papers 2027-28",
+            "site:ifs.org.uk \"working papers\" 2026 energy crisis UK households relief package",
+            "site:ifs.org.uk \"Autumn Budget 2026\" VAT electricity cut October 28 households fuel duty analysis"
+          ],
+          "checked": [
+            "https://ifs.org.uk/publications/working-papers",
+            "https://ifs.org.uk/articles/what-does-war-middle-east-mean-energy-prices-and-how-could-government-respond",
+            "https://ifs.org.uk/publications",
+            "https://ifs.org.uk/publications/outlook-public-finances-1",
+            "https://ifs.org.uk/articles/temporary-vat-cut-household-electricity-bills-ifs-response",
+            "https://ifs.org.uk/autumn-budget-2026",
+            "https://ifs.org.uk/collections/autumn-budget-2026",
+            "https://ifs.org.uk/system/files/2026-10/IFS%20Green%20Budget%20Chapter%202026%20-%20Electricity%20prices.pdf",
+            "https://ifs.org.uk/articles/autumn-budget-2026-initial-response",
+            "https://ifs.org.uk/research-and-analysis/working-papers",
+            "https://ifs.org.uk/sites/default/files/2025-01/WP202503-The-welfare-effects-of-price-shocks-and-household-relief-packages-evidence-from-the-european-energy-crisis.pdf"
+          ],
+          "claims": [],
+          "note": "IFS estimates a £25 saving over the original six months and a £5 pre-cut increase in its July response, opening paragraphs and footnote 1. The web index exposed the text but repeated downloads of the primary returned 403, so there is no verifiable primary hash. The Budget response discusses extensions. The Green Budget estimates were already recorded. The working paper concerns 2022–23."
+        },
+        {
+          "producer": "resolution_foundation",
+          "result": "found",
+          "queries": [
+            "site:resolutionfoundation.org Budget 2026 Middle East war UK energy price shock cost households VAT fuel duty after:2026-10-21",
+            "site:resolutionfoundation.org households worse off energy prices cost 2027 living standards poverty Iran December 2026"
+          ],
+          "checked": [
+            "https://www.resolutionfoundation.org/publications/new-year-outlook-2027/",
+            "https://www.resolutionfoundation.org/press-releases/budget-balancing-act-leaves-families-braced-for-tough-winter-and-four-year-living-standards-downturn/",
+            "https://www.resolutionfoundation.org/publications/bare-necessities/",
+            "https://www.resolutionfoundation.org/app/uploads/2026/12/NYO-2027.pdf",
+            "https://www.resolutionfoundation.org/app/uploads/2026/10/Spread-thin-1.pdf",
+            "https://www.resolutionfoundation.org/publications/spread-thin/"
+          ],
+          "claims": [
+            "rf_average_bill_rise_2027",
+            "rf_january_cap_year_on_year",
+            "rf_real_bill_rise_before_fy2027",
+            "rf_real_bill_rise_after_fy2027",
+            "rf_real_bill_rise_rebate_fy2028",
+            "rf_vat_saving_12_to_june_2027",
+            "rf_vat_saving_40_to_june_2027"
+          ],
+          "note": "The Budget release compares calendar averages. Spread thin gives a January year-on-year change, typical VAT savings and real financial-year changes in Figure 7. The £4.3bn freeze figure repeats OBR. Distribution of the whole cost of living package is not distribution of the VAT cut alone. The December outlook has no further isolated shock estimate."
+        },
+        {
+          "producer": "centax",
+          "result": "none_found",
+          "queries": [
+            "site:centax.org.uk fuel duty electricity VAT energy prices Budget 2026 tax reports"
+          ],
+          "checked": [
+            "https://centax.org.uk/research/",
+            "https://centax.org.uk/autumn-budget-2026-reaction/",
+            "https://centax.org.uk/policy/"
+          ],
+          "claims": [],
+          "note": "Policy and research pages and the Budget response discuss targeting and data quality without a new household cost or programme costing."
+        },
+        {
+          "producer": "centre_for_british_progress",
+          "result": "found",
+          "queries": [
+            "\"Centre for British Progress\" energy bills cost households 2026 Middle East VAT cut reports",
+            "site:britishprogress.org \"Quid Pro Quo\" 2026 £525 energy costs fuel bills"
+          ],
+          "checked": [
+            "https://www.britishprogress.org/reports",
+            "https://britishprogress.org/reports/quid-pro-quo-cheaper-electricity-now-for-longer-te",
+            "https://britishprogress.org/api/media/file/cut-bills-boost-electrification-by-removing-carbon-1.pdf",
+            "https://britishprogress.org/sitemap.xml",
+            "https://britishprogress.org/authors/ed-hezlet"
+          ],
+          "claims": [
+            "cbp_annual_petrol_cost_2026",
+            "cbp_annual_diesel_cost_2026",
+            "cbp_annual_non_ev_cost_2026",
+            "cbp_annual_gas_cost_2026",
+            "cbp_annual_electricity_cost_2026",
+            "cbp_annual_total_cost_2026"
+          ],
+          "note": "The June report annualises pump and household price changes. Its combined figure omits food and uses a non-EV household. The separately proposed transfer of policy levies to taxation and abolition of carbon price support are outside the ten responses."
+        },
+        {
+          "producer": "ippr",
+          "result": "none_found",
+          "queries": [
+            "site:ippr.org energy bills Middle East conflict 2026 UK households cost social tariff analysis"
+          ],
+          "checked": [
+            "https://www.ippr.org/media-office/iran-war-could-cost-treasury-up-to-8bn-a-year-finds-ippr",
+            "https://www.ippr.org/articles/price-caps-and-economic-stability",
+            "https://www.ippr.org/articles/cost-of-living-autumn-budget",
+            "https://www.ippr.org/media-office/inflation-reaction-government-should-lower-inflation-by-subsidising-household-energy-bills-this-winter",
+            "https://files.ippr.org/production/Downloads/Price_caps_and_economic_stability_May26.pdf?dm=1778662271"
+          ],
+          "claims": [],
+          "note": "The May package combines an absolute £2,000 ceiling with a 10p fuel cut. The later proposal pairs an absolute ceiling with a further fuel freeze. Neither is the dashboard’s eight-measure package. IPPR’s December £166 is the distance from the announced cap to the proposed ceiling. No stand-alone outlay for a rise capped at 10% was identified."
+        },
+        {
+          "producer": "fabian_society",
+          "result": "none_found",
+          "queries": [
+            "site:fabians.org.uk household energy bills 2026 Iran war UK cost fuel duty social tariff"
+          ],
+          "checked": [
+            "https://fabians.org.uk/trump-trumped/",
+            "https://fabians.org.uk/budget-2026/",
+            "https://fabians.org.uk/publication/standard-issue/",
+            "https://fabians.org.uk/publications/"
+          ],
+          "claims": [],
+          "note": "The Budget commentary cites NEF for the £420 rise, logged under open_search. The number missing out on a rebate is not a poverty-line crossing."
+        },
+        {
+          "producer": "niesr",
+          "result": "none_found",
+          "queries": [
+            "site:niesr.ac.uk autumn 2026 winter energy shock UK household poverty living standards Middle East after:2026-10-21",
+            "site:niesr.ac.uk household energy price increase impact 2027 UK poverty cost Iran"
+          ],
+          "checked": [
+            "https://niesr.ac.uk/blog/how-much-iran-war-costing-uk-economy",
+            "https://niesr.ac.uk/blog/inflation-could-climb-above-5-early-2027",
+            "https://niesr.ac.uk/blog/what-actually-happening-uk-living-standards",
+            "https://niesr.ac.uk/blog/our-2026-scorecard",
+            "https://niesr.ac.uk/reports/economic-outlook-autumn-2026"
+          ],
+          "claims": [],
+          "note": "The autumn outlook attributes its January cap assumption to Cornwall Insight and repeats Budget costs. The other work measures GDP or inflation. No additional household poverty count beyond the spring estimates."
+        },
+        {
+          "producer": "ukmod",
+          "result": "found",
+          "queries": [
+            "site:microsimulation.ac.uk UKMOD household energy price shock 2026 poverty Middle East",
+            "UKMOD CeMPA working paper energy prices UK households 2026 Autumn Budget distributional impact"
+          ],
+          "checked": [
+            "https://www.iser.essex.ac.uk/research/publications/working-papers/cempa/cempa13-26",
+            "https://www.microsimulation.ac.uk/research/publications/cempa-working-paper-series/",
+            "https://www.microsimulation.ac.uk/ukmod/",
+            "https://www.iser.essex.ac.uk/wp-content/uploads/files/working-papers/cempa/cempa13-26.pdf",
+            "https://www.microsimulation.ac.uk/publications/publication-589013/"
+          ],
+          "claims": [
+            "ukmod_budget26_rebate_fy2027",
+            "ukmod_budget26_vat_fy2027",
+            "ukmod_budget26_fuel_fy2028"
+          ],
+          "note": "CeMPA WP 13/26 models three Budget decisions independently. Table 4 supplies the signed values, including the unrounded household payment. The paper gives no 2027-28 VAT cost from UKMOD. Its other comparison concerns a different PolicyEngine analysis."
+        },
+        {
+          "producer": "lse_case",
+          "result": "none_found",
+          "queries": [
+            "site:sticerd.lse.ac.uk/case living standards energy prices UK households poverty 2026",
+            "LSE CASE paper household energy bills UK price shocks 2026 Middle East cost of living"
+          ],
+          "checked": [
+            "https://sticerd.lse.ac.uk/case/_new/publications/abstract/?index=10808",
+            "https://sticerd.lse.ac.uk/case/_new/publications/",
+            "https://sticerd.lse.ac.uk/dps/case/cr/casereport159.pdf",
+            "https://sticerd.lse.ac.uk/CASE/_new/publications/CASEreports/",
+            "https://sticerd.lse.ac.uk/CASE/_new/publications/CASEpapers/"
+          ],
+          "claims": [],
+          "note": "CASE papers and reports cover financial insecurity, earlier energy price shocks and decarbonisation. No new household estimate for this conflict."
+        },
+        {
+          "producer": "jrf",
+          "result": "none_found",
+          "queries": [
+            "site:jrf.org.uk energy price crisis UK household bills 2026 poverty social tariff cost Autumn Budget after:2026-10-21",
+            "site:jrf.org.uk Middle East conflict UK energy support 2026 electricity VAT poverty analysis households"
+          ],
+          "checked": [
+            "https://www.jrf.org.uk/cost-of-living/budget-relief-not-enough-to-prevent-falling-living-standards",
+            "https://www.jrf.org.uk/cost-of-living/jrfs-cost-of-living-tracker-winter-2026",
+            "https://www.jrf.org.uk/cost-of-living/helping-households-with-energy-costs-this-winter",
+            "https://www.jrf.org.uk/cost-of-living/an-affordable-energy-guarantee",
+            "https://www.jrf.org.uk/sites/default/files/pdfs/energy-affordability-how-to-reduce-bills-for-majority-of-households-649e6da353897bafc921dc8e54d234a9.pdf"
+          ],
+          "claims": [],
+          "note": "The winter paper draws on Cornwall Insight for the January cap. It models a different package of a protected consumption block and levy changes. The post-Budget income projection includes housing and earnings changes across the Parliament. The winter survey records hardship rather than new anchored poverty."
+        },
+        {
+          "producer": "landman_economics",
+          "result": "none_found",
+          "queries": [
+            "\"Landman Economics\" household energy bills UK social tariff 2026 cost distribution fuel poverty union NEF",
+            "site:landmaneconomics.co.uk UK energy price shock household 2026 poverty"
+          ],
+          "checked": [
+            "https://www.landmaneconomics.co.uk/",
+            "https://neweconomics.org/uploads/files/NEF_-CLOSING-THE-DIVIDE.pdf",
+            "https://assets.publishing.service.gov.uk/media/698092103915f712365800e1/260105_The_NLW_and_HH_Incomes_Landman_Economics.pdf"
+          ],
+          "claims": [],
+          "note": "The producer domain did not resolve. Commissioned work found through the Low Pay Commission and NEF concerned wages and historical cuts."
+        },
+        {
+          "producer": "tax_policy_associates",
+          "result": "none_found",
+          "queries": [
+            "site:taxpolicy.org.uk VAT electricity 2026 household energy costs fuel duty analysis Iran war"
+          ],
+          "checked": [
+            "https://taxpolicy.org.uk/",
+            "https://taxpolicy.org.uk/2023/07/12/vat_cuts/",
+            "https://taxpolicy.org.uk/2026/10/28/budget-2026-what-it-means/"
+          ],
+          "claims": [],
+          "note": "The October Budget article tabulates Treasury measures and combines fuel duty, red diesel and vehicle tax. No separate model of the dashboard policies was identified."
+        },
+        {
+          "producer": "academic",
+          "result": "none_found",
+          "queries": [
+            "Google Scholar UK household energy price shock distributional impact 2026 Iran war living standards microsimulation",
+            "site:ssrn.com UK households energy shock poverty 2026 Iran war impact living costs",
+            "IZA discussion papers UK household incomes 2026 energy price shock cost living Middle East",
+            "CEPR VoxEU Middle East war 2026 UK households distributional costs energy shock",
+            "Institute for Social and Economic Research working papers UK 2026 energy price shock poverty UK households",
+            "site:iza.org 2026 Iran shock households gas prices United Kingdom 2026 energy poverty"
+          ],
+          "checked": [
+            "https://cepr.org/publications/dp21751",
+            "https://www.iser.essex.ac.uk/research/publications/publication-589294",
+            "https://www.iser.essex.ac.uk/research/publications/working-papers/cempa/cempa1-26",
+            "https://papers.ssrn.com/sol3/Delivery.cfm/6928758.pdf",
+            "https://joint-research-centre.ec.europa.eu/jrc-news-and-updates/war-middle-east-economic-impact-hits-low-income-households-hardest-2026-07-10_en",
+            "https://scholar.google.com/scholar?q=UK+energy+price+shock+households+2026+Iran&as_ylo=2022",
+            "https://www.ifo.de/en/cesifo/publications/2026/working-paper/regressive-shock-distributional-consequences-middle-east-conflict",
+            "https://www.iza.org/publications/dp",
+            "https://docs.iza.org/dp15959.pdf"
+          ],
+          "claims": [],
+          "note": "Checked UK and international papers since 2022. The UK studies cover the earlier energy crisis, and the conflict studies found cover Germany, the EU or inflation. Google Scholar rate-limited access, and CEPR, SSRN and the ifo landing page refused direct downloads. The IZA index timed out but an individual paper was accessible."
+        },
+        {
+          "producer": "open_search",
+          "result": "found",
+          "queries": [
+            "UK households Middle East war energy prices food fuel cost household 2027 estimates poverty after:2026-10-21",
+            "Strait of Hormuz Iran war UK households cost living standards estimate £ per household energy bills 2026 2027",
+            "UK energy price guarantee 2026 cost estimate £ billion social tariff households support UK Iran war",
+            "UK electricity VAT cut cost fuel duty 5p cut extension estimate 2027-28 Commons Library 2026",
+            "UK oil price shock cost households 2026 energy disposable income poverty increase estimate charity household analysis",
+            "UK households energy crisis 2026 £400 rebate £650 cost of living payment £20 uplift Universal Credit benefits uprating cost estimate 2027",
+            "Cornwall Insight price cap predicted bills July 2026 £288 Middle East rise October January 2027 forecasts",
+            "site:neweconomics.org UK energy bills £420 first six months 2027 price cap estimate",
+            "site:eciu.net UK households 2026 costs Iran conflict bills energy per household December",
+            "site:edfenergy.com price cap forecast April 2027 bills December 2026 Ofgem typical increase UK",
+            "\"energy bills\" \"Iran\" 2027 UK household costs energy estimate think tank poverty December 2026 after:2026-11-15",
+            "site:cornwall-insight.com/press-releases 2026 \"April\" price cap change July £ increase forecasts May 2026 Iran",
+            "site:cornwall-insight.com/press-releases increase January price cap typical October 2026 November energy bills forecast 2027 before:2026-11-18",
+            "site:cornwall-insight.com/press-releases 2026 forecast Middle East conflict rise July cap forecast £ typical consumers March April May"
+          ],
+          "checked": [
+            "https://commonslibrary.parliament.uk/research-briefings/cbp-10100/",
+            "https://eciu.net/media/press-releases/2026/6-months-of-iran-war-uk-billpayers-facing-190m-extra-costs-for-every-week-the-conflict-continues",
+            "https://lordslibrary.parliament.uk/budget-2026-key-announcements-forecasts-and-reaction/",
+            "https://commonslibrary.parliament.uk/research-briefings/CBP-12268/",
+            "https://neweconomics.org/2026/10/why-we-need-a-national-energy-guarantee-at-the-budget",
+            "https://www.energy-uk.org.uk/publications/a-better-approach-to-energy-bill-support/",
+            "https://www.endfuelpoverty.org.uk/energy-bills-to-swallow-more-than-a-tenth-of-income-for-14-million-households/",
+            "https://publications.parliament.uk/pa/cm5902/cmselect/cmesnz/749/report.html",
+            "https://publications.parliament.uk/pa/cm5902/cmselect/cmesnz/416/report.html",
+            "https://www.energy-uk.org.uk/publications/improved-bill-support-the-case-for-a-social-discount/",
+            "https://www.cornwall-insight.com/press-releases/cornwall-insight-updates-energy-price-cap-forecast-after-vat-reduction/",
+            "https://www.cornwall-insight.com/press-releases/fall-in-wholesale-market-lowers-price-cap-forecasts-but-big-rises-still-expected-in-july/",
+            "https://www.cornwall-insight.com/press-releases/energy-bills-forecast-to-fall-by-just-1-in-april-as-grid-costs-offset-wholesale-drop/",
+            "https://www.cornwall-insight.com/press-releases/bills-to-climb-in-october-with-worse-to-come-in-january/",
+            "https://www.cornwall-insight.com/press-releases/energy-bills-set-for-steep-rise-in-january/",
+            "https://www.cornwall-insight.com/press-releases/energy-bills-rise-in-january-with-little-relief-in-sight-for-spring/",
+            "https://www.cornwall-insight.com/press-releases/energy-bills-forecast-to-hit-three-year-high/",
+            "https://www.cornwall-insight.com/press-releases/16-price-cap-rise-forecast-in-january/",
+            "https://www.cornwall-insight.com/predictions-and-insights-into-the-default-tariff-cap/",
+            "https://eciu.net/media/press-releases/2026/household-energy-costs-up-by-4-800-during-back-to-back-energy-crises",
+            "https://eciu.net/media/press-releases/2026/families-in-least-efficient-homes-hardest-hit-by-energy-bill-increases-this-winter-as-government-cuts-support-for-cost-saving-home-energy-improvements",
+            "https://neweconomics.org/2026/10/budget-missed-opportunity-to-bring-down-inflation",
+            "https://neweconomics.org/2026/10/budget-energy-bills-discount-could-have-included-all-low-income-households-for-just-700m-extra",
+            "https://neweconomics.org/2026/10/government-must-act-to-protect-essential-energy-consumption-for-all",
+            "https://eciu.net/media/press-releases/budget-2026-energy-bills-and-energy-security-comment",
+            "https://cieh.org/ehn/housing-and-community/2026/december/rise-in-energy-bills-will-impact-over-two-thirds-of-uk-households/",
+            "https://www.edfenergy.com/gas-and-electricity/price-cap-predictions",
+            "https://www.endfuelpoverty.org.uk/energy-bills-set-to-surge-for-millions-on-new-years-day/",
+            "https://www.cornwall-insight.com/press-releases/cornwall-insight-release-final-july-price-cap-forecast-2/",
+            "https://www.cornwall-insight.com/press-releases/july-price-cap-forecast-rises-to-1800-as-conflict-in-the-middle-east-drives-up-gas-prices/",
+            "https://www.cornwall-insight.com/press-releases/energy-bills-set-to-rise-in-july-as-forecasts-warn-october-could-be-worse/",
+            "https://www.cornwall-insight.com/press-releases/response-to-the-autumn-budget/",
+            "https://www.cornwall-insight.com/press-releases/household-energy-costs-look-set-to-remain-high-through-winter/"
+          ],
+          "claims": [
+            "nef_electricity_rise_q1_2027",
+            "nef_first_half_2027_420",
+            "nef_first_half_2027_308",
+            "nef_first_half_2027_112",
+            "nef_vat_q2_saving",
+            "cornwall_july_rise_20260304",
+            "cornwall_july_rise_20260331",
+            "cornwall_july_rise_20260519",
+            "cornwall_october_vat_saving",
+            "cornwall_january_rise_20260826",
+            "cornwall_january_rise_20260930",
+            "cornwall_january_rise_20261118",
+            "cornwall_vat_january_april",
+            "cornwall_april_fall_20261231"
+          ],
+          "note": "Cornwall Insight downloads succeeded on retry, including the March forecast JRF cited. Staged printed changes and VAT savings, not differences inferred from cap levels, confirmed Ofgem announcements, or revisions to wholesale components. NEF gives first-half changes before and after relief and a separate electricity bound. The earlier Cebr estimate recurs. ECIU mixes industry with households or compares against pre-Ukraine prices. Energy UK costs a tiered cash rebate at £1.9bn at prevailing prices and £14bn at crisis prices, a distinct design from offsetting half the increase. NEF’s protected consumption block and the incremental cost of expanding the £100 payment also have no matching policy world."
+        }
+      ],
+      "results_pins": [
+        "PolicyEngine/impact-iran-war-living-standards@45592bb72bdb0e6f4bca0facd1cceb7996eea515:382d64b98cd35a1d8bfd3064f2e4eec2895155abb1ba7de9613fdee0b94afead"
+      ]
     }
   ]
 }

@@ -60,3 +60,15 @@ household in 2027-28 at £12.63bn and a year of 0% electricity VAT at £1.55bn; 
 has £11.78bn and £1.45bn. They use different datasets: 31.6m households in the first and 29.45m in
 the second, against 28.6m in ONS's 2024 figure. The war dashboard's VAT figure also includes
 Northern Ireland.
+
+## Re-harvest on 1 January 2027
+
+The search added 37 claims. The live results and repository file still match the recorded hash.
+The October Budget and UKMOD cover a £100 payment and tax relief ending in July 2027.
+The dashboard models a £300 rebate and full-year cuts. The Resolution Foundation’s £358
+rise is for a typical rebate recipient in 2026–27 prices. The dashboard uses the UK mean
+at fixed consumption. None of the new figures supports a like-for-like gap.
+
+The search also recovered Cornwall Insight’s £288 July forecast cited by JRF, found
+earlier household costs from the Centre for British Progress and added NEF bill forecasts.
+The IFS response still refused direct download.

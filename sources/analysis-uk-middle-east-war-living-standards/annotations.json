@@ -89,5 +89,231 @@
         "ref": "https://github.com/PolicyEngine/uk-energy-autumn-budget/blob/4d916d54c15f12407d6d463d23acb47ac89b55be/src/components/Dashboard.jsx#L1005"
       }
     ]
+  },
+  {
+    "id": "hmt-budget26-council-tax-rebate-fy2027-scope",
+    "claims": [
+      "hmt_budget26_council_tax_rebate_fy2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The January 2027 payment is £100 for bands A to D in England. The dashboard models £300 for bands A to D UK-wide in 2027-28. The spending line also provides for discretionary funding and devolved allocations. This is the Budget spending allocation.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "sources/analysis-uk-middle-east-war-living-standards/analysis.json"
+      }
+    ]
+  },
+  {
+    "id": "hmt-budget26-domestic-electricity-vat-fy2027-scope",
+    "claims": [
+      "hmt_budget26_domestic_electricity_vat_fy2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The 2026-27 column covers October 2026 to March 2027. The dashboard costs an entire UK year starting in April 2027. Includes eligible charity, residential and small business use and switching towards electricity. See Policy Costings p. 12.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html"
+      },
+      {
+        "kind": "document",
+        "ref": "https://assets.publishing.service.gov.uk/media/6ae1883fe4367e5c8b0467df/AB26_Policy_Costing.pdf#page=12"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "sources/analysis-uk-middle-east-war-living-standards/analysis.json"
+      }
+    ]
+  },
+  {
+    "id": "hmt-budget26-domestic-electricity-vat-fy2028-scope",
+    "claims": [
+      "hmt_budget26_domestic_electricity_vat_fy2028"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The Budget extension covers April to June 2027 in Great Britain. The dashboard zero-rates household electricity across the UK for twelve months at fixed use. Includes eligible charity, residential and small business use and switching towards electricity. See Policy Costings p. 12.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html"
+      },
+      {
+        "kind": "document",
+        "ref": "https://assets.publishing.service.gov.uk/media/6ae1883fe4367e5c8b0467df/AB26_Policy_Costing.pdf#page=12"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "sources/analysis-uk-middle-east-war-living-standards/analysis.json"
+      }
+    ]
+  },
+  {
+    "id": "hmt-budget26-fuel-duty-fy2027-scope",
+    "claims": [
+      "hmt_budget26_fuel_duty_fy2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "This is the 2026-27 revenue effect of postponing the scheduled restoration of duty. The dashboard costs a full 5p cut for 2027-28. Covers all taxable UK fuel volumes and allows for a demand response. See Policy Costings p. 13. OBR endnote 17 says the final parameters missed certification.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html"
+      },
+      {
+        "kind": "document",
+        "ref": "https://assets.publishing.service.gov.uk/media/6ae1883fe4367e5c8b0467df/AB26_Policy_Costing.pdf#page=13"
+      },
+      {
+        "kind": "document",
+        "ref": "https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/#chapter-3"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "sources/analysis-uk-middle-east-war-living-standards/analysis.json"
+      }
+    ]
+  },
+  {
+    "id": "hmt-budget26-fuel-duty-fy2028-scope",
+    "claims": [
+      "hmt_budget26_fuel_duty_fy2028"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The Budget postpones the 5p reversal and indexation until July 2027. Only three months of the extension fall in 2027-28. The dashboard subtracts 5p for the full year on fixed household petrol and diesel volumes. Covers all taxable UK fuel volumes and allows for a demand response. See Policy Costings p. 13. OBR endnote 17 says the final parameters missed certification.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html"
+      },
+      {
+        "kind": "document",
+        "ref": "https://assets.publishing.service.gov.uk/media/6ae1883fe4367e5c8b0467df/AB26_Policy_Costing.pdf#page=13"
+      },
+      {
+        "kind": "document",
+        "ref": "https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/#chapter-3"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "sources/analysis-uk-middle-east-war-living-standards/analysis.json"
+      }
+    ]
+  },
+  {
+    "id": "rf-real-bill-rise-rebate-fy2028-scope",
+    "claims": [
+      "rf_real_bill_rise_rebate_fy2028"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "RF forecasts a year-on-year change in typical direct debit bills in 2026-27 prices, for recipients of the £100 rebate in the previous year. The dashboard measures a UK mean in cash against an unshocked 2027-28 at fixed household use.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.resolutionfoundation.org/app/uploads/2026/10/Spread-thin-1.pdf"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "sources/analysis-uk-middle-east-war-living-standards/analysis.json"
+      }
+    ]
+  },
+  {
+    "id": "ukmod-budget26-rebate-fy2027-scope",
+    "claims": [
+      "ukmod_budget26_rebate_fy2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The January 2027 payment is £100 for bands A to D in England. The dashboard models £300 for bands A to D UK-wide in 2027-28. Table 1 rounds the amount. Its discussion distinguishes Treasury funding for local authorities.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.iser.essex.ac.uk/wp-content/uploads/files/working-papers/cempa/cempa13-26.pdf"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "sources/analysis-uk-middle-east-war-living-standards/analysis.json"
+      }
+    ]
+  },
+  {
+    "id": "ukmod-budget26-vat-fy2027-scope",
+    "claims": [
+      "ukmod_budget26_vat_fy2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The 2026-27 column covers October 2026 to March 2027. The dashboard costs an entire UK year starting in April 2027. Table 4 gives no UKMOD amount for 2027/28.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.iser.essex.ac.uk/wp-content/uploads/files/working-papers/cempa/cempa13-26.pdf"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "sources/analysis-uk-middle-east-war-living-standards/analysis.json"
+      }
+    ]
+  },
+  {
+    "id": "ukmod-budget26-fuel-fy2028-scope",
+    "claims": [
+      "ukmod_budget26_fuel_fy2028"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "The Budget postpones the 5p reversal and indexation until July 2027. Only three months of the extension fall in 2027-28. The dashboard subtracts 5p for the full year on fixed household petrol and diesel volumes. Table 1 excludes VAT on accompanying extra consumer expenditure. UKMOD holds behaviour fixed and uses the Budget rate schedule.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://www.iser.essex.ac.uk/wp-content/uploads/files/working-papers/cempa/cempa13-26.pdf"
+      },
+      {
+        "kind": "document",
+        "ref": "https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "sources/analysis-uk-middle-east-war-living-standards/analysis.json"
+      }
+    ]
+  },
+  {
+    "id": "nef-electricity-rise-q1-2027-scope",
+    "claims": [
+      "nef_electricity_rise_q1_2027"
+    ],
+    "status": "concept_mismatch",
+    "explains_gap": false,
+    "cause": "NEF gives a lower bound for electricity alone in early 2027. The dashboard estimates a full-year mean gas and electricity change for 2027-28.",
+    "basis": [
+      {
+        "kind": "document",
+        "ref": "https://neweconomics.org/2026/10/why-we-need-a-national-energy-guarantee-at-the-budget"
+      },
+      {
+        "kind": "engine_metadata",
+        "ref": "sources/analysis-uk-middle-east-war-living-standards/analysis.json"
+      }
+    ]
   }
 ]
